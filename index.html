@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometry Studio</title>
+<meta name="claude:search" content="A tool that draws school geometry constructions step by step with an animated ruler, compass and protractor, with optional spoken narration. Choose tangents, triangles, incircle, circumcircle or similar triangles, enter the values, and watch it built with written steps and measured checks. Dark board or white paper look.">
+<meta name="theme-color" content="#0a111f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Geometry Studio</h1>
+    <p>Enter a construction question and watch it built.</p>
+  </div>
+  <button id="openSettings" type="button" aria-expanded="false" aria-controls="settings">⚙ Settings</button>
+</header>
+
+<div id="settings" hidden>
+  <label class="check"><input type="checkbox" id="voiceOn"> Read the steps aloud</label>
+  <label class="check"><input type="checkbox" id="subs"> Show instructions on the animation</label>
+  <label class="field">Voice<select id="voiceName"></select></label>
+  <label class="field">Voice speed<select id="voiceRate"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.2">Fast</option></select></label>
+  <label class="field">Animation speed<select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
+  <label class="field">Look<select id="theme"><option value="dark">Dark board</option><option value="paper">White paper</option><option value="auto">Match my device</option></select></label>
+  <label class="field">Letters and lines<select id="size"><option value="1">Normal</option><option value="1.25">Large</option><option value="1.55">Extra large (projector)</option></select></label>
+  <p id="voiceNote" hidden>This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.</p>
+  <button id="install" type="button" hidden>Install on this device</button>
+  <p class="hint">Your choices are remembered on this device.</p>
+</div>
+
+<main>
+  <form id="form" novalidate>
+    <label class="field wide" for="type"><span>Kind of question</span><select id="type"></select></label>
+    <div id="fields"></div>
+    <p id="error" role="alert"></p>
+    <button id="go" type="submit">Draw it step by step</button>
+  </form>
+
+  <div class="show">
+    <p id="question"></p>
+    <div id="viewer">
+      <div class="stage">
+        <div class="top">
+          <p class="title"><span id="num"></span> <strong id="ttl"></strong></p>
+          <button id="full" type="button">⛶ Full screen</button>
+          <p id="badge" role="status" hidden></p>
+        </div>
+        <div class="board">
+          <canvas id="cv" role="img" aria-label="Animated geometry construction. The written steps below describe it."></canvas>
+          <button id="poster" type="button">▶ Play the construction</button>
+        </div>
+        <div class="sub" aria-live="polite"><p id="txt"></p></div>
+      </div>
+      <div class="ctl">
+        <button id="back" type="button">Back</button>
+        <button id="play" type="button">Play</button>
+        <button id="next" type="button">Next step</button>
+        <button id="voice" type="button" aria-pressed="true">🔊 Voice on</button>
+        <input id="seek" type="range" min="0" step="0.05" aria-label="Timeline">
+      </div>
+    </div>
+
+    <section>
+      <div class="head"><h2>Steps of construction</h2><button id="copy" type="button">Copy steps</button></div>
+      <ol id="written"></ol>
+      <div id="whyBox"><h3>Why it is correct</h3><ul id="why"></ul></div>
+      <h3>Measured on the finished figure</h3>
+      <p id="count"></p>
+      <ul id="checks"></ul>
+    </section>
+  </div>
+</main>
+<script src="js/geometry.js"></script>
+<script src="js/constructions.js"></script>
+<script src="js/player.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
