@@ -1,27 +1,42 @@
 /* The form, the controls, the settings and the written answer. */
 (function () {
 "use strict";
-const C = window.Constructions, Voice = window.Voice, $ = id => document.getElementById(id);
+const C = window.Constructions, Voice = window.Voice, I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 const typeSel = $("type"), fields = $("fields"), error = $("error"), seek = $("seek"), playB = $("play"), poster = $("poster"), viewer = $("viewer");
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage is optional */ } }
 };
-const settings = Object.assign({ voice: true, voiceName: "", voiceRate: 1, subs: true, theme: "dark", size: 1, speed: 1 }, store.get("gs-settings"));
-let type = null, scene = null, applied = null, shown = -2, spoken = -1;
+const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
+/* kept in this browser only: one person's choices never change anyone else's copy of the app */
+const settings = Object.assign({ voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask" }, store.get("gs-settings"));
+I.set(settings.lang || deviceLang());
+let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
+
+/* ---------- the voice's own language ("" = the same as the screen) ---------- */
+const voiceLang = () => settings.voiceLang && I.has(settings.voiceLang) ? settings.voiceLang : I.lang;
+const aloud = fn => I.use(voiceLang(), fn);
+const say = text => Voice.say(text, settings.voiceRate, settings.voiceName);
+/* the figure on the screen, worded again for the voice */
+function revoice() {
+  Voice.setLang(voiceLang());
+  voiced = !scene || voiceLang() === I.lang ? scene : aloud(() => C.run(applied.id, applied.values).scene) || scene;
+}
 
 /* ---------- step wording ---------- */
 const written = () => scene.steps.slice(0, scene.done);
 function heading(i) {
   const note = scene.steps[i].note;
-  if (i < scene.done) return `Step ${i + 1} of ${scene.done}`;
-  return note && note.kind === "bonus" ? "Extra" : "Done";
+  if (i < scene.done) return T`Step ${i + 1} of ${scene.done}`;
+  return note && note.kind === "bonus" ? T`Extra` : T`Done`;
 }
 function narration(i) {
-  const s = scene.steps[i], lead = s.note ? s.note.say + ". " : "";
-  return lead + (i < scene.done ? `Step ${i + 1}. ` : "") + s.text;
+  return aloud(() => {
+    const s = voiced.steps[i], lead = s.note ? s.note.say + ". " : "";
+    return lead + (i < voiced.done ? T`Step ${i + 1}.` + " " : "") + s.text;
+  });
 }
-function speakStep(i) { spoken = i; if (settings.voice) Voice.say(narration(i), settings.voiceRate, settings.voiceName); }
+function speakStep(i) { spoken = i; if (settings.voice) say(narration(i)); }
 function hush() { Voice.stop(); spoken = -1; }
 
 const player = window.Player($("cv"), {
@@ -29,8 +44,8 @@ const player = window.Player($("cv"), {
   onChange(info) {
     const s = scene.steps[info.step], note = info.started ? s.note : null;
     if (!info.started) {
-      $("num").textContent = "Finished figure"; $("ttl").textContent = "Watch it being built";
-      $("txt").textContent = "Press Play, or Next step to go one step at a time."; shown = -2;
+      $("num").textContent = T`Finished figure`; $("ttl").textContent = T`Watch it being built`;
+      $("txt").textContent = T`Press Play, or Next step to go one step at a time.`; shown = -2;
     } else if (info.step !== shown) {
       shown = info.step; $("num").textContent = heading(info.step);
       $("ttl").textContent = s.title; $("txt").textContent = s.text; $("txt").parentElement.scrollTop = 0;
@@ -39,16 +54,20 @@ const player = window.Player($("cv"), {
     badge.hidden = !note;
     if (note && badge.textContent !== note.text) { badge.textContent = note.text; badge.dataset.kind = note.kind; }
     if (info.playing && info.step !== spoken) speakStep(info.step);
-    playB.textContent = info.playing ? "Pause" : info.started && info.t >= info.END - 0.03 ? "Replay" : "Play";
+    playB.textContent = info.playing ? T`Pause` : info.started && info.t >= info.END - 0.03 ? T`Replay` : T`Play`;
     seek.max = info.END.toFixed(2); seek.value = info.t; poster.hidden = info.started;
   }
 });
 
 /* ---------- question form ---------- */
-for (const group of [...new Set(C.TYPES.map(t => t.group))]) {
-  const og = document.createElement("optgroup"); og.label = group;
-  for (const t of C.TYPES.filter(t => t.group === group)) og.append(new Option(t.name, t.id));
-  typeSel.append(og);
+function listTypes() {
+  const keep = typeSel.value;
+  typeSel.replaceChildren(...[...new Set(C.TYPES.map(t => t.group))].map(group => {
+    const og = document.createElement("optgroup"); og.label = I.t(group);
+    for (const t of C.TYPES.filter(t => t.group === group)) og.append(new Option(I.t(t.name), t.id));
+    return og;
+  }));
+  if (keep) typeSel.value = keep;
 }
 function renderFields(values) {
   fields.textContent = "";
@@ -80,9 +99,9 @@ function relabel() {
   const v = read();
   for (const f of type.fields) {
     const box = fields.querySelector(`[data-k="${f.k}"]`);
-    box.firstChild.textContent = C.fill(f.label, v) + (f.unit ? ` (${f.unit})` : "");
+    box.firstChild.textContent = C.fill(I.t(f.label), v) + (f.unit ? ` (${f.unit})` : "");
     box.hidden = !!f.show && !f.show(v);
-    box.querySelectorAll("option").forEach(o => { o.textContent = C.fill(o.dataset.label, v); });
+    box.querySelectorAll("option").forEach(o => { o.textContent = C.fill(I.t(o.dataset.label), v); });
   }
 }
 const item = text => { const li = document.createElement("li"); li.textContent = text; return li; };
@@ -92,13 +111,14 @@ function draw(opt = {}) {
   if (out.error) return false;
   hush();
   scene = out.scene; applied = { id: type.id, values }; shown = -2;
+  revoice();
   $("question").textContent = out.text;
   $("written").replaceChildren(...written().map(s => item(s.text)));
   $("why").replaceChildren(...scene.why.map(item)); $("whyBox").hidden = !scene.why.length;
   $("checks").replaceChildren(...scene.checks.map(c => {
-    const li = item(`${c.label}: ${c.actual.toFixed(4)}${c.unit} ✓`); li.title = `Required ${c.expected.toFixed(4)}${c.unit}`; return li;
+    const li = item(`${c.label}: ${c.actual.toFixed(4)}${c.unit} ✓`); li.title = T`Required ${c.expected.toFixed(4) + c.unit}`; return li;
   }));
-  $("count").textContent = `All ${scene.checks.length} measurements match.`;
+  $("count").textContent = T`All ${scene.checks.length} measurements match.`;
   player.load(scene, opt);
   store.set("gs-question", applied);
   return true;
@@ -114,6 +134,111 @@ $("form").addEventListener("submit", e => {
   e.preventDefault();
   if (draw({ play: true })) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
 });
+
+/* ---------- ask in words or with a photo ---------- */
+const qtext = $("qtext"), reply = $("reply");
+let answer = null, fromPhoto = null; // the words the last photo gave
+const HEADS = { ok: () => T`✓ I understood this question`, wrong: () => T`✗ This question is wrong`, ask: () => T`I am not sure about this question`, limit: () => T`The app cannot draw this clearly`, unsupported: () => T`This kind of question is not supported yet` };
+/* the reader must never leave the button doing nothing */
+function understand() {
+  try { return window.Reader.read(qtext.value); }
+  catch (e) { return { status: "ask", message: T`I could not tell which construction this is. Check the wording, or pick it under Presets.` }; }
+}
+function showReply(quiet) {
+  if (!qtext.value.trim()) { reply.hidden = true; answer = null; return; }
+  answer = understand();
+  reply.hidden = false; reply.dataset.kind = answer.status;
+  $("replyHead").textContent = HEADS[answer.status]();
+  $("replyText").textContent = answer.status === "ok" ? answer.question : answer.message;
+  const notes = [...(answer.notes || [])];
+  /* a photo can be misread, so a doubt about the question may only be a doubt about the reading */
+  if (answer.status !== "ok" && qtext.value === fromPhoto) notes.unshift(T`These words were read from a photo, which can be misread. Check them against your book.`);
+  $("replyNotes").replaceChildren(...notes.map(item));
+  $("drawIt").hidden = answer.status !== "ok";
+  if (quiet) return;
+  reply.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (answer.status === "wrong" && settings.voice) say(aloud(() => HEADS.wrong().replace("✗", "") + ". " + understand().message));
+}
+$("solve").onclick = () => { hush(); showReply(); };
+qtext.addEventListener("input", () => { reply.hidden = true; answer = null; store.set("gs-ask", qtext.value); });
+$("drawIt").onclick = () => {
+  if (!answer || answer.status !== "ok") return;
+  choose(answer.type, answer.values);
+  if (draw({ play: true })) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("photoBtn").onclick = () => $("photo").click();
+$("photo").onchange = async e => {
+  const file = e.target.files[0], note = $("ocr"), shot = $("shot");
+  e.target.value = "";
+  if (!file) return;
+  hush(); reply.hidden = true; answer = null;
+  if (shot.src) URL.revokeObjectURL(shot.src);
+  shot.src = URL.createObjectURL(file); shot.hidden = false;
+  note.hidden = false; note.textContent = T`Reading the photo…`;
+  $("photoBtn").disabled = $("solve").disabled = true;
+  try {
+    const found = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; });
+    if (!found) note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
+    else {
+      qtext.value = fromPhoto = found; store.set("gs-ask", found);
+      note.textContent = T`Check the words below against your book, correct any mistake, then tap "Read the question".`;
+      qtext.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  } catch (err) {
+    note.textContent = T`The photo reader could not start. It needs the internet the first time. You can type the question instead.`;
+  }
+  $("photoBtn").disabled = $("solve").disabled = false;
+};
+function setTab(tab) {
+  settings.tab = tab;
+  for (const [button, panel, name] of [["tabAsk", "ask", "ask"], ["tabPre", "form", "presets"]]) {
+    $(button).setAttribute("aria-selected", tab === name); $(panel).hidden = tab !== name;
+  }
+  store.set("gs-settings", settings);
+}
+$("tabAsk").onclick = () => setTab("ask");
+$("tabPre").onclick = () => setTab("presets");
+
+/* ---------- language ---------- */
+function words() {
+  document.documentElement.lang = I.lang;
+  for (const el of document.querySelectorAll("[data-t]")) {
+    if (!el.dataset.en) el.dataset.en = el.textContent.trim();
+    el.textContent = I.t(el.dataset.en);
+  }
+  qtext.placeholder = T`Type or paste the question here`;
+  $("lang").setAttribute("aria-label", T`Text language`);
+  $("full").textContent = viewer.classList.contains("full") ? T`✕ Close` : T`⛶ Full screen`;
+}
+/* two separate choices: the language on the screen and the language of the voice */
+function listLangs() {
+  const options = () => Object.keys(I.NAMES).filter(I.has).map(code => new Option(I.NAMES[code], code));
+  for (const id of ["lang", "textLang"]) { $(id).replaceChildren(...options()); $(id).value = I.lang; }
+  $("voiceLang").replaceChildren(new Option(T`Same as the text`, ""), ...options());
+  $("voiceLang").value = settings.voiceLang; if ($("voiceLang").selectedIndex < 0) $("voiceLang").value = "";
+}
+function setTextLang(code) {
+  hush();
+  const before = voiceLang();
+  settings.lang = I.set(code);
+  if (voiceLang() !== before) settings.voiceName = "";
+  words(); listTypes(); relabel(); listLangs();
+  if (applied) { const form = { id: type.id, values: read() }; choose(applied.id, applied.values); draw(); choose(form.id, form.values); }
+  if (!reply.hidden) showReply(true);
+  revoice(); listVoices(); apply();
+}
+/* only the voice changes, so the figure stays where it is */
+function setVoiceLang(code) {
+  hush();
+  const before = voiceLang();
+  settings.voiceLang = code;
+  if (voiceLang() !== before) settings.voiceName = "";
+  revoice(); listVoices(); apply();
+  if (settings.voice && !player.info().playing) say(aloud(() => T`This is the voice for your constructions.`));
+}
+$("lang").onchange = e => setTextLang(e.target.value);
+$("textLang").onchange = e => setTextLang(e.target.value);
+$("voiceLang").onchange = e => setVoiceLang(e.target.value);
 
 /* ---------- playback ---------- */
 function toggle() { player.toggle(); if (!player.info().playing) hush(); }
@@ -131,10 +256,11 @@ function apply() {
   viewer.classList.toggle("nosubs", !settings.subs);
   player.setLook(theme, +settings.size);
   player.setSpeed(+settings.speed);
-  const on = settings.voice && Voice.supported, b = $("voice");
-  b.textContent = !Voice.supported ? "🔇 No voice here" : on ? "🔊 Voice on" : "🔇 Voice off";
+  const on = settings.voice && Voice.supported, b = $("voice"), speaks = Voice.supported && Voice.hasVoice();
+  b.textContent = !Voice.supported || (on && !speaks) ? T`🔇 No voice here` : on ? T`🔊 Voice on` : T`🔇 Voice off`;
   b.setAttribute("aria-pressed", on); b.disabled = !Voice.supported;
-  $("voiceNote").hidden = Voice.supported;
+  $("voiceNote").hidden = speaks;
+  $("voiceNote").textContent = !Voice.supported ? T`This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.` : T`This device has no voice for this language. Add it in your phone's text-to-speech settings.`;
   for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
   for (const [id, key] of [["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"]]) $(id).value = String(settings[key]);
   store.set("gs-settings", settings);
@@ -143,7 +269,7 @@ function setVoice(on) {
   settings.voice = on; apply();
   if (!on) hush();
   else if (scene && player.info().playing) speakStep(player.info().step);
-  else if (Voice.supported) Voice.say("Voice is on.", settings.voiceRate, settings.voiceName);
+  else if (Voice.supported) say(aloud(() => T`Voice is on.`));
 }
 $("voice").onclick = () => setVoice(!settings.voice);
 $("voiceOn").onchange = e => setVoice(e.target.checked);
@@ -151,11 +277,11 @@ $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
 for (const id of ["voiceRate", "theme", "size", "speed"]) $(id).onchange = e => { settings[id] = id === "theme" ? e.target.value : +e.target.value; apply(); };
 function listVoices() {
   const sel = $("voiceName");
-  sel.replaceChildren(new Option("Device default", ""), ...Voice.voices().map(v => new Option(`${v.name} (${v.lang})`, v.name)));
+  sel.replaceChildren(new Option(T`Device default`, ""), ...Voice.voices().map(v => new Option(`${v.name} (${v.lang})`, v.name)));
   sel.value = settings.voiceName; if (sel.selectedIndex < 0) sel.value = "";
 }
-$("voiceName").onchange = e => { settings.voiceName = e.target.value; apply(); Voice.say("This is the voice for your constructions.", settings.voiceRate, settings.voiceName); };
-Voice.onVoices(listVoices);
+$("voiceName").onchange = e => { settings.voiceName = e.target.value; apply(); say(aloud(() => T`This is the voice for your constructions.`)); };
+Voice.onVoices(() => { listVoices(); apply(); });
 matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", apply);
 $("openSettings").onclick = () => {
   const panel = $("settings"); panel.hidden = !panel.hidden;
@@ -165,7 +291,7 @@ $("openSettings").onclick = () => {
 /* full screen: a page overlay everywhere, plus the browser's real full screen where it exists */
 function setFull(on) {
   viewer.classList.toggle("full", on);
-  $("full").textContent = on ? "✕ Close" : "⛶ Full screen";
+  $("full").textContent = on ? T`✕ Close` : T`⛶ Full screen`;
   try {
     if (on && viewer.requestFullscreen) viewer.requestFullscreen().catch(() => {});
     else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -175,16 +301,16 @@ $("full").onclick = () => setFull(!viewer.classList.contains("full"));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && viewer.classList.contains("full")) setFull(false); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && viewer.classList.contains("full")) setFull(false);
-  if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
+  if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === " ") { e.preventDefault(); toggle(); }
   if (e.key === "ArrowRight") { hush(); player.next(); }
   if (e.key === "ArrowLeft") { hush(); player.back(); }
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && player.info().playing) toggle(); });
 $("copy").onclick = () => {
-  const lines = [$("question").textContent, "", "Steps of construction:", ...written().map((s, i) => `${i + 1}. ${s.text}`)];
-  navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copy").textContent = "Copied"; }, () => { $("copy").textContent = "Could not copy"; });
-  setTimeout(() => { $("copy").textContent = "Copy steps"; }, 2000);
+  const lines = [$("question").textContent, "", T`Steps of construction` + ":", ...written().map((s, i) => `${i + 1}. ${s.text}`)];
+  navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copy").textContent = T`Copied`; }, () => { $("copy").textContent = T`Could not copy`; });
+  setTimeout(() => { $("copy").textContent = T`Copy steps`; }, 2000);
 };
 
 /* ---------- install on the device and work offline (hosted copy only) ---------- */
@@ -194,6 +320,8 @@ $("install").onclick = () => { if (prompt) prompt.prompt(); $("install").hidden 
 if (!window.claude && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
 function start(data) {
+  words(); listLangs(); Voice.setLang(voiceLang()); listTypes(); setTab(settings.tab);
+  qtext.value = store.get("gs-ask") || "";
   const saved = data && data.id ? data : store.get("gs-question");
   choose(saved ? saved.id : "tangent-outside", saved ? saved.values : {});
   if (!draw(data && data.started ? { t: data.t } : {})) { choose("tangent-outside", {}); draw(); }

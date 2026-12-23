@@ -44,7 +44,57 @@ function circleCircle(c1, r1, c2, r2) {
 
 /* A Scene is the recorded construction: timed drawing actions grouped into steps. */
 class Scene {
-  constructor() { this.els = []; this.steps = []; this.T = 0; this.checks = []; this.why = []; }
+  constructor() { this.els = []; this.steps = []; this.T = 0; this.checks = []; this.why = []; this.needs = []; }
+  /* sides and circles the question asks for; missing() counts those not fully drawn */
+  need(p, q) { this.needs.push({ p, q }); }
+  needTriangle(a, b, c) { this.need(a, b); this.need(b, c); this.need(c, a); }
+  needCircle(c, r) { this.needs.push({ c, r }); }
+  covers(n) {
+    const stays = e => e.role !== "temp" && e.role !== "helper";
+    if (n.c) return this.els.some(e => e.k === "arc" && stays(e) && dist(e.c, n.c) < 1e-6 && Math.abs(e.r - n.r) < 1e-6 && Math.abs(Math.abs(e.a1 - e.a0) - TAU) < 1e-6);
+    const d = sub(n.q, n.p), L = len(d), u = unit(d);
+    const spans = this.els.filter(e => e.k === "line" && stays(e) && Math.abs(cross(u, sub(e.p, n.p))) < 1e-6 && Math.abs(cross(u, sub(e.q, n.p))) < 1e-6)
+      .map(e => [dot(sub(e.p, n.p), u), dot(sub(e.q, n.p), u)].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]);
+    let reached = 0;
+    for (const [from, to] of spans) if (from <= reached + 1e-6) reached = Math.max(reached, to);
+    return reached >= L - 1e-6;
+  }
+  missing() { return this.needs.filter(n => !this.covers(n)).length; }
+  /* Reads only what will be drawn and looks for anything untrue or unsupported on the page:
+     a printed length or angle that differs from the drawing, a right-angle or angle mark
+     without its arms, a compass point resting on nothing, a named point no mark goes through. */
+  audit() {
+    const lines = this.els.filter(e => e.k === "line"), arcs = this.els.filter(e => e.k === "arc"), pts = this.els.filter(e => e.k === "pt");
+    const near = (a, b) => dist(a, b) < 1e-6;
+    const onLine = (p, l) => { const d = sub(l.q, l.p), k = clamp(dot(sub(p, l.p), d) / (dot(d, d) || 1)); return near(p, add(l.p, mul(d, k))); };
+    const onArc = (p, a) => {
+      if (Math.abs(dist(p, a.c) - a.r) > 1e-6) return false;
+      const sweep = a.a1 - a.a0, turn = (((ang(sub(p, a.c)) - a.a0) * Math.sign(sweep)) % TAU + TAU) % TAU;
+      return turn <= Math.abs(sweep) + 1e-6 || turn >= TAU - 1e-6;
+    };
+    const armDrawn = (v, toward_) => { const q = toward(v, toward_, Math.min(0.02, dist(v, toward_))); return lines.some(l => onLine(v, l) && onLine(q, l)); };
+    const said = (text, unitMark) => { const m = String(text || "").match(new RegExp("([0-9]+(?:\\.[0-9]+)?)\\s*" + unitMark)); return m ? Number(m[1]) : null; };
+    const off = (stated, real) => stated !== null && Math.abs(stated - real) > 0.0051;
+    const bad = [];
+    for (const e of this.els) {
+      if (e.k === "tag" && off(said(e.text, "cm"), dist(e.p, e.q))) bad.push("length label " + e.text);
+      if (e.k === "arc" && off(said(e.lab, "cm"), e.r)) bad.push("compass label " + e.lab);
+      if (e.k === "ang" && (off(said(e.text, "°"), angleAt(e.v, e.p, e.q)) || !armDrawn(e.v, e.p) || !armDrawn(e.v, e.q))) bad.push("angle mark " + e.text);
+      if (e.k === "ra" && (Math.abs(angleAt(e.v, e.p, e.q) - 90) > 1e-6 || !armDrawn(e.v, e.p) || !armDrawn(e.v, e.q))) bad.push("right-angle mark");
+    }
+    for (const a of arcs) {
+      const earlier = x => x.t0 < a.t0 - 1e-9;
+      const marks = [...lines.filter(l => earlier(l) && onLine(a.c, l)), ...arcs.filter(x => earlier(x) && onArc(a.c, x))];
+      const resting = a.st === "given" /* the given circle may be drawn anywhere */ || pts.some(p => p.t0 <= a.t0 && near(p.p, a.c)) || marks.length >= 2 || lines.some(l => earlier(l) && (near(l.p, a.c) || near(l.q, a.c))) || marks.some(m => m.k === "arc");
+      if (!resting) bad.push("compass centre resting on nothing");
+    }
+    for (const p of pts) {
+      const through = lines.filter(l => onLine(p.p, l)).length + arcs.filter(a => onArc(p.p, a)).length;
+      const held = through >= 2 || lines.some(l => near(l.p, p.p) || near(l.q, p.p)) || arcs.some(a => near(a.c, p.p));
+      if (!held) bad.push("point " + p.label);
+    }
+    return bad;
+  }
   /* note = a label shown on the animation itself and spoken: {kind: "important" | "done" | "bonus", text, say} */
   step(title, text, focus, note) { this.steps.push({ t: this.T, title, text, focus: focus || "new", note: note || null }); this.T += 0.8; }
   wait(s) { this.T += s; }
@@ -80,12 +130,12 @@ class Scene {
   }
   circle(c, r, o = {}) { const a = o.from || 0; this.arc(c, r, a, a + TAU, Object.assign({ d: 2.4, pre: 0.8 }, o)); }
   /* open the compass against the ruler, then draw the given circle */
-  givenCircle(c, r, tagAngle) {
+  givenCircle(c, r, tagAngle, o = {}) {
     this.ruler(c, polar(c, r, 0), 2); this.T += 1.7;
     this.circle(c, r, { st: "given", role: "given", lab: fmt(r) + " cm" });
     const rim = polar(c, r, tagAngle);
-    this.line(c, rim, { st: "thin", role: "aux", pencil: false, d: 0.4 });
-    this.tag(c, rim, fmt(r) + " cm", { keep: true });
+    this.line(c, rim, { st: "thin", role: o.fade ? "temp" : "aux", pencil: false, d: 0.4 });
+    this.tag(c, rim, fmt(r) + " cm", { keep: !o.fade });
   }
   protractor(v, base, deg, sign) {
     const a0 = ang(sub(base, v));

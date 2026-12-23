@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,31 +17,59 @@
 <header>
   <div>
     <h1>Geometry Studio</h1>
-    <p>Enter a construction question and watch it built.</p>
+    <p data-t>Ask a construction question and watch it built.</p>
   </div>
-  <button id="openSettings" type="button" aria-expanded="false" aria-controls="settings">⚙ Settings</button>
+  <div class="hbtns">
+    <select id="lang" aria-label="Text language"></select>
+    <button id="openSettings" type="button" aria-expanded="false" aria-controls="settings">⚙ <span class="wordy" data-t>Settings</span></button>
+  </div>
 </header>
 
 <div id="settings" hidden>
-  <label class="check"><input type="checkbox" id="voiceOn"> Read the steps aloud</label>
-  <label class="check"><input type="checkbox" id="subs"> Show instructions on the animation</label>
-  <label class="field">Voice<select id="voiceName"></select></label>
-  <label class="field">Voice speed<select id="voiceRate"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.2">Fast</option></select></label>
-  <label class="field">Animation speed<select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
-  <label class="field">Look<select id="theme"><option value="dark">Dark board</option><option value="paper">White paper</option><option value="auto">Match my device</option></select></label>
-  <label class="field">Letters and lines<select id="size"><option value="1">Normal</option><option value="1.25">Large</option><option value="1.55">Extra large (projector)</option></select></label>
-  <p id="voiceNote" hidden>This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.</p>
-  <button id="install" type="button" hidden>Install on this device</button>
-  <p class="hint">Your choices are remembered on this device.</p>
+  <label class="field wide"><span data-t>Text language</span><select id="textLang"></select></label>
+  <label class="field wide"><span data-t>Voice language</span><select id="voiceLang"></select></label>
+  <label class="check"><input type="checkbox" id="voiceOn"> <span data-t>Read the steps aloud</span></label>
+  <label class="check"><input type="checkbox" id="subs"> <span data-t>Show instructions on the animation</span></label>
+  <label class="field"><span data-t>Voice</span><select id="voiceName"></select></label>
+  <label class="field"><span data-t>Voice speed</span><select id="voiceRate"><option value="0.8" data-t>Slow</option><option value="1" data-t>Normal</option><option value="1.2" data-t>Fast</option></select></label>
+  <label class="field"><span data-t>Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
+  <label class="field"><span data-t>Look</span><select id="theme"><option value="dark" data-t>Dark board</option><option value="paper" data-t>White paper</option><option value="auto" data-t>Match my device</option></select></label>
+  <label class="field"><span data-t>Letters and lines</span><select id="size"><option value="1" data-t>Normal</option><option value="1.25" data-t>Large</option><option value="1.55" data-t>Extra large (projector)</option></select></label>
+  <p id="voiceNote" hidden></p>
+  <button id="install" type="button" hidden data-t>Install on this device</button>
+  <p class="hint" data-t>Your choices are remembered on this device.</p>
 </div>
 
 <main>
-  <form id="form" novalidate>
-    <label class="field wide" for="type"><span>Kind of question</span><select id="type"></select></label>
-    <div id="fields"></div>
-    <p id="error" role="alert"></p>
-    <button id="go" type="submit">Draw it step by step</button>
-  </form>
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button id="tabAsk" type="button" role="tab" aria-controls="ask">✍ <span data-t>Ask a question</span></button>
+      <button id="tabPre" type="button" role="tab" aria-controls="form">☰ <span data-t>Presets</span></button>
+    </div>
+    <div id="ask" role="tabpanel">
+      <textarea id="qtext" rows="5"></textarea>
+      <div class="pair">
+        <button id="photoBtn" type="button">📷 <span data-t>Add a photo</span></button>
+        <button id="solve" type="button" data-t>Read the question</button>
+      </div>
+      <input type="file" id="photo" accept="image/*" hidden>
+      <p id="ocr" role="status" hidden></p>
+      <img id="shot" alt="" hidden>
+      <div id="reply" role="status" hidden>
+        <strong id="replyHead"></strong>
+        <p id="replyText"></p>
+        <ul id="replyNotes"></ul>
+        <button id="drawIt" type="button" data-t>Draw it step by step</button>
+      </div>
+      <p class="hint" data-t>The app checks every number. Read what it understood before drawing.</p>
+    </div>
+    <form id="form" novalidate role="tabpanel">
+      <label class="field wide" for="type"><span data-t>Kind of question</span><select id="type"></select></label>
+      <div id="fields"></div>
+      <p id="error" role="alert"></p>
+      <button id="go" type="submit" data-t>Draw it step by step</button>
+    </form>
+  </div>
 
   <div class="show">
     <p id="question"></p>
@@ -48,36 +77,46 @@
       <div class="stage">
         <div class="top">
           <p class="title"><span id="num"></span> <strong id="ttl"></strong></p>
-          <button id="full" type="button">⛶ Full screen</button>
+          <button id="full" type="button"></button>
           <p id="badge" role="status" hidden></p>
         </div>
         <div class="board">
           <canvas id="cv" role="img" aria-label="Animated geometry construction. The written steps below describe it."></canvas>
-          <button id="poster" type="button">▶ Play the construction</button>
+          <button id="poster" type="button">▶ <span data-t>Play the construction</span></button>
         </div>
         <div class="sub" aria-live="polite"><p id="txt"></p></div>
       </div>
       <div class="ctl">
-        <button id="back" type="button">Back</button>
+        <button id="back" type="button" data-t>Back</button>
         <button id="play" type="button">Play</button>
-        <button id="next" type="button">Next step</button>
-        <button id="voice" type="button" aria-pressed="true">🔊 Voice on</button>
+        <button id="next" type="button" data-t>Next step</button>
+        <button id="voice" type="button" aria-pressed="true"></button>
         <input id="seek" type="range" min="0" step="0.05" aria-label="Timeline">
       </div>
     </div>
 
     <section>
-      <div class="head"><h2>Steps of construction</h2><button id="copy" type="button">Copy steps</button></div>
+      <div id="whyBox"><h2 data-t>Why it is correct (analysis)</h2><ul id="why"></ul></div>
+      <div class="head"><h2 data-t>Steps of construction</h2><button id="copy" type="button" data-t>Copy steps</button></div>
       <ol id="written"></ol>
-      <div id="whyBox"><h3>Why it is correct</h3><ul id="why"></ul></div>
-      <h3>Measured on the finished figure</h3>
+      <h3 data-t>Measured on the finished figure</h3>
       <p id="count"></p>
       <ul id="checks"></ul>
     </section>
   </div>
 </main>
+<script src="js/i18n.js"></script>
+<script src="js/lang/hi.js"></script>
+<script src="js/lang/mr.js"></script>
+<script src="js/lang/gu.js"></script>
+<script src="js/lang/bn.js"></script>
+<script src="js/lang/ta.js"></script>
+<script src="js/lang/te.js"></script>
+<script src="js/lang/kn.js"></script>
 <script src="js/geometry.js"></script>
 <script src="js/constructions.js"></script>
+<script src="js/reader.js"></script>
+<script src="js/photo.js"></script>
 <script src="js/player.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/app.js"></script>

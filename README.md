@@ -1,6 +1,6 @@
 # Geometry Studio
 
-Animated, step-by-step compass and ruler constructions. Enter the values from a question and watch it being built.
+Animated, step-by-step compass and ruler constructions. Type a question, photograph it, or pick a preset, and watch it being built.
 
 **Live app:** https://svdgamerz12-alt123.github.io/geometry-studio/
 
@@ -14,7 +14,19 @@ Animated, step-by-step compass and ruler constructions. Enter the values from a 
 | Similar triangles | With a common vertex, drawn separately |
 | Basics | Perpendicular bisector, angle bisector, dividing a segment in a ratio |
 
-It does not yet read a typed or photographed question. You choose the kind of question and fill in the values.
+## Asking a question
+
+- **Ask tab:** type or paste the question, or add a photo of it. The app first shows what it understood; check it, then draw.
+- **If the question is impossible**, the app says that it is wrong and why.
+- **If the app is not sure**, or the question asks for something it cannot draw, it says so instead of guessing.
+- **Presets tab:** choose the kind of question and fill in the values.
+- Photos are read on the device (Tesseract.js, loaded from jsDelivr). The first use of each language needs internet. A photo can be misread, so compare the words with the book before drawing.
+
+Lengths are read in cm or mm.
+
+## Languages
+
+English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu and Kannada. **Text language** and **Voice language** are set separately. A voice is only available if the device has one for that language. The translations have not been checked by native speakers.
 
 ## Features
 
@@ -24,16 +36,21 @@ It does not yet read a typed or photographed question. You choose the kind of qu
 - Dark board or white paper look, three letter sizes, full screen, animation speed
 - Written steps you can copy, and measurements checked on the finished figure
 - Can be installed on a phone or computer and opens without internet after the first visit
+- Settings are kept in the browser on each device; one person's choices never change another's
 
 ## Accuracy
 
 Every point comes from a real intersection of lines and circles. Each finished figure is then measured against the question, and the app refuses to show a figure if any measurement does not match.
 
 ```
-node test/verify.js
+node test/verify.js      # every construction type with thousands of random values
+node test/audit.js       # every drawing is inspected for missing parts
+node test/questions.js   # typed questions and the answers the reader must give
+node test/meaning.js     # read, draw, then measure the figure against the question
+node test/roundtrip.js   # worded questions read back the same; add hi, mr, gu, bn, ta, te or kn
+node test/wording.js     # screen and voice wording in all languages
+node test/fuzz.js        # scrambled questions never crash the reader
 ```
-
-This builds every construction type with thousands of random values and checks them all.
 
 ## Run it on your computer
 

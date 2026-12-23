@@ -49,13 +49,14 @@ function placeLabels(els, centre) {
     for (const c of circles) if (Math.abs(dist(p, c.c) - c.r) < 1e-6) { const a = ang(sub(p, c.c)); used.push(a + Math.PI / 2, a - Math.PI / 2); }
     for (const o of pts) { const d = dist(p, o.p); if (d > 1e-6 && d < 0.45) used.push(ang(sub(o.p, p))); }
     const away = dist(p, centre) > 1e-6 ? ang(sub(p, centre)) : -Math.PI / 2;
-    if (!used.length) { e.dirA = away; continue; }
+    if (!used.length) { e.dirA = e.dirA0 = away; e.lr = 1; continue; }
     const a = used.map(x => ((x % TAU) + TAU) % TAU).sort((x, y) => x - y);
     let best = -Infinity;
     a.forEach((from, i) => {
       const gap = (i + 1 < a.length ? a[i + 1] : a[0] + TAU) - from, m = from + gap / 2, score = gap + 0.35 * Math.cos(m - away);
       if (score > best) { best = score; e.dirA = m; }
     });
+    e.dirA0 = e.dirA; e.lr = 1;
   }
 }
 /* slide each measurement along its segment until it is clear of points, lines, circles and other measurements */
@@ -73,7 +74,19 @@ function placeTags(els, need) {
       if (room > best + 1e-9) { best = room; e.f = f; spot = q; }
     }
     placed.push(spot);
-    e.ends = pts.filter(o => dist(o.p, e.p) < 1e-6 || dist(o.p, e.q) < 1e-6).map(o => o.dirA);
+    e.side = e.out = 1; e.room = e.f;
+  }
+}
+/* a length whose segment has other lettered points on it says which segment it means: "BC = 6 cm" */
+function nameTags(els) {
+  const pts = els.filter(e => e.k === "pt" && e.label);
+  for (const e of els) {
+    if (e.k !== "tag") continue;
+    e.shown = e.text;
+    const a = pts.find(o => dist(o.p, e.p) < 1e-6), b = pts.find(o => dist(o.p, e.q) < 1e-6);
+    if (!a || !b || !/^(≈ )?[\d.]+ cm$/.test(e.text)) continue;
+    if (pts.some(o => segDist(o.p, e.p, e.q) < 1e-6 && dist(o.p, e.p) > 1e-4 && dist(o.p, e.q) > 1e-4))
+      e.shown = [a.label, b.label].sort().join("") + (e.text[0] === "≈" ? " " : " = ") + e.text;
   }
 }
 /* keep an angle's number off the line that bisects it */
@@ -82,8 +95,86 @@ function placeAngles(els) {
   for (const e of els) {
     if (e.k !== "ang") continue;
     const a0 = ang(sub(e.p, e.v)), d = ((ang(sub(e.q, e.v)) - a0 + Math.PI * 3) % TAU) - Math.PI, m = polar(e.v, 0.6, a0 + d / 2);
-    e.f = lines.some(l => segDist(e.v, l.p, l.q) < 1e-6 && segDist(m, l.p, l.q) < 0.05) ? 0.78 : 0.5;
+    e.f = e.f0 = lines.some(l => segDist(e.v, l.p, l.q) < 1e-6 && segDist(m, l.p, l.q) < 0.05) ? 0.78 : 0.5;
+    e.rs = 1;
   }
+}
+
+/* where a measurement is written, in screen pixels: beside its segment, on the side chosen for it */
+function tagSpot(e, A, B, m, wide, big) {
+  const l = Math.hypot(B.x - A.x, B.y - A.y) || 1, nx = -(B.y - A.y) / l, ny = (B.x - A.x) / l;
+  const off = (9 * big + Math.abs(nx) * wide / 2 + Math.abs(ny) * 5) * e.side * e.out;
+  return V(m.x + nx * off, m.y + ny * off);
+}
+/* does the segment a-b pass through the box [x0, y0, x1, y1]? */
+function crosses(a, b, box) {
+  let t0 = 0, t1 = 1;
+  for (const [p, q] of [[a.x - b.x, a.x - box[0]], [b.x - a.x, box[2] - a.x], [a.y - b.y, a.y - box[1]], [b.y - a.y, box[3] - a.y]]) {
+    if (p === 0) { if (q < 0) return false; } else if (p < 0) t0 = Math.max(t0, q / p); else t1 = Math.min(t1, q / p);
+  }
+  return t0 <= t1;
+}
+/* does the circle of radius r around c pass through the box? */
+function cuts(c, r, box) {
+  const near = Math.hypot(Math.max(box[0] - c.x, 0, c.x - box[2]), Math.max(box[1] - c.y, 0, c.y - box[3]));
+  const far = Math.hypot(Math.max(c.x - box[0], box[2] - c.x), Math.max(c.y - box[1], box[3] - c.y));
+  return near < r && r < far;
+}
+/* where an angle's number is written */
+function angleSpot(e, v, big) {
+  const a0 = ang(sub(e.p, e.v)), d = ((ang(sub(e.q, e.v)) - a0 + Math.PI * 3) % TAU) - Math.PI;
+  const m = a0 + d * e.f, r = (Math.abs(d) < 0.7 ? 50 : 39) * big * e.rs;
+  return V(v.x + r * Math.cos(m), v.y - r * Math.sin(m));
+}
+/* At the size the finished figure is shown, move every piece of writing to a clear place:
+   first the point names, then the angles, then the lengths. */
+function settle(els, view, big, centre, upto, width, from = 0) {
+  const s = view.s, P = p => V(view.W / 2 + (p.x - view.x) * s, view.H / 2 - (p.y - view.y) * s), box = (c, w, h) => [c.x - w / 2, c.y - h / 2, c.x + w / 2, c.y + h / 2];
+  const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  const shown = els.filter(e => e.step <= upto);
+  const lines = shown.filter(e => e.k === "line" && e.role !== "temp" && e.role !== "helper").map(l => [P(l.p), P(l.q)]);
+  const rounds = shown.filter(e => isCircle(e) && e.role !== "temp" && e.role !== "helper").map(c => [P(c.c), c.r * s]);
+  const taken = shown.filter(e => e.k === "pt").map(e => box(P(e.p), 9 * big, 9 * big));
+  /* writing on top of writing cannot be read, so it costs far more than writing across a line (text has an outline) */
+  /* writing that falls outside the drawing would be pushed back on top of something else */
+  const outside = a => Math.max(0, -a[0], a[2] - view.W) + Math.max(0, -a[1], a[3] - view.H);
+  const cost = area => (outside(area) > 0 ? 400 + outside(area) * 40 : 0) + taken.reduce((sum, t) => { const o = over(area, t); return sum + (o > 2 ? 400 + o * 20 : 0); }, 0)
+    + lines.filter(l => crosses(l[0], l[1], area)).length * 120 + rounds.filter(c => cuts(c[0], c[1], area)).length * 60;
+  /* try every choice, keep the cheapest, then treat its space as used */
+  const todo = [], choose = (e, choices, apply, areaOf) => {
+    if (e.step < from) taken.push(areaOf()); /* already placed: it only takes up room */
+    else todo.push([choices, apply, areaOf]);
+  };
+  const place = ([choices, apply, areaOf]) => {
+    let best = Infinity, pick = null;
+    for (const c of choices) {
+      apply(c);
+      const total = cost(areaOf()) + c.extra;
+      if (total < best) { best = total; pick = c; }
+    }
+    apply(pick); taken.push(areaOf());
+  };
+  for (const e of shown) {
+    if (e.k !== "pt" || !e.label) continue;
+    const q = P(e.p), w = width(e.label, "name"), usual = e.dirA0, turns = [0, 30, -30, 60, -60, 90, -90, 135, -135, 180], choices = [];
+    for (const [i, r] of [1, 1.35, 1.75].entries()) for (const t of turns) choices.push({ a: usual + t * RAD, r, extra: Math.abs(t) * 0.5 + i * 45 });
+    choose(e, choices, c => { e.dirA = c.a; e.lr = c.r; }, () => box(V(q.x + 17 * big * e.lr * Math.cos(e.dirA), q.y - 17 * big * e.lr * Math.sin(e.dirA)), w, 14 * big));
+  }
+  for (const e of shown) {
+    if (e.k !== "ang") continue;
+    const v = P(e.v), w = width(e.text, "value"), usual = e.f0, choices = [];
+    [1, 1.3, 0.78, 1.65, 2.1].forEach((rs, i) => [usual, 0.5, 0.3, 0.7, 0.16, 0.84].forEach((f, j) => choices.push({ f, rs, extra: i * 40 + j * 8 })));
+    choose(e, choices, c => { e.f = c.f; e.rs = c.rs; }, () => box(angleSpot(e, v, big), w + 2, 12 * big));
+  }
+  for (const e of shown) {
+    if (e.k !== "tag") continue;
+    const w = width(e.shown, "value"), A = P(e.p), B = P(e.q), c = P(e.from || centre), m = P(lerpV(e.p, e.q, 0.5)), choices = [];
+    /* the usual side is away from the middle of the figure; side is +1 or -1 about the direction p to q */
+    const usual = -(B.y - A.y) * (m.x - c.x) + (B.x - A.x) * (m.y - c.y) < 0 ? -1 : 1;
+    [1, 1.7, 2.4, 3.4].forEach((out, n) => [e.room, 0.5, 0.68, 0.32, 0.8, 0.2, 0.9].forEach((f, i) => [usual, -usual].forEach(side => choices.push({ f, side, out, extra: n * 90 + i * 6 + (side !== usual ? 40 : 0) }))));
+    choose(e, choices, k => { e.f = k.f; e.side = k.side; e.out = k.out; }, () => box(tagSpot(e, A, B, P(lerpV(e.p, e.q, e.f)), w, big), w + 4, 14 * big));
+  }
+  todo.forEach(place);
 }
 
 /* hooks.onChange(info) after every frame; hooks.busy() true while the voice is still speaking */
@@ -111,7 +202,7 @@ g.Player = function (cv, hooks) {
     const all = bbox(core.flatMap(pointsOf)), pts = core.filter(e => e.k === "pt").map(e => e.p);
     centre = pts.length ? V(pts.reduce((s, p) => s + p.x, 0) / pts.length, pts.reduce((s, p) => s + p.y, 0) / pts.length) : V(all.cx, all.cy);
     const gw = Math.max(all.w, 1), gh = Math.max(all.h, 1);
-    placeLabels(els, centre); placeTags(els, 0.13 * Math.max(gw, gh)); placeAngles(els);
+    placeLabels(els, centre); nameTags(els); placeTags(els, 0.13 * Math.max(gw, gh)); placeAngles(els);
     cams = [];
     steps.forEach((s, i) => {
       const set = els.filter(e => s.focus === "all" ? e.step <= i : e.step === i);
@@ -243,19 +334,12 @@ g.Player = function (cv, hooks) {
     if (e.k === "pt") {
       const q = S(e.p); if (!seen(q)) return;
       x.globalAlpha = a * p; x.fillStyle = COL[e.st]; x.beginPath(); x.arc(q.x, q.y, 3.6 * big * (1 + 0.8 * (1 - p)), 0, TAU); x.fill();
-      if (e.label) text(e.label, q.x + 17 * big * Math.cos(e.dirA), q.y - 17 * big * Math.sin(e.dirA), COL[e.st], a * p, letter());
+      if (e.label) text(e.label, q.x + 17 * big * e.lr * Math.cos(e.dirA), q.y - 17 * big * e.lr * Math.sin(e.dirA), COL[e.st], a * p, letter());
     } else if (e.k === "tag") {
-      const m = S(lerpV(e.p, e.q, e.f)), c = S(e.from || centre); if (!seen(m)) return;
-      const A = S(e.p), B = S(e.q), l = Math.hypot(B.x - A.x, B.y - A.y) || 1;
-      let nx = -(B.y - A.y) / l, ny = (B.x - A.x) / l;
-      if (nx * (m.x - c.x) + ny * (m.y - c.y) < 0) { nx = -nx; ny = -ny; }
-      x.font = mono(); const wide = x.measureText(e.text).width;
-      let off = 9 * big + Math.abs(nx) * wide / 2 + Math.abs(ny) * 5;
-      if (wide + 14 > l && e.ends.length === 2) { /* the number is longer than its segment: go to the side without letters */
-        if (e.ends.reduce((s, d) => s + Math.cos(d) * nx - Math.sin(d) * ny, 0) > 0) { nx = -nx; ny = -ny; }
-        off += 20 * big;
-      }
-      text(e.text, m.x + nx * off, m.y + ny * off, COL[e.st], a * p, mono());
+      const m = S(lerpV(e.p, e.q, e.f)); if (!seen(m)) return;
+      x.font = mono();
+      const at = tagSpot(e, S(e.p), S(e.q), m, x.measureText(e.shown).width, big);
+      text(e.shown, at.x, at.y, COL[e.st], a * p, mono());
     } else if (e.k === "ra") {
       const v = S(e.v), P = S(e.p), Q = S(e.q), m = 10 * p * big;
       const u = V((P.x - v.x) / Math.hypot(P.x - v.x, P.y - v.y), (P.y - v.y) / Math.hypot(P.x - v.x, P.y - v.y));
@@ -266,16 +350,39 @@ g.Player = function (cv, hooks) {
       const v = S(e.v); if (!seen(v)) return;
       const a0 = ang(sub(e.p, e.v)), d = ((ang(sub(e.q, e.v)) - a0 + Math.PI * 3) % TAU) - Math.PI;
       x.globalAlpha = a * p; x.strokeStyle = COL.gold; x.lineWidth = 1.5; x.beginPath(); x.arc(v.x, v.y, 21 * big, -a0, -(a0 + d), d > 0); x.stroke();
-      const m = a0 + d * e.f, r = (Math.abs(d) < 0.7 ? 50 : 39) * big;
-      text(e.text, v.x + r * Math.cos(m), v.y - r * Math.sin(m), COL.gold, a * p, mono());
+      const at = angleSpot(e, v, big);
+      text(e.text, at.x, at.y, COL.gold, a * p, mono());
     } else if (e.k === "ping" && p < 1) {
       const q = S(e.p); x.strokeStyle = COL[e.st]; x.lineWidth = 2;
       for (const off of [0, 0.3]) { const k = (p - off) / 0.7; if (k < 0 || k > 1) continue; x.globalAlpha = 1 - k; x.beginPath(); x.arc(q.x, q.y, 4 + 24 * k, 0, TAU); x.stroke(); }
     }
   }
+  /* where each piece of writing goes, kept apart for the answer view and for a bonus view */
+  const LAID = ["dirA", "lr", "f", "side", "out", "rs"];
+  let answerLay = null, bonusLay = null, laid = null;
+  const keepLay = () => els.map(e => LAID.map(k => e[k]));
+  function useLay(lay) {
+    if (!lay || lay === laid) return;
+    els.forEach((e, i) => { if (e.k === "pt" || e.k === "ang" || e.k === "tag") LAID.forEach((k, j) => { e[k] = lay[i][j]; }); });
+    laid = lay;
+  }
+  /* laid out for the smaller of the two sizes a finished figure is shown at (with the Play button showing) */
+  function layout() {
+    if (!W || !H || !scene) return;
+    const room = H - (H < 300 ? 0 : 54), width = (str, kind) => { x.font = kind === "name" ? letter() : mono(); return x.measureText(str).width; };
+    const view = c => ({ s: Math.max(1, Math.min((W - 76 * big) / c.w, (room - Math.min(84 * big, H * 0.2)) / c.h, 130)), x: c.cx, y: c.cy, W, H: room });
+    const done = Math.min(scene.done, steps.length - 1), last = steps.length - 1;
+    if (!cams[done]) return;
+    settle(els, view(cams[done]), big, centre, done, width);
+    answerLay = keepLay(); bonusLay = null;
+    /* a bonus is drawn on a different view, so everything is placed again for that view */
+    if (last > done && cams[last]) { settle(els, view(cams[last]), big, centre, last, width); bonusLay = keepLay(); }
+    laid = null; useLay(answerLay);
+  }
   function draw() {
     if (!W || !H || !scene) return;
     setCam(t);
+    useLay(stepAt(t) > scene.done && bonusLay || answerLay);
     x.globalAlpha = 1; x.fillStyle = COL.paper; x.fillRect(0, 0, W, H); grid();
     const later = [];
     for (const e of els) {
@@ -297,7 +404,7 @@ g.Player = function (cv, hooks) {
     for (const e of els) if (e.k === "pro") protractor(e, t);
     compass(compassState(t));
     const note = started && steps[stepAt(t)].note;
-    if (note && note.kind === "bonus") text("BONUS · NOT IN THE QUESTION", W / 2, H - 16, COL.violet, 1, mono(13, 600));
+    if (note && note.kind === "bonus") text(g.I18N.t("BONUS · NOT IN THE QUESTION"), W / 2, H - 16, COL.violet, 1, mono(13, 600));
     x.globalAlpha = 1;
   }
 
@@ -308,7 +415,7 @@ g.Player = function (cv, hooks) {
   function go(i) { i = clamp(i, 0, steps.length - 1); t = steps[i].t; stopAt = endOf(i); playing = true; render(); }
   function size() {
     const b = cv.getBoundingClientRect(), dpr = Math.min(2.5, g.devicePixelRatio || 1);
-    W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+    W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0); layout(); draw();
   }
   function loop(ts) {
     if (playing && last !== null) {
@@ -328,6 +435,7 @@ g.Player = function (cv, hooks) {
   if (g.document.fonts && g.document.fonts.ready) g.document.fonts.ready.then(draw);
 
   return {
+    redraw: render,
     load(next, opt = {}) {
       scene = next; prepare(); stopAt = null;
       started = !!opt.play || opt.t !== undefined; playing = !!opt.play;
@@ -342,7 +450,7 @@ g.Player = function (cv, hooks) {
     back() { if (!started) { begin(); go(0); } else go(stepAt(t) - 1); },
     seek(v) { started = true; playing = false; stopAt = null; t = clamp(v, 0, END); render(); },
     setSpeed(v) { speed = v; },
-    setLook(theme, scale) { COL = THEMES[theme] || THEMES.dark; big = scale; draw(); },
+    setLook(theme, scale) { COL = THEMES[theme] || THEMES.dark; big = scale; layout(); draw(); },
     info
   };
 };
