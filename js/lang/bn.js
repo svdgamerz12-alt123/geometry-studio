@@ -1039,7 +1039,10 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Choose one…":"একটি বেছে নাও…",
 "Presets list":"প্রিসেট তালিকা",
 "Cards":"কার্ড",
-"Dropdown":"ড্রপডাউন তালিকা"};
+"Dropdown":"ড্রপডাউন তালিকা",
+"Language":"ভাষা",
+"Animation":"অ্যানিমেশন",
+"Appearance":"চেহারা"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

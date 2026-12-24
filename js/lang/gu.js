@@ -1039,7 +1039,10 @@ const table = {"over half":"અડધાથી વધુ",
 "Choose one…":"કોઈ એક પસંદ કરો…",
 "Presets list":"પ્રીસેટ યાદી",
 "Cards":"કાર્ડ",
-"Dropdown":"ડ્રૉપડાઉન યાદી"};
+"Dropdown":"ડ્રૉપડાઉન યાદી",
+"Language":"ભાષા",
+"Animation":"એનિમેશન",
+"Appearance":"દેખાવ"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

@@ -35,20 +35,40 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 </header>
 
 <div id="settings" hidden>
-  <label class="field wide"><span data-t>Design</span><select id="skin"><option value="premium" data-t>Premium</option><option value="classic" data-t>Classic</option></select></label>
-  <label class="field wide"><span data-t>Text language</span><select id="textLang"></select></label>
-  <label class="field wide"><span data-t>Voice language</span><select id="voiceLang"></select></label>
-  <label class="check"><input type="checkbox" id="voiceOn"> <span data-t>Read the steps aloud</span></label>
-  <label class="check"><input type="checkbox" id="subs"> <span data-t>Show instructions on the animation</span></label>
-  <label class="field"><span data-t>Voice</span><select id="voiceName"></select></label>
-  <label class="field"><span data-t>Voice speed</span><select id="voiceRate"><option value="0.8" data-t>Slow</option><option value="1" data-t>Normal</option><option value="1.2" data-t>Fast</option></select></label>
-  <label class="field"><span data-t>Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
-  <label class="field"><span data-t>Presets list</span><select id="listStyle"><option value="cards" data-t>Cards</option><option value="menu" data-t>Dropdown</option></select></label>
-  <label class="field"><span data-t>Look</span><select id="theme"><option value="dark" data-t>Dark board</option><option value="paper" data-t>White paper</option><option value="auto" data-t>Match my device</option></select></label>
-  <label class="field"><span data-t>Letters and lines</span><select id="size"><option value="1" data-t>Normal</option><option value="1.25" data-t>Large</option><option value="1.55" data-t>Extra large (projector)</option></select></label>
-  <label class="field"><span data-t>Full screen</span><select id="fullStyle"><option value="glass" data-t>Glass subtitles</option><option value="side" data-t>Glass panel on the side</option><option value="panels" data-t>Separate panels</option></select></label>
-  <label class="field"><span data-t>Solving animation</span><select id="solveAnim"><option value="full" data-t>Full (cinematic)</option><option value="reduced" data-t>Reduced (simple)</option></select></label>
-  <p id="voiceNote" hidden></p>
+  <details class="set" name="settings">
+    <summary><span class="set-name" data-t>Language</span><small></small></summary>
+    <div class="set-body">
+      <label class="field wide"><span data-t>Text language</span><select id="textLang"></select></label>
+      <label class="field wide"><span data-t>Voice language</span><select id="voiceLang"></select></label>
+    </div>
+  </details>
+  <details class="set" name="settings">
+    <summary><span class="set-name" data-t>Voice</span><small></small></summary>
+    <div class="set-body">
+      <label class="check"><input type="checkbox" id="voiceOn"> <span data-t>Read the steps aloud</span></label>
+      <label class="field"><span data-t>Voice</span><select id="voiceName"></select></label>
+      <label class="field"><span data-t>Voice speed</span><select id="voiceRate"><option value="0.8" data-t>Slow</option><option value="1" data-t>Normal</option><option value="1.2" data-t>Fast</option></select></label>
+      <p id="voiceNote" hidden></p>
+    </div>
+  </details>
+  <details class="set" name="settings">
+    <summary><span class="set-name" data-t>Animation</span><small></small></summary>
+    <div class="set-body">
+      <label class="field"><span data-t>Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
+      <label class="field"><span data-t>Solving animation</span><select id="solveAnim"><option value="full" data-t>Full (cinematic)</option><option value="reduced" data-t>Reduced (simple)</option></select></label>
+      <label class="check"><input type="checkbox" id="subs"> <span data-t>Show instructions on the animation</span></label>
+      <label class="field"><span data-t>Full screen</span><select id="fullStyle"><option value="glass" data-t>Glass subtitles</option><option value="side" data-t>Glass panel on the side</option><option value="panels" data-t>Separate panels</option></select></label>
+    </div>
+  </details>
+  <details class="set" name="settings">
+    <summary><span class="set-name" data-t>Appearance</span><small></small></summary>
+    <div class="set-body">
+      <label class="field"><span data-t>Design</span><select id="skin"><option value="premium" data-t>Premium</option><option value="classic" data-t>Classic</option></select></label>
+      <label class="field"><span data-t>Look</span><select id="theme"><option value="dark" data-t>Dark board</option><option value="paper" data-t>White paper</option><option value="auto" data-t>Match my device</option></select></label>
+      <label class="field"><span data-t>Letters and lines</span><select id="size"><option value="1" data-t>Normal</option><option value="1.25" data-t>Large</option><option value="1.55" data-t>Extra large (projector)</option></select></label>
+      <label class="field"><span data-t>Presets list</span><select id="listStyle"><option value="cards" data-t>Cards</option><option value="menu" data-t>Dropdown</option></select></label>
+    </div>
+  </details>
   <button id="install" type="button" hidden data-t>Install on this device</button>
   <p class="hint" data-t>Your choices are remembered on this device.</p>
 </div>

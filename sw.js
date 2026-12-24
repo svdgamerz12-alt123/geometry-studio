@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "3ed9b0b161d4";
+const VERSION = "d0befef164ac";
 const FILES = {
  "fit.css": "2d5b8fe81c968780",
  "fonts.css": "c09c42f1e8510f85",
@@ -31,21 +31,21 @@ const FILES = {
  "glass.css": "1decf03951d459c7",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "5bf85a05b30e82f3",
- "js/app.js": "4492f68b22d28f11",
+ "index.html": "34d4c27916ee8611",
+ "js/app.js": "cfb1184cc4340b40",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
  "js/figure.js": "e9959c8993cf31a4",
  "js/geometry.js": "05be4c2154d60381",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "52c74a820359a56c",
- "js/lang/gu.js": "5dfa2cc8da83111a",
- "js/lang/hi.js": "b7831b1ce23553df",
- "js/lang/kn.js": "0ffbd700e1b6bcac",
- "js/lang/mr.js": "ad7ea51c77bf1b09",
- "js/lang/ta.js": "7a396704c3a7db65",
- "js/lang/te.js": "932cff7c5a598057",
+ "js/lang/bn.js": "b9469ac7272b140c",
+ "js/lang/gu.js": "7d01bdbad9031d49",
+ "js/lang/hi.js": "d1a9b43c537f6a85",
+ "js/lang/kn.js": "28ef87fe70186842",
+ "js/lang/mr.js": "672f9d9ff36eb13f",
+ "js/lang/ta.js": "cfdae79dd35bca69",
+ "js/lang/te.js": "d416b3689b7aa2b8",
  "js/menu.js": "f224286a438958bd",
  "js/photo.js": "a569218fe45be732",
  "js/player.js": "8106a224a9caa24e",
@@ -77,7 +77,7 @@ const FILES = {
  "menu.css": "538eb88759e018db",
  "premium.css": "be5edbc0c321fcae",
  "solve.css": "af7ca026055231d2",
- "style.css": "0b3e00cb5ee933b7"
+ "style.css": "8a9d5fdb22e9b2d9"
 };
 /* stamp:end */
 const PREFIX = "geometry-studio", CACHE = PREFIX + "-" + VERSION;

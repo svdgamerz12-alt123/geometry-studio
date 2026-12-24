@@ -1039,7 +1039,10 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Choose one…":"ఒకదాన్ని ఎంచుకోండి…",
 "Presets list":"ప్రీసెట్ జాబితా",
 "Cards":"కార్డులు",
-"Dropdown":"డ్రాప్‌డౌన్ జాబితా"};
+"Dropdown":"డ్రాప్‌డౌన్ జాబితా",
+"Language":"భాష",
+"Animation":"యానిమేషన్",
+"Appearance":"రూపురేఖలు"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

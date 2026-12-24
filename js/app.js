@@ -557,6 +557,8 @@ function words() {
   $("pace").setAttribute("aria-label", T`Animation speed`);
   fullLabel(viewer.classList.contains("full"));
   modeWords();
+  /* under each settings heading, what is kept there */
+  for (const set of document.querySelectorAll(".set")) set.querySelector("small").textContent = [...set.querySelectorAll(".set-body > label > span")].map(el => el.textContent).join(" · ");
 }
 /* the words that differ between the two parts of the app */
 function goWords() {

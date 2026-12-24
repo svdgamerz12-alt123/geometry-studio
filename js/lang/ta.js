@@ -1039,7 +1039,10 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Choose one…":"ஒன்றைத் தேர்ந்தெடுக்கவும்…",
 "Presets list":"முன்னமைவுப் பட்டியல்",
 "Cards":"அட்டைகள்",
-"Dropdown":"கீழ்தோன்றும் பட்டியல்"};
+"Dropdown":"கீழ்தோன்றும் பட்டியல்",
+"Language":"மொழி",
+"Animation":"அசைவூட்டம்",
+"Appearance":"தோற்றம்"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);
