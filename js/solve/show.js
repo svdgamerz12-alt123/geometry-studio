@@ -379,7 +379,7 @@ function Show(root, o) {
     $("seek").value = !started ? 0 : n + (over ? 1 : Math.min(0.98, t / reading(n)));
     $("seek").style.setProperty("--p", (100 * +$("seek").value / lesson.beats.length).toFixed(2) + "%");
   }
-  const tag = b => TAGS[b.kind || "step"]();
+  const tag = b => b.tag || TAGS[b.kind || "step"]();
   const lineHTML = (b, i, now) => {
     const rows = b.m.map((m, j) => `<code style="--i:${j}">${esc(m)}</code>`).join("");
     const why = style === "reduced" && b.kind !== "answer" ? `<small>${esc(b.w || "")}</small>` : "";
@@ -519,10 +519,10 @@ function Show(root, o) {
       li.append(btn); ol.append(li);
     });
     const ans = document.createElement("li"); ans.className = "sv-ans";
-    ans.innerHTML = `<strong>${esc(T`Answer`)}</strong>` + lesson.answers.map(a => `<code>${esc(a)}</code>`).join("");
+    ans.innerHTML = `<strong>${esc(lesson.answerHead || T`Answer`)}</strong>` + lesson.answers.map(a => `<code>${esc(a)}</code>`).join("");
     ol.append(ans);
   }
-  const text = () => [...lesson.question, "", ...lesson.beats.flatMap(b => b.kind === "answer" || !b.m.length ? [] : [...(b.head ? ["", b.head] : []), ...b.m, ...(b.r ? ["(" + b.r + ")"] : [])]), "", T`Answer` + ":", ...lesson.answers].join("\n");
+  const text = () => [...lesson.question, "", ...lesson.beats.flatMap(b => b.kind === "answer" || !b.m.length ? [] : [...(b.head ? ["", b.head] : []), ...b.m, ...(b.r ? ["(" + b.r + ")"] : [])]), "", (lesson.answerHead || T`Answer`) + ":", ...lesson.answers].join("\n");
 
   function load(next_, voiced_, keep, chapter_) {
     cancelAnimationFrame(raf); playing = false; o.hush();

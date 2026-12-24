@@ -32,6 +32,8 @@ function normalize(text) {
 /* a number, possibly with a square root: 6, 2.5, 6√3, √2 */
 const V = "(?:\\d+(?:\\.\\d+)?\\s*)?√\\s*\\d+|\\d+(?:\\.\\d+)?";
 const UNIT = "(?:\\s*(?:cm|mm|km|m|units?)\\b\\.?)?";
+/* "DB = 3CD" or "PM = √3 a" gives no length: the number multiplies what follows it */
+const NOT_PRODUCT = "(?!\\s*(?:[x*]\\s*)?\\(?\\s*[A-Z]{2}(?![A-Za-z])(?!\\s*=))(?!\\s*[x*]?\\s*[abkxy](?![A-Za-z]))(?!\\s*times\\b)";
 function value(raw) {
   const m = /^(\d+(?:\.\d+)?)?\s*√\s*(\d+)$/.exec(raw.trim());
   if (m) return { x: (m[1] ? +m[1] : 1) * Math.sqrt(+m[2]), text: (m[1] || "") + "√" + m[2] };
@@ -82,7 +84,7 @@ class Q {
       this.angles.push({ name: m[1], a: a === "" ? 1 : a === "-" ? -1 : +a, b: m[3] ? (m[3] === "-" ? -1 : 1) * +m[4] : 0, expr: true, at: m.index });
     });
     this.take(new RegExp(`∠\\s*([A-Z]{1,3})\\s*(?:=|is|measures)\\s*(${V})\\s*°?`), m => put(this.angles, m[1], m[2], m.index));
-    this.take(new RegExp(`(?<![A-Za-z∠⌒Δ□])([A-Z]{2})\\s*(?:=|is(?:\\s+equal\\s+to)?|measures|of\\s+length)\\s*(${V})(?!\\d|\\.\\d|\\s*/)${UNIT}`), m => put(this.lengths, m[1], m[2], m.index));
+    this.take(new RegExp(`(?<![A-Za-z∠⌒Δ□])([A-Z]{2})\\s*(?:=|is(?:\\s+equal\\s+to)?|measures|of\\s+length)\\s*(${V})(?!\\d|\\.\\d|\\s*/)${NOT_PRODUCT}${UNIT}`), m => put(this.lengths, m[1], m[2], m.index));
   }
   /* what the question asks to find: the givens already understood are left out */
   get targets() {
@@ -165,7 +167,7 @@ function read(text, figures) {
   q.figures = figures || [];
   /* "show that" is taken only by the rules that can check the statement by working it out */
   const proof = /\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s);
-  const unproved = { status: "unsupported", message: T`Proofs are not covered yet. The solver works out questions that ask you to find a value.` };
+  const unproved = { status: "unsupported", message: T`I cannot prove this one yet. Only some textbook proofs are covered so far.` };
   if (q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (q.odd) return unsure(q.odd);
   let out = null;

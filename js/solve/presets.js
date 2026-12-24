@@ -28,7 +28,16 @@ const PRESETS = {
     ["iso-centroid", "In an isosceles triangle, length of the congruent sides is 13 cm and its base is 10 cm. Find the distance between the vertex opposite the base and the centroid."],
     ["rhombus", "The diagonals of a rhombus are 16 cm and 30 cm. Find its side and perimeter."],
     ["equilateral", "Find the side and perimeter of an equilateral triangle whose altitude is √3 cm."],
-    ["street", "A ladder 5.8 m long is placed in a street and its top reaches a window 4 m high on one side. It is turned to the other side of the street, with its foot at the same place, and reaches a window 4.2 m high. Find the width of the street."]
+    ["street", "A ladder 5.8 m long is placed in a street and its top reaches a window 4 m high on one side. It is turned to the other side of the street, with its foot at the same place, and reaches a window 4.2 m high. Find the width of the street."],
+    ["proof-apex", "From the information given in the figure 2.31, prove that PM = PN = √3 × a.",
+      [{ no: "2.31", points: { M: [0, 0], Q: [180, 0], S: [270, 0], R: [360, 0], N: [540, 0], P: [270, 156] }, lines: [["M", "Q", "S", "R", "N"], ["P", "M"], ["P", "Q"], ["P", "S"], ["P", "R"], ["P", "N"]], lengths: [], angles: [], right: [] }]],
+    ["proof-parallelogram", "Prove that the sum of the squares of the diagonals of a parallelogram is equal to the sum of the squares of its sides."],
+    ["proof-medians", "In ΔABC, ∠BAC = 90°, seg BL and seg CM are medians of ΔABC. Prove that 4(BL² + CM²) = 5BC²."],
+    ["proof-foot", "In ΔABC, seg AD ⊥ seg BC and DB = 3CD. Prove that 2AB² = 2AC² + BC²."],
+    ["proof-third", "ΔPQR is an equilateral triangle. Point S is on seg QR such that QS = 1/3 QR. Prove that 9PS² = 7PQ²."],
+    ["proof-midleg", "In ΔPQR, ∠PRQ = 90° and M is the midpoint of side QR. Prove that PQ² = 4PM² − 3PR²."],
+    ["proof-median-foot", "In ΔPQR, seg PS is a median and seg PT ⊥ seg QR. Prove that PR² = PS² + QR × ST + (QR/2)² and PQ² = PS² − QR × ST + (QR/2)²."],
+    ["proof-rectangle", "Point T is in the interior of rectangle PQRS. Prove that TS² + TQ² = TP² + TR²."]
   ],
   circle: [
     ["tan-point", "From a point P, tangents PA and PB are drawn to a circle with centre O and radius 6 cm. OP = 12 cm. Find PA, ∠APB and the area enclosed by PA, PB and arc AB."],

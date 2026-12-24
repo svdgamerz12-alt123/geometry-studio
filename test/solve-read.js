@@ -1,7 +1,7 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "similarity", "pythagoras", "coordinate", "read-circle", "read-similarity", "read-pythagoras", "read-coordinate"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "read-circle", "read-similarity", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
 const ok = [
   /* Pythagoras theorem */
   ["Is (7, 24, 25) a Pythagorean triplet?", "Yes, (7, 24, 25) is a Pythagorean triplet."],
@@ -135,7 +135,27 @@ const ok = [
   ["Find x if the distance between the points (x, 2) and (3, 4) is 8.", "x = 3 + 2√15, x = 3 − 2√15"],
   ["Which point on the X axis is equidistant from (2, −5) and (−2, 9)?", "P(−7, 0)"],
   ["Show that the points A(1, 2), B(1, 6) and C(1 + 2√3, 4) are vertices of an equilateral triangle.", "ΔABC is an equilateral triangle."],
-  ["A(5, 4), B(−3, −2) and C(1, −8) are the vertices of ΔABC. Find the length of median AD.", "AD = 3√13"]
+  ["A(5, 4), B(−3, −2) and C(1, −8) are the vertices of ΔABC. Find the length of median AD.", "AD = 3√13"],
+  /* textbook proofs */
+  ["Prove that the sum of the squares of the diagonals of a parallelogram is equal to the sum of the squares of its sides.", "AC² + BD² = AB² + BC² + CD² + AD²"],
+  ["In ΔABC, ∠BAC = 90°, seg BL and seg CM are medians of ΔABC. Prove that 4(BL² + CM²) = 5BC².", "4(BL² + CM²) = 5BC²"],
+  ["In ΔABC, seg AD ⊥ seg BC and DB = 3CD. Prove that 2AB² = 2AC² + BC².", "2AB² = 2AC² + BC²"],
+  ["ΔPQR is an equilateral triangle. Point S is on seg QR such that QS = 1/3 QR. Prove that 9PS² = 7PQ².", "9PS² = 7PQ²"],
+  ["In ΔPQR, ∠PRQ = 90° and M is the midpoint of side QR. Prove that PQ² = 4PM² − 3PR².", "PQ² = 4PM² − 3PR²"],
+  ["In ΔPQR, seg PS is a median and seg PT ⊥ seg QR. Prove that PR² = PS² + QR × ST + (QR/2)² and PQ² = PS² − QR × ST + (QR/2)².", "PR² = PS² + QR × ST + (QR/2)² | PQ² = PS² − QR × ST + (QR/2)²"],
+  ["Point T is in the interior of rectangle PQRS. Prove that TS² + TQ² = TP² + TR².", "TS² + TQ² = TP² + TR²"],
+  ["In figure 2.22, M is the midpoint of QR. ∠PRQ = 90°. Prove that PQ² = 4PM² – 3PR².", "PQ² = 4PM² − 3PR²"],
+  ["In the figure M-Q-S-R-N, PQ = PR = QR = a and MQ = RN = a. Prove that PM = PN = √3 a.", "PM = PN = √3 a"],
+  ["Prove that the sum of the squares of the diagonals of a parallelogram is equd 1 to the sum of the squares of its sides.", "AC² + BD² = AB² + BC² + CD² + AD²"],
+  ["Prove that the sum of the squares of the sides of a rhombus is equal to the sum of the squares of its diagonals.", "AC² + BD² = AB² + BC² + CD² + AD²"],
+  ["ABCD is a parallelogram. Prove that AC² + BD² = 2(AB² + BC²).", "AC² + BD² = 2(AB² + BC²)"],
+  ["In ΔABC, ∠BAC = 90° seg BL and seg CM are medians of ΔABC. Then prove that: 4(BL² + CM²) = 5 BC²", "4(BL² + CM²) = 5 BC²"],
+  ["In ΔPQR, seg QL and seg RM are medians, ∠QPR = 90°. Prove that 5QR² = 4(QL² + RM²).", "5QR² = 4(QL² + RM²)"],
+  ["In ΔABC, seg AD ⊥ seg BC DB = 3CD. Prove that : 2AB² = 2AC² + BC²", "2AB² = 2AC² + BC²"],
+  ["In ΔXYZ, seg XW ⊥ seg YZ and YW = 3ZW. Show that 2XY² = 2XZ² + YZ².", "2XY² = 2XZ² + YZ²"],
+  ["In the figure 2.35, ΔPQR is an equilateral triangle. Point S is on seg QR such that QS = 1/3 QR. Prove that : 9PS² = 7PQ²", "9PS² = 7PQ²"],
+  ["In the given figure seg PS is the median of ΔPQR and PT ⊥ QR. Prove that, (1) PR² = PS² + QR × ST + (QR/2)² (ii) PQ² = PS² − QR × ST + (QR/2)²", "PR² = PS² + QR × ST + (QR/2)² | PQ² = PS² − QR × ST + (QR/2)²"],
+  ["In the figure, point T is in the interior of rectangle PQRS. Prove that, TS² + TQ² = TP² + TR². (As shown in the figure, draw seg AB ∥ side SR and A-T-B)", "TS² + TQ² = TP² + TR²"]
 ];
 /* these must NOT be solved */
 const no = [
@@ -162,7 +182,6 @@ const no = [
   "Two boys start from a point, one walking east and the other south with the same speed. After 3 hours they are 12 km apart. Find the speed of each.",
   "Sum of the squares of adjacent sides of a parallelogram is 130 sq.cm and length of one of its diagonals is 14 cm. Find the area of the parallelogram.",
   "In an isosceles triangle, the base is 13 cm and each of the equal sides is 6 cm. Find the distance between the vertex opposite the base and the centroid.",
-  "In figure 2.22, M is the midpoint of QR. ∠PRQ = 90°. Prove that PQ² = 4PM² – 3PR².",
   "In ΔABC, AB = 6√3 cm, AC = 12 cm, BC = 6 cm. Find measure of ∠A.",
   "Find the diagonal of a rectangle whose area is 192 sq. cm and length is 16 cm.",
   "Find the height of an equilateral triangle having side 2a.",
@@ -176,6 +195,18 @@ const no = [
   "In ΔABC, ∠B = 90°, AB = 10 cm, AC = 6 cm. Find BC.",
   "A man walks 10 m south and then 24 m west. How far is he from the starting point?",
   "A ladder 10 m long makes an angle of 60° with the ground. Find the height it reaches.",
+  /* proofs: statements that are not true, and proofs that are not covered */
+  "In ΔABC, ∠BAC = 90°, seg BL and seg CM are medians. Prove that 4(BL² + CM²) = 3BC².",
+  "In ΔABC, seg AD ⊥ seg BC and DB = 3CD. Prove that AB² = 2AC² + BC².",
+  "ΔPQR is an equilateral triangle. S is on QR with QS = 1/3 QR. Prove that 9PS² = 8PQ².",
+  "M is the midpoint of side QR and ∠PRQ = 90°. Prove that PQ² = 3PM² − 4PR².",
+  "Point T is inside rectangle PQRS. Prove that TS² + TP² = TQ² + TR².",
+  "Prove that the sum of the squares of the diagonals of a parallelogram is twice the sum of the squares of its sides.",
+  "Prove that the sum of the squares of the diagonals of a parallelogram is equal to the sum of the squares of its diagonals.",
+  "From the information given in the figure 2.31, prove that PM = PN = √3 × a.",
+  "M-Q-R-N, PQ = PR = QR = MQ = RN = a. Prove that PM = PN = 2a.",
+  "Prove that the diagonals of a parallelogram bisect each other.",
+  "In ΔABC, seg AD ⊥ seg BC, DB = 3CD and CD = 4. Find BC.",
   "Find the side of a rhombus whose diagonals are 16 cm and 30 cm and one angle is 60°.",
   "In ΔPQR, ∠Q = 90°, PQ = 5, QR = 12, PR = 14. Find PR.",
   "In ΔMNP, ∠N = 90°, seg NQ ⊥ seg MP, MQ = 9, find NQ.",
@@ -214,7 +245,8 @@ function SIMILAR_CASES() {
 }
 const SIMILAR = [
   ["In the figure, D is on side AC and E is on side BC. ∠ABC = 75° and ∠EDC = 75°. Which two triangles are similar, and by which test?"],
-  ["In ΔPQR and ΔLMN, PQ = 6, QR = 8, PR = 10, LM = 3, MN = 4 and LN = 5. Are the two triangles similar? By which test?"]
+  ["In ΔPQR and ΔLMN, PQ = 6, QR = 8, PR = 10, LM = 3, MN = 4 and LN = 5. Are the two triangles similar? By which test?"],
+  ["From the information given in the figure 2.31, prove that PM = PN = √3 × a."]
 ];
 let bad = 0;
 for (const [q, want] of ok) {
@@ -250,6 +282,13 @@ for (const [q, figures, want] of SIMILAR_CASES()) {
     if (r.figure !== expect) { bad++; console.log("SIMILARITY figure:", q, "took", r.figure, "want", expect); }
   }
 }
+/* a proof that needs its figure: with the diagram read from the textbook page it is proved; a figure
+   drawn to other proportions is not */
+const apexAt = m => figure("2.31", { M: [m, 40], Q: [215, 43], S: [306, 47], R: [397, 52], N: [586, 62], P: [303, 194] }, [["M", "Q", "S", "R", "N"], ["P", "N"], ["M", "P"], ["Q", "P"], ["P", "R"], ["P", "S"]]);
+const apexQ = "8. From the information given in the figure 2.31, prove that PM=PN= √3 × a";
+const proved = R.read(apexQ, [apexAt(36)]);
+if (proved.status !== "ok" || proved.id !== "proof-apex" || proved.figure !== 0) { bad++; console.log("PROOF figure:", proved.status, proved.message); }
+if (R.read(apexQ, [apexAt(-150)]).status === "ok") { bad++; console.log("PROOF figure of other proportions was accepted"); }
 for (const t of K.TYPES) if (!ready.some(([id]) => id === t.id)) { bad++; console.log("FAIL no ready problem for", t.id); }
 console.log(ok.length, "to solve,", no.length, "to refuse,", bad, "problems");
 process.exit(bad ? 1 : 0);
