@@ -1,7 +1,7 @@
 /* Every solver with every choice and many random values: it must never crash, and whenever it
    gives an answer its own numeric checks must have passed. */
 const K = require("../js/solve/core.js");
-require("../js/solve/circle.js");
+require("../js/solve/circle.js"); require("../js/solve/area.js");
 require("../js/solve/similarity.js"); require("../js/solve/pythagoras.js"); require("../js/solve/coordinate.js"); require("../js/solve/proof.js"); require("../js/solve/theorem.js");
 let seed = 7;
 const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;

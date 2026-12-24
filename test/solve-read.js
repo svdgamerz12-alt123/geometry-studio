@@ -1,7 +1,7 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "read-circle", "read-similarity", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "area", "read-circle", "read-similarity", "read-area", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
 const ok = [
   /* theorems, multiple choice and the rest of the chapter */
   ["Identify, with reason, which of the following are Pythagorean triplets. (1) (3, 5, 4) (2) (4, 9, 12) (3) (5, 12, 13) (4) (24, 70, 74) (5) (10, 24, 27) (6) (11, 60, 61)", "(1) (3, 5, 4): a Pythagorean triplet|(2) (4, 9, 12): not a Pythagorean triplet|(4) (24, 70, 74): a Pythagorean triplet|(5) (10, 24, 27): not|(6) (11, 60, 61): a Pythagorean triplet"],
@@ -197,10 +197,57 @@ const ok = [
   ["In ΔXYZ, seg XW ⊥ seg YZ and YW = 3ZW. Show that 2XY² = 2XZ² + YZ².", "2XY² = 2XZ² + YZ²"],
   ["In the figure 2.35, ΔPQR is an equilateral triangle. Point S is on seg QR such that QS = 1/3 QR. Prove that : 9PS² = 7PQ²", "9PS² = 7PQ²"],
   ["In the given figure seg PS is the median of ΔPQR and PT ⊥ QR. Prove that, (1) PR² = PS² + QR × ST + (QR/2)² (ii) PQ² = PS² − QR × ST + (QR/2)²", "PR² = PS² + QR × ST + (QR/2)² | PQ² = PS² − QR × ST + (QR/2)²"],
-  ["In the figure, point T is in the interior of rectangle PQRS. Prove that, TS² + TQ² = TP² + TR². (As shown in the figure, draw seg AB ∥ side SR and A-T-B)", "TS² + TQ² = TP² + TR²"]
+  ["In the figure, point T is in the interior of rectangle PQRS. Prove that, TS² + TQ² = TP² + TR². (As shown in the figure, draw seg AB ∥ side SR and A-T-B)", "TS² + TQ² = TP² + TR²"],
+  /* Similarity: ratios of areas */
+  ["Base of a triangle is 9 and height is 5. Base of another triangle is 10 and height is 6. Find the ratio of areas of these triangles.", "= 3/4|3 : 4"],
+  ["The base of one triangle is 12 cm and its height is 8 cm. The base of another triangle is 16 cm and its height is 9 cm. Find the ratio of their areas.", "2 : 3"],
+  ["Ratio of areas of two triangles with equal heights is 2 : 3. If base of the smaller triangle is 6 cm then what is the corresponding base of the bigger triangle?", "= 9 cm"],
+  ["The ratio of areas of two triangles with equal heights is 3:2. If the base of the smaller triangle is 6 cm, find the corresponding base of the bigger triangle.", "= 9 cm"],
+  ["Two triangles have equal heights. Their bases are 6 cm and 9 cm. Find the ratio of their areas.", "2 : 3"],
+  ["In ΔABC, B-D-C and BD = 7, BC = 20 then find following ratios. (1) A(ΔABD)/A(ΔADC) (2) A(ΔABD)/A(ΔABC) (3) A(ΔADC)/A(ΔABC)", "7/13|7/20|13/20"],
+  ["In ∆ABC, B - D - C and BD = 7, BC = 20. Find A(∆ABD) : A(∆ADC).", "7/13"],
+  ["In ΔPQR, seg PS ⊥ seg RQ, seg QT ⊥ seg PR. If RQ = 6, PS = 6 and PR = 12, then find QT.", "QT = 3"],
+  ["In ΔABC, AP ⊥ BC, BQ ⊥ AC, B–P–C, A–Q–C then prove that ΔCPA ~ ΔCQB. If AP = 7, BQ = 8, BC = 12 then find AC.", "ΔCPA ~ ΔCQB|AC = 10.5"],
+  ["In figure 1.13, BC ⊥ AB, AD ⊥ AB, BC = 4, AD = 8, then find A(ΔABC)/A(ΔADB).", "= 1/2"],
+  ["In the figure, BC ⊥ AB, AD ⊥ AB, BC = 4, AD = 8, then find A(ΔADB)/A(ΔABC).", "= 2"],
+  ["In figure 1.73, ∠ABC = ∠DCB = 90°, AB = 6, DC = 8 then A(ΔABC)/A(ΔDCB) = ?", "= 3/4"],
+  ["In the figure, PM ⊥ QS, RN ⊥ QS, PM = 10 cm, A(ΔPQS) = 100 sq.cm, A(ΔQRS) = 110 sq.cm then find NR.", "11 cm"],
+  ["In the figure, AP ⊥ BC, AD || BC, then find A(ΔABC) : A(ΔBCD).", "1 : 1"],
+  ["In the figure, seg PQ ⊥ seg BC, seg AD ⊥ seg BC then find following ratios. (i) A(ΔPQB)/A(ΔPBC) (ii) A(ΔPBC)/A(ΔABC) (iii) A(ΔABC)/A(ΔADC) (iv) A(ΔADC)/A(ΔPQC)", "QB/BC|PQ/AD|BC/DC|(DC × AD)/(QC × PQ)"],
+  ["The ratio of corresponding sides of similar triangles is 3:5; then find the ratio of their areas.", "9 : 25"],
+  ["If ΔABC ~ ΔPQR and AB : PQ = 2:3, then find A(ΔABC)/A(ΔPQR).", "4/9"],
+  ["ΔMNT ~ ΔQRS. Length of altitude drawn from point T is 5 and length of altitude drawn from point S is 9. Find the ratio A(ΔMNT)/A(ΔQRS).", "25/81"],
+  ["Corresponding sides of two similar triangles are 4 cm and 6 cm. Find the ratio of their areas.", "4 : 9"],
+  ["ΔABC ~ ΔPQR, AB = 4 and PQ = 6. Find A(ΔABC) : A(ΔPQR).", "4 : 9"],
+  ["If ΔABC ~ ΔPQR, A(ΔABC) = 80, A(ΔPQR) = 125, then find AB : PQ.", "AB/PQ = 4/5"],
+  ["ΔLMN ~ ΔPQR, 9 × A(ΔPQR) = 16 × A(ΔLMN). If QR = 20 then find MN.", "MN = 15"],
+  ["Areas of two similar triangles are 225 sq.cm. 81 sq.cm. If a side of the smaller triangle is 12 cm, then find corresponding side of the bigger triangle.", "= 20 cm"],
+  ["ΔABC and ΔDEF are equilateral triangles. If A(ΔABC) : A(ΔDEF) = 1 : 2 and AB = 4, find DE.", "DE = 4√2"],
+  ["ΔABC and ΔDEF are equilateral triangles, A(ΔABC) : A(ΔDEF) = 1 : 2. If AB = 4 then what is length of DE? (A) 2√2 (B) 4 (C) 8 (D) 4√2", "Correct option: (D) 4√2"],
+  ["ΔABC ~ ΔPQR, AB = 6, PQ = 9 and A(ΔABC) = 36 sq. cm. Find A(ΔPQR).", "81"],
+  ["In the figure, seg PQ || seg DE, A(ΔPQF) = 20 units, PF = 2 DP, then find A(□DPQE).", "25"],
+  ["If ΔABC ~ ΔDEF, AB : DE = 5 : 7, find ratio of their areas.", "25 : 49"],
+  ["The areas of two similar triangles are 64 cm² and 121 cm². If one side of the first triangle is 8 cm, find the corresponding side of the second.", "= 11 cm"],
+  ["ΔMNT ~ ΔQRS. Length of altitude drawn from point T is 5 and length of altitude drawn from point S is 9. Find the ratio A(ΔMNT)/A(ΔQRS).", "25/81"],
+  ["ΔABC ~ ΔPQR, AD and PS are altitudes and AD : PS = 4:9, find A(ΔABC) : A(ΔPQR).", "16 : 81"],
+  ["ΔABC ~ ΔPQR, the medians from B and Q are 4 and 6. Find the ratio of their areas.", "4 : 9"],
+  ["If the perimeters of two similar triangles are 12 cm and 18 cm, find the ratio of their areas.", "4 : 9"],
+  ["The corresponding altitudes of two similar triangles are 3 cm and 5 cm. Find the ratio of their areas.", "9 : 25"]
 ];
 /* these must NOT be solved */
 const no = [
+  "ΔMNT ~ ΔQRS. Length of altitude drawn from point T is 5 and length of altitude drawn from point Q is 9. Find the ratio A(ΔMNT)/A(ΔQRS).",
+  "In ΔABC, AP ⊥ BC, BQ ⊥ AC. Prove that ΔCPA ~ ΔQCB. If AP = 7, BQ = 8, BC = 12 then find AC.",
+  "In ΔABC, B-D-C and BD = 7, BC = 20. Find the length of DC.",
+  "Ratio of areas of two similar triangles with equal heights is 2 : 3.",
+  "In ΔPQR, seg PS ⊥ seg RQ, seg QT ⊥ seg PR. If RQ = 6, PS = 6 and PR = 12, then find QS.",
+  "In ΔPQR, seg PS ⊥ seg RQ, seg QT ⊥ seg PR. If RQ = 6, PS = 6, then find QT.",
+  "In ΔPQR, seg PS ⊥ seg RQ, seg QT ⊥ seg PR. If RQ = 6, PS = 14 and PR = 12, then find QT.",
+  "ΔABC ~ ΔPQR, A(ΔABC) = 80, A(ΔPQR) = 125, AB = 8, then find the perimeter of ΔPQR.",
+  "If ΔABC ~ ΔPQR, A(ΔABC) = 80, A(ΔPQR) = 125, AB = 8, find QR.",
+  "In ΔABC, B-D-C, BD = 7, BC = 5. Find A(ΔABD)/A(ΔADC).",
+  "In figure, BC ⊥ AB, AD ⊥ AB, BC = 4, AD = 8, find A(ΔABC)/A(ΔADB) and length of BD.",
+  "The areas of two similar triangles are 81 cm² and 49 cm². If the altitude of the bigger triangle is 4.5 cm, find the corresponding altitude of the smaller triangle.",
   "State and prove Pythagoras theorem. Hence find AC if AB = 3 and BC = 4.",
   "Prove the converse of Apollonius theorem.",
   "In ΔABC, ∠B = 90°. Prove that AB² = AC² + BC².",

@@ -7,7 +7,24 @@ const PRESETS = {
   similarity: [
     ["similar-figure", "In the figure, D is on side AC and E is on side BC. ∠ABC = 75° and ∠EDC = 75°. Which two triangles are similar, and by which test?",
       [{ no: null, points: { A: [0, 0], B: [52, 484], C: [514, 319], D: [334, 207], E: [276, 404] }, lines: [["A", "D", "C"], ["B", "E", "C"], ["A", "B"], ["D", "E"]], lengths: [], angles: [["B", "A", "C", 75], ["D", "E", "C", 75]], right: [] }]],
-    ["similar-sides", "In ΔPQR and ΔLMN, PQ = 6, QR = 8, PR = 10, LM = 3, MN = 4 and LN = 5. Are the two triangles similar? By which test?"]
+    ["similar-sides", "In ΔPQR and ΔLMN, PQ = 6, QR = 8, PR = 10, LM = 3, MN = 4 and LN = 5. Are the two triangles similar? By which test?"],
+    ["ratio-areas", "Base of a triangle is 9 and height is 5. Base of another triangle is 10 and height is 6. Find the ratio of areas of these triangles."],
+    ["ratio-equal", "Ratio of areas of two triangles with equal heights is 2 : 3. If base of the smaller triangle is 6 cm then what is the corresponding base of the bigger triangle?"],
+    ["ratio-equal", "Two triangles have equal heights. Their bases are 6 cm and 9 cm. Find the ratio of their areas."],
+    ["split-base", "In ΔABC, B-D-C and BD = 7, BC = 20 then find following ratios. (1) A(ΔABD)/A(ΔADC) (2) A(ΔABD)/A(ΔABC) (3) A(ΔADC)/A(ΔABC)"],
+    ["two-heights", "In ΔPQR, seg PS ⊥ seg RQ, seg QT ⊥ seg PR. If RQ = 6, PS = 6 and PR = 12, then find QT."],
+    ["two-heights", "In ΔABC, AP ⊥ BC, BQ ⊥ AC, B–P–C, A–Q–C then prove that ΔCPA ~ ΔCQB. If AP = 7, BQ = 8, BC = 12 then find AC."],
+    ["common-base", "In figure 1.13, BC ⊥ AB, AD ⊥ AB, BC = 4, AD = 8, then find A(ΔABC)/A(ΔADB)."],
+    ["common-base", "In the figure, PM ⊥ QS, RN ⊥ QS, PM = 10 cm, A(ΔPQS) = 100 sq.cm, A(ΔQRS) = 110 sq.cm then find NR."],
+    ["between-parallels", "In the figure, AP ⊥ BC, AD || BC, then find A(ΔABC) : A(ΔBCD)."],
+    ["ratio-chain", "In the figure, seg PQ ⊥ seg BC, seg AD ⊥ seg BC then find following ratios. (i) A(ΔPQB)/A(ΔPBC) (ii) A(ΔPBC)/A(ΔABC) (iii) A(ΔABC)/A(ΔADC) (iv) A(ΔADC)/A(ΔPQC)"],
+    ["area-sides", "The ratio of corresponding sides of similar triangles is 3:5; then find the ratio of their areas."],
+    ["area-sides", "ΔMNT ~ ΔQRS. Length of altitude drawn from point T is 5 and length of altitude drawn from point S is 9. Find the ratio A(ΔMNT)/A(ΔQRS)."],
+    ["area-find", "If ΔABC ~ ΔPQR, A(ΔABC) = 80, A(ΔPQR) = 125, then find AB : PQ."],
+    ["area-find", "ΔLMN ~ ΔPQR, 9 × A(ΔPQR) = 16 × A(ΔLMN). If QR = 20 then find MN."],
+    ["area-find", "Areas of two similar triangles are 225 sq.cm. 81 sq.cm. If a side of the smaller triangle is 12 cm, then find corresponding side of the bigger triangle."],
+    ["area-find", "ΔABC and ΔDEF are equilateral triangles, A(ΔABC) : A(ΔDEF) = 1 : 2. If AB = 4 then what is length of DE? (A) 2√2 (B) 4 (C) 8 (D) 4√2"],
+    ["parallel-area", "In the figure, seg PQ || seg DE, A(ΔPQF) = 20 units, PF = 2 DP, then find A(□DPQE)."]
   ],
   pythagoras: [
     ["pyth-side", "In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR."],

@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "25f40c65505c";
+const VERSION = "78ab8c621c08";
 const FILES = {
  "fonts.css": "c09c42f1e8510f85",
  "fonts/fraunces-latin-opsz-normal.woff2": "460720442a1e802a",
@@ -30,7 +30,7 @@ const FILES = {
  "glass.css": "5d36c5c6d8aea263",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "2dca1788750e580e",
+ "index.html": "1897debecc1da72d",
  "js/app.js": "7cf80ffcc2f8c503",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
@@ -49,18 +49,20 @@ const FILES = {
  "js/photo.js": "a569218fe45be732",
  "js/player.js": "8106a224a9caa24e",
  "js/reader.js": "2b71b013e3474397",
+ "js/solve/area.js": "4ac4a415ebd817fd",
  "js/solve/circle.js": "4e9348ef2a414817",
  "js/solve/coordinate.js": "bd322d892bb6b0fd",
  "js/solve/core.js": "67be572fb739f39e",
- "js/solve/presets.js": "649f1d9b7ac94be7",
+ "js/solve/presets.js": "122fbf56e0e1336b",
  "js/solve/proof.js": "29782ad9447a1218",
  "js/solve/pythagoras.js": "386686a313d134a7",
+ "js/solve/read-area.js": "14925f678d15d642",
  "js/solve/read-circle.js": "a4bd85adbeb15229",
  "js/solve/read-coordinate.js": "4c57c466038c3ff2",
  "js/solve/read-proof.js": "6cf36d7c9f454eb2",
  "js/solve/read-pythagoras.js": "42dd449d87145296",
  "js/solve/read-similarity.js": "60f71472003acb71",
- "js/solve/read.js": "48b2c69bccaa1d8f",
+ "js/solve/read.js": "c283b867a8dba516",
  "js/solve/show.js": "3f5d63dd88838f4e",
  "js/solve/similarity.js": "f3714b47cfd668cb",
  "js/solve/theorem.js": "b64135592475abb0",

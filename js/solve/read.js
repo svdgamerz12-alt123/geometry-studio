@@ -86,7 +86,7 @@ class Q {
       this.angles.push({ name: m[1], a: a === "" ? 1 : a === "-" ? -1 : +a, b: m[3] ? (m[3] === "-" ? -1 : 1) * +m[4] : 0, expr: true, at: m.index });
     });
     this.take(new RegExp(`∠\\s*([A-Z]{1,3})\\s*(?:=|is|measures)\\s*(${V})\\s*°?`), m => put(this.angles, m[1], m[2], m.index));
-    this.take(new RegExp(`(?<![A-Za-z∠⌒Δ□])([A-Z]{2})\\s*(?:=|is(?:\\s+equal\\s+to)?|measures|of\\s+length)\\s*(${V})(?!\\d|\\.\\d|\\s*/)${NOT_PRODUCT}${UNIT}`), m => put(this.lengths, m[1], m[2], m.index));
+    this.take(new RegExp(`(?<![A-Za-z∠⌒Δ□])([A-Z]{2})\\s*(?:=|is(?:\\s+equal\\s+to)?|measures|of\\s+length)\\s*(${V})(?!\\d|\\.\\d|\\s*/|\\s*:\\s*\\d)${NOT_PRODUCT}${UNIT}`), m => put(this.lengths, m[1], m[2], m.index));
   }
   /* what the question asks to find: the givens already understood are left out */
   get targets() {
