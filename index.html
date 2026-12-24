@@ -82,11 +82,18 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
         <button id="drawIt" type="button">Draw it step by step</button>
       </div>
       <p class="hint" data-t>The app checks every number. Read what it understood before drawing.</p>
+      <button id="toProofs" type="button" hidden data-t>See all theorems and proofs</button>
     </div>
     <form id="form" novalidate role="tabpanel">
       <div id="ready" hidden>
         <p class="ready-head" data-t>Ready problems</p>
         <p class="ready-tip" data-t>Tap a problem to solve it.</p>
+        <div id="kinds" class="kinds" role="tablist">
+          <button type="button" role="tab" data-kind="problems"><span data-t>Problems</span> <small></small></button>
+          <button type="button" role="tab" data-kind="proofs"><span data-t>Theorems and proofs</span> <small></small></button>
+        </div>
+        <input type="search" id="find" enterkeyhint="search" autocomplete="off">
+        <p id="none" class="ready-tip" hidden data-t>Nothing found. Try another word, or type your question under Ask a question.</p>
         <div id="readyList"></div>
         <p class="ready-head own" data-t>Or type your own numbers</p>
       </div>

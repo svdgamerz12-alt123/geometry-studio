@@ -1011,7 +1011,26 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Separate panels":"தனித்தனிப் பலகங்கள்",
 "A new version is ready.":"புதிய பதிப்பு தயார்.",
 "Update":"புதுப்பி",
-"Glass panel on the side":"பக்கத்தில் கண்ணாடிப் பலகம்"};
+"Glass panel on the side":"பக்கத்தில் கண்ணாடிப் பலகம்",
+"Problems":"கணக்குகள்",
+"Theorems and proofs":"தேற்றங்களும் நிரூபணங்களும்",
+"Nothing found. Try another word, or type your question under Ask a question.":"எதுவும் கிடைக்கவில்லை. வேறு சொல்லை எழுதுங்கள், அல்லது உங்கள் வினாவை 'வினா கேள்' பகுதியில் எழுதுங்கள்.",
+"See all theorems and proofs":"எல்லாத் தேற்றங்களையும் நிரூபணங்களையும் காண்க",
+"Search: BPT, tangent, ladder…":"தேடு: BPT, தொடுகோடு, ஏணி…",
+"Theorems":"தேற்றங்கள்",
+"Proof questions":"நிரூபிக்கும் வினாக்கள்",
+"BPT":"BPT",
+"Converse of BPT":"BPT இன் மறுதலை",
+"Angle bisector theorem":"கோண இருசமவெட்டித் தேற்றம்",
+"Intercept theorem":"வெட்டுத்துண்டுத் தேற்றம்",
+"Areas of similar triangles":"வடிவொத்த முக்கோணங்களின் பரப்புகள்",
+"Converse of Pythagoras":"பிதாகரஸ் தேற்றத்தின் மறுதலை",
+"Apollonius theorem":"அப்பலோனியஸ் தேற்றம்",
+"Similarity in right triangles":"செங்கோண முக்கோணங்களில் வடிவொப்புமை",
+"Geometric mean theorem":"பெருக்கல் சராசரித் தேற்றம்",
+"30°-60°-90° theorem":"30°-60°-90° தேற்றம்",
+"45°-45°-90° theorem":"45°-45°-90° தேற்றம்",
+"Diagonals² = sides²":"மூலைவிட்டம்² = பக்கங்கள்²"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

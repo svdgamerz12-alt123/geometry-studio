@@ -1011,7 +1011,26 @@ const table = {"over half":"અડધાથી વધુ",
 "Separate panels":"અલગ પેનલ",
 "A new version is ready.":"નવું સંસ્કરણ તૈયાર છે.",
 "Update":"અપડેટ કરો",
-"Glass panel on the side":"બાજુમાં કાચ જેવી પેનલ"};
+"Glass panel on the side":"બાજુમાં કાચ જેવી પેનલ",
+"Problems":"દાખલા",
+"Theorems and proofs":"પ્રમેયો અને સાબિતીઓ",
+"Nothing found. Try another word, or type your question under Ask a question.":"કંઈ મળ્યું નહીં. બીજો શબ્દ લખો, અથવા તમારો પ્રશ્ન 'પ્રશ્ન પૂછો' માં લખો.",
+"See all theorems and proofs":"બધા પ્રમેયો અને સાબિતીઓ જુઓ",
+"Search: BPT, tangent, ladder…":"શોધો: BPT, સ્પર્શક, નિસરણી…",
+"Theorems":"પ્રમેયો",
+"Proof questions":"સાબિતીના પ્રશ્નો",
+"BPT":"BPT",
+"Converse of BPT":"BPT નું પ્રતીપ",
+"Angle bisector theorem":"ખૂણાના દ્વિભાજકનું પ્રમેય",
+"Intercept theorem":"અંતઃખંડ પ્રમેય",
+"Areas of similar triangles":"સમરૂપ ત્રિકોણોનાં ક્ષેત્રફળ",
+"Converse of Pythagoras":"પાયથાગોરસનું પ્રતીપ",
+"Apollonius theorem":"એપોલોનિયસ પ્રમેય",
+"Similarity in right triangles":"કાટકોણ ત્રિકોણોમાં સમરૂપતા",
+"Geometric mean theorem":"ગુણોત્તર મધ્યક પ્રમેય",
+"30°-60°-90° theorem":"30°-60°-90° પ્રમેય",
+"45°-45°-90° theorem":"45°-45°-90° પ્રમેય",
+"Diagonals² = sides²":"વિકર્ણ² = બાજુ²"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

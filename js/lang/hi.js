@@ -1011,7 +1011,26 @@ const table = {"over half":"आधे से अधिक",
 "Separate panels":"अलग-अलग पैनल",
 "A new version is ready.":"नया संस्करण तैयार है।",
 "Update":"अपडेट करें",
-"Glass panel on the side":"बगल में काँच जैसा पैनल"};
+"Glass panel on the side":"बगल में काँच जैसा पैनल",
+"Problems":"सवाल",
+"Theorems and proofs":"प्रमेय और उपपत्तियाँ",
+"Nothing found. Try another word, or type your question under Ask a question.":"कुछ नहीं मिला। कोई दूसरा शब्द लिखें, या अपना सवाल 'प्रश्न पूछें' में लिखें।",
+"See all theorems and proofs":"सभी प्रमेय और उपपत्तियाँ देखें",
+"Search: BPT, tangent, ladder…":"खोजें: BPT, स्पर्शरेखा, सीढ़ी…",
+"Theorems":"प्रमेय",
+"Proof questions":"सिद्ध करने वाले प्रश्न",
+"BPT":"BPT",
+"Converse of BPT":"BPT का विलोम",
+"Angle bisector theorem":"कोण समद्विभाजक प्रमेय",
+"Intercept theorem":"अंतःखंड प्रमेय",
+"Areas of similar triangles":"समरूप त्रिभुजों के क्षेत्रफल",
+"Converse of Pythagoras":"पाइथागोरस का विलोम",
+"Apollonius theorem":"अपोलोनियस प्रमेय",
+"Similarity in right triangles":"समकोण त्रिभुजों में समरूपता",
+"Geometric mean theorem":"ज्यामितीय माध्य प्रमेय",
+"30°-60°-90° theorem":"30°-60°-90° प्रमेय",
+"45°-45°-90° theorem":"45°-45°-90° प्रमेय",
+"Diagonals² = sides²":"विकर्ण² = भुजाएँ²"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

@@ -1011,7 +1011,26 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Separate panels":"ಪ್ರತ್ಯೇಕ ಫಲಕಗಳು",
 "A new version is ready.":"ಹೊಸ ಆವೃತ್ತಿ ಸಿದ್ಧವಾಗಿದೆ.",
 "Update":"ನವೀಕರಿಸಿ",
-"Glass panel on the side":"ಬದಿಯಲ್ಲಿ ಗಾಜಿನ ಫಲಕ"};
+"Glass panel on the side":"ಬದಿಯಲ್ಲಿ ಗಾಜಿನ ಫಲಕ",
+"Problems":"ಲೆಕ್ಕಗಳು",
+"Theorems and proofs":"ಪ್ರಮೇಯಗಳು ಮತ್ತು ಸಾಧನೆಗಳು",
+"Nothing found. Try another word, or type your question under Ask a question.":"ಏನೂ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಬರೆಯಿರಿ, ಅಥವಾ ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು 'ಪ್ರಶ್ನೆ ಕೇಳಿ'ಯಲ್ಲಿ ಬರೆಯಿರಿ.",
+"See all theorems and proofs":"ಎಲ್ಲಾ ಪ್ರಮೇಯಗಳು ಮತ್ತು ಸಾಧನೆಗಳನ್ನು ನೋಡಿ",
+"Search: BPT, tangent, ladder…":"ಹುಡುಕಿ: BPT, ಸ್ಪರ್ಶಕ, ಏಣಿ…",
+"Theorems":"ಪ್ರಮೇಯಗಳು",
+"Proof questions":"ಸಾಧಿಸುವ ಪ್ರಶ್ನೆಗಳು",
+"BPT":"BPT",
+"Converse of BPT":"BPT ಯ ವಿಲೋಮ",
+"Angle bisector theorem":"ಕೋನಾರ್ಧಕ ಪ್ರಮೇಯ",
+"Intercept theorem":"ಅಂತಃಖಂಡ ಪ್ರಮೇಯ",
+"Areas of similar triangles":"ಸಮರೂಪ ತ್ರಿಭುಜಗಳ ವಿಸ್ತೀರ್ಣಗಳು",
+"Converse of Pythagoras":"ಪೈಥಾಗೊರಸ್ ವಿಲೋಮ",
+"Apollonius theorem":"ಅಪೊಲೊನಿಯಸ್ ಪ್ರಮೇಯ",
+"Similarity in right triangles":"ಲಂಬಕೋನ ತ್ರಿಭುಜಗಳಲ್ಲಿ ಸಮರೂಪತೆ",
+"Geometric mean theorem":"ಗುಣೋತ್ತರ ಮಾಧ್ಯ ಪ್ರಮೇಯ",
+"30°-60°-90° theorem":"30°-60°-90° ಪ್ರಮೇಯ",
+"45°-45°-90° theorem":"45°-45°-90° ಪ್ರಮೇಯ",
+"Diagonals² = sides²":"ಕರ್ಣಗಳು² = ಬಾಹುಗಳು²"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

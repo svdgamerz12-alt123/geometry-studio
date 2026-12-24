@@ -1011,7 +1011,26 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Separate panels":"আলাদা প্যানেল",
 "A new version is ready.":"নতুন সংস্করণ তৈরি।",
 "Update":"আপডেট করুন",
-"Glass panel on the side":"পাশে কাচের মতো প্যানেল"};
+"Glass panel on the side":"পাশে কাচের মতো প্যানেল",
+"Problems":"অঙ্ক",
+"Theorems and proofs":"উপপাদ্য ও প্রমাণ",
+"Nothing found. Try another word, or type your question under Ask a question.":"কিছু পাওয়া যায়নি। অন্য শব্দ লেখো, অথবা তোমার প্রশ্নটি 'প্রশ্ন করো'-তে লেখো।",
+"See all theorems and proofs":"সব উপপাদ্য ও প্রমাণ দেখো",
+"Search: BPT, tangent, ladder…":"খোঁজো: BPT, স্পর্শক, মই…",
+"Theorems":"উপপাদ্য",
+"Proof questions":"প্রমাণের প্রশ্ন",
+"BPT":"BPT",
+"Converse of BPT":"BPT-র বিপরীত",
+"Angle bisector theorem":"কোণ সমদ্বিখণ্ডক উপপাদ্য",
+"Intercept theorem":"ছেদিতাংশ উপপাদ্য",
+"Areas of similar triangles":"সদৃশ ত্রিভুজের ক্ষেত্রফল",
+"Converse of Pythagoras":"পিথাগোরাসের বিপরীত",
+"Apollonius theorem":"অ্যাপোলোনিয়াসের উপপাদ্য",
+"Similarity in right triangles":"সমকোণী ত্রিভুজে সদৃশতা",
+"Geometric mean theorem":"গুণোত্তর মধ্যক উপপাদ্য",
+"30°-60°-90° theorem":"30°-60°-90° উপপাদ্য",
+"45°-45°-90° theorem":"45°-45°-90° উপপাদ্য",
+"Diagonals² = sides²":"কর্ণ² = বাহু²"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

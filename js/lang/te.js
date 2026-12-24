@@ -1011,7 +1011,26 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Separate panels":"విడి ప్యానెళ్లు",
 "A new version is ready.":"కొత్త వెర్షన్ సిద్ధంగా ఉంది.",
 "Update":"అప్‌డేట్ చేయి",
-"Glass panel on the side":"పక్కన గాజు ప్యానెల్"};
+"Glass panel on the side":"పక్కన గాజు ప్యానెల్",
+"Problems":"లెక్కలు",
+"Theorems and proofs":"సిద్ధాంతాలు మరియు నిరూపణలు",
+"Nothing found. Try another word, or type your question under Ask a question.":"ఏమీ దొరకలేదు. వేరే పదం రాయండి, లేదా మీ ప్రశ్నను 'ప్రశ్న అడగండి'లో రాయండి.",
+"See all theorems and proofs":"అన్ని సిద్ధాంతాలు, నిరూపణలు చూడండి",
+"Search: BPT, tangent, ladder…":"వెతకండి: BPT, స్పర్శరేఖ, నిచ్చెన…",
+"Theorems":"సిద్ధాంతాలు",
+"Proof questions":"నిరూపణ ప్రశ్నలు",
+"BPT":"BPT",
+"Converse of BPT":"BPT విపర్యయం",
+"Angle bisector theorem":"కోణ సమద్విఖండన సిద్ధాంతం",
+"Intercept theorem":"అంతరఖండ సిద్ధాంతం",
+"Areas of similar triangles":"సరూప త్రిభుజాల వైశాల్యాలు",
+"Converse of Pythagoras":"పైథాగరస్ విపర్యయం",
+"Apollonius theorem":"అపోలోనియస్ సిద్ధాంతం",
+"Similarity in right triangles":"లంబకోణ త్రిభుజాలలో సరూపత",
+"Geometric mean theorem":"గుణమధ్యమ సిద్ధాంతం",
+"30°-60°-90° theorem":"30°-60°-90° సిద్ధాంతం",
+"45°-45°-90° theorem":"45°-45°-90° సిద్ధాంతం",
+"Diagonals² = sides²":"కర్ణాలు² = భుజాలు²"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);
