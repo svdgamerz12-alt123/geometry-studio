@@ -921,7 +921,20 @@ const table = {"over half":"অর্ধেকের বেশি",
 "say:cubic centimetres":"ঘন সেন্টিমিটার",
 "say:measure of arc":"চাপের মাপ",
 "say:area of":"এর ক্ষেত্রফল",
-"This looks like a construction question. Switch to Construction to have it drawn.":"এটি একটি অঙ্কনের প্রশ্ন মনে হচ্ছে। আঁকিয়ে নিতে অঙ্কন অংশে যান।"};
+"This looks like a construction question. Switch to Construction to have it drawn.":"এটি একটি অঙ্কনের প্রশ্ন মনে হচ্ছে। আঁকিয়ে নিতে অঙ্কন অংশে যান।",
+"Draw the perpendicular bisector of seg {0}{1}. It intersects line {2} at {3}.":"রেখাংশ {0}{1}-এর লম্ব সমদ্বিখণ্ডক আঁকো। এটি রেখা {2}-কে {3} বিন্দুতে ছেদ করে।",
+"say:is not equal to":"সমান নয়",
+"say:metres":"মিটার",
+"say:kilometres":"কিলোমিটার",
+"Points {0} and {1}":"বিন্দু {0} ও {1}",
+"The two circles intersect at two points. Name them {0} and {1}.":"দুটি বৃত্ত দুটি বিন্দুতে ছেদ করে। তাদের নাম দাও {0} ও {1}।",
+"Draw ray {0}{1} and extend it beyond {2}.":"রশ্মি {0}{1} আঁকো এবং {2} ছাড়িয়ে বাড়িয়ে দাও।",
+"The question does not say which angle is 90°, so ∠{0} = 90° is used.":"কোন কোণটি 90° তা প্রশ্নে বলা নেই, তাই ∠{0} = 90° ধরা হয়েছে।",
+"With {0} and {1} as centres and radius {2} cm, draw arcs on both sides of seg {3}{4}. Name the points where they intersect as {5} and {6}.":"{0} ও {1} কে কেন্দ্র করে {2} সেমি ব্যাসার্ধ নিয়ে রেখাংশ {3}{4} এর দুই পাশে বৃত্তচাপ আঁকো। তাদের ছেদবিন্দু দুটির নাম দাও {5} ও {6}।",
+"Take any point {0} in the interior of ∠{1}.":"∠{1} এর অভ্যন্তরে যেকোনো একটি বিন্দু {0} নাও।",
+"Take any point {0} on the smaller circle and draw radius {1}{2}.":"ছোট বৃত্তের উপর যেকোনো বিন্দু {0} নাও এবং ব্যাসার্ধ {1}{2} আঁকো।",
+"Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"রশ্মি {0}{1} এর উপর {2} বিন্দুতে লম্ব আঁকো, যা বড় বৃত্তকে {3} ও {4} বিন্দুতে ছেদ করে। রেখাংশ {5}{6} ই নির্ণেয় জ্যা।",
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"জ্যাটি ছোট বৃত্তকে স্পর্শ করে, তাই এটি ব্যাসার্ধের উপর লম্ব এবং সেখানেই সমদ্বিখণ্ডিত হয়:"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

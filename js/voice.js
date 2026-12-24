@@ -6,7 +6,7 @@ const SUBS = "₀₁₂₃₄₅₆₇₈₉";
 
 const I = typeof module === "object" && module.exports ? require("./i18n.js") : g.I18N;
 /* how each sign is spoken; other languages give their own words under "say:..." */
-const EN = { angle: "angle", triangle: "triangle", perp: "is perpendicular to", about: "about", degrees: "degrees", divided: "divided by", times: "times", minus: "minus", plus: "plus", equals: "equals", similar: "is similar to", to: "to", cm: "centimetres", squared: "squared", root: "square root of", half: "half of", therefore: "therefore", congruent: "is congruent to", parallel: "is parallel to", pi: "pie", theta: "theta", upon: "upon", quad: "quadrilateral", cube: "cubed", sqcm: "square centimetres", cucm: "cubic centimetres", arcm: "measure of arc", areaof: "area of" };
+const EN = { angle: "angle", triangle: "triangle", perp: "is perpendicular to", about: "about", degrees: "degrees", divided: "divided by", times: "times", minus: "minus", plus: "plus", equals: "equals", similar: "is similar to", to: "to", cm: "centimetres", squared: "squared", root: "square root of", half: "half of", therefore: "therefore", congruent: "is congruent to", parallel: "is parallel to", pi: "pie", theta: "theta", upon: "upon", quad: "quadrilateral", cube: "cubed", sqcm: "square centimetres", cucm: "cubic centimetres", arcm: "measure of arc", areaof: "area of", noteq: "is not equal to", metres: "metres", km: "kilometres" };
 /* the voice has its own language, which need not be the language on the screen */
 let lang = "en";
 function setLang(next) { lang = next; }
@@ -25,7 +25,7 @@ function speakable(s) {
     .replace(/\bm\(arc (\w+)\)/g, w("arcm") + "$1").replace(/\bA\(/g, w("areaof") + "(").replace(/cm²/g, w("sqcm")).replace(/cm³/g, w("cucm"))
     .replace(/∠/g, w("angle")).replace(/Δ/g, w("triangle")).replace(/⟂/g, w("perp")).replace(/≈/g, w("about"))
     .replace(/²/g, w("squared")).replace(/³/g, w("cube")).replace(/√/g, w("root")).replace(/½/g, w("half"))
-    .replace(/∴/g, w("therefore")).replace(/≅/g, w("congruent")).replace(/∥/g, w("parallel")).replace(/π/g, w("pi")).replace(/θ/g, w("theta")).replace(/□/g, w("quad"))
+    .replace(/(\d) km(?![A-Za-z²])/g, "$1" + w("km")).replace(/(\d) m(?![A-Za-z²])/g, "$1" + w("metres")).replace(/≠/g, w("noteq")).replace(/∴/g, w("therefore")).replace(/≅/g, w("congruent")).replace(/∥/g, w("parallel")).replace(/π/g, w("pi")).replace(/θ/g, w("theta")).replace(/□/g, w("quad"))
     .replace(/°/g, w("degrees")).replace(/÷/g, w("divided")).replace(/×/g, w("times")).replace(/−/g, w("minus"))
     .replace(/ \+ /g, w("plus")).replace(/ = /g, w("equals")).replace(/ ~ /g, w("similar")).replace(/ : /g, w("to"))
     .replace(/[₀-₉]+/g, m => " " + [...m].map(c => SUBS.indexOf(c)).join(""))

@@ -145,6 +145,15 @@ class Lesson {
 
 /* ---------- running a type ---------- */
 const byId = id => TYPES.find(t => t.id === id);
+/* lessons are worded in cm; a question in another unit (or in none) gets its own */
+const UNITS = { m: ["m", "m²", "m³"], km: ["km", "km²", "km³"], mm: ["mm", "mm²", "mm³"], none: ["units", "sq. units", "cubic units"] };
+function relabel(x, unitName) {
+  const u = UNITS[unitName];
+  if (!u) return x;
+  if (typeof x === "string") return x.replace(/(?<![A-Za-z])cm(²|³)?(?![A-Za-z])/g, (m, p) => u[p === "²" ? 1 : p === "³" ? 2 : 0]);
+  if (x && typeof x === "object") for (const k in x) x[k] = relabel(x[k], unitName);
+  return x;
+}
 const shows = (f, v) => !f.show || f.show(v);
 function validate(type, v) {
   const names = [];
@@ -174,6 +183,7 @@ function run(id, values) {
   try {
     type.build(L, v);
     L.finish();
+    for (const part of ["els", "beats", "question", "answers", "chips"]) relabel(L[part], v.u);
   } catch (e) {
     if (e.stop) return { error: e.message, wrong: e.stop === "wrong" };
     if (node && process.env.SOLVE_DEBUG) console.error(e);
@@ -193,7 +203,7 @@ const Nm = (k, label, def_, o) => Object.assign({ k, label, type: "name", def: d
 const PI = () => S("pi", T`Value of π`, "auto", [["auto", T`Choose for me`], ["22/7", "22/7"], ["3.14", "3.14"]]);
 
 const api = {
-  CHAPTERS, TYPES, def, byId, run, validate, defaults, fill, shows, Lesson, F, S, Nm, PI,
+  CHAPTERS, TYPES, def, byId, run, validate, defaults, fill, shows, relabel, Lesson, F, S, Nm, PI,
   m: { round, near, exact2, num, sg, br, surd, rootOf, gcd, ratio, frac, pi, BOOK },
   v: { add, sub, mul, size, dist, unit, mid, lerp, polar, dirOf, cross, angleAt, foot, cut, circumcentre, triangle }
 };

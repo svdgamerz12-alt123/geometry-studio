@@ -921,7 +921,20 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "say:cubic centimetres":"घन सेंटिमीटर",
 "say:measure of arc":"कंसाचे माप",
 "say:area of":"चे क्षेत्रफळ",
-"This looks like a construction question. Switch to Construction to have it drawn.":"हा रचनेचा प्रश्न दिसतो. आकृती काढून घेण्यासाठी रचना भागात जा."};
+"This looks like a construction question. Switch to Construction to have it drawn.":"हा रचनेचा प्रश्न दिसतो. आकृती काढून घेण्यासाठी रचना भागात जा.",
+"Draw the perpendicular bisector of seg {0}{1}. It intersects line {2} at {3}.":"रेख {0}{1} चा लंबदुभाजक काढा. तो रेषा {2} ला {3} येथे छेदतो.",
+"say:is not equal to":"च्या बरोबर नाही",
+"say:metres":"मीटर",
+"say:kilometres":"किलोमीटर",
+"Points {0} and {1}":"बिंदू {0} आणि {1}",
+"The two circles intersect at two points. Name them {0} and {1}.":"दोन्ही वर्तुळे दोन बिंदूंमध्ये छेदतात. त्यांना {0} आणि {1} नावे द्या.",
+"Draw ray {0}{1} and extend it beyond {2}.":"किरण {0}{1} काढा आणि तो {2} च्या पुढे वाढवा.",
+"The question does not say which angle is 90°, so ∠{0} = 90° is used.":"कोणता कोन 90° चा आहे हे प्रश्नात सांगितलेले नाही, म्हणून ∠{0} = 90° घेतला आहे.",
+"With {0} and {1} as centres and radius {2} cm, draw arcs on both sides of seg {3}{4}. Name the points where they intersect as {5} and {6}.":"{0} आणि {1} हे केंद्र घेऊन {2} सेमी त्रिज्येने रेख {3}{4} च्या दोन्ही बाजूंना कंस काढा. त्यांच्या छेदनबिंदूंना {5} आणि {6} नावे द्या.",
+"Take any point {0} in the interior of ∠{1}.":"∠{1} च्या आंतरभागात कोणताही बिंदू {0} घ्या.",
+"Take any point {0} on the smaller circle and draw radius {1}{2}.":"लहान वर्तुळावर कोणताही बिंदू {0} घ्या आणि त्रिज्या {1}{2} काढा.",
+"Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"किरण {0}{1} ला {2} मधून लंब काढा, जो मोठ्या वर्तुळाला {3} आणि {4} मध्ये छेदतो. रेख {5}{6} ही हवी असलेली जीवा आहे.",
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"जीवा लहान वर्तुळाला स्पर्श करते, म्हणून ती त्रिज्येला लंब आहे आणि तिथेच दुभागली जाते:"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

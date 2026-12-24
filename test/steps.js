@@ -76,6 +76,23 @@ const cases = [
   ["Draw a circle of radius 3 cm and another of radius 2 cm with centres 7 cm apart. Draw common tangents to the two circles.","ask",""],
   ["Draw segment PQ = 9 cm. Mark point R on PQ such that PR : RQ = 2 : 1.","ok","PR : RQ = 2 : 1"],
   ["Draw ΔABC with AB = 6 cm, BC = 7 cm, AC = 5 cm. Draw the angle bisector of ∠A meeting BC at D. Measure BD and DC.","ok","BD ≈ 3.82 cm, DC ≈ 3.18 cm"],
+  ["Draw segment BC of length 6.5 cm. Draw ray BD such that angle DBC = 60°. Mark point D on ray BD such that BD = 9.5 cm. Draw segment DC. Draw the perpendicular bisector of segment DC intersecting ray BD at point A. Draw segment AC. Draw the angle bisector of angle B. Draw the angle bisector of angle C intersecting the angle bisector of angle B at point I. Draw a perpendicular from point I to segment BC meeting it at point M. Draw a circle with centre I and radius IM.", "ok", "IM ≈ 1.35 cm"],
+  ["​Draw segment BC = 6.5 cm. Draw ray BD such that angle DBC = 60°. Take point D on ray BD such that BD = 9.5 cm. Join D and C. Draw the perpendicular bisector of segment DC intersecting ray BD at point A. Join A and C. Draw the angle bisector of angle B. Draw the angle bisector of angle C meeting the bisector of angle B at point I. Draw a perpendicular from point I to segment BC meeting it at point M. Draw a circle with centre I and radius IM.", "ok", "IM ≈ 1.35 cm"],
+  ["Draw segment BC = 6 cm. Draw ray BD such that angle DBC = 50°. Take point D on ray BD such that BD = 10 cm. Draw seg DC. Draw the perpendicular bisector of seg DC intersecting ray BD at point A. Draw seg AC. Bisect angle B and angle C.","ok",""],
+  ["Draw seg BC = 6 cm, seg AB = 5 cm and seg AC = 4 cm. Draw the bisectors of angle B and angle C meeting at point I. Draw a perpendicular from I to BC meeting it at M. Draw a circle with centre I and radius IM.","ok","IM ≈ 1.32 cm"],
+  ["Construct ΔABC with AB = 5 cm, BC = 6 cm, CA = 4 cm. Draw the angle bisectors of ∠B and ∠C intersecting at point I. Draw a perpendicular from point I to side BC meeting it at point M. With I as centre and IM as radius draw a circle.","ok","IM ≈ 1.32 cm"],
+  ["Construct ΔABC with AB = 5 cm, BC = 6 cm, CA = 4 cm. Draw the perpendicular bisectors of side AB and side BC which meet at point O. Draw a circle with centre O and radius OA.","ok",""],
+  ["Draw a line segment BC of length 7 cm. At point B construct an angle of 60°. Cut off BD = 10 cm on the ray. Join DC. Draw the perpendicular bisector of DC meeting BD at A. Join AC.","ok",""],
+  ["Draw seg AB of length 7 cm. At A draw a ray AX making an angle of 45° with AB. Mark point C on ray AX such that AC = 5 cm. Join B and C.","ok",""],
+  ["Draw segment PQ = 6 cm. Draw ray PX such that ∠XPQ = 60°. With P as centre and radius 5 cm draw an arc cutting ray PX at R. Join QR.","ok",""],
+  ["Draw a circle with centre O and radius 3.5 cm. Take a point P on it. Draw ray OP. Draw a line perpendicular to ray OP at point P.","ok",""],
+  ["Draw a circle of radius 3 cm. Take any point P outside the circle at a distance of 7 cm from the centre O. Draw segment OP. Draw the perpendicular bisector of OP which intersects OP at M. With M as centre and radius OM draw a circle which intersects the first circle at A and B. Join PA and PB.","ok",""],
+  ["Draw a triangle ABC with BC = 6 cm, ∠B = 60° and AB = 5 cm. Draw the median AD and the altitude AE.","ok","AD ≈ 4.36 cm, AE ≈ 4.33 cm"],
+  ["Draw seg XY = 8 cm. Draw its perpendicular bisector which cuts XY at M. Draw a circle with XY as diameter.","ok",""],
+  ["Draw an angle ABC of measure 80°. Draw the bisector BD of angle ABC. Take point P on ray BD such that BP = 4 cm. Draw perpendiculars from P to AB and BC.","ok","PN ≈ 2.57 cm, PE ≈ 2.57 cm"],
+  ["Draw a circle of radius 4 cm with centre O. Draw chord AB of length 6 cm. Draw the perpendicular from O to chord AB meeting it at M.","ok","OM ≈ 2.65 cm"],
+  ["Draw two circles with centres A and B and radii 4 cm and 3 cm respectively such that AB = 9 cm.","ok",""],
+  ["Draw seg AB = 6 cm. Draw a circle with centre A and radius 4 cm and another with centre B and radius 3.5 cm. Name the points of intersection P and Q. Join PQ.","ok",""],
 ];
 
 const problems = [];

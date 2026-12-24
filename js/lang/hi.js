@@ -921,7 +921,20 @@ const table = {"over half":"आधे से अधिक",
 "say:cubic centimetres":"घन सेंटीमीटर",
 "say:measure of arc":"चाप का माप",
 "say:area of":"का क्षेत्रफल",
-"This looks like a construction question. Switch to Construction to have it drawn.":"यह रचना का प्रश्न लगता है। आकृति बनवाने के लिए रचना वाले भाग पर जाएँ।"};
+"This looks like a construction question. Switch to Construction to have it drawn.":"यह रचना का प्रश्न लगता है। आकृति बनवाने के लिए रचना वाले भाग पर जाएँ।",
+"Draw the perpendicular bisector of seg {0}{1}. It intersects line {2} at {3}.":"रेखाखंड {0}{1} का लंब समद्विभाजक खींचिए। यह रेखा {2} को {3} पर प्रतिच्छेद करता है।",
+"say:is not equal to":"के बराबर नहीं है",
+"say:metres":"मीटर",
+"say:kilometres":"किलोमीटर",
+"Points {0} and {1}":"बिंदु {0} और {1}",
+"The two circles intersect at two points. Name them {0} and {1}.":"दोनों वृत्त दो बिंदुओं पर प्रतिच्छेद करते हैं। उनके नाम {0} और {1} रखिए।",
+"Draw ray {0}{1} and extend it beyond {2}.":"किरण {0}{1} खींचिए और उसे {2} से आगे बढ़ाइए।",
+"The question does not say which angle is 90°, so ∠{0} = 90° is used.":"प्रश्न में यह नहीं बताया गया है कि कौन-सा कोण 90° का है, इसलिए ∠{0} = 90° लिया गया है।",
+"With {0} and {1} as centres and radius {2} cm, draw arcs on both sides of seg {3}{4}. Name the points where they intersect as {5} and {6}.":"{0} और {1} को केंद्र मानकर {2} सेमी त्रिज्या से रेखाखंड {3}{4} के दोनों ओर चाप खींचिए। उनके प्रतिच्छेद बिंदुओं के नाम {5} और {6} रखिए।",
+"Take any point {0} in the interior of ∠{1}.":"∠{1} के अंतः भाग में कोई बिंदु {0} लीजिए।",
+"Take any point {0} on the smaller circle and draw radius {1}{2}.":"छोटे वृत्त पर कोई बिंदु {0} लीजिए और त्रिज्या {1}{2} खींचिए।",
+"Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"किरण {0}{1} पर {2} पर लंब बनाइए, जो बड़े वृत्त को {3} और {4} पर काटे। रेखाखंड {5}{6} ही अभीष्ट जीवा है।",
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"जीवा छोटे वृत्त को स्पर्श करती है, इसलिए वह त्रिज्या पर लंब है और वहीं समद्विभाजित होती है:"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

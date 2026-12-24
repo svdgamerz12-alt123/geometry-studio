@@ -139,6 +139,8 @@ function tidy(raw, notes) {
   if (!/quadrilateral|चतुर्भुज|चौकोन|rectangle|square/i.test(s)) s = s.replace(/(?<![A-Za-z])A\s?(?=[A-Z]{3}(?![A-Za-z′’']))/g, "Δ");
   /* centre 'O' is a letter in quotes, not a primed letter */
   s = s.replace(/(^|[\s(,=])[‘'"“]([A-Z]{1,4})[’'"”](?![A-Za-z])/g, "$1$2");
+  /* the tangent-chord theorem is the construction that does not use the centre */
+  s = s.replace(/(?:\b(?:by\s+)?us(?:ing|e)\s+)?(?:\bthe\s+)?(?:\btangent[\s-]*(?:and[\s-]*)?(?:secant|chord)(?:[\s-]+angle)?|\balternate[\s-]+(?:angle[\s-]+)?segment)[\s-]*(?:theorem|property)/gi, " without using the centre ");
   /* primed letters get ordinary letters */
   if (/[A-Z][′’'ʹ](?![a-z])/.test(s)) {
     const used = new Set(s.match(/[A-Z]/g)), free = [..."PQRSTUVWXYZLMN"].filter(c => !used.has(c)), map = {};
@@ -663,10 +665,10 @@ function tangents(f, s, notes) {
   if (/from\s+(?:a\s+|the\s+)?(?:external\s+|outside\s+)?point|बाहरी\s+बिंदु|बाह्य\s+बिंदू|बाहेरील\s+बिंदू|बाहर\s+के?\s*बिंदु/i.test(s) && !fromOnCircle(s)) return ask(T`How far is the point from the centre? That distance is missing.`);
   centre = centre || "O";
   if (without) {
-    const p = points[0] || (chordName ? chordName[0] : pick(centre, "P"));
+    const p = points.find(x => x !== centre) || (chordName ? chordName[0] : pick(centre, "P"));
     const second = chordName && chordName.includes(p) ? [...chordName].find(c => c !== p) : pick(p + centre, "Q");
     const third = pick(p + second + centre, "R");
-    return done("tangent-nocentre", { r, chord: chord !== undefined ? chord : Math.round(r * 14) / 10, names: p + second + third }, notes);
+    return done("tangent-nocentre", { r, chord: chord !== undefined ? chord : Math.round(r * 14) / 10, names: p + second + third, centre: (p + second + third).includes(centre) ? pick(p + second + third, "O", "M") : centre }, notes);
   }
   if (chord !== undefined) return mixed(); // a chord was given: one tangent alone would leave it out
   const p = points[0] || (diaName ? diaName[0] : pick(centre, "P", "M"));
@@ -1155,6 +1157,12 @@ function readTriangle(f, s, names, notes) {
     if (!values.length) return { stop: ask(T`The length of the side is missing.`) };
     if (values.some(q => Math.abs(q - values[0]) > 1e-9)) return { stop: wrong(T`An equilateral triangle has all sides equal, but the question gives different lengths.`) };
     for (const seg of [x + y, y + z, z + x]) f.seg.set(key(seg), { name: seg, value: values[0] });
+  } else if (loose.length === 1 && !f.seg.size && f.kw.hypotenuse !== undefined && has(s, K.right)) {
+    /* "hypotenuse 6 cm and one side 4 cm": every choice of letters gives the same triangle */
+    if (![...f.ang.values()].some(e => e.value === 90)) { f.ang.set(y, { name: y, value: 90 }); notes.push(T`The question does not say which angle is 90°, so ∠${y} = 90° is used.`); }
+    const at = [...f.ang].find(([, e]) => e.value === 90)[0], other = [x, y, z].find(c => c !== at);
+    f.seg.set(key(at + other), { name: [at, other].sort().join(""), value: loose[0] });
+    delete f.kw.sideList;
   } else if (loose.length === 3 && !f.seg.size) {
     [x + y, y + z, z + x].forEach((seg, i) => f.seg.set(key(seg), { name: seg, value: loose[i] }));
   } else if (loose.length) return { stop: ask(T`Say which side each length belongs to, for example AB = 5 cm.`) };

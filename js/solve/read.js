@@ -41,7 +41,10 @@ class Q {
   constructor(text) {
     this.raw = String(text || ""); this.s = normalize(text); this.used = []; this.notes = [];
     this.lengths = []; this.angles = []; this.arcs = [];
-    this.units = /\d\s*(?:mm|km|m)\b(?!\w)/.test(this.s) && !/\d\s*cm\b/.test(this.s) ? "m" : "cm";
+    /* the unit the question uses; "none" when it gives bare numbers */
+    const found = [["cm", /(?:\d|\?)\s*cm(?![A-Za-z])|\bcentimet(?:re|er)s?\b/i], ["mm", /\d\s*mm(?![A-Za-z])|\bmillimet(?:re|er)s?\b/i], ["km", /\d\s*km(?![A-Za-z])|\bkilomet(?:re|er)s?\b/i], ["m", /\d\s*m(?![A-Za-z²(])|\bmet(?:re|er)s?\b/i]].filter(([, re]) => re.test(this.s));
+    this.units = found.length ? found[0][0] : "none";
+    this.mixed = found.length > 1;
     this.constants();
     this.facts();
   }
@@ -158,6 +161,7 @@ function read(text) {
   if (BUILD.test(text) && !/\b(?:find|calculate|prove|determine)\b/i.test(text)) return { status: "construction", message: T`This looks like a construction question. Switch to Construction to have it drawn.` };
   const q = new Q(text);
   if (/\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s)) return { status: "unsupported", message: T`Proofs are not covered yet. The solver works out questions that ask you to find a value.` };
+  if (q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (q.odd) return unsure(q.odd);
   let out = null;
   for (const rule of RULES) if ((out = rule(q))) break;
@@ -168,9 +172,9 @@ function read(text) {
   if (idle) return unsure(T`I could not tell how ${idle.name} is used here, so I have not solved it. Check the wording, or use Presets.`);
   const extra = q.left();
   if (extra !== null) return unsure(T`I could not tell what the number ${extra} means here, so I have not solved it. Check the wording, or use Presets.`);
-  const values = Object.assign(K.defaults(K.byId(out.id)), out.values), got = K.run(out.id, values);
+  const values = Object.assign(K.defaults(K.byId(out.id)), { u: q.units }, out.values), got = K.run(out.id, values);
   if (got.error) return { status: got.wrong ? "wrong" : "limit", message: got.error };
-  return { status: "ok", id: out.id, values, question: got.lesson.question.map(l => /[.?!।]$/.test(l) ? l : l + ".").join(" "), notes: [...(out.notes || []), ...q.notes] };
+  return { status: "ok", id: out.id, values, question: got.lesson.question.map(l => /[.?!।]$/.test(l) ? l : l + ".").join(" "), notes: K.relabel([...(out.notes || []), ...q.notes], values.u) };
 }
 
 const api = { read, RULES, normalize, Q, unsure, spare, numbers, value, V, UNIT };

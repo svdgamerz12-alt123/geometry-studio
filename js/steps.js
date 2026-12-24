@@ -19,6 +19,7 @@ const VERB = "(?:Draw|Construct|Take|Mark|Join|Bisect|Measure|Name|From|With|Thr
 /* marks and spellings made uniform; the words are left as typed so a sentence can be quoted back */
 function plain(text) {
   return String(text)
+    .replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "") // unseen characters that come with pasted text
     .replace(/[\u00a0\u2009\u202f\t]/g, " ")
     .replace(/["'‘’“”`]\s*([A-Z])\s*["'‘’“”`]/g, "$1")
     .replace(/[△▲∆]/g, "Δ").replace(/(?:\bm\s*)?[∠∡]\s*/g, "∠")
@@ -59,7 +60,7 @@ const MACRO = {
   n: n => `(?<${n}>\\d+(?:\\.\\d+)?)(?: ?cm)?`,
   d: n => `(?<${n}>\\d+(?:\\.\\d+)?)°`
 };
-const DRAW = "(?:draw|construct|make|drop)", TAKE = "(?:take|mark|plot|locate)", A = "(?:(?:a|an|the|another|one|its) )?";
+const DRAW = "(?:draw|construct|make|drop)", TAKE = "(?:take|mark|plot|locate)", A = "(?:(?:a|an|the|another|one|its|any) )?";
 const MEET = "(?:,? (?:(?:which|to) )?(?:meets?|meeting|intersects?|intersecting|cuts?|cutting) (?:(?:it|{L:ml}) )?(?:at|in) (?:(?:the|a) )?(?:point )?{P:mp}|,? (?:and )?(?:name|call) (?:the |its )?foot(?: of (?:the )?perpendicular)?(?: as)? {P:fp})?";
 const RULES = [];
 function rule(pattern, make) {
@@ -78,8 +79,19 @@ rule("(?:with|taking) (?:{P:o} as (?:the )?centre|centre {P:o2}),? {DRAW} {A}cir
 rule("{DRAW} {A}circle(?: (?:of|with|having))? diameter(?: of)?(?: =)? {n:dia}(?:,? (?:and )?(?:with )?centre {P:o})?", q => ({ k: "circle", o: q.o, r: num(q.dia) / 2, dia: num(q.dia) }));
 rule("{DRAW} {A}circle (?:with|on|taking) {S:ab} as (?:a |its |the )?diameter", q => ({ k: "onDiameter", ab: q.ab }));
 rule("{DRAW} {A}circle (?:of|with) (?:a )?diameter {S:ab}(?: (?:=|of length) {n:d})?", q => ({ k: "onDiameter", ab: q.ab, d: q.d && num(q.d) }));
-rule("{DRAW} {A}circle (?:with )?centre {P:o},? (?:and )?(?:passing through (?:the )?(?:point )?{P:p}|radius (?:equal to )?{S:rs})", q => ({ k: "circleThrough", o: q.o, p: q.p, rs: q.rs }));
-rule("(?:with|taking) (?:centre {P:o}|{P:o2} as (?:the )?centre),? (?:and )?(?:with )?(?:radius (?:equal to )?{S:rs}|{S:rs2} as (?:the )?radius),? {DRAW} {A}circle", q => ({ k: "circleThrough", o: q.o || q.o2, rs: q.rs || q.rs2 }));
+const CROSSES = "(?:,? (?:(?:which|to) )?(?:meets?|meeting|intersects?|intersecting|cuts?|cutting) (?:the )?(?:(?:first|given|original|previous|other) )?circle (?:at|in) (?:(?:the )?(?:points? )?)?(?<a>[A-Z]),? and (?<b>[A-Z]))?";
+const crossed = (op, q) => q.a ? [op, { k: "circlesMeet", a: q.a, b: q.b }] : op;
+rule(`{DRAW} {A}circle (?:with )?centre {P:o},? (?:and )?(?:passing through (?:the )?(?:point )?{P:p}|radius (?:equal to )?{S:rs})${CROSSES}`, q => crossed({ k: "circleThrough", o: q.o, p: q.p, rs: q.rs }, q));
+rule(`(?:with|taking) (?:centre {P:o}|{P:o2} as (?:the )?centre),? (?:and )?(?:with )?(?:radius (?:equal to )?{S:rs}|{S:rs2} as (?:the )?radius),? {DRAW} {A}circle${CROSSES}`, q => crossed({ k: "circleThrough", o: q.o || q.o2, rs: q.rs || q.rs2 }, q));
+rule("(?:name|call|mark|denote|label) (?:(?:the|their) )?(?:two )?points? (?:of intersection|where (?:they|the (?:two )?circles) (?:meet|intersect|cross))(?: of (?:the |these )?(?:two )?circles)?(?: (?:as|by))? {P:a},? and {P:b}", q => ({ k: "circlesMeet", a: q.a, b: q.b }));
+rule("(?:let )?(?:the (?:two )?circles|they) (?:meet|intersect|cut|cross)(?: each other)? (?:at|in) (?:(?:the )?points? )?{P:a},? and {P:b}", q => ({ k: "circlesMeet", a: q.a, b: q.b }));
+rule("{DRAW} another(?: circle)?(?: with)? centre {P:o},? (?:and )?(?:(?:with )?(?:a )?)?radius(?: =)? {n:r}", circle);
+rule("another(?: circle)?(?: with)? centre {P:o},? (?:and )?(?:(?:with )?(?:a )?)?radius(?: =)? {n:r}", circle);
+const twoCircles = q => q.o1 === q.o2 || !([q.o1, q.o2].includes(q.ab[0]) && [q.o1, q.o2].includes(q.ab[1]) && q.ab[0] !== q.ab[1]) ? null
+  : [{ k: "segment", ab: q.ab, d: num(q.d) }, { k: "circle", o: q.o1, r: num(q.r1) }, { k: "circle", o: q.o2, r: num(q.r2) }];
+const APART = ",? (?:(?:such that|so that|where|with) )?(?:(?:seg )?(?<ab>[A-Z]{2}) ?=|(?:the )?(?:distance between (?:the|their) centres(?: is)?(?: =)?)) ?{n:d}";
+rule(`{DRAW} two circles with centres {P:o1} and {P:o2},? (?:and )?(?:with )?radii {n:r1} and {n:r2}(?: respectively)?${APART.replace("(?<ab>[A-Z]{2}) ?=|", "(?<ab>[A-Z]{2}) ?=|")}`, q => twoCircles(Object.assign({}, q, { ab: q.ab || q.o1 + q.o2 })));
+rule(`{DRAW} two circles (?:of|with|having) radii {n:r1} and {n:r2}(?: respectively)?,? (?:and )?(?:with )?centres {P:o1} and {P:o2}(?: respectively)?${APART}`, q => twoCircles(Object.assign({}, q, { ab: q.ab || q.o1 + q.o2 })));
 const circle3 = q => ({ k: "circle3", t: q.a + q.b + q.c });
 rule("{DRAW} {A}circle (?:passing )?through (?:the )?(?:points )?{P:a}, ?{P:b},? (?:and )?{P:c}", circle3);
 rule("(?:a|the) circle (?:passing )?through (?:the )?(?:points )?{P:a}, ?{P:b},? (?:and )?{P:c} is drawn", circle3);
@@ -98,6 +110,7 @@ rule(`{TAKE} {A}point {P:p}(?: ${OUTSIDE})?,? (?:such that|so that) (?:d ?\\( ?{
 });
 rule("{TAKE} (?:(?:a|any|one) )?point {P:p} (?:anywhere )?on (?:the |this )?circle(?: with centre {P:c})?", q => ({ k: "onCircle", p: q.p, c: q.c }));
 rule("{TAKE} any point on (?:the |this )?circle,? (?:and )?(?:name|call) it (?:as )?{P:p}", q => ({ k: "onCircle", p: q.p }));
+rule("{TAKE} (?:(?:a|any|one) )?point {P:p} (?:anywhere )?on it", q => ({ k: "onIt", p: q.p }));
 const onAt = (q, from, d) => from && from !== q.p ? { k: "onAt", p: q.p, line: q.line, from, d: num(d) } : null;
 rule("{TAKE} {A}point {P:p} on {L:line},? (?:such that|so that|where) (?<xy>[A-Z]{2}) ?(?:=|is) ?{n:d}", q => q.xy.includes(q.p) ? onAt(q, q.xy.replace(q.p, ""), q.d) : null);
 rule("{TAKE} {A}point {P:p} on {L:line},? at (?:a )?distance(?: of)? {n:d} from (?:the )?(?:(?:point|end) )?{P:from}", q => onAt(q, q.from, q.d));
@@ -106,7 +119,7 @@ rule("{TAKE} {A}point {P:p} on (?:this|the|that) (?<w>perpendicular bisector|per
   return from && from !== q.p ? { k: "onLast", p: q.p, what: q.w, from, d: num(q.d || q.d2) } : null;
 });
 rule("{TAKE} (?:(?:a|any) )?point {P:p} on {L:line}", q => ({ k: "onAny", p: q.p, line: q.line }));
-rule("{TAKE} {A}point {P:p} (?:outside|not on|which is not on|away from) (?:the )?line (?<l>[lmnpqt])(?:,? at (?:a )?distance(?: of)? {n:d} from (?:it|(?:the )?line(?: [lmnpqt])?))?", q => ({ k: "offLine", p: q.p, l: q.l, d: q.d && num(q.d) }));
+rule("{TAKE} {A}point {P:p} (?:outside|not on|which is not on|away from) (?:the )?line(?: (?<l>[lmnpqt]))?(?:,? at (?:a )?distance(?: of)? {n:d} from (?:it|(?:the )?line(?: [lmnpqt])?))?", q => ({ k: "offLine", p: q.p, l: q.l, d: q.d && num(q.d) }));
 rule("{TAKE} {A}point {P:p} at (?:a )?distance(?: of)? {n:d} from (?:the )?line (?<l>[lmnpqt])", q => ({ k: "offLine", p: q.p, l: q.l, d: num(q.d) }));
 const midpoint = q => ({ k: "midpoint", ab: q.ab, m: q.m });
 rule("(?:{TAKE}|find|name) (?:the )?mid-?point {P:m} of {E:ab}", midpoint);
@@ -122,6 +135,7 @@ rule("{DRAW} {A}(?:straight )?(?:line )?{S:ab} ?(?:=|of (?:length |measure )?(?:
 rule("{DRAW} {A}(?:straight )?(?:line )?seg {S:ab} {n:d}(?: long)?", segment);
 rule("{DRAW} {A}(?:straight )?(?:line )?seg (?:of (?:length |measure )?)?{n:d}(?: long)?(?:,? (?:and )?(?:name|call) it (?:as )?{S:ab})?", segment);
 rule("join (?:the )?(?:points )?{P:a} (?:to|and|with) {P:b}", q => ({ k: "join", pairs: [q.a + q.b] }));
+rule("{DRAW} (?<list>(?:the )?(?:seg|side)s? [A-Z]{2}(?:(?:, and |, ?| and )(?:(?:the )?(?:seg|side) )?[A-Z]{2})*)", q => ({ k: "join", pairs: listOf(q.list).map(x => x.slice(-2)) }));
 rule("join {P:a} (?:to|and|with) (?:the )?mid-?point (?:{P:m} )?of {S:bc}", q => ({ k: "joinMid", a: q.a, m: q.m, bc: q.bc }));
 rule("join (?<list>(?:(?:seg|side) )?[A-Z]{2}(?:(?:, and |, ?| and )(?:(?:seg|side) )?[A-Z]{2})*)", q => ({ k: "join", pairs: listOf(q.list).map(x => x.slice(-2)) }));
 rule("{DRAW} {A}(?:straight )?line (?<l>[lmnpqt])", q => ({ k: "line", l: q.l }));
@@ -158,8 +172,38 @@ rule("{DRAW} {A}angle (?:of |measuring )?{d:t}(?:,? (?:and )?(?:name|call) it (?
 rule("{DRAW} {A}{d:t} angle(?: ∠?(?<x>[A-Z]{3}))?", q => ({ k: "angle", x: q.x, t: num(q.t) }));
 rule("{DRAW} {A}ray (?<ray>[A-Z]{2}),? (?:such that|so that|making|to make) ∠(?<x>[A-Z]{3}) ?(?:=|is|of)? ?{d:t}", q => q.x[1] === q.ray[0] && (q.x[0] === q.ray[1] || q.x[2] === q.ray[1]) ? { k: "angle", x: q.x, t: num(q.t), ray: q.ray[1] } : null);
 rule("at (?:the )?(?:point )?{P:v},? {DRAW} {A}(?:angle )?∠(?<x>[A-Z]{3}) ?(?:=|of|measuring)? ?{d:t}", q => q.x[1] === q.v ? { k: "angle", x: q.x, t: num(q.t) } : null);
+rule("at (?:the )?(?:point )?{P:v},? {DRAW} {A}angle (?:of |measuring )?{d:t}", q => ({ k: "angleAt", v: q.v, t: num(q.t) }));
+rule("at (?:the )?(?:point )?{P:v},? {DRAW} {A}{d:t} angle", q => ({ k: "angleAt", v: q.v, t: num(q.t) }));
+rule("{DRAW} {A}(?:angle (?:of |measuring )?)?{d:t}(?: angle)? at (?:the )?(?:point )?{P:v}", q => ({ k: "angleAt", v: q.v, t: num(q.t) }));
+const rayWith = q => {
+  const v = q.ray[0], arm = q.arm.replace(v, "");
+  return arm.length === 1 && q.arm.includes(v) && (!q.v || q.v === v) && arm !== q.ray[1] ? { k: "angle", x: q.ray[1] + v + arm, t: num(q.t), ray: q.ray[1] } : null;
+};
+rule("(?:at (?:the )?(?:point )?{P:v},? )?{DRAW} {A}ray (?<ray>[A-Z]{2}),? (?:(?:which )?(?:making|makes)|to make|such that it makes) (?:(?:an )?angle (?:of |measuring )?)?{d:t}(?: angle)? with (?:(?:seg|side|line|ray) )?(?<arm>[A-Z]{2})", rayWith);
+const onRay = q => ({ k: "onRay", ab: q.ab, ray: q.ray, d: num(q.d) });
+rule("(?:cut off|mark off|cut|mark) (?:(?:seg|length) )?(?<ab>[A-Z]{2}) ?(?:=|of length) ?{n:d} (?:on|from|along) (?:(?:the|this|that) )?ray(?: (?<ray>[A-Z]{2}))?", onRay);
+rule("{TAKE} {A}point (?<p>[A-Z]) on (?:the|this|that) ray,? (?:such that|so that|where) (?<ab>[A-Z]{2}) ?(?:=|is) ?{n:d}", q => q.ab[1] === q.p ? onRay(q) : null);
+const arcOnto = q => q.line.includes(q.p) && q.line.length === 2 ? null : ({ k: "onAt", p: q.p, line: q.line, from: q.from || q.from2, d: num(q.d || q.d2) });
+rule("(?:with|taking) (?:{P:from} as (?:the )?centre|centre {P:from2}),? (?:and )?(?:(?:with )?(?:a )?radius(?: of)?(?: =)? {n:d}|{n:d2} as (?:the )?radius),? {DRAW} {A}arc (?:(?:which|to) )?(?:cuts?|cutting|intersects?|intersecting) (?:(?:the|this) )?{L:line} (?:at|in) (?:(?:the|a) )?(?:point )?{P:p}", arcOnto);
+rule("{DRAW} (?:(?:the )?ray )(?<ab>[A-Z]{2})", q => ({ k: "ray", ab: q.ab }));
+/* "draw the bisector BD of ∠ABC" */
+const namedRay = q => q.e[0] === q.x[1] && !q.x.includes(q.e[1]) ? { k: "bisectAngle", x: q.x, end: q.e[1] } : null;
+rule("{DRAW} (?:(?:the|a|an) )?(?:(?:angle )?bisector|ray) (?<e>[A-Z]{2}),? (?:(?:of|as (?:the )?(?:angle )?bisector of|(?:the )?(?:angle )?bisector of|bisecting|which bisects) )∠(?<x>[A-Z]{3})", namedRay);
+rule("bisect ∠(?<x>[A-Z]{3}) (?:by|with) (?:(?:the|a) )?ray (?<e>[A-Z]{2})", namedRay);
+/* "perpendiculars from P to AB and BC" */
+rule("{DRAW} (?:(?:the|two) )?perpendiculars from (?:the )?(?:point )?{P:p} (?:to|on) (?:(?:the )?(?:(?:segs?|sides?|lines?|rays?|arms?) )?)?(?<l1>[A-Z]{2}) and (?:(?:seg|side|line|ray) )?(?<l2>[A-Z]{2})(?:,? (?:(?:which )?meet(?:ing|s)?|(?:and )?name (?:the )?feet(?: of (?:the )?perpendiculars)?(?: as)?) (?:(?:them|the arms) )?(?:at )?{P:m1} and {P:m2}(?: respectively)?)?",
+  q => [{ k: "perp", p: q.p, line: q.l1, mp: q.m1 }, { k: "perp", p: q.p, line: q.l2, mp: q.m2 }]);
 const bisectOp = q => Object.assign({ k: "bisectAngle", x: q.x || q.x2 }, meet(q));
 rule("(?:{DRAW} (?:(?:the|its|a|an) )?(?:angle )?bisector of ∠(?<x>[A-Z]{3}|[A-Z])|bisect ∠(?<x2>[A-Z]{3}|[A-Z])){MEET}", bisectOp);
+/* "... the bisectors of ∠B and ∠C meeting at I" */
+const TOGETHER = ",? (?:(?:which|to) )?(?:meets?|meeting|intersects?|intersecting)(?: (?:each other|one another))? (?:at|in) (?:(?:the|a) )?(?:point )?{P:x}";
+rule(`{DRAW} (?:the )?(?:angle )?bisectors of (?<list>∠(?:[A-Z]{3}|[A-Z])(?:(?:, and |, ?| and )∠(?:[A-Z]{3}|[A-Z]))+)${TOGETHER}`,
+  q => [{ k: "bisectAngles", list: listOf(q.list).map(x => x.slice(1)) }, { k: "name", what: "meet", x: q.x }]);
+rule(`{DRAW} (?:the )?perpendicular bisectors of (?<list>(?:(?:seg|side|chord) )?[A-Z]{2}(?:(?:, and |, ?| and )(?:(?:seg|side|chord) )?[A-Z]{2})+)${TOGETHER}`,
+  q => [{ k: "perpBisectors", list: listOf(q.list).map(x => x.slice(-2)) }, { k: "name", what: "meet", x: q.x }]);
+const BISECTOR = "(?:(?:the )?(?:angle )?bisector of (?:the )?∠(?<y>[A-Z]{3}|[A-Z])|(?:the )?(?:first|other|previous|earlier) (?:angle )?bisector|it)";
+rule(`(?:{DRAW} (?:(?:the|its|a|an) )?(?:angle )?bisector of ∠(?<x>[A-Z]{3}|[A-Z])|bisect ∠(?<x2>[A-Z]{3}|[A-Z])),? (?:and )?(?:(?:which|to) )?(?:meets?|meeting|intersects?|intersecting|cuts?|cutting) ${BISECTOR} (?:at|in) (?:(?:the|a) )?(?:point )?{P:mp}`,
+  q => ({ k: "bisectAngle", x: q.x || q.x2, other: q.y ? (q.y.length === 3 ? q.y[1] : q.y) : "", meets: q.mp }));
 rule("{DRAW} (?:(?:the|its|a) )?(?:angle )?bisector of the angle{MEET}", q => Object.assign({ k: "bisectIt", angle: true }, meet(q)));
 rule("{DRAW} (?:the )?(?:angle )?bisectors of (?:(?<list>∠(?:[A-Z]{3}|[A-Z])(?:(?:, and |, ?| and )∠(?:[A-Z]{3}|[A-Z]))+)|(?:all )?(?:(?:the|its) )?(?:three )?angles(?: of (?:Δ(?<t>[A-Z]{3})|the triangle|it))?)", q => ({ k: "bisectAngles", list: q.list && listOf(q.list).map(x => x.slice(1)), t: q.t }));
 
@@ -234,6 +278,23 @@ rule("(?:measure|write|find)(?:,? and (?:write|record|note))?(?: down)? (?:the )
 rule(`at (?:the )?(?:point )?{P:p},? {DRAW} ${MANY}tangent${TO}`, q => ({ k: "tangentAt", pts: [q.p], o: q.o1 }));
 rule(`{DRAW} ${MANY}tangents? to each (?:circle )?from the centre of the other(?: circle)?`, () => ({ k: "tangentsEach" }));
 
+/* two parallel tangents touch the circle at the two ends of a diameter */
+const parallels = () => ({ k: "parallelTangents" });
+rule("{DRAW} (?:(?:a )?pair of |two )?parallel tangents(?: (?:to|of) (?:it|(?:(?:the|this|a) )?circle(?: of radius {n:r})?))?", q => q.r ? [{ k: "circle", r: num(q.r) }, { k: "parallelTangents" }] : parallels());
+rule("{DRAW} (?:two )?tangents(?: (?:to|of) (?:it|(?:(?:the|this) )?circle))?,? (?:(?:such that|so that) they are |which are |that are )?parallel to each other", parallels);
+
+/* ----- arcs from both ends, points inside an angle, a chord touching an inner circle ----- */
+const twin = q => [q.a, q.b].includes(q.c) || [q.a, q.b].includes(q.d) || q.c === q.d || q.a === q.b ? null : { k: "twinArcs", a: q.a, b: q.b, r: num(q.r), c: q.c, d: q.d };
+const TWINEND = ",? (?:(?:which )?(?:intersect(?:s|ing)?|cut(?:s|ting)?|meet(?:s|ing)?))(?: (?:each other|one another))? (?:at|in) (?:(?:the )?(?:points? )?)?{P:c},? and {P:d}";
+rule(`(?:with|taking) (?:(?:points )?{P:a} and {P:b} as (?:the )?centres?|centres {P:a2} and {P:b2}),? (?:and )?(?:with )?(?:a )?radius(?: of)?(?: =)? {n:r},? {DRAW} (?:two )?arcs(?: on (?:both|each|either) sides? of (?:seg )?[A-Z]{2})?${TWINEND}`,
+  q => twin(Object.assign({}, q, { a: q.a || q.a2, b: q.b || q.b2 })));
+rule("{TAKE} {A}point {P:p} (?:in|inside|in the interior of|inside the interior of|in interior of) (?:(?:the|this) )?(?:angle|∠(?<x>[A-Z]{3}))", q => ({ k: "inAngle", p: q.p, x: q.x }));
+const arms = q => ({ k: "perpArms", p: q.p, x: q.x, m: q.m, n: q.n });
+rule("{DRAW} (?:(?:the|two) )?perpendiculars from (?:the )?(?:point )?{P:p} (?:to|on) (?:(?:the|both|its) )?(?:two )?(?:arms|sides)(?: of (?:(?:the|this) )?(?:angle|∠(?<x>[A-Z]{3})|it))?(?:,? (?:(?:which )?meet(?:ing)? (?:them )?at|(?:and )?name (?:the )?feet(?: as)?) {P:m} and {P:n}(?: respectively)?)?", arms);
+const rings = q => [{ k: "circle", o: q.o, r: num(q.a) }, { k: "circle", o: q.o || "O", r: num(q.b) }];
+rule("{DRAW} (?:two )?concentric circles(?: (?:with )?(?:(?:the )?(?:common )?centre {P:o},? )?)?(?:(?:of|with|having) )?(?:radius|radii) {n:a} and {n:b}(?: respectively)?(?:,? (?:(?:and|with) )?(?:the )?(?:common )?centre {P:o2})?", q => rings({ o: q.o || q.o2 || "O", a: q.a, b: q.b }));
+rule("{DRAW} {A}chord(?: {S:ab})? of (?:the )?(?:bigger|larger|outer|big) circle(?: {S:ab2})?,? (?:(?:which|that|such that it) )?(?:touches|touching) (?:the )?(?:smaller|inner|small) circle(?: (?:at|in) (?:(?:the )?point )?{P:m})?", q => ({ k: "touchChord", ab: q.ab || q.ab2, m: q.m }));
+
 /* ----- dividing, measuring, naming ----- */
 const WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
 rule("divide (?:{E:ab}|(?:it|the seg)) (?:internally )?in (?:the )?ratio(?: of)? (?<m>\\d+) ?: ?(?<n>\\d+)(?:,? at (?:(?:the )?point )?{P:p})?", q => ({ k: "divide", ab: q.ab, m: num(q.m), n: num(q.n), p: q.p }));
@@ -274,12 +335,15 @@ function clause(text, memo) {
   let found = null;
   for (const [re, make] of RULES) {
     const m = re.exec(s);
-    if (m) { const op = make(m.groups || {}); if (op) { found = [op]; break; } }
+    if (m) { const op = make(m.groups || {}); if (op) { found = [].concat(op); break; } }
   }
   if (!found) {
     const cut = /,? (?:and also|and then|and|then) |, /g; let m;
     while (!found && (m = cut.exec(s))) {
-      const a = clause(s.slice(0, m.index), memo), b = a && clause(s.slice(m.index + m[0].length), memo);
+      const first = s.slice(0, m.index), rest = s.slice(m.index + m[0].length), verb = (first.match(/^(?:draw|construct|bisect|join|mark|measure)\b/) || [])[0];
+      const a = clause(first, memo);
+      /* "bisect angle B and angle C", "draw the median AD and the altitude AE": the verb is said once */
+      const b = a && (clause(rest, memo) || verb && /^(?:(?:the|a|an|its) |seg |side |∠)/.test(rest) && clause(verb + " " + rest, memo));
       if (a && b) found = a.concat(b);
       cut.lastIndex = m.index + 1;
     }
@@ -300,6 +364,32 @@ function parse(text) {
 }
 const badSentence = bad => T`I could not follow this instruction: “${bad.length > 110 ? bad.slice(0, 110) + "…" : bad}”. So nothing is drawn. Write one action in each sentence, with the points named.`;
 
+/* instructions that only make sense together */
+function together(ops, text) {
+  const free = [..."XYZUVW"].find(c => !String(text).includes(c)) || "K";
+  /* three lengths between three points are a triangle, not three separate segments */
+  for (let i = 0; i + 2 < ops.length; i++) {
+    const three = ops.slice(i, i + 3);
+    if (!three.every(o => o.k === "segment" && o.ab)) continue;
+    const t = [...new Set(three.map(o => o.ab).join(""))], sides = new Set(three.map(o => [...o.ab].sort().join("")));
+    if (t.length !== 3 || sides.size !== 3 || ops.slice(0, i).some(o => [o.ab, o.t, o.q].some(n => n && t.some(c => n.includes(c))))) continue;
+    ops.splice(i, 3, { k: "triangle", t: t.sort().join(""), m: { sides: three.map(o => [o.ab, o.d]), angles: [], extra: {} } });
+  }
+  /* "at B draw an angle of 60°. Cut off BD = 10 cm on the ray" */
+  ops.forEach((o, i) => {
+    if (o.k !== "angleAt") return;
+    const before = ops.slice(0, i).reverse().map(p => p.k === "segment" || p.k === "chord" ? p.ab : p.k === "triangle" ? p.t : "").find(n => n && n.includes(o.v));
+    const arm = before && [...before].find(c => c !== o.v);
+    if (!arm) return;
+    const next = ops[i + 1], end = next && next.k === "onRay" && next.ab[0] === o.v ? next.ab[1] : free;
+    ops[i] = { k: "angle", x: end + o.v + arm, t: o.t, ray: end };
+  });
+  return ops.map(o => {
+    if (o.k !== "onRay") return o;
+    const [from, p] = o.ab, line = o.ray || o.ab;
+    return { k: "onAt", p, line, from, d: o.d };
+  });
+}
 /* a name given in a later instruction belongs to the figure made just before it */
 function names(ops) {
   const out = [];
@@ -331,6 +421,10 @@ function creates(o) {
     case "circle3": case "circum": case "incircle": return o.name || "";
     case "away": case "onCircle": case "onAt": case "onAny": case "offLine": return o.p;
     case "midpoint": case "joinMid": return o.m || "";
+    case "onIt": case "inAngle": return o.p;
+    case "twinArcs": return o.c + o.d;
+    case "perpArms": return (o.m || "") + (o.n || "");
+    case "touchChord": return (o.ab || "") + (o.m || "");
     case "extend": return o.c || "";
     case "segment": case "chord": case "diameter": return o.ab || "";
     case "crossDiameters": return o.ab + o.cd;
@@ -341,7 +435,8 @@ function creates(o) {
     case "median": case "altitude": return o.s[1];
     case "from": case "parallel": return (o.m || "") + (o.mp || "");
     case "perp": return (o.mp || "") + (o.fp || "");
-    case "perpBisector": case "bisectAngle": case "bisectIt": return o.mp || "";
+    case "perpBisector": case "bisectAngle": case "bisectIt": return o.mp || o.meets || o.end || "";
+    case "circlesMeet": return o.a + o.b;
     case "divide": return o.p || "";
     case "cross": case "name": return o.x;
     default: return "";
@@ -350,7 +445,7 @@ function creates(o) {
 function World(S, text, noProtractor, ops) {
   const pts = {}, lines = [], circles = [], named = {}, results = [], name = K.namer(String(text).replace(/\b[A-Z][a-z]+\b/g, " ").match(/[A-Z]/g) || []);
   const made = ops.map(creates).join(""), taken = new Set();
-  const w = { S, pts, lines, circles, named, results, name, noProtractor, tris: [], rayEnds: new Set(), lastParts: [], lastSeg: null, lastSegs: [], lastAngle: null, lastIt: null, answers: [] };
+  const w = { S, pts, lines, circles, named, results, name, noProtractor, tris: [], rayEnds: new Set(), pending: new Set(), ops, lastParts: [], lastSeg: null, lastSegs: [], lastAngle: null, lastIt: null, answers: [] };
 
   w.has = x => Object.prototype.hasOwnProperty.call(pts, x);
   /* the customary letter (O for a centre, D for a foot...) unless the question places another point of that name;
@@ -425,6 +520,36 @@ function World(S, text, noProtractor, ops) {
     return found;
   };
   return w;
+}
+
+/* "angle B" in a figure built from segments: the two sides the question itself drew from B */
+function armsAt(w, v, op) {
+  if (!w.has(v)) return "";
+  const at = w.ops.indexOf(op), before = at < 0 ? w.ops : w.ops.slice(0, at);
+  const sides = o => o.k === "segment" || o.k === "chord" || o.k === "diameter" ? [o.ab] : o.k === "join" ? o.pairs
+    : o.k === "angle" && o.x ? [o.x[1] + o.x[0], o.x[1] + o.x[2]] : o.k === "triangle" && o.t ? SIDES(o.t).map(([a, b]) => a + b) : [];
+  const drawn = before.flatMap(sides).filter(s => s && s.length === 2 && w.has(s[0]) && w.has(s[1]));
+  /* a segment drawn only to be bisected (like DC in the base-angle-sum construction) is a helper, not a side */
+  const key = s => [...s].sort().join(""), helpers = new Set(before.filter(o => o.k === "perpBisector" && o.ab).map(o => key(o.ab)));
+  const P = w.pts[v];
+  for (const list of [drawn, drawn.filter(s => !helpers.has(key(s)))]) {
+    const arms = [];
+    const arm = (y, open) => {
+      const u = unit(sub(w.pts[y], P));
+      let found = arms.find(m => dot(m.u, u) > 1 - 1e-9);
+      if (!found && open) arms.push(found = { u, points: [] });
+      if (found && !found.points.includes(y)) found.points.push(y);
+    };
+    for (const s of list) if (s.includes(v)) arm(s[0] === v ? s[1] : s[0], true);
+    /* a point marked on a side lies on the same arm */
+    for (const s of list) for (const y of s) if (y !== v) arm(y);
+    if (arms.length !== 2) continue;
+    const [m, n] = arms, linked = (y, other) => list.some(s => s.includes(y) && other.points.some(z => z !== y && s.includes(z)));
+    const pick = (one, two) => one.points.slice().sort().find(y => linked(y, two)) || one.points[0];
+    const ends = [pick(m, n), pick(n, m)].sort();
+    return ends[0] + v + ends[1];
+  }
+  return "";
 }
 
 /* two places (loci) fix a point: an arc (centre, radius) or a ray (start, direction) */
@@ -627,14 +752,87 @@ const OPS = {
       if (o.d === undefined || o.d === null) throw unsure(T`Give the length of the diameter ${o.ab}, or draw seg ${o.ab} first.`);
       OPS.segment(w, { ab: o.ab, d: o.d });
     } else if (o.d && Math.abs(dist(w.pts[a], w.pts[b]) - o.d) > 1e-6) throw wrong(T`The length given for ${o.ab} does not match the figure already drawn.`);
-    const P = w.pts[a], Q = w.pts[b], name = w.usual("O", "M"), r = dist(P, Q) / 2;
+    const P = w.pts[a], Q = w.pts[b], r = dist(P, Q) / 2;
+    /* the midpoint may already be marked and named */
+    const there = Object.keys(w.pts).find(k => dist(w.pts[k], mid(P, Q)) < 0.05), name = there || w.usual("O", "M");
     w.join(P, Q);
-    S.step(T`Bisect seg ${a}${b}`, T`Draw the perpendicular bisector of seg ${a}${b}. Name the midpoint ${name}.`, "all");
-    const O = K.perpBisector(S, P, Q).M; w.put(name, O);
+    let O = there && w.pts[there];
+    if (!there) {
+      S.step(T`Bisect seg ${a}${b}`, T`Draw the perpendicular bisector of seg ${a}${b}. Name the midpoint ${name}.`, "all");
+      O = K.perpBisector(S, P, Q).M; w.put(name, O);
+    }
     S.step(T`Draw the circle`, T`With ${name} as centre and radius ${name}${a}, draw the circle with seg ${a}${b} as diameter.`, "all");
     S.circle(O, r, { from: ang(sub(P, O)), st: "ans", role: "result", lab: `${name}${a}` }); S.needCircle(O, r);
     S.calc(T`The radius is half of the diameter:`, `${name}${a} = ${a}${b} ÷ 2 ${about(r)} cm`);
     w.circles.push({ o: name, O, r }); w.lastIt = "circle";
+  },
+  angleAt(w, o) { throw unsure(T`Place point ${o.v}, the corner of the angle, first.`); },
+  parallelTangents(w) {
+    const c = w.circle(), a = w.usual("A", "P"), b = w.usual("B", "Q");
+    OPS.diameter(w, { ab: a + b });
+    OPS.tangentAt(w, { pts: [a, b], o: c.o });
+  },
+  twinArcs(w, o) {
+    const S = w.S, A = w.pt(o.a), B = w.pt(o.b);
+    const cuts = solve({ kind: "arc", c: A, r: o.r }, { kind: "arc", c: B, r: o.r });
+    if (cuts.length < 2 || dist(cuts[0], cuts[1]) < 0.3) throw wrong(T`These measurements cannot make this figure: the construction lines do not meet.`);
+    cuts.sort((m, n) => n.y - m.y || n.x - m.x);
+    S.step(T`Points ${o.c} and ${o.d}`, T`With ${o.a} and ${o.b} as centres and radius ${fmt(o.r)} cm, draw arcs on both sides of seg ${o.a}${o.b}. Name the points where they intersect as ${o.c} and ${o.d}.`, "all");
+    for (const [name, X] of [[o.c, cuts[0]], [o.d, cuts[1]]]) {
+      S.cut(A, X, { lab: cm(o.r) }); S.cut(B, X);
+      w.put(name, X); S.check(`${o.a}${name} = ${o.b}${name} (cm)`, dist(A, X), dist(B, X));
+    }
+  },
+  inAngle(w, o) {
+    const S = w.S, x = o.x || (w.lastAngle && w.lastAngle.x);
+    if (!x) throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
+    const [a, b, c] = x, Ap = w.pt(a), B = w.pt(b), Cp = w.pt(c), u = unit(sub(Ap, B)), v = unit(sub(Cp, B)), p = w.fresh(o.p);
+    /* a little off the bisector, so that it does not look like a special point */
+    const dir = unit(add(mul(u, 0.62), mul(v, 0.38))), X = add(B, mul(dir, clamp(0.6 * Math.min(dist(B, Ap), dist(B, Cp)), 1.5, 5)));
+    S.step(T`Take point ${p}`, T`Take any point ${p} in the interior of ∠${x}.`, "all");
+    w.put(p, X); w.inside = x;
+  },
+  perpArms(w, o) {
+    const x = o.x || w.inside || (w.lastAngle && w.lastAngle.x);
+    if (!x) throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
+    const [a, b, c] = x, m = o.m || w.usual("M", "D"), n = o.n || w.usual("N", "E");
+    OPS.perp(w, { p: o.p, line: b + a, mp: m });
+    OPS.perp(w, { p: o.p, line: b + c, mp: n });
+  },
+  touchChord(w, o) {
+    const S = w.S, [c, d] = w.circles.slice(-2);
+    if (!d || !same(c.O, d.O)) throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
+    const [small, big] = c.r < d.r ? [c, d] : [d, c], m = o.m || w.usual("M", "P"), ab = o.ab || w.usual("A", "P") + w.usual("B", "Q"), [a, b] = ab;
+    const O = small.O, M = add(O, V(0, -small.r)), half = Math.sqrt(big.r * big.r - small.r * small.r), P = add(M, V(-half, 0)), Q = add(M, V(half, 0));
+    S.step(T`Take point ${m}`, T`Take any point ${m} on the smaller circle and draw radius ${small.o}${m}.`, "all");
+    w.join(O, M, { st: "thin", role: "aux", pencil: false, d: 0.5 }); w.put(m, M);
+    S.step(T`Draw chord ${a}${b}`, T`Construct the perpendicular to ray ${small.o}${m} at ${m}, intersecting the bigger circle at ${a} and ${b}. Seg ${a}${b} is the required chord.`, "all");
+    K.perpAt(S, M, V(0, -1), clamp(0.35 * small.r, 0.6, 1.8), 1);
+    w.stroke(P, Q, { st: "tan", role: "result", d: 1.4 }); w.put(a, P); w.put(b, Q); S.right(M, O, Q); S.need(P, Q);
+    S.calc(T`The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:`,
+      `${a}${b} = 2 × √(${fmt(big.r)}² − ${fmt(small.r)}²) ${about(2 * half)} cm`);
+    S.check(`d(${small.o}, ${ab}) (cm)`, dist(O, M), small.r); S.check(`${small.o}${a} (cm)`, dist(O, P), big.r);
+    w.answers.push(`${a}${b} ≈ ${fmt(2 * half)} cm`); w.lastSeg = ab; w.lastSegs = [ab]; w.lastIt = "seg";
+  },
+  onIt(w, o) { // "it" is the circle or the segment just drawn
+    if (w.lastIt === "circle") return OPS.onCircle(w, { p: o.p });
+    if (w.lastIt === "seg" && w.lastSeg) return OPS.onAny(w, { p: o.p, line: w.lastSeg });
+    throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
+  },
+  circlesMeet(w, o) {
+    const S = w.S, [c, d] = w.circles.slice(-2), a = o.a, b = o.b;
+    if (!d) throw unsure(T`No such circle has been drawn before this instruction.`);
+    const found = solve({ kind: "arc", c: c.O, r: c.r }, { kind: "arc", c: d.O, r: d.r });
+    if (found.length < 2 || dist(found[0], found[1]) < 0.3) throw wrong(T`These measurements cannot make this figure: the construction lines do not meet.`);
+    found.sort((p, q) => q.y - p.y || p.x - q.x);
+    S.step(T`Points ${a} and ${b}`, T`The two circles intersect at two points. Name them ${a} and ${b}.`, "all");
+    w.put(a, found[0]); w.put(b, found[1]);
+  },
+  ray(w, o) {
+    const S = w.S, [a, b] = o.ab, P = w.pt(a), Q = w.pt(b), tip = add(Q, mul(unit(sub(Q, P)), clamp(0.45 * dist(P, Q), 1.2, 3)));
+    S.step(T`Draw ray ${a}${b}`, T`Draw ray ${a}${b} and extend it beyond ${b}.`, "all");
+    w.join(P, tip, { again: true }); S.need(P, tip);
+    w.lastSeg = o.ab; w.lastSegs = [o.ab]; w.lastIt = "seg";
   },
   circleThrough(w, o) {
     const S = w.S, O = w.pt(o.o), p = o.p;
@@ -721,6 +919,16 @@ const OPS = {
   },
   onAt(w, o) {
     const S = w.S, p = o.p, { l, label } = w.line(o.line), Q = w.pt(o.from);
+    if (w.pending.has(p)) { // the ray drawn before was waiting for this point
+      const P = w.pts[p];
+      if (Math.abs(dist(Q, P) - o.d) > 1e-6 || Math.abs(cross(l.u, sub(P, l.o))) > 1e-6) throw unsure(T`The question does not fix where point ${p} should be, so say it more clearly.`);
+      for (const [other, q] of Object.entries(w.pts)) if (other !== p && dist(P, q) < 0.05) throw unsure(T`Points ${other} and ${p} would fall on the same place.`);
+      w.pending.delete(p);
+      S.step(T`Mark point ${p}`, T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc intersecting the ray. Name the point of intersection as ${p}.`, "all");
+      S.cut(Q, P, { lab: cm(o.d) }); S.point(p, P); S.tag(Q, P, cm(o.d), { keep: true }); S.need(Q, P);
+      S.check(`${o.from}${p} (cm)`, dist(Q, P), o.d);
+      return;
+    }
     if (Math.abs(cross(l.u, sub(Q, l.o))) > 1e-6) throw unsure(T`The question does not fix where point ${p} should be, so say it more clearly.`);
     let dir = l.u;
     if (label.length === 2) {
@@ -732,13 +940,27 @@ const OPS = {
     }
     if (o.d < 0.3 || o.d > 30) throw unsure(T`A length of ${fmt(o.d)} cm cannot be drawn clearly. Use lengths from 0.3 cm to 40 cm.`);
     const P = add(Q, mul(dir, o.d));
-    S.step(T`Mark point ${p}`, label.length === 2 ? T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc intersecting seg ${label[0]}${label[1]} at ${p}.` : T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc intersecting line ${label} at ${p}.`, "all");
+    const along = T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc intersecting the ray. Name the point of intersection as ${p}.`;
+    S.step(T`Mark point ${p}`, label.length === 2 && w.rayEnds.has(o.from === label[0] ? label[1] : label[0]) ? along : label.length === 2 ? T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc intersecting seg ${label[0]}${label[1]} at ${p}.` : T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc intersecting line ${label} at ${p}.`, "all");
     w.cover(l, P, 0.3); S.cut(Q, P, { lab: cm(o.d) }); w.put(p, P); S.tag(Q, P, cm(o.d), { keep: true }); S.need(Q, P);
     S.check(`${o.from}${p} (cm)`, dist(Q, P), o.d);
   },
   onLast(w, o) {
-    const S = w.S, p = o.p, last = w.results.filter(r => r.kind === o.what).pop(), Q = w.pt(o.from);
-    if (!last || Math.abs(cross(last.u, sub(Q, last.o))) > 1e-6 || !same(Q, last.o)) throw unsure(T`The question does not fix where point ${p} should be, so say it more clearly.`);
+    const S = w.S, p = o.p, Q = w.pt(o.from);
+    const last = w.results.filter(r => r.kind === o.what).pop() || (o.what === "bisector" ? w.results.filter(r => r.kind === "perpendicular bisector").pop() : null);
+    if (!last) throw unsure(T`The question does not fix where point ${p} should be, so say it more clearly.`);
+    if (last.kind === "perpendicular bisector" && Math.abs(cross(last.u, sub(Q, last.o))) > 1e-6) {
+      /* an arc from the point cuts the perpendicular bisector; the two choices are mirror images */
+      const cuts = lineCircle(last.o, add(last.o, last.u), Q, o.d);
+      if (cuts.length < 2 || dist(cuts[0], cuts[1]) < 0.2) throw wrong(T`These measurements cannot make this figure: the construction lines do not meet.`);
+      cuts.sort((m, n) => n.y - m.y || n.x - m.x);
+      const X = cuts[0];
+      S.step(T`Mark point ${p}`, T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc cutting the line. Name the point of intersection as ${p}.`, "all");
+      w.cover(last.line || w.join(last.o, X), X, 0.4); S.cut(Q, X, { lab: cm(o.d) }); w.put(p, X);
+      S.check(`${o.from}${p} (cm)`, dist(Q, X), o.d);
+      return;
+    }
+    if (Math.abs(cross(last.u, sub(Q, last.o))) > 1e-6 || !same(Q, last.o)) throw unsure(T`The question does not fix where point ${p} should be, so say it more clearly.`);
     if (o.d < 0.3 || o.d > 30) throw unsure(T`A length of ${fmt(o.d)} cm cannot be drawn clearly. Use lengths from 0.3 cm to 40 cm.`);
     const P = add(Q, mul(last.u, o.d));
     S.step(T`Mark point ${p}`, T`With ${o.from} as centre and radius ${fmt(o.d)} cm, draw an arc cutting the line. Name the point of intersection as ${p}.`, "all");
@@ -755,19 +977,20 @@ const OPS = {
   },
   offLine(w, o) {
     const S = w.S, p = w.fresh(o.p);
-    if (!w.named[o.l]) OPS.line(w, { l: o.l });
-    const l = w.named[o.l], h = o.d || 3, start = add(l.o, mul(l.u, l.lo)), F = add(l.o, mul(l.u, l.lo + 0.55 * (l.hi - l.lo)));
+    const id = o.l || Object.keys(w.named).pop() || "l";
+    if (!w.named[id]) OPS.line(w, { l: id });
+    const l = w.named[id], h = o.d || 3, start = add(l.o, mul(l.u, l.lo)), F = add(l.o, mul(l.u, l.lo + 0.55 * (l.hi - l.lo)));
     if (o.d && (o.d < 0.5 || o.d > 20)) throw unsure(T`A length of ${fmt(o.d)} cm cannot be drawn clearly. Use lengths from 0.3 cm to 40 cm.`);
     const n = perp(l.u), P = add(F, mul(n, h));
     if (o.d) {
-      S.step(T`Take point ${p}`, T`Construct a perpendicular to line ${o.l} and mark point ${p} on it, ${fmt(h)} cm from the line.`, "all");
+      S.step(T`Take point ${p}`, T`Construct a perpendicular to line ${id} and mark point ${p} on it, ${fmt(h)} cm from the line.`, "all");
       S.cut(start, F);
       K.perpAt(S, F, l.u, Math.min(1.5, 0.18 * (l.hi - l.lo)), 1);
       S.line(F, add(P, mul(n, 0.8)), { role: "aid", st: "build2" }); S.right(F, add(F, l.u), P);
       S.cut(F, P, { lab: cm(h) }); w.put(p, P); S.tag(F, P, cm(h), { keep: true });
-      S.check(`d(${p}, ${o.l}) (cm)`, Math.abs(cross(l.u, sub(P, l.o))), h);
+      S.check(`d(${p}, ${id}) (cm)`, Math.abs(cross(l.u, sub(P, l.o))), h);
     } else {
-      S.step(T`Take point ${p}`, T`Take any point ${p} outside line ${o.l}.`, "all");
+      S.step(T`Take point ${p}`, T`Take any point ${p} outside line ${id}.`, "all");
       S.cut(start, P); S.cut(add(l.o, mul(l.u, l.hi)), P); w.put(p, P);
     }
   },
@@ -962,18 +1185,21 @@ const OPS = {
     const other = o.ml && o.ml !== ab ? w.line(o.ml) : null;
     let X = null;
     const M0 = mid(P, Q), n = perp(unit(sub(Q, P)));
+    const itself = o.mp && !other && (!o.ml || o.ml === ab); // "... which cuts XY at M": the midpoint
     if (o.mp) {
-      if (!other) throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
-      X = lineLine(M0, add(M0, n), other.p || other.l.o, other.q || add(other.l.o, other.l.u));
+      if (!other && !itself) throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
+      X = itself ? M0 : lineLine(M0, add(M0, n), other.p || other.l.o, other.q || add(other.l.o, other.l.u));
     }
-    S.step(T`Bisect seg ${a}${b}`, T`Draw the perpendicular bisector of seg ${a}${b}.`, "all");
+    const onto = X && !itself ? o.ml : "";
+    S.step(T`Bisect seg ${a}${b}`, onto ? T`Draw the perpendicular bisector of seg ${a}${b}. It intersects line ${onto} at ${o.mp}.`
+      : itself ? T`Draw the perpendicular bisector of seg ${a}${b}. It intersects seg ${a}${b} at its midpoint ${o.mp}.` : T`Draw the perpendicular bisector of seg ${a}${b}.`, "all");
     const made = K.perpBisector(S, P, Q, X ? [X] : []), M = made.M, reach = 0.66 * dist(P, Q) * 0.75;
     const line = { o: M, u: made.u, lo: -reach, hi: reach };
     if (X) { const t = dot(sub(X, M), made.u); line.lo = Math.min(line.lo, t); line.hi = Math.max(line.hi, t); }
     w.lines.push(line); w.results.push({ kind: "perpendicular bisector", o: M, u: made.u, line });
     S.right(M, Q, add(M, made.u)); S.need(add(M, mul(made.u, -reach * 0.6)), add(M, mul(made.u, reach * 0.6)));
     S.check(`∠(⟂, ${ab})`, angleAt(M, Q, add(M, made.u)), 90, "°");
-    if (X) { w.cover(other.l, X, 0.3); w.put(o.mp, X); }
+    if (X) { if (other) w.cover(other.l, X, 0.3); w.put(o.mp, X); }
   },
   perpBisectors(w, o) {
     const list = o.list || SIDES(w.tri(o.t)).map(([a, b]) => a + b);
@@ -996,7 +1222,9 @@ const OPS = {
       const B = w.pts[b];
       const [known, fresh] = w.has(c) && w.has(a) ? [null, null] : w.has(c) ? [c, a] : w.has(a) ? [a, c] : [null, null];
       if (!known) throw unsure(T`Draw one arm of ∠${x} first.`);
-      const K0 = w.pts[known], u = unit(sub(K0, B)), reach = clamp(1.3 * dist(B, K0), 4, 10) + 0.37;
+      /* a later instruction may mark this very point at a given distance along the ray: "take point D on ray BD with BD = 9.5 cm" */
+      const later = w.ops.find(q => q.k === "onAt" && q.p === fresh && q.from === b), mark = later && later.d >= 0.3 && later.d <= 30 ? later.d : 0;
+      const K0 = w.pts[known], u = unit(sub(K0, B)), reach = mark ? Math.max(mark + 1.2, 4) : clamp(1.3 * dist(B, K0), 4, 10) + 0.37;
       let sign = known === c ? 1 : -1;
       const others = Object.entries(w.pts).filter(([name]) => name !== b && name !== known).reduce((s, [, q]) => s + Math.sign(Math.round(cross(u, sub(q, B)) * 1e6)), 0);
       if (others) sign = others > 0 ? 1 : -1;
@@ -1013,7 +1241,8 @@ const OPS = {
         E = S.angleRay(B, K0, t, sign, reach);
         w.lines.push({ o: B, u: unit(sub(E, B)), lo: 0, hi: reach });
       }
-      w.put(fresh, E); w.rayEnds.add(fresh);
+      if (mark) { w.pts[fresh] = add(B, mul(unit(sub(E, B)), mark)); w.pending.add(fresh); } // named when it is marked
+      else { w.put(fresh, E); w.rayEnds.add(fresh); }
     }
     const B = w.pts[b];
     w.join(B, w.pts[a]); w.join(B, w.pts[c]); S.need(B, w.pts[a]); S.need(B, w.pts[c]);
@@ -1027,6 +1256,7 @@ const OPS = {
       const tri = w.tris.filter(t => t.includes(x));
       if (w.lastAngle && w.lastAngle.x[1] === x && !tri.length) x = w.lastAngle.x;
       else if (tri.length === 1 && !(w.lastAngle && w.lastAngle.x[1] === x)) { const rest = [...tri[0]].filter(c => c !== x); x = rest[0] + x + rest[1]; }
+      else if (!tri.length && armsAt(w, x, o)) x = armsAt(w, x, o);
       else throw unsure(T`Name the angle with three letters, for example ∠ABC.`);
     }
     const [a, b, c] = x, Ap = w.pt(a), B = w.pt(b), Cp = w.pt(c), deg = angleAt(B, Ap, Cp);
@@ -1049,7 +1279,21 @@ const OPS = {
     const given = w.lastAngle && (w.lastAngle.x === x || w.lastAngle.x === c + b + a) ? w.lastAngle.t : null;
     if (given !== null) S.calc(T`The bisector divides the angle into two equal angles:`, `½ × ∠${x} = ½ × ${fmt(given)}° ${about(given / 2)}°`);
     S.check(`½∠${x} (1)`, angleAt(B, Cp, K0), deg / 2, "°"); S.check(`½∠${x} (2)`, angleAt(B, K0, Ap), deg / 2, "°");
-    w.results.push({ kind: "bisector", o: B, u: dir });
+    w.results.push({ kind: "bisector", o: B, u: dir, at: b });
+    if (o.end) { w.put(o.end, end); w.rayEnds.add(o.end); }
+    if (o.meets) {
+      /* where it crosses a bisector drawn before */
+      const first = w.results.slice(0, -1).filter(r => r.kind === "bisector" && (!o.other || r.at === o.other) && r.at !== b).pop();
+      if (!first) throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
+      let X;
+      try { X = lineLine(B, end, first.o, add(first.o, first.u)); }
+      catch (e) { throw wrong(T`These two lines are parallel, or nearly so, and do not meet on the page.`); }
+      if (dot(sub(X, B), dir) < 1e-6 || dot(sub(X, first.o), first.u) < 1e-6 || dist(X, B) > 60) throw wrong(T`These two lines are parallel, or nearly so, and do not meet on the page.`);
+      S.step(T`Point ${o.meets}`, T`Name the point where they intersect as ${o.meets}.`, "all");
+      w.cover(w.join(B, end), X, 0.3); w.cover(w.join(first.o, add(first.o, mul(first.u, 0.5))), X, 0.3);
+      if (w.has(o.meets)) { if (!same(w.pts[o.meets], X)) throw wrong(T`Point ${o.meets} is not where these two lines meet.`); }
+      else w.put(o.meets, X);
+    }
     if (o.mp) {
       const X = other ? lineLine(B, end, other.p || other.l.o, other.q || add(other.l.o, other.l.u)) : meets;
       if (other) w.cover(other.l, X, 0.3); else w.join(Ap, Cp);
@@ -1385,7 +1629,7 @@ C.hidden({
     if (!got.ops.length) return T`There is no instruction to draw in this question.`;
   },
   build(S, v) {
-    const got = parse(v.text), ops = names(got.ops), w = World(S, v.text, got.noProtractor, ops);
+    const got = parse(v.text), ops = names(together(got.ops, v.text)), w = World(S, v.text, got.noProtractor, ops);
     if (ops.length > 25) throw unsure(T`This question has too many instructions to draw clearly.`);
     for (const op of ops) OPS[op.k](w, op);
     if (!S.steps.length) throw unsure(T`There is no instruction to draw in this question.`);

@@ -25,20 +25,23 @@ const ok = [
   ["ABCD is a cyclic quadrilateral. ∠DAB = 100°. Find ∠BCD.", "80°"],
   ["Line AT is a tangent at point A to a circle. AB is a chord and ∠TAB = 58°. C is a point on the other arc. Find m(arc AB) and ∠ACB.", "116°|58°"],
   ["AB is a chord of a circle and line AT is tangent at A. If m(arc AB) = 120°, find ∠TAB.", "60°"],
-  ["Chords AB and CD of a circle intersect at point P inside the circle. If PA = 6, PB = 4, PC = 3, find PD.", "PD = 8 cm"],
-  ["Chords MN and RS intersect each other at point D. If RD = 15, DS = 4, MD = 8, find DN.", "DN = 7.5 cm"],
-  ["Secants PAB and PCD of a circle intersect outside the circle at P. If PA = 4, PB = 12 and PC = 3, find PD.", "PD = 16 cm"],
-  ["Ray PT is a tangent at T and line PAB is a secant. If PA = 4 and PB = 9, find PT.", "PT = 6 cm"],
-  ["PT is a tangent segment and PAB is a secant. PT = 12, PA = 8. Find PB.", "PB = 18 cm"],
+  ["Chords AB and CD of a circle intersect at point P inside the circle. If PA = 6, PB = 4, PC = 3, find PD.", "PD = 8 units"],
+  ["Chords MN and RS intersect each other at point D. If RD = 15, DS = 4, MD = 8, find DN.", "DN = 7.5 units"],
+  ["Secants PAB and PCD of a circle intersect outside the circle at P. If PA = 4, PB = 12 and PC = 3, find PD.", "PD = 16 units"],
+  ["Ray PT is a tangent at T and line PAB is a secant. If PA = 4 and PB = 9, find PT.", "PT = 6 units"],
+  ["PT is a tangent segment and PAB is a secant. PT = 12, PA = 8. Find PB.", "PB = 18 units"],
   ["Chords AB and CD intersect inside the circle at E. m(arc AC) = 40°, m(arc BD) = 100°. Find ∠AEC.", "∠AEC = 70°"],
   ["Secants PAB and PCD intersect outside at P. m(arc BD) = 110°, m(arc AC) = 30°. Find ∠APC.", "∠APC = 40°"],
   ["Chords AB and CD intersect at E inside a circle. If ∠AEC = 70° and m(arc AC) = 40°, find m(arc BD).", "100°"],
   ["Point P is at a distance of 17 cm from the centre of a circle of radius 8 cm. Find the length of the tangent segment from P.", "15 cm"],
   ["Radius of a circle with centre O is 4√3 cm and OP = 8√3 cm. Seg PA and seg PB are tangent segments. Find PA and ∠APB.", "PA = 12 cm|∠APB = 60°"],
-  ["In the circle with centre O, radius = 7 cm, tangent segments PA and PB are drawn from P such that OP = 14 cm. Find the angle between the tangents. (π = 22/7, √3 = 1.73)", "60°"]
+  ["In the circle with centre O, radius = 7 cm, tangent segments PA and PB are drawn from P such that OP = 14 cm. Find the angle between the tangents. (π = 22/7, √3 = 1.73)", "60°"],
+  ["The radius of a circle is 5 m and the length of a chord is 8 m. Find the distance of the chord from the centre.", "3 m"],
+  ["A circle has a radius of 5 mm. Find the length of the tangent segment drawn to it from a point 13 mm away from the centre.", "PA = 12 mm"]
 ];
 /* these must NOT be solved */
 const no = [
+  "A circle has a radius of 5 cm. Find the length of the tangent segment drawn to it from a point 13 m away from the centre.",
   "Construct a circle of radius 3 cm and draw a tangent to it from a point 7 cm from the centre.",
   "Prove that tangent segments drawn from an external point to a circle are congruent.",
   "In the adjoining figure, find x.",

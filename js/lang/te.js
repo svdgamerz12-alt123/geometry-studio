@@ -921,7 +921,20 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "say:cubic centimetres":"ఘన సెంటీమీటర్లు",
 "say:measure of arc":"చాపం కొలత",
 "say:area of":"యొక్క వైశాల్యం",
-"This looks like a construction question. Switch to Construction to have it drawn.":"ఇది నిర్మాణ ప్రశ్నలా ఉంది. గీయించుకోవడానికి నిర్మాణ విభాగానికి మారండి."};
+"This looks like a construction question. Switch to Construction to have it drawn.":"ఇది నిర్మాణ ప్రశ్నలా ఉంది. గీయించుకోవడానికి నిర్మాణ విభాగానికి మారండి.",
+"Draw the perpendicular bisector of seg {0}{1}. It intersects line {2} at {3}.":"రేఖాఖండం {0}{1} కు లంబ సమద్విఖండన రేఖ గీయండి. అది రేఖ {2} ను {3} వద్ద ఖండిస్తుంది.",
+"say:is not equal to":"సమానం కాదు",
+"say:metres":"మీటర్లు",
+"say:kilometres":"కిలోమీటర్లు",
+"Points {0} and {1}":"బిందువులు {0}, {1}",
+"The two circles intersect at two points. Name them {0} and {1}.":"రెండు వృత్తాలు రెండు బిందువుల వద్ద ఖండించుకుంటాయి. వాటికి {0}, {1} అని పేరు పెట్టండి.",
+"Draw ray {0}{1} and extend it beyond {2}.":"కిరణం {0}{1} గీసి {2} దాటి పొడిగించండి.",
+"The question does not say which angle is 90°, so ∠{0} = 90° is used.":"ఏ కోణం 90° అనేది ప్రశ్నలో చెప్పలేదు, కాబట్టి ∠{0} = 90° తీసుకున్నాం.",
+"With {0} and {1} as centres and radius {2} cm, draw arcs on both sides of seg {3}{4}. Name the points where they intersect as {5} and {6}.":"{0}, {1} లను కేంద్రాలుగా, {2} సెం.మీ వ్యాసార్ధంతో రేఖాఖండం {3}{4} కు రెండు వైపులా చాపాలు గీయండి. అవి ఖండించుకునే బిందువులకు {5}, {6} అని పేరు పెట్టండి.",
+"Take any point {0} in the interior of ∠{1}.":"∠{1} అంతరంలో ఏదైనా ఒక బిందువు {0} తీసుకోండి.",
+"Take any point {0} on the smaller circle and draw radius {1}{2}.":"చిన్న వృత్తంపై ఏదైనా ఒక బిందువు {0} తీసుకొని, వ్యాసార్ధం {1}{2} గీయండి.",
+"Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"కిరణం {0}{1} కు {2} వద్ద లంబం గీయండి; అది పెద్ద వృత్తాన్ని {3}, {4} వద్ద ఖండిస్తుంది. రేఖాఖండం {5}{6} కావలసిన జ్యా.",
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"జ్యా చిన్న వృత్తాన్ని తాకుతుంది, కాబట్టి అది వ్యాసార్ధానికి లంబంగా ఉండి అక్కడే సమద్విఖండన చెందుతుంది:"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

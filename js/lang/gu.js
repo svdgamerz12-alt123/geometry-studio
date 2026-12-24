@@ -921,7 +921,20 @@ const table = {"over half":"અડધાથી વધુ",
 "say:cubic centimetres":"ઘન સેન્ટિમીટર",
 "say:measure of arc":"ચાપનું માપ",
 "say:area of":"નું ક્ષેત્રફળ",
-"This looks like a construction question. Switch to Construction to have it drawn.":"આ રચનાનો પ્રશ્ન લાગે છે. આકૃતિ દોરાવવા માટે રચના વિભાગમાં જાઓ."};
+"This looks like a construction question. Switch to Construction to have it drawn.":"આ રચનાનો પ્રશ્ન લાગે છે. આકૃતિ દોરાવવા માટે રચના વિભાગમાં જાઓ.",
+"Draw the perpendicular bisector of seg {0}{1}. It intersects line {2} at {3}.":"રેખાખંડ {0}{1} નો લંબદ્વિભાજક દોરો. તે રેખા {2} ને {3} માં છેદે છે.",
+"say:is not equal to":"ની બરાબર નથી",
+"say:metres":"મીટર",
+"say:kilometres":"કિલોમીટર",
+"Points {0} and {1}":"બિંદુઓ {0} અને {1}",
+"The two circles intersect at two points. Name them {0} and {1}.":"બંને વર્તુળો બે બિંદુઓમાં છેદે છે. તેમને {0} અને {1} નામ આપો.",
+"Draw ray {0}{1} and extend it beyond {2}.":"કિરણ {0}{1} દોરો અને તેને {2} થી આગળ લંબાવો.",
+"The question does not say which angle is 90°, so ∠{0} = 90° is used.":"કયો ખૂણો 90° નો છે તે પ્રશ્નમાં જણાવ્યું નથી, તેથી ∠{0} = 90° લીધો છે.",
+"With {0} and {1} as centres and radius {2} cm, draw arcs on both sides of seg {3}{4}. Name the points where they intersect as {5} and {6}.":"{0} અને {1} ને કેન્દ્ર લઈ {2} સેમી ત્રિજ્યાથી રેખાખંડ {3}{4} ની બંને બાજુ ચાપ દોરો. તેમનાં છેદબિંદુઓને {5} અને {6} નામ આપો.",
+"Take any point {0} in the interior of ∠{1}.":"∠{1} ના અંદરના ભાગમાં કોઈ પણ બિંદુ {0} લો.",
+"Take any point {0} on the smaller circle and draw radius {1}{2}.":"નાના વર્તુળ પર કોઈ પણ બિંદુ {0} લો અને ત્રિજ્યા {1}{2} દોરો.",
+"Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"કિરણ {0}{1} ને {2} આગળ લંબ રચો, જે મોટા વર્તુળને {3} અને {4} માં છેદે. રેખાખંડ {5}{6} એ જ માગેલી જીવા છે.",
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"જીવા નાના વર્તુળને સ્પર્શે છે, તેથી તે ત્રિજ્યાને લંબ છે અને ત્યાં જ દુભાગાય છે:"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

@@ -369,8 +369,9 @@ def({
 
 def({
   id: "tangent-nocentre", group: T`Circles and tangents`, name: T`Tangent at a point, without the centre`,
-  fields: [L("r", T`Radius`, 3.2), L("chord", T`Length of the chord to draw`, 4.5), N("names", T`Point, chord end, third point`, "PQR")],
+  fields: [L("r", T`Radius`, 3.2), L("chord", T`Length of the chord to draw`, 4.5), N("names", T`Point, chord end, third point`, "PQR"), N("centre", T`Centre name`, "O")],
   check(v) {
+    if (v.names.includes(v.centre)) return T`Each point needs its own letter.`;
     if (v.chord > 2 * v.r + 1e-9) return W("A chord cannot be longer than the diameter of the circle.");
     if (v.chord > 1.92 * v.r || v.chord < 0.5 * v.r) return T`Choose a chord between 0.5 × and 1.92 × the radius.`;
   },
@@ -380,6 +381,7 @@ def({
     const ap = -Math.PI / 2 - central / 2, P = polar(O, r, ap), Q = polar(O, r, ap + central), Rp = polar(O, r, ap + central + 0.56 * (2 * Math.PI - central));
     S.step(T`Draw the circle`, T`Draw a circle of radius ${fmt(r)} cm. The centre will not be used for the tangent.`, "new", { kind: "important", text: T`IMPORTANT · tangent without using the centre`, say: T`Important. We will not use the centre to draw this tangent` });
     S.givenCircle(O, r, 0.5, { fade: true });
+    S.point(v.centre, O); // the centre is part of the question; the construction does not touch it
     S.step(T`Draw a chord and an angle`, T`Take any point ${p} on the circle and draw chord ${p}${q} = ${fmt(chord)} cm. Take a point ${t} on the other arc and join seg ${t}${p} and seg ${t}${q}.`, "all");
     S.point(p, P); S.cut(P, Q, { lab: fmt(chord) + " cm" }); S.point(q, Q); S.line(P, Q);
     S.point(t, Rp); S.line(Rp, P, { role: "aid", st: "build2" }); S.line(Rp, Q, { role: "aid", st: "build2" });

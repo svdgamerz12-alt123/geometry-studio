@@ -921,7 +921,20 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "say:cubic centimetres":"ಘನ ಸೆಂಟಿಮೀಟರ್",
 "say:measure of arc":"ಕಂಸದ ಅಳತೆ",
 "say:area of":"ರ ವಿಸ್ತೀರ್ಣ",
-"This looks like a construction question. Switch to Construction to have it drawn.":"ಇದು ರಚನೆಯ ಪ್ರಶ್ನೆಯಂತೆ ಕಾಣುತ್ತದೆ. ಆಕೃತಿ ರಚಿಸಲು ರಚನೆ ವಿಭಾಗಕ್ಕೆ ಹೋಗಿ."};
+"This looks like a construction question. Switch to Construction to have it drawn.":"ಇದು ರಚನೆಯ ಪ್ರಶ್ನೆಯಂತೆ ಕಾಣುತ್ತದೆ. ಆಕೃತಿ ರಚಿಸಲು ರಚನೆ ವಿಭಾಗಕ್ಕೆ ಹೋಗಿ.",
+"Draw the perpendicular bisector of seg {0}{1}. It intersects line {2} at {3}.":"ರೇಖಾಖಂಡ {0}{1} ಕ್ಕೆ ಲಂಬಾರ್ಧಕ ರಚಿಸಿ. ಅದು ರೇಖೆ {2} ಅನ್ನು {3} ನಲ್ಲಿ ಛೇದಿಸುತ್ತದೆ.",
+"say:is not equal to":"ಸಮವಲ್ಲ",
+"say:metres":"ಮೀಟರ್",
+"say:kilometres":"ಕಿಲೋಮೀಟರ್",
+"Points {0} and {1}":"ಬಿಂದುಗಳು {0} ಮತ್ತು {1}",
+"The two circles intersect at two points. Name them {0} and {1}.":"ಎರಡೂ ವೃತ್ತಗಳು ಎರಡು ಬಿಂದುಗಳಲ್ಲಿ ಛೇದಿಸುತ್ತವೆ. ಅವುಗಳಿಗೆ {0} ಮತ್ತು {1} ಎಂದು ಹೆಸರಿಸಿ.",
+"Draw ray {0}{1} and extend it beyond {2}.":"ಕಿರಣ {0}{1} ರಚಿಸಿ ಮತ್ತು ಅದನ್ನು {2} ದಾಟಿ ವಿಸ್ತರಿಸಿ.",
+"The question does not say which angle is 90°, so ∠{0} = 90° is used.":"ಯಾವ ಕೋನ 90° ಎಂದು ಪ್ರಶ್ನೆಯಲ್ಲಿ ಹೇಳಿಲ್ಲ, ಆದ್ದರಿಂದ ∠{0} = 90° ಎಂದು ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.",
+"With {0} and {1} as centres and radius {2} cm, draw arcs on both sides of seg {3}{4}. Name the points where they intersect as {5} and {6}.":"{0} ಮತ್ತು {1} ಗಳನ್ನು ಕೇಂದ್ರಗಳಾಗಿ, {2} ಸೆಂ.ಮೀ ತ್ರಿಜ್ಯದಿಂದ ರೇಖಾಖಂಡ {3}{4} ರ ಎರಡೂ ಬದಿಗಳಲ್ಲಿ ಕಂಸಗಳನ್ನು ರಚಿಸಿ. ಅವು ಛೇದಿಸುವ ಬಿಂದುಗಳಿಗೆ {5} ಮತ್ತು {6} ಎಂದು ಹೆಸರಿಸಿ.",
+"Take any point {0} in the interior of ∠{1}.":"∠{1} ರ ಒಳಭಾಗದಲ್ಲಿ ಯಾವುದಾದರೂ ಒಂದು ಬಿಂದು {0} ತೆಗೆದುಕೊಳ್ಳಿ.",
+"Take any point {0} on the smaller circle and draw radius {1}{2}.":"ಚಿಕ್ಕ ವೃತ್ತದ ಮೇಲೆ ಯಾವುದಾದರೂ ಬಿಂದು {0} ತೆಗೆದುಕೊಂಡು, ತ್ರಿಜ್ಯ {1}{2} ರಚಿಸಿ.",
+"Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"ಕಿರಣ {0}{1} ಕ್ಕೆ {2} ನಲ್ಲಿ ಲಂಬ ರಚಿಸಿ; ಅದು ದೊಡ್ಡ ವೃತ್ತವನ್ನು {3} ಮತ್ತು {4} ನಲ್ಲಿ ಛೇದಿಸಲಿ. ರೇಖಾಖಂಡ {5}{6} ಬೇಕಾದ ಜ್ಯಾ.",
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"ಜ್ಯಾ ಚಿಕ್ಕ ವೃತ್ತವನ್ನು ಸ್ಪರ್ಶಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಅದು ತ್ರಿಜ್ಯಕ್ಕೆ ಲಂಬವಾಗಿದ್ದು ಅಲ್ಲೇ ದ್ವಿಭಾಗವಾಗುತ್ತದೆ:"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

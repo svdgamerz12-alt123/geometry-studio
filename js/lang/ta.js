@@ -921,7 +921,20 @@ const table = {"over half":"பாதிக்கு மேல்",
 "say:cubic centimetres":"கன சென்டிமீட்டர்",
 "say:measure of arc":"வில்லின் அளவு",
 "say:area of":"இன் பரப்பளவு",
-"This looks like a construction question. Switch to Construction to have it drawn.":"இது ஒரு வரைதல் வினா போலத் தெரிகிறது. வரைந்து காண வரைதல் பகுதிக்குச் செல்லுங்கள்."};
+"This looks like a construction question. Switch to Construction to have it drawn.":"இது ஒரு வரைதல் வினா போலத் தெரிகிறது. வரைந்து காண வரைதல் பகுதிக்குச் செல்லுங்கள்.",
+"Draw the perpendicular bisector of seg {0}{1}. It intersects line {2} at {3}.":"கோட்டுத்துண்டு {0}{1} க்கு மையக்குத்துக்கோடு வரைக. அது கோடு {2} ஐ {3} இல் வெட்டுகிறது.",
+"say:is not equal to":"சமம் அல்ல",
+"say:metres":"மீட்டர்",
+"say:kilometres":"கிலோமீட்டர்",
+"Points {0} and {1}":"புள்ளிகள் {0}, {1}",
+"The two circles intersect at two points. Name them {0} and {1}.":"இரு வட்டங்களும் இரண்டு புள்ளிகளில் வெட்டிக்கொள்கின்றன. அவற்றுக்கு {0}, {1} எனப் பெயரிடுக.",
+"Draw ray {0}{1} and extend it beyond {2}.":"கதிர் {0}{1} வரைந்து {2} ஐத் தாண்டி நீட்டுக.",
+"The question does not say which angle is 90°, so ∠{0} = 90° is used.":"எந்தக் கோணம் 90° என்று வினாவில் குறிப்பிடப்படவில்லை, எனவே ∠{0} = 90° என எடுக்கப்பட்டுள்ளது.",
+"With {0} and {1} as centres and radius {2} cm, draw arcs on both sides of seg {3}{4}. Name the points where they intersect as {5} and {6}.":"{0}, {1} ஆகியவற்றை மையங்களாகவும் {2} செ.மீ ஐ ஆரமாகவும் கொண்டு கோட்டுத்துண்டு {3}{4} இன் இருபுறமும் விற்கள் வரைக. அவை வெட்டும் புள்ளிகளுக்கு {5}, {6} எனப் பெயரிடுக.",
+"Take any point {0} in the interior of ∠{1}.":"∠{1} இன் உட்பகுதியில் ஏதேனும் ஒரு புள்ளி {0} ஐக் குறிக்க.",
+"Take any point {0} on the smaller circle and draw radius {1}{2}.":"சிறிய வட்டத்தின் மீது ஏதேனும் ஒரு புள்ளி {0} ஐக் குறித்து, ஆரம் {1}{2} வரைக.",
+"Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"கதிர் {0}{1} க்கு {2} இல் செங்குத்து வரைக; அது பெரிய வட்டத்தை {3}, {4} இல் வெட்டட்டும். கோட்டுத்துண்டு {5}{6} தேவையான நாண் ஆகும்.",
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"நாண் சிறிய வட்டத்தைத் தொடுவதால், அது ஆரத்திற்குச் செங்குத்தாக இருந்து அங்கேயே இருசமமாகப் பிரிகிறது:"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

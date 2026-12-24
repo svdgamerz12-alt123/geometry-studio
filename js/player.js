@@ -166,7 +166,8 @@ function settle(els, view, big, centre, upto, width, from = 0) {
   for (const e of shown) {
     if (e.k !== "ang") continue;
     const v = P(e.v), w = width(e.text, "value"), usual = e.f0, choices = [];
-    [1, 1.3, 0.78, 1.65, 2.1].forEach((rs, i) => [usual, 0.5, 0.3, 0.7, 0.16, 0.84].forEach((f, j) => choices.push({ f, rs, extra: i * 40 + j * 8 })));
+    /* the number must stay beside its own arc: better across a line than far from the angle */
+    [1, 1.3, 0.78, 1.6].forEach((rs, i) => [usual, 0.5, 0.3, 0.7, 0.16, 0.84].forEach((f, j) => choices.push({ f, rs, extra: [0, 50, 40, 190][i] + j * 8 })));
     choose(e, choices, c => { e.f = c.f; e.rs = c.rs; }, () => box(angleSpot(e, v, big), w + 2, 12 * big));
   }
   for (const e of shown) {
