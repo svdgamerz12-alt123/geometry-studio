@@ -35,7 +35,12 @@ const PRESETS = {
     ["shadows","A vertical pole of a length 6 m casts a shadow of 4 m long on the ground. At the same time a tower casts a shadow 28 m long. Find the height of the tower."],
     ["parallel-sides","In ΔABC, seg XY ∥ side AC. If 2AX = 3BX and XY = 9 then find the value of AC."],
     ["trapezium-diagonals","In trapezium ABCD, side AB ∥ side DC. Diagonals AC and BD intersect each other at point O. If AB = 20, DC = 6, OB = 15, then find OD."],
-    ["incentre-ratio","In ΔABC, the bisectors of ∠B and ∠C intersect each other at point X. Line AX intersects side BC at point Y. AB = 5, AC = 4, BC = 6 then find AX/XY."]
+    ["incentre-ratio","In ΔABC, the bisectors of ∠B and ∠C intersect each other at point X. Line AX intersects side BC at point Y. AB = 5, AC = 4, BC = 6 then find AX/XY."],
+    ["thm-bpt", "State and prove the basic proportionality theorem."],
+    ["thm-bpt-converse", "State and prove the converse of basic proportionality theorem."],
+    ["thm-bisector", "State and prove the theorem of angle bisector of a triangle."],
+    ["thm-parallel-lines", "State and prove the property of three parallel lines and their transversals."],
+    ["thm-areas", "State and prove the theorem of areas of similar triangles."]
   ],
   pythagoras: [
     ["pyth-side", "In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR."],

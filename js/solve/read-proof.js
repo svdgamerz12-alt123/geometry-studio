@@ -394,13 +394,14 @@ function rectangle(q) {
    only these words and point names may remain */
 const PLAIN = new Set(("a an the and also are as at be both by called can complete draw drawn each equal equals equilateral for from give given has have if in is it its let like may mid midpoint median altitude of on one or other point prove proof proved remaining respectively right angle angled show side sides square squares state sum theorem then this three times four to triangle triangles two type that the we what which with write following usual notation notations segment seg hypotenuse perpendicular vertex opposite length lengths vertices base mathematically using figure fig similar similarity concept method help").split(" "));
 const names = s => { const m = s.match(TRI); return m && distinct(m[1]) ? [...m[1]] : null; };
-function only(q, patterns) {
+function only(q, patterns, extra = "") {
+  const more = new Set(extra.split(" "));
   let rest = q.s, found = false;
   for (const re of patterns) rest = rest.replace(new RegExp(re.source, re.flags.includes("i") ? "gi" : "g"), m => { found = true; return " "; });
   if (!found) return false;
   rest = rest.replace(/\bfig(?:ure)?\.?\s*\d+(?:\.\d+)?/gi, " ").replace(/Δ\s*[A-Z]{3}(?![A-Za-z])/g, " ").replace(/\bseg\b/gi, " ");
   if (/\d|=|√/.test(rest)) return false;
-  return (rest.match(/[A-Za-z]+/g) || []).every(w => /^[A-Z]{1,4}$/.test(w) || PLAIN.has(w.toLowerCase()));
+  return (rest.match(/[A-Za-z]+/g) || []).every(w => /^[A-Z]{1,4}$/.test(w) || PLAIN.has(w.toLowerCase()) || more.has(w.toLowerCase()));
 }
 /* the whole question has been understood */
 function taken(q) {
@@ -409,8 +410,8 @@ function taken(q) {
 }
 const ASKED = /\b(?:prove|proof|show\s+that|verify)\b/i;
 /* a theorem asked by its name or in its own words */
-function named(q, id, patterns, values) {
-  if (!q.has(ASKED) || !only(q, patterns)) return null;
+function named(q, id, patterns, values, extra) {
+  if (!q.has(ASKED) || !only(q, patterns, extra)) return null;
   taken(q);
   return { id, values: values || {} };
 }
@@ -553,7 +554,114 @@ function theoremEquilateral(q) {
   return { id: "thm-equilateral", values: { a: A, b: B, c: C, d: D } };
 }
 
-const rules = [theoremConverse, theoremPythagoras, theoremApollonius, theoremGeomean, theoremSimilar, similarClaim, rightClaim, theorem30, theorem45, theoremEquilateral, apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle];
+/* ---------- the theorems of the Similarity chapter, by name, in their own words, or with letters ---------- */
+const SIM_WORDS = "proportion proportionality basic converse theorem line lines parallel intersect intersects intersecting distinct points point divides divided ratio same";
+const BPT_NAME = "(?:theorem\\s+of\\s+)?(?:the\\s+)?basic\\s+proportionality(?:\\s+theorem)?";
+function theoremBptConverse(q) {
+  return named(q, "thm-bpt-converse", [re(P_ + "(?:the\\s+)?converse\\s+of\\s+(?:the\\s+)?" + BPT_NAME),
+    re("(?:prove\\s+that,?\\s*)?(?:if\\s+)?a\\s+line\\s+divides\\s+(?:any\\s+)?two\\s+sides\\s+of\\s+a\\s+triangle\\s+(?:in\\s+the\\s+same\\s+(?:ratio|proportion)|proportionally),?\\s*(?:then\\s+)?(?:prove\\s+that\\s+)?(?:the\\s+line|it)\\s+is\\s+parallel\\s+to\\s+(?:the\\s+)?third\\s+side")], {}, SIM_WORDS);
+}
+function theoremBpt(q) {
+  return named(q, "thm-bpt", [re(P_ + BPT_NAME),
+    re("(?:prove\\s+that,?\\s*)?(?:if\\s+)?a\\s+line\\s+(?:drawn\\s+)?parallel\\s+to\\s+(?:a|one)\\s+side\\s+of\\s+a\\s+triangle,?\\s*(?:and\\s+)?(?:intersects|intersecting|cuts)\\s+(?:the\\s+)?(?:remaining|other)\\s+(?:two\\s+)?sides(?:\\s+in\\s+(?:two\\s+)?distinct\\s+points)?,?\\s*(?:then\\s+)?(?:prove\\s+that\\s+)?(?:the\\s+line\\s+|it\\s+)?divides\\s+(?:those\\s+|these\\s+|the\\s+)?(?:two\\s+)?(?:other\\s+)?sides\\s+(?:in\\s+(?:the\\s+same\\s+(?:ratio|proportion)|proportion)|proportionally)")], {}, SIM_WORDS);
+}
+function theoremBisector(q) {
+  return named(q, "thm-bisector", [re(P_ + "(?:theorem\\s+of\\s+(?:an?\\s+)?(?:interior\\s+)?angle\\s+bisectors?(?:\\s+of\\s+a\\s+triangle)?|(?:interior\\s+)?angle\\s+bisector\\s+theorem|property\\s+of\\s+(?:an?\\s+)?angle\\s+bisector(?:\\s+of\\s+a\\s+triangle)?)"),
+    re("(?:prove\\s+that,?\\s*)?(?:in\\s+a\\s+triangle,?\\s*)?(?:the\\s+)?(?:angle\\s+bisector|bisector\\s+of\\s+an\\s+angle)(?:\\s+of\\s+a\\s+triangle)?\\s+divides\\s+the\\s+(?:side\\s+opposite\\s+(?:to\\s+)?(?:it|the\\s+angle)|opposite\\s+side)\\s+in\\s+the\\s+(?:same\\s+)?ratio\\s+(?:of|as)\\s+(?:the\\s+)?(?:(?:lengths?\\s+of\\s+)?(?:the\\s+)?)?(?:remaining|other)\\s+(?:two\\s+)?sides")]);
+}
+function theoremParallelLines(q) {
+  return named(q, "thm-parallel-lines", [re(P_ + "property\\s+of\\s+(?:three\\s+)?parallel\\s+lines\\s+and\\s+(?:their\\s+|the\\s+)?transversals?"),
+    re("(?:prove\\s+that,?\\s*)?(?:the\\s+)?ratio\\s+of\\s+(?:the\\s+)?intercepts\\s+made\\s+on\\s+a\\s+transversal\\s+by\\s+three\\s+parallel\\s+lines\\s+is\\s+equal\\s+to\\s+(?:the\\s+)?ratio\\s+of\\s+(?:the\\s+)?corresponding\\s+intercepts\\s+made\\s+on\\s+any\\s+other\\s+transversal(?:\\s+by\\s+the\\s+same\\s+(?:three\\s+)?(?:parallel\\s+)?lines)?")]);
+}
+function theoremAreas(q) {
+  return named(q, "thm-areas", [re(P_ + "theorem\\s+(?:of|on)\\s+(?:the\\s+)?areas\\s+of\\s+(?:two\\s+)?similar\\s+triangles"),
+    re("(?:prove\\s+that,?\\s*)?(?:when\\s+two\\s+triangles\\s+are\\s+similar,?\\s*)?(?:then\\s+)?(?:prove\\s+that\\s+)?(?:the\\s+)?ratio\\s+of\\s+(?:the\\s+)?areas\\s+of\\s+(?:those\\s+|two\\s+similar\\s+|similar\\s+|the\\s+)?(?:triangles\\s+)?is\\s+(?:equal\\s+to\\s+)?(?:the\\s+)?(?:ratio\\s+of\\s+(?:the\\s+)?)?squares\\s+of\\s+(?:their\\s+|the\\s+)?corresponding\\s+sides"),
+    re("(?:prove\\s+that\\s+)?(?:the\\s+)?areas\\s+of\\s+(?:two\\s+)?similar\\s+triangles\\s+are\\s+(?:in\\s+the\\s+ratio\\s+of|proportional\\s+to)\\s+(?:the\\s+)?squares\\s+of\\s+(?:their\\s+|the\\s+)?corresponding\\s+sides")]);
+}
+const PARALLEL = "(?:\\|\\||∥|(?:is\\s+)?parallel\\s+to)";
+const same = (x, y) => [...x].sort().join("") === [...y].sort().join("");
+/* "DE ∥ BC … prove that AD/DB = AE/EC" */
+function bptClaim(q) {
+  if (!q.has(PROVE) || !q.has(new RegExp(PARALLEL, "i")) || q.has(/~|∠|\bbisect|\bfind\b|\bhence\b|median|mid[\s-]?point|trapezium|circle|\bA\s*\(/i)) return null;
+  const st = statement(q), tri = names(q.s);
+  if (!st || st.letter || st.segs.size !== 4 || st.eqs.length !== 1 || !tri) return null;
+  const sides = [...q.s.slice(0, st.from).matchAll(new RegExp(`(?<![A-Za-z])([A-Z]{2})\\s*${PARALLEL}\\s*(?:the\\s+)?(?:side\\s+|seg\\s+)?([A-Z]{2})(?![A-Za-z])`, "g"))];
+  let line = null, base = null;
+  if (sides.length === 1) {
+    const [, x, y] = sides[0];
+    if ([...y].every(c_ => tri.includes(c_))) { line = [...x]; base = y; } else if ([...x].every(c_ => tri.includes(c_))) { line = [...y]; base = x; }
+  } else {
+    /* "line l ∥ side BC and it intersects AB and AC at P and Q" */
+    const l = q.match(new RegExp(`line\\s+[a-z]\\s*${PARALLEL}\\s*(?:the\\s+)?(?:side\\s+|seg\\s+)?([A-Z]{2})(?![A-Za-z])`));
+    const at = q.s.match(/(?<![A-Za-z])(?:at|in)\s+(?:the\s+)?(?:points?\s+)?([A-Z])\s*(?:and|,)\s*([A-Z])(?![A-Za-z])/);
+    if (l && at) { base = l[1]; line = [at[1], at[2]]; }
+  }
+  if (!line || !base || !distinct(base) || ![...base].every(c_ => tri.includes(c_))) return null;
+  const A = tri.find(c_ => !base.includes(c_)), [B, C] = tri.filter(c_ => c_ !== A);
+  if (!A || !distinct(A + B + C + line.join(""))) return null;
+  /* which of the two points is on which side: the one the statement is true for */
+  const figure = (P, Q) => roll => {
+    const k = 0.2 + 0.6 * roll(), top = [-1 + 6 * roll(), 2 + 3 * roll()], w = 3 + 3 * roll();
+    const along = end => [top[0] + (end[0] - top[0]) * k, top[1] + (end[1] - top[1]) * k];
+    return { points: { [A]: top, [B]: [0, 0], [C]: [w, 0], [P]: along([0, 0]), [Q]: along([w, 0]) }, a: 1 };
+  };
+  const fits = [[line[0], line[1]], [line[1], line[0]]].filter(([P, Q]) => always(st, figure(P, Q)));
+  if (!fits.length) return wrong();
+  const [P, Q] = fits[0];
+  /* only the statement of the theorem itself (either way up) is taken as this proof */
+  const direct = [[A + P, P + B, A + Q, Q + C], [P + B, A + P, Q + C, A + Q]];
+  const terms = [...q.s.slice(st.from, st.to).matchAll(/[A-Z]{2}/g)].map(m => m[0]);
+  const written = terms.length === 4 && direct.some(d => d.every((x, i) => same(x, terms[i])) || [d[2], d[3], d[0], d[1]].every((x, i) => same(x, terms[i])));
+  if (!written) return null;
+  taken(q);
+  return { id: "thm-bpt", values: { a: A, b: B, c: C, p: P, q: Q, lettered: true, tri: q.s.match(TRI)[1], as: claims(st)[0] } };
+}
+/* "seg AD bisects ∠BAC … prove that BD/DC = AB/AC" */
+function bisectorClaim(q) {
+  if (!q.has(PROVE) || !q.has(/bisect/i) || q.has(/~|\bfind\b|\bhence\b|median|mid[\s-]?point|circle|perpendicular|⊥|\bA\s*\(/i)) return null;
+  const st = statement(q), tri = names(q.s);
+  if (!st || st.letter || st.segs.size !== 4 || st.eqs.length !== 1 || !tri) return null;
+  const head = q.s.slice(0, st.from);
+  const m = head.match(/(?<![A-Za-z])([A-Z])([A-Z])\s+(?:is\s+(?:the\s+|an?\s+)?(?:angle\s+)?bisector\s+of|bisects)\s+(?:the\s+)?(?:∠|angle\s+)\s*([A-Z]{1,3})(?![A-Za-z])/i);
+  if (!m) return null;
+  const [, V, E, angle] = m, at = angle.length === 3 ? angle[1] : angle;
+  if (at !== V || !tri.includes(V) || tri.includes(E)) return null;
+  const [A, B] = tri.filter(c_ => c_ !== V);
+  const figure = roll => {
+    const a = [0, 0], b = [3 + 3 * roll(), 0], c_ = [-1 + 6 * roll(), 1.5 + 3 * roll()];
+    const va = Math.hypot(c_[0] - a[0], c_[1] - a[1]), vb = Math.hypot(c_[0] - b[0], c_[1] - b[1]);
+    return { points: { [A]: a, [B]: b, [V]: c_, [E]: [b[0] * va / (va + vb), 0] }, a: 1 };
+  };
+  if (!always(st, figure)) return wrong();
+  const terms = [...q.s.slice(st.from, st.to).matchAll(/[A-Z]{2}/g)].map(x => x[0]);
+  const forms = [[A, B], [B, A]].flatMap(([x, y]) => [[x + E, E + y, V + x, V + y], [V + x, V + y, x + E, E + y]]);
+  if (terms.length !== 4 || !forms.some(f => f.every((x, i) => same(x, terms[i])))) return null;
+  /* the proof is written from the end the question starts with */
+  const start = forms.find(f => f.every((x, i) => same(x, terms[i])))[0];
+  const near = start.includes(E) ? [...start].find(c_ => c_ !== E) : [...start].find(c_ => c_ !== V);
+  taken(q);
+  return { id: "thm-bisector", values: { c: V, a: near, b: near === A ? B : A, e: E, d: spare([A + B + V + E], "D")[0], lettered: true, tri: tri.join(""), as: claims(st)[0] } };
+}
+/* "ΔABC ~ ΔPQR. Prove that A(ΔABC)/A(ΔPQR) = AB²/PQ²" */
+function areasClaim(q) {
+  if (!q.has(PROVE)) return null;
+  const pair = q.match(/Δ\s*([A-Z]{3})\s*~\s*Δ\s*([A-Z]{3})(?![A-Za-z])/);
+  const claim = q.match(/A\s*\(\s*Δ?\s*([A-Z]{3})\s*\)\s*\/\s*A\s*\(\s*Δ?\s*([A-Z]{3})\s*\)\s*=\s*([A-Z]{2})\s*\^\s*2\s*\/\s*([A-Z]{2})\s*\^\s*2((?:\s*=\s*[A-Z]{2}\s*\^\s*2\s*\/\s*[A-Z]{2}\s*\^\s*2)*)\s*\.?\s*$/);
+  if (!pair || !claim || q.has(/\bfind\b|\bhence\b|median|altitude|bisector/i)) return null;
+  const [, one, two] = pair;
+  if (!distinct(one + two) || claim[1] !== one || claim[2] !== two) return null;
+  const ratios = [[claim[3], claim[4]], ...[...claim[5].matchAll(/([A-Z]{2})\s*\^\s*2\s*\/\s*([A-Z]{2})/g)].map(m => [m[1], m[2]])];
+  /* corresponding sides join the letters standing in the same places */
+  const place = (s, t) => [...s].map(c_ => t.indexOf(c_)).sort().join("");
+  for (const [x, y] of ratios) {
+    if (![...x].every(c_ => one.includes(c_)) || ![...y].every(c_ => two.includes(c_))) return null;
+    if (place(x, one) !== place(y, two)) return wrong();
+  }
+  taken(q);
+  return { id: "thm-areas", values: { a: one[0], b: one[1], c: one[2], p: two[0], q: two[1], r: two[2], d: spare([one + two], "D", "S")[0], s: spare([one + two], "D", "S")[1], lettered: true, first: ratios[0] } };
+}
+
+const rules = [theoremBptConverse, theoremBpt, theoremBisector, theoremParallelLines, theoremAreas, areasClaim, bptClaim, bisectorClaim, theoremConverse, theoremPythagoras, theoremApollonius, theoremGeomean, theoremSimilar, similarClaim, rightClaim, theorem30, theorem45, theoremEquilateral, apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle];
 /* a rule that did not take the question must not leave its marks on it */
 R.RULES.push(...rules.map(rule => Object.assign(q => {
   const marks = q.used.length, angles = q.angles.map(a => a.ok), shown = q.shown;

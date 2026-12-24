@@ -24,7 +24,7 @@ function plan(lesson, style) {
   for (const b of lesson.beats) {
     for (const id of b.off || []) seen.delete(id);
     for (const id of b.on || []) if (all.some(e => e.id === id)) seen.add(id);
-    if (style === "full") for (const id in b.move || {}) moved[id] = b.move[id];
+    if (style === "full" || b.settle) for (const id in b.move || {}) moved[id] = b.move[id]; // "settle": a move the simple animation needs too
     at.push({ seen: new Set(seen), moved: Object.assign({}, moved) });
   }
   return { els: all, at };
@@ -91,7 +91,7 @@ function labels(els, seen, moved, view, W) {
   const trace = (a, b) => { const n = Math.max(2, Math.ceil(dist(a, b) / 7)); for (let i = 0; i <= n; i++) strokes.push(lerp(a, b, i / n)); };
   for (const e of els) {
     if (!seen.has(e.id)) continue;
-    if (e.k === "pt") dots.push(px(e.p));
+    if (e.k === "pt") dots.push(px(shift(e.p, e)));
     if (e.k === "seg") { const a = px(e.a), b = px(e.b); lines.push([a, b]); trace(a, b); }
     if (e.k === "tick") { const a = px(e.a), b = px(e.b), m = mid(a, b), u = unit(sub(b, a)), n = [-u[1] * 8, u[0] * 8]; trace(sub(m, n), add(m, n)); }
     if (e.k === "circle" || e.k === "arc") for (const p of arcPoints(e.at, e.r, e.a0 || 0, e.a1 === undefined ? 360 : e.a1, 72)) strokes.push(px(p));
@@ -121,7 +121,7 @@ function labels(els, seen, moved, view, W) {
   for (const e of vis("axes")) for (const [q, dx, dy] of axisNames(e)) { const c = px(q); taken.push([c[0] + dx - 5, c[1] + dy - 7, c[0] + dx + 5, c[1] + dy + 7]); }
   /* names of points: in the widest gap between the lines that meet there */
   for (const e of vis("pt")) {
-    const p = px(e.p), used = [];
+    const p = px(shift(e.p, e)), used = []; // the name goes with a point that has moved
     for (const l of vis("seg")) {
       const a = px(l.a), b = px(l.b), d = sub(b, a), k = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1] || 1);
       if (k < -0.01 || k > 1.01 || dist(p, add(a, mul(d, k))) > 1.5) continue;

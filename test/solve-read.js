@@ -1,8 +1,32 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "area", "ratio", "read-circle", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "area", "ratio", "read-circle", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
 const ok = [
+  /* the theorems of similarity, and the same asked with letters */
+  ["State and prove basic proportionality theorem.","AP/PB = AQ/QC"],
+  ["Prove the basic proportionality theorem.","AP/PB = AQ/QC"],
+  ["If a line parallel to a side of a triangle intersects the remaining sides in two distinct points, then prove that the line divides the sides in the same proportion.","AP/PB = AQ/QC"],
+  ["Prove that if a line parallel to one side of a triangle intersects the other two sides in two distinct points, then it divides those sides in the same ratio.","AP/PB = AQ/QC"],
+  ["State and prove the converse of basic proportionality theorem.","line PQ ∥ seg BC"],
+  ["Prove that if a line divides any two sides of a triangle in the same ratio, then it is parallel to the third side.","line PQ ∥ seg BC"],
+  ["State and prove the theorem of angle bisector of a triangle.","AE/EB = CA/CB"],
+  ["State and prove angle bisector theorem.","AE/EB = CA/CB"],
+  ["Prove that the bisector of an angle of a triangle divides the side opposite to the angle in the ratio of the remaining sides.","AE/EB = CA/CB"],
+  ["State and prove the property of three parallel lines and their transversals.","AB/BC = PQ/QR"],
+  ["Prove that the ratio of the intercepts made on a transversal by three parallel lines is equal to the ratio of the corresponding intercepts made on any other transversal by the same parallel lines.","AB/BC = PQ/QR"],
+  ["State and prove the theorem of areas of similar triangles.","A(ΔABC)/A(ΔPQR) = AB²/PQ² = BC²/QR² = AC²/PR²"],
+  ["Prove that the ratio of areas of two similar triangles is equal to the ratio of the squares of their corresponding sides.","A(ΔABC)/A(ΔPQR) = AB²/PQ² = BC²/QR² = AC²/PR²"],
+  ["Prove that when two triangles are similar, the ratio of areas of those triangles is equal to the ratio of the squares of their corresponding sides.","A(ΔABC)/A(ΔPQR) = AB²/PQ² = BC²/QR² = AC²/PR²"],
+  ["If ΔABC ~ ΔPQR, then prove that A(ΔABC)/A(ΔPQR) = AB²/PQ² = BC²/QR² = AC²/PR².","A(ΔABC)/A(ΔPQR) = AB²/PQ² = BC²/QR² = AC²/PR²"],
+  ["ΔABC ~ ΔDEF. Prove that A(ΔABC)/A(ΔDEF) = AB²/DE².","A(ΔABC)/A(ΔDEF) = AB²/DE² = BC²/EF² = AC²/DF²"],
+  ["In ΔABC, seg DE ∥ side BC. Prove that AD/DB = AE/EC.","AD/DB = AE/EC"],
+  ["In triangle ABC, line l || side BC and it intersects side AB and side AC in points P and Q respectively. Prove that AP/PB = AQ/QC.","AP/PB = AQ/QC"],
+  ["In ΔPQR, ST ∥ QR. Show that SQ/PS = TR/PT.","SQ/PS = TR/PT"],
+  ["In ΔABC, seg AD bisects ∠BAC and B-D-C. Prove that BD/DC = AB/AC.","BD/DC = AB/AC"],
+  ["In ΔABC, ray CE bisects ∠ACB, A-E-B. Prove that AE/EB = CA/CB.","AE/EB = CA/CB"],
+  ["In ΔPQR, seg PM is the bisector of angle QPR. Prove that PQ/PR = QM/MR.","PQ/PR = QM/MR"],
+  ["State and prove the basic proportionality theorem.","AP/PB = AQ/QC"],
   /* parallel lines and angle bisectors */
   ["In ΔPQR, seg ST ∥ seg QR, P-S-Q and P-T-R. If PS = 4, SQ = 6, PT = 5, then find TR.","TR = 7.5 units"],
   ["In ΔABC, DE ∥ BC. If AD = 1.5 cm, DB = 3 cm, AE = 1 cm, find EC.","EC = 2 cm"],
@@ -266,6 +290,13 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "In ΔABC, seg DE ∥ side BC. Prove that AD/DB = EC/AE.",
+  "In ΔABC, seg DE ∥ side BC. Prove that AB/AD = AC/AE.",
+  "In ΔABC, seg AD bisects ∠BAC. Prove that BD/DC = AC/AB.",
+  "ΔABC ~ ΔPQR. Prove that A(ΔABC)/A(ΔPQR) = AB²/QR².",
+  "State and prove basic proportionality theorem for a circle of radius 5.",
+  "Prove that if a line divides two sides of a triangle in the same ratio, then it bisects the third side.",
+  "In trapezium ABCD, AB ∥ DC. Prove that AP/PD = BQ/QC.",
   "In ΔABC, DE ∥ BC. If AD = 1.5 cm, DB = 3 cm, find EC.",
   "DE ∥ BC, AD = 2, DB = 3, AE = 4, find EC.",
   "In ΔABC, DE ∥ BC. If AD = 2, DB = 3, AE = 4, find EC and the perimeter.",
