@@ -13,7 +13,7 @@ const SUP = { "²": "^2", "³": "^3" };
 function normalize(text) {
   return String(text || "").normalize("NFC").replace(/[\u00a0\u2000-\u200b]/g, " ")
     .replace(/[−–—]/g, "-").replace(/[º˚]/g, "°").replace(/[∆▲△]/g, "Δ").replace(/[☐▢◻]/g, "□").replace(/×/g, "x").replace(/[’‘]/g, "'")
-    .replace(/[⌢◠]/g, "⌒").replace(/[½⅓¼⅔¾]/g, c => ({ "½": " 1/2 ", "⅓": " 1/3 ", "¼": " 1/4 ", "⅔": " 2/3 ", "¾": " 3/4 " })[c]).replace(/∥|\|\|/g, " parallel to ")
+    .replace(/[∼～]/g, "~").replace(/[⌢◠]/g, "⌒").replace(/[½⅓¼⅔¾]/g, c => ({ "½": " 1/2 ", "⅓": " 1/3 ", "¼": " 1/4 ", "⅔": " 2/3 ", "¾": " 3/4 " })[c]).replace(/∥|\|\|/g, " parallel to ")
     .replace(/(^|\n)\s*(?:Q(?:ue(?:stion)?)?\s*\.?\s*(?:no\.?\s*)?\d+\s*[.):]?|\(\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*\)|(?:\d{1,2}(?:\s?[*★☆✱✳⋆]{1,2})?|[*★☆✱✳⋆]{1,2}|[ivx]{1,4})\s*[.)](?=\s+\D))\s*/gi, "$1")
     .replace(/(\s|:)\(\s*(?:\d|[ivx]{1,4}|[a-h])\s*\)(?=\s*(?:[A-Za-z∠⌒Δ□]))/g, "$1")
     /* the words may be written either way, but a name is only ever capital letters ("angle is" is not a name) */
@@ -26,6 +26,8 @@ function normalize(text) {
     .replace(/\b(?:[Ss]eg(?:ment)?\.?|[Ss]ide|[Ll]ine [Ss]egment|SEG|SIDE)\s+(?=[A-Z]{2}\b)/g, "")
     .replace(/\bsqrt\s*\(?\s*(\d+)\s*\)?|\broot\s*(?=\d)(\d+)/gi, (m, a, b) => "√" + (a || b))
     .replace(/(\d)\s*(?:degrees?\b|deg\b)/gi, "$1°")
+    /* "For finding AB with the help of information given in figure 2.20, complete following activity" */
+    .replace(/\bfor\s+finding\b/gi, "Find").replace(/\bwith\s+(?:the\s+)?help\s+of\s+(?:the\s+)?information\s+(?:given\s+)?(?:in\s+(?:the\s+)?fig(?:ure)?\.?\s*\d+(?:\.\d+)?)?\s*,?/gi, " ").replace(/,?\s*\bcomplete\s+(?:the\s+)?(?:following\s+)?activity\s*(?:given\s+below)?/gi, "")
     .replace(/\bcent(?:er)\b/gi, "centre").replace(/(?<!\(\s*-?\s*\d*)(\d),(\d{3})\b/g, "$1$2")
     .replace(/[²³]/g, c => SUP[c]).replace(/[ \t]+/g, " ");
 }
@@ -160,11 +162,21 @@ function numbers(map) {
 /* ---------- reading ---------- */
 const BUILD = /\b(?:construct|draw)\b|रचना|आकृति\s+(?:खींच|बना)|काढा|बनाइए|खींचिए|रचें/i;
 const unsure = message => ({ status: "ask", message });
+/* "(A) 15 (B) 13 (C) 5 (D) 12" at the end of a question: the choices are set aside, the question is
+   solved on its own, and the choice that agrees with the answer is named */
+const OPTIONS = /\(\s*A\s*\)\s*([\s\S]+?)\s*\(\s*B\s*\)\s*([\s\S]+?)\s*\(\s*C\s*\)\s*([\s\S]+?)\s*\(\s*D\s*\)\s*([\s\S]+?)\s*$/;
 function read(text, figures) {
   if (!String(text || "").trim()) return unsure(T`Type the question first.`);
+  let options = null;
+  const listed = OPTIONS.exec(String(text));
+  if (listed && listed.index > 0 && listed.slice(1).every(o => o.length < 60)) {
+    options = listed.slice(1);
+    text = String(text).slice(0, listed.index);
+  }
   if (BUILD.test(text) && !/\b(?:find|calculate|prove|determine)\b/i.test(text)) return { status: "construction", message: T`This looks like a construction question. Switch to Construction to have it drawn.` };
   const q = new Q(text);
   q.figures = figures || [];
+  q.options = options;
   /* "show that" is taken only by the rules that can check the statement by working it out */
   const proof = /\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s);
   const unproved = { status: "unsupported", message: T`I cannot prove this one yet. Only some textbook proofs are covered so far.` };
@@ -173,6 +185,7 @@ function read(text, figures) {
   let out = null;
   for (const rule of RULES) if ((!proof || rule.proofs) && (out = rule(q))) break;
   if (!out && proof) return unproved;
+  if (!out && q.has(/\bfig(?:ure)?\b/i) && !q.lengths.length && !q.angles.length && !q.figures.length) return { status: "ask", message: T`This question needs its figure. Add a photo of it, or type the lengths and angles shown in the figure.` };
   if (!out) return { status: "unsupported", message: T`I cannot solve this one surely yet. Check the wording, or choose the kind of question under Presets.` };
   /* q.shown says which of the photo's diagrams the rule took, so that the screen can show it */
   const done = r => q.shown === undefined ? r : Object.assign({}, r, { figure: q.shown });
@@ -182,7 +195,10 @@ function read(text, figures) {
   if (idle) return done(unsure(T`I could not tell how ${idle.name} is used here, so I have not solved it. Check the wording, or use Presets.`));
   const extra = q.left();
   if (extra !== null) return done(unsure(T`I could not tell what the number ${extra} means here, so I have not solved it. Check the wording, or use Presets.`));
-  const values = Object.assign(K.defaults(K.byId(out.id)), { u: q.units }, out.values), got = K.run(out.id, values);
+  const values = Object.assign(K.defaults(K.byId(out.id)), { u: q.units }, out.values);
+  /* a rule that already answered by choosing among them needs no second choosing */
+  if (q.options && !q.chosen) values.choices = q.options;
+  const got = K.run(out.id, values);
   if (got.error) return done({ status: got.wrong ? "wrong" : "limit", message: got.error });
   return done({ status: "ok", id: out.id, values, question: got.lesson.question.map(l => /[.?!।]$/.test(l) ? l : l + ".").join(" "), notes: K.relabel([...(out.notes || []), ...q.notes], values.u) });
 }

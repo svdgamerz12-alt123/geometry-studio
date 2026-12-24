@@ -470,8 +470,9 @@ def({
   id: "diagonal", chapter, name: T`Diagonal of a rectangle or a square`,
   fields: [
     S("shape", T`Shape`, "rect", [["rect", T`Rectangle`], ["square", T`Square`]]),
-    S("find", T`Find`, "diag", [["diag", T`The diagonal`], ["side", T`A side`]]),
+    S("find", T`Find`, "diag", [["diag", T`The diagonal`], ["side", T`A side`], ["area", T`The diagonal, from one side and the area`]]),
     F("l", T`Length`, 35, { show: v => v.shape === "rect" }),
+    F("s", T`Area`, 192, { show: v => v.shape === "rect" && v.find === "area" }),
     F("b", T`Breadth`, 12, { show: v => v.shape === "rect" && v.find === "diag" }),
     F("d", T`Diagonal`, 10, { show: v => v.find === "side" }),
     F("a", T`Side`, 10, { show: v => v.shape === "square" && v.find === "diag" }),
@@ -479,6 +480,12 @@ def({
     Nm("abcd", T`Letters of the four corners`, "ABCD")
   ],
   build(L, v) {
+    const byArea = v.find === "area" && v.shape === "rect";
+    if (byArea) {
+      /* the area gives the other side first */
+      v.b = round(v.s / v.l, 8);
+      v.find = "diag";
+    }
     const [A, B, C, D] = v.abcd, quad = v.abcd, AB = A + B, BC = B + C, AC = A + C, square = v.shape === "square", byDiag = v.find === "side";
     const per = v.extra === "per" || v.extra === "both", area = v.extra === "area" || v.extra === "both";
     let base, up, diag, r = null, side = null;
@@ -514,8 +521,9 @@ def({
     const head = square ? (byDiag ? T`The diagonal of square ${quad} is ${val(v, "d")} cm.` : T`The side of square ${quad} is ${val(v, "a")} cm.`)
       : byDiag ? T`In rectangle ${quad}, one side is ${val(v, "l")} cm and the diagonal is ${val(v, "d")} cm.` : T`The length and breadth of rectangle ${quad} are ${val(v, "l")} cm and ${val(v, "b")} cm.`;
     const also = per && area ? T`Also find its perimeter and area.` : per ? T`Also find its perimeter.` : area ? T`Also find its area.` : "";
-    L.question = [head, T`Find ${want}.`, ...(also ? [also] : [])];
+    L.question = [byArea ? T`In rectangle ${quad}, one side is ${val(v, "l")} cm and the area is ${val(v, "s")} cm².` : head, T`Find ${want}.`, ...(also ? [also] : [])];
     L.chips = [T`Pythagoras theorem`];
+    if (byArea) L.beat({ title: T`Find the breadth from the area`, key: true, m: [`${T`Area`} = ${BC} × ${AB}`, `${val(v, "s")} = ${val(v, "l")} × ${AB}`, `${AB} = ${val(v, "s")}/${val(v, "l")} ${exact2(v.s / v.l) ? "=" : "≈"} ${num(v.b)} cm`], w: T`The area of a rectangle is length multiplied by breadth.`, hot: ["AB", "BC"] });
     L.beat({ kind: "given", title: T`Read the question`, m: square ? [byDiag ? `${AC} = ${val(v, "d")} cm` : `${AB} = ${BC} = ${val(v, "a")} cm`] : byDiag ? [`${BC} = ${val(v, "l")} cm`, `${AC} = ${val(v, "d")} cm`] : [`${BC} = ${val(v, "l")} cm`, `${AB} = ${val(v, "b")} cm`], w: square ? T`A square has all sides equal and every corner is 90°.` : T`A rectangle has every corner equal to 90°.`, hot: ["rB"] });
     L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${A + B + C}`, m: `${AC}² = ${AB}² + ${BC}²`, r: T`Pythagoras theorem`, w: T`The diagonal is the hypotenuse of a right angled triangle.`, on: ["triangle"], hot: ["triangle", "AC"] });
     const unknown = byDiag ? (square ? T`Side` : AB) : AC;
@@ -935,6 +943,215 @@ def({
     answerBeat(L, ["fd1", "fd2"]);
     L.check("first ladder", Math.hypot(d1, h1), len);
     L.check("second ladder", Math.hypot(d2, h2), len);
+  }
+});
+/* ---------- which of these are Pythagorean triplets ---------- */
+const TRIPLES = [0, 1, 2, 3, 4, 5];
+def({
+  id: "triplet-list", chapter, name: T`Which of these are Pythagorean triplets`, hidden: true,
+  fields: [
+    S("ask", T`Question`, "all", [["all", T`Check each one`], ["mcq", T`Choose the triplet`], ["dates", T`Choose the date`]]),
+    F("count", T`How many`, 2, { type: "whole", max: 6 }),
+    ...TRIPLES.flatMap(i => ["x", "y", "z"].map((k, j) => F(k + i, T`Number`, [3, 4, 5, 5, 12, 13][(i % 2) * 3 + j], { type: "whole", show: v => i < v.count }))),
+    { k: "labels", type: "text", def: "" }
+  ],
+  build(L, v) {
+    const list = TRIPLES.slice(0, v.count).map(i => [v["x" + i], v["y" + i], v["z" + i]]);
+    const mcq = v.ask !== "all", letters = "ABCDEF", labels = v.labels ? String(v.labels).split("|") : [];
+    const written = i => labels[i] || `(${list[i].join(", ")})`, tag = i => mcq ? `(${letters[i]})` : `(${i + 1})`;
+    L.question = [v.ask === "dates" ? T`Which of these dates gives a Pythagorean triplet?` : mcq ? T`Which of these is a Pythagorean triplet?` : T`Identify, with reason, which of these are Pythagorean triplets.`, list.map((t, i) => `${tag(i)} ${written(i)}`).join("   ")];
+    L.chips = [T`Converse of Pythagoras theorem`];
+    const found = [];
+    list.forEach((t, i) => L.txt("t" + i, [0, -i * 1.1], `${tag(i)} ${written(i)}`, { c: "blue" }));
+    L.seg("frame", [-3.2, 0.9], [3.2, 0.9], { c: "faint" }); L.seg("foot", [-3.2, -(list.length - 1) * 1.1 - 0.9], [3.2, -(list.length - 1) * 1.1 - 0.9], { c: "faint" });
+    list.forEach((t, i) => { L.txt("y" + i, [2.6, -i * 1.1], "✓", { c: "mint", hidden: true }); L.txt("n" + i, [2.6, -i * 1.1], "✗", { c: "coral", hidden: true }); });
+    L.beat({ kind: "given", title: T`The rule`, m: [`c² = a² + b²`], w: T`Three natural numbers make a Pythagorean triplet when the square of the biggest is equal to the sum of the squares of the other two.`, hot: ["t0"] });
+    list.forEach((t, i) => {
+      const [a, b, c] = [...t].sort((p, q) => p - q), sum = a * a + b * b, yes = sum === c * c;
+      if (yes) found.push(i);
+      L.beat({ title: T`Check ${tag(i)}`, head: `${tag(i)} (${t.join(", ")})`, m: [`${c}² = ${c * c}`, `${a}² + ${b}² = ${a * a} + ${b * b} = ${sum}`, `${c}² ${yes ? "=" : "≠"} ${a}² + ${b}²`, yes ? T`∴ (${t.join(", ")}) is a Pythagorean triplet` : T`∴ (${t.join(", ")}) is not a Pythagorean triplet`], w: v.ask === "dates" ? T`Read the date ${written(i)} as the three numbers ${t.join(", ")}.` : T`Square the biggest number and compare it with the sum of the other two squares.`, on: [(yes ? "y" : "n") + i], hot: ["t" + i] });
+      L.check("triplet " + i, Math.abs(Math.hypot(a, b) - c) < 1e-9 ? 1 : 0, yes ? 1 : 0);
+    });
+    if (mcq) {
+      if (found.length !== 1) L.cannot(found.length ? T`More than one of the choices is a Pythagorean triplet. Check the numbers.` : T`None of the choices is a Pythagorean triplet. Check the numbers.`);
+      L.answers.push(`${tag(found[0])} ${written(found[0])}`);
+    } else list.forEach((t, i) => L.answers.push(found.includes(i) ? T`${tag(i)} (${t.join(", ")}): a Pythagorean triplet` : T`${tag(i)} (${t.join(", ")}): not a Pythagorean triplet`));
+    answerBeat(L, found.map(i => "t" + i));
+  }
+});
+
+/* ---------- the hypotenuse from the sum of the squares of the other two sides ---------- */
+def({
+  id: "hyp-sum", chapter, name: T`Hypotenuse from the sum of the squares of the sides`,
+  fields: [F("s", T`Sum of the squares of the two sides`, 169), Nm("abc", T`Letters (right angle in the middle)`, "ABC")],
+  build(L, v) {
+    const [A, B, C] = v.abc, AB = A + B, BC = B + C, AC = A + C, tri = A + B + C, r = root(v.s), hyp = Math.sqrt(v.s);
+    const pa = [0, 3.6], pb = [0, 0], pc = [4.8, 0];
+    L.notToScale = true;
+    L.poly("tri", [pa, pb, pc], { c: "blue" });
+    L.seg("AB", pa, pb); L.seg("BC", pb, pc); L.seg("AC", pa, pc, { c: "mint" });
+    L.right("rB", pb, pa, pc);
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc);
+    const found = r.s.exact ? num(r.value) : r.s.text.length < 9 ? r.s.text : num(r.value);
+    L.len("lx", pc, pa, "?", { c: "mint", away: pb }); L.len("found", pc, pa, cm(found), { c: "mint", away: pb, hidden: true });
+    L.question = [T`In a right angled triangle, the sum of the squares of the sides making the right angle is ${val(v, "s")}.`, T`Find the length of the hypotenuse.`];
+    L.chips = [T`Pythagoras theorem`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [`${AB}² + ${BC}² = ${val(v, "s")}`, `∠${tri} = 90°`], w: T`Call the triangle ${tri}, with the right angle at ${B}.`, hot: ["rB"] });
+    L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${tri}`, m: [`${AC}² = ${AB}² + ${BC}²`, `${AC}² = ${val(v, "s")}`], r: T`Pythagoras theorem`, w: T`The square of the hypotenuse is exactly that sum.`, hot: ["AC"] });
+    L.beat({ title: T`Take the square root`, key: true, m: r.lines.map((l, i) => i ? l : `${AC} = ${l}`), w: T`A length is positive, so we take the positive square root.`, on: ["found"], off: ["lx"], hot: ["found"] });
+    L.answers.push(`${AC} = ${r.short}`);
+    answerBeat(L, ["found"]);
+    L.check("hypotenuse", (r.s.exact ? r.value : hyp) ** 2, v.s, 1e-4);
+  }
+});
+
+/* ---------- an angle of a triangle from its three sides ---------- */
+def({
+  id: "angle-sides", chapter, name: T`Find an angle of a triangle from its three sides`,
+  fields: [
+    F("x", T`First side {abc}`, 10.3923), F("y", T`Second side`, 6), F("z", T`Third side`, 12),
+    S("at", T`Find the angle at`, "0", [["0", T`The first corner`], ["1", T`The second corner`], ["2", T`The third corner`]]),
+    Nm("abc", T`Letters of the triangle`, "ABC")
+  ],
+  build(L, v) {
+    const [A, B, C] = v.abc, at = +v.at, X = v.abc[at];
+    const sq = k => { const [c, r] = surdOf(v, k); return c * c * r; };
+    /* x = AB faces C, y = BC faces A, z = CA faces B */
+    const sides = [{ n: A + B, k: "x", opp: 2 }, { n: B + C, k: "y", opp: 0 }, { n: C + A, k: "z", opp: 1 }];
+    const [s1, s2, big] = [...sides].sort((p, q) => v[p.k] - v[q.k]);
+    if (!(v[s1.k] + v[s2.k] > v[big.k] * (1 + 1e-12))) L.cannot(T`These lengths cannot form a triangle, because the two shorter ones together are not longer than the third.`);
+    const top = sq(big.k), sum = sq(s1.k) + sq(s2.k), isRight = Math.abs(sum - top) <= 1e-4 * top;
+    const facing = sides.find(s => s.opp === at), close_ = (p, q) => Math.abs(p - q) <= 1e-4 * Math.max(p, q);
+    const equal = close_(sq("x"), sq("y")) && close_(sq("y"), sq("z"));
+    let answer = null, why = null;
+    if (equal) { answer = 60; why = "equal"; }
+    else if (isRight && big.opp === at) { answer = 90; why = "right"; }
+    else if (isRight && close_(4 * sq(facing.k), top)) { answer = 30; why = "half"; }
+    else if (isRight && close_(4 * sq(facing.k), 3 * top)) { answer = 60; why = "root3"; }
+    else if (isRight && close_(2 * sq(facing.k), top)) { answer = 45; why = "root2"; }
+    if (answer === null) L.cannot(T`This angle is not one of the standard angles, so it needs trigonometry, which I cannot do here yet.`);
+
+    const k = 6 / v[big.k], t = triangle(v.y * k, v.z * k, v.x * k), pts = [t.A, t.B, t.C];
+    L.poly("tri", pts, { c: "blue" });
+    for (const s of sides) {
+      const p = pts[v.abc.indexOf(s.n[0])], q = pts[v.abc.indexOf(s.n[1])];
+      L.seg(s.n, p, q);
+      L.len("l" + s.n, p, q, cm(val(v, s.k)), { c: "gold", away: pts[s.opp] });
+    }
+    const others = [0, 1, 2].filter(i => i !== at);
+    if (isRight) { const o = [0, 1, 2].filter(i => i !== big.opp); L.right("rt", pts[big.opp], pts[o[0]], pts[o[1]], { hidden: true }); }
+    if (answer !== 90) L.ang("asked", pts[at], pts[others[0]], pts[others[1]], "?", { c: "mint" });
+    if (answer !== 90) L.ang("found", pts[at], pts[others[0]], pts[others[1]], `${answer}°`, { c: "mint", hidden: true });
+    L.pt(A, t.A); L.pt(B, t.B); L.pt(C, t.C);
+
+    L.question = [T`In Δ${v.abc}, ${A + B} = ${val(v, "x")} cm, ${B + C} = ${val(v, "y")} cm and ${C + A} = ${val(v, "z")} cm.`, T`Find the measure of ∠${X}.`];
+    L.chips = [T`Converse of Pythagoras theorem`];
+    L.beat({ kind: "given", title: T`Read the question`, m: sides.map(s => `${s.n} = ${val(v, s.k)} cm`), w: T`Three sides are known and one angle is asked.`, hot: [big.n] });
+    if (equal) {
+      L.beat({ kind: "theorem", title: T`All sides are equal`, key: true, m: [`${A + B} = ${B + C} = ${C + A}`, `∴ ∠${X} = 60°`], r: T`Angles of an equilateral triangle`, w: T`Each angle of an equilateral triangle is 60°.`, on: ["found"], off: ["asked"], hot: ["found"] });
+    } else {
+      L.beat({ title: T`Add the squares of the two shorter sides`, m: [`${s1.n}² + ${s2.n}² = ${sq2(val(v, s1.k))} + ${sq2(val(v, s2.k))} = ${n4(sum)}`, `${big.n}² = ${sq2(val(v, big.k))} = ${n4(top)}`], w: T`Compare them with the square of the longest side.`, hot: [s1.n, s2.n] });
+      L.beat({ kind: "theorem", title: T`A right angle`, key: true, m: [`${big.n}² = ${s1.n}² + ${s2.n}²`, `∴ ∠${v.abc[big.opp]} = 90°`], r: T`converse of Pythagoras theorem`, w: T`The angle facing the longest side is a right angle.`, on: ["rt"], hot: ["rt", big.n] });
+      if (why === "half") L.beat({ kind: "theorem", title: T`A side is half the hypotenuse`, key: true, m: [`${facing.n} = ${val(v, facing.k)} = ½ × ${val(v, big.k)} = ½ ${big.n}`, `∴ ∠${X} = 30°`], r: T`Converse of 30°-60°-90° theorem`, w: T`The angle facing half of the hypotenuse is 30°.`, on: ["found"], off: ["asked"], hot: ["found", facing.n] });
+      if (why === "root3") L.beat({ kind: "theorem", title: T`A side is √3/2 of the hypotenuse`, key: true, m: [`${facing.n} = (√3/2) ${big.n}`, `∴ ∠${X} = 60°`], r: T`30°-60°-90° theorem`, w: T`The angle facing √3/2 of the hypotenuse is 60°.`, on: ["found"], off: ["asked"], hot: ["found", facing.n] });
+      if (why === "root2") L.beat({ kind: "theorem", title: T`A side is 1/√2 of the hypotenuse`, key: true, m: [`${facing.n} = (1/√2) ${big.n}`, `∴ ∠${X} = 45°`], r: T`Converse of 45°-45°-90° theorem`, w: T`The angle facing 1/√2 of the hypotenuse is 45°.`, on: ["found"], off: ["asked"], hot: ["found", facing.n] });
+    }
+    L.answers.push(`∠${X} = ${answer}°`);
+    answerBeat(L, answer === 90 ? ["rt"] : ["found"]);
+    L.check("angle", angleAt(pts[at], pts[others[0]], pts[others[1]]), answer, 0.01);
+  }
+});
+
+/* ---------- an equilateral, isosceles right or square side written with a letter ---------- */
+def({
+  id: "side-letter", chapter, name: T`Sides written with a letter (2a, x)`,
+  fields: [
+    S("shape", T`Shape`, "equi", [["equi", T`Equilateral triangle: the altitude`], ["isoright", T`Isosceles right angled triangle: the hypotenuse`], ["square", T`Square: the diagonal`]]),
+    F("k", T`Number before the letter`, 2, { type: "whole", max: 100 }),
+    S("x", T`Letter`, "a", [["a", "a"], ["b", "b"], ["x", "x"], ["y", "y"], ["s", "s"]]),
+    Nm("abc", T`Letters of the triangle or square`, "ABC")
+  ],
+  build(L, v) {
+    const [A, B, C] = v.abc, { k, x } = v, term = n => (n === 1 ? "" : n) + x, side = term(k);
+    const AB = A + B, BC = B + C, AC = A + C, tri = A + B + C;
+    if (v.shape === "equi") {
+      const D = [..."DEFGH"].find(c => !v.abc.includes(c));
+      const AD = A + D, BD = B + D, pb = [0, 0], pc = [5, 0], pa = [2.5, 2.5 * Math.sqrt(3)], pd = [2.5, 0];
+      const high = k % 2 === 0 ? `${k / 2 === 1 ? "" : k / 2}√3 ${x}` : `${k === 1 ? "" : k}√3 ${x}/2`, half = k % 2 === 0 ? term(k / 2) : `${side}/2`;
+      L.poly("tri", [pa, pb, pc], { c: "blue" });
+      L.seg("AB", pa, pb); L.seg("BC", pb, pc); L.seg("AC", pa, pc); L.seg("AD", pa, pd, { c: "mint" });
+      L.right("rD", pd, pa, pc);
+      L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); L.pt(D, pd);
+      L.len("l1", pa, pb, side, { c: "gold", away: pc }); L.len("l2", pa, pc, side, { c: "gold", away: pb }); L.len("lh", pa, pd, "?", { c: "mint" }); L.len("found", pa, pd, high, { c: "mint", hidden: true }); L.len("lb", pb, pd, half, { c: "gold", away: pa, hidden: true });
+      L.question = [T`Find the height of an equilateral triangle of side ${side}.`];
+      L.chips = [T`Pythagoras theorem`];
+      L.beat({ kind: "given", title: T`Read the question`, m: [`${AB} = ${BC} = ${AC} = ${side}`, `seg ${AD} ⊥ seg ${BC}`], w: T`${AD} is the height.`, hot: ["AD", "rD"] });
+      L.beat({ title: T`The height halves the base`, m: [`${BD} = ½ ${BC} = ${half}`], w: T`The altitude of an equilateral triangle meets the base at its midpoint.`, on: ["lb"], hot: ["lb"] });
+      L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${A + D + B}`, m: [`${AD}² = ${AB}² − ${BD}²`, `= (${side})² − (${half})²`, `= ${k % 2 === 0 ? `${k * k}${x}² − ${k === 2 ? "" : k * k / 4}${x}² = ${3 * k * k / 4}${x}²` : `${3 * k * k}${x}²/4`}`], r: T`Pythagoras theorem`, w: T`Subtract the square of the half base from the square of the side.`, hot: ["AB", "AD"] });
+      L.beat({ title: T`Take the square root`, key: true, m: [`${AD} = ${high}`], w: T`A length is positive, so we take the positive square root.`, on: ["found"], off: ["lh"], hot: ["found"] });
+      L.answers.push(`${AD} = ${high}`);
+      answerBeat(L, ["found"]);
+      L.check("height", dist(pa, pd), Math.sqrt(3) / 2 * dist(pa, pb));
+      return;
+    }
+    const square = v.shape === "square", D = [..."DEFGH"].find(c => !v.abc.includes(c)), d = `${k === 1 ? "" : k}√2 ${x}`;
+    const pa = [0, 4], pb = [0, 0], pc = [4, 0], pd = [4, 4];
+    if (!square) L.poly("tri", [pa, pb, pc], { c: "blue" });
+    L.seg("AB", pa, pb); L.seg("BC", pb, pc);
+    if (square) { L.seg("CD", pc, pd); L.seg("DA", pd, pa); }
+    L.seg("AC", pa, pc, { c: "mint" });
+    L.right("rB", pb, pa, pc);
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); if (square) L.pt(D, pd);
+    L.len("l1", pa, pb, side, { c: "gold", away: pc }); L.len("l2", pb, pc, side, { c: "gold", away: pa }); L.len("lx", pc, pa, "?", { c: "mint", away: pb }); L.len("found", pc, pa, d, { c: "mint", away: pb, hidden: true });
+    L.question = [square ? T`Find the diagonal of a square of side ${side}.` : T`A side of an isosceles right angled triangle is ${side}. Find its hypotenuse.`];
+    L.chips = [T`Pythagoras theorem`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [`${AB} = ${BC} = ${side}`, `∠${tri} = 90°`], w: square ? T`The diagonal and two sides make a right angled triangle.` : T`The two sides making the right angle are equal.`, hot: ["rB"] });
+    L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${tri}`, m: [`${AC}² = ${AB}² + ${BC}²`, `= (${side})² + (${side})²`, `= ${2 * k * k}${x}²`], r: T`Pythagoras theorem`, w: T`Add the two equal squares.`, hot: ["AB", "BC", "AC"] });
+    L.beat({ title: T`Take the square root`, key: true, m: [`${AC} = ${d}`], w: T`A length is positive, so we take the positive square root.`, on: ["found"], off: ["lx"], hot: ["found"] });
+    L.answers.push(`${AC} = ${d}`);
+    answerBeat(L, ["found"]);
+    L.check("diagonal", dist(pa, pc), Math.SQRT2 * dist(pa, pb));
+  }
+});
+
+/* ---------- area of a trapezium whose diagonals are perpendicular to its legs ---------- */
+def({
+  id: "trapezium-diag", chapter, name: T`Area of a trapezium with diagonals perpendicular to the legs`,
+  fields: [F("base", T`Longer parallel side`, 25), F("leg", T`Each slant side`, 15), Nm("abcd", T`Letters of the four corners`, "ABCD")],
+  build(L, v) {
+    const [A, B, C, D] = v.abcd, quad = v.abcd, AB = A + B, AD = A + D, BC = B + C, BD = B + D, DC = D + C;
+    const [E, F_] = [..."EFGHJK"].filter(c => !quad.includes(c));
+    const b = v.base, s = v.leg;
+    if (!(2 * s * s < b * b)) L.wrong(T`With these lengths the figure cannot be a trapezium: the slant side must be shorter than ${AB} divided by √2.`);
+    const diag = Math.sqrt(b * b - s * s), h = s * diag / b, cut_ = s * s / b, top = b - 2 * cut_, area = (b + top) / 2 * h;
+    const nice = x => exact2(x), sign = x => nice(x) ? "=" : "≈";
+    const k = 7 / b, pa = [0, 0], pb = [b * k, 0], pd = [cut_ * k, h * k], pc = [(b - cut_) * k, h * k], pe = [cut_ * k, 0], pf = [(b - cut_) * k, 0];
+    L.poly("shape", [pa, pb, pc, pd], { c: "blue" }); L.poly("t1", [pa, pd, pb], { c: "mint", hidden: true });
+    L.seg("AB", pa, pb); L.seg("BC", pb, pc); L.seg("CD", pc, pd); L.seg("DA", pd, pa);
+    L.seg("BD", pb, pd, { c: "mint" }); L.seg("AC", pa, pc, { c: "mint" });
+    L.seg("DE", pd, pe, { c: "helper", hidden: true }); L.seg("CF", pc, pf, { c: "helper", hidden: true });
+    L.right("rD", pd, pa, pb); L.right("rC", pc, pa, pb);
+    L.right("rE", pe, pd, pb, { hidden: true }); L.right("rF", pf, pc, pa, { hidden: true });
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); L.pt(D, pd); L.pt(E, pe, { hidden: true }); L.pt(F_, pf, { hidden: true });
+    L.len("lab", pa, pb, cm(val(v, "base")), { c: "gold", away: pd });
+    L.len("lad", pa, pd, cm(val(v, "leg")), { c: "gold", away: pb }); L.len("lbc", pb, pc, cm(val(v, "leg")), { c: "gold", away: pa });
+    L.len("ldc", pd, pc, cm(num(top)), { c: "mint", away: pa, hidden: true }); L.len("lh", pd, pe, cm(num(h)), { c: "mint", away: pa, hidden: true });
+    L.question = [T`In trapezium ${quad}, seg ${AB} ∥ seg ${DC}, seg ${BD} ⊥ seg ${AD} and seg ${A + C} ⊥ seg ${BC}.`, T`If ${AD} = ${val(v, "leg")}, ${BC} = ${val(v, "leg")} and ${AB} = ${val(v, "base")}, find A(□${quad}).`];
+    L.chips = [T`Pythagoras theorem`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [`${AB} ∥ ${DC}`, `∠${A + D + B} = ∠${A + C + B} = 90°`, `${AD} = ${BC} = ${val(v, "leg")} cm, ${AB} = ${val(v, "base")} cm`], w: T`The diagonals are perpendicular to the slant sides.`, hot: ["rD", "rC"] });
+    L.beat({ kind: "theorem", title: T`Find the diagonal ${BD}`, m: [`${BD}² = ${AB}² − ${AD}²`, `= ${n4(b * b)} − ${n4(s * s)} = ${n4(b * b - s * s)}`, `${BD} ${sign(diag)} ${num(diag)} cm`], r: T`Pythagoras theorem`, w: T`In Δ${A + D + B} the right angle is at ${D}.`, on: ["t1"], hot: ["BD"] });
+    L.beat({ head: T`Construction`, kind: "helper", title: T`Draw the heights`, m: [`seg ${D + E} ⊥ seg ${AB}, seg ${C + F_} ⊥ seg ${AB}`], w: T`Drop perpendiculars from ${D} and ${C} to the longer side.`, on: ["DE", "CF", "rE", "rF", "p" + E, "p" + F_], off: ["t1"], hot: ["DE", "CF"] });
+    L.beat({ title: T`Height from the area of Δ${A + D + B}`, key: true, m: [`½ × ${AD} × ${BD} = ½ × ${AB} × ${D + E}`, `${val(v, "leg")} × ${num(diag)} = ${val(v, "base")} × ${D + E}`, `${D + E} ${sign(h)} ${num(h)} cm`], w: T`The same triangle's area, found in two ways.`, on: ["t1", "lh"], hot: ["DE"] });
+    L.beat({ title: T`Find ${A + E}`, m: [`${A + E}² = ${AD}² − ${D + E}²`, `= ${n4(s * s)} − ${n4(round(h * h, 4))} = ${n4(round(cut_ * cut_, 4))}`, `${A + E} ${sign(cut_)} ${num(cut_)} cm`, `${F_ + B} ${sign(cut_)} ${num(cut_)} cm`], r: T`Pythagoras theorem`, w: T`Δ${B + C + A} is the same size as Δ${A + D + B}, so ${F_ + B} is equal to ${A + E}.`, off: ["t1"], hot: ["DA"] });
+    L.beat({ title: T`Find ${DC}`, key: true, m: [`${DC} = ${E + F_}`, `= ${AB} − ${A + E} − ${F_ + B}`, `${sign(top)} ${val(v, "base")} − ${num(cut_)} − ${num(cut_)} ${sign(top)} ${num(top)} cm`], w: T`The top side is equal to the middle part of the base.`, on: ["ldc"], hot: ["CD"] });
+    L.beat({ title: T`Area of the trapezium`, key: true, m: [`A(□${quad}) = ½ (${AB} + ${DC}) × ${D + E}`, `= ½ × (${val(v, "base")} + ${num(top)}) × ${num(h)}`, `${sign(area)} ${num(area)} cm²`], w: T`Half the sum of the parallel sides, multiplied by the height.`, hot: ["AB", "CD", "DE"] });
+    L.answers.push(`A(□${quad}) ${sign(area)} ${num(area)} cm²`);
+    answerBeat(L, ["AB", "CD"]);
+    L.check("right angle", angleAt(pd, pa, pb), 90); L.check("other right angle", angleAt(pc, pa, pb), 90);
+    L.check("slant", dist(pa, pd), s * k); L.check("other slant", dist(pb, pc), s * k);
+    /* the area again, from the corners */
+    const corners_ = [pa, pb, pc, pd], shoelace = Math.abs(corners_.reduce((t_, p, i) => { const q = corners_[(i + 1) % 4]; return t_ + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    L.check("area", shoelace / (k * k), area);
   }
 });
 })(this);

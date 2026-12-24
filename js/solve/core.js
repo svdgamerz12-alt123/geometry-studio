@@ -143,6 +143,36 @@ class Lesson {
   }
 }
 
+/* ---------- multiple choice ---------- */
+/* a written value as a number: "30 cm", "40√2 cm", "6°" */
+function amount(text) {
+  const m = /^\s*[-−]?\s*(\d+(?:\.\d+)?)?\s*(√\s*(\d+))?\s*(?:°|(?:sq\.?\s*)?(?:cm|mm|km|m|units?)\s*(?:\^\s*2|²)?)?\s*[.,;]?\s*$/.exec(text);
+  if (!m || (!m[1] && !m[2])) return null;
+  const x = (m[1] ? +m[1] : 1) * (m[2] ? Math.sqrt(+m[3]) : 1);
+  return /^\s*[-−]/.test(text) ? -x : x;
+}
+const plainWords = text => String(text).toLowerCase().replace(/[^a-z]+/g, " ").trim();
+/* which of the choices is the answer; null unless exactly one of them is */
+function choose(L, choices) {
+  const asked = L.question.join(" "), per = T`Perimeter`, area = T`Area`;
+  const relevant = L.answers.filter(a => new RegExp(per, "i").test(asked) ? a.includes(per) : /\barea\b/i.test(asked) ? a.includes(area) || /^A\(/.test(a) : true);
+  const values = relevant.flatMap(a => a.split(/=|≈/).slice(1).map(amount)).filter(x => x !== null);
+  const numeric = choices.map(amount);
+  const hits = choices.map((c, i) => numeric[i] !== null ? values.some(v => Math.abs(v - numeric[i]) <= 0.006 + 1e-9 * Math.abs(v))
+    : plainWords(c).length > 3 && relevant.some(a => ` ${plainWords(a)} `.includes(` ${plainWords(c)} `)));
+  const list = choices.map((c, i) => `(${"ABCD"[i]}) ${c.trim().replace(/[.,;]$/, "")}`);
+  const found = hits.filter(Boolean).length;
+  if (found === 1) {
+    const line = T`Correct option: ${list[hits.indexOf(true)]}`;
+    L.answers.push(line);
+    L.beat({ kind: "answer", head: T`Answer`, title: T`The correct option`, m: [line], key: true, w: T`Compare the answer with the four options.` });
+  } else if (!found && numeric.every(x => x !== null)) {
+    L.answers.push(T`None of the four options matches this answer. Check the question.`);
+    L.beat({ kind: "answer", head: T`Answer`, title: T`The correct option`, m: [L.answers[L.answers.length - 1]], w: T`Compare the answer with the four options.` });
+  }
+  return list.join("    ");
+}
+
 /* ---------- running a type ---------- */
 const byId = id => TYPES.find(t => t.id === id);
 /* lessons are worded in cm; a question in another unit (or in none) gets its own */
@@ -182,8 +212,10 @@ function run(id, values) {
   const L = new Lesson();
   try {
     type.build(L, v);
+    const offered = Array.isArray(v.choices) && v.choices.length === 4 ? choose(L, v.choices) : null;
     L.finish();
     for (const part of ["els", "beats", "question", "answers", "chips"]) relabel(L[part], v.u);
+    if (offered) L.question.push(offered);
   } catch (e) {
     if (e.stop) return { error: e.message, wrong: e.stop === "wrong" };
     if (node && process.env.SOLVE_DEBUG) console.error(e);

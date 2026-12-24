@@ -389,7 +389,171 @@ function rectangle(q) {
   return { id: "proof-rectangle", values: { a: A, b: B, c: C, d: D, t: O, e: E, f: G, as: claims(st) } };
 }
 
-const rules = [apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle];
+/* ---------- the theorems themselves ---------- */
+/* the question must ask for the theorem and nothing more: after its own phrases are taken out,
+   only these words and point names may remain */
+const PLAIN = new Set(("a an the and also are as at be both by called can complete draw drawn each equal equals equilateral for from give given has have if in is it its let like may mid midpoint median altitude of on one or other point prove proof proved remaining respectively right angle angled show side sides square squares state sum theorem then this three times four to triangle triangles two type that the we what which with write following usual notation notations segment seg hypotenuse perpendicular vertex opposite length lengths vertices base mathematically using figure fig similar similarity concept method help").split(" "));
+const names = s => { const m = s.match(TRI); return m && distinct(m[1]) ? [...m[1]] : null; };
+function only(q, patterns) {
+  let rest = q.s, found = false;
+  for (const re of patterns) rest = rest.replace(new RegExp(re.source, re.flags.includes("i") ? "gi" : "g"), m => { found = true; return " "; });
+  if (!found) return false;
+  rest = rest.replace(/\bfig(?:ure)?\.?\s*\d+(?:\.\d+)?/gi, " ").replace(/Δ\s*[A-Z]{3}(?![A-Za-z])/g, " ").replace(/\bseg\b/gi, " ");
+  if (/\d|=|√/.test(rest)) return false;
+  return (rest.match(/[A-Za-z]+/g) || []).every(w => /^[A-Z]{1,4}$/.test(w) || PLAIN.has(w.toLowerCase()));
+}
+/* the whole question has been understood */
+function taken(q) {
+  q.used.length = 0; q.used.push([0, q.s.length]);
+  for (const f of [...q.angles, ...q.lengths, ...q.arcs]) f.ok = true;
+}
+const ASKED = /\b(?:prove|proof|show\s+that|verify)\b/i;
+/* a theorem asked by its name or in its own words */
+function named(q, id, patterns, values) {
+  if (!q.has(ASKED) || !only(q, patterns)) return null;
+  taken(q);
+  return { id, values: values || {} };
+}
+const P_ = "(?:state\\s+and\\s+prove|prove|proof\\s+of|give\\s+the\\s+proof\\s+of)\\s+(?:that\\s+)?(?:the\\s+)?";
+const SQ_OTHERS = "sum\\s+of\\s+(?:the\\s+)?squares\\s+of\\s+(?:the\\s+)?(?:(?:remaining|other)\\s+)?(?:two\\s+)?(?:(?:remaining|other)\\s+)?sides(?:\\s+(?:making|forming|containing)\\s+(?:the\\s+)?right\\s+angle)?";
+const re = (s, f = "i") => new RegExp(s, f);
+function theoremConverse(q) {
+  const out = named(q, "thm-converse", [re(P_ + "converse\\s+of\\s+(?:the\\s+)?(?:theorem\\s+of\\s+)?pythagoras'?(?:'?s)?(?:\\s+theorem)?"),
+    re("(?:in\\s+a\\s+triangle,?\\s*)?if\\s+(?:in\\s+a\\s+triangle,?\\s*)?(?:the\\s+)?square\\s+of\\s+one\\s+side(?:\\s+of\\s+a\\s+triangle)?\\s+is\\s+equal\\s+to\\s+(?:the\\s+)?" + SQ_OTHERS + ",?\\s*(?:then\\s+)?(?:the\\s+triangle|it)\\s+is\\s+(?:a\\s+)?right[\\s-]*(?:angled)?(?:\\s+triangle)?")]);
+  if (out) return out;
+  /* "If a, b, c are sides of a triangle and a² + b² = c², name the type of triangle" */
+  const m = /(?<![A-Za-z])([a-z])\s*\^\s*2\s*\+\s*([a-z])\s*\^\s*2\s*=\s*([a-z])\s*\^\s*2/.exec(q.s);
+  if (m && new Set(m.slice(1)).size === 3 && q.has(/(?:name|what(?:\s+is)?|state|which)\s+(?:is\s+)?(?:the\s+)?(?:type|kind)\s+of\s+(?:the\s+)?triangle/i) && m.slice(1).every(x => new RegExp(`(?<![A-Za-z])${x}(?![A-Za-z])`).test(q.s)) && !q.has(/\d\s*(?:cm|m)\b|[A-Z]{2}\s*=/)) {
+    taken(q);
+    return { id: "thm-converse", values: { ask: "name" } };
+  }
+  return null;
+}
+function theoremPythagoras(q) {
+  return named(q, "thm-pythagoras", [re(P_ + "(?:theorem\\s+of\\s+pythagoras|pythagoras'?(?:'?s)?\\s+theorem)"),
+    re("(?:in\\s+a\\s+right[\\s-]*angled\\s+triangle,?\\s*)?(?:the\\s+)?square\\s+of\\s+(?:the\\s+)?hypotenuse(?:\\s+of\\s+a\\s+right[\\s-]*angled\\s+triangle)?\\s+is\\s+equal\\s+to\\s+(?:the\\s+)?" + SQ_OTHERS)]);
+}
+function theoremApollonius(q) {
+  const byName = named(q, "thm-apollonius", [re(P_ + "(?:theorem\\s+of\\s+apollonius|apollonius'?(?:'?s)?\\s+theorem)")]);
+  if (byName) return byName;
+  /* "In ΔABC, if M is the midpoint of side BC, then prove that AB² + AC² = 2AM² + 2BM²" */
+  if (!q.has(PROVE) || q.has(/⊥|perpendicular|altitude|right|∠/i)) return null;
+  const st = statement(q), tri = names(q.s);
+  const mid = q.match(/(?<![A-Za-z])([A-Z])\s+is\s+(?:the\s+|a\s+)?[Mm]id[\s-]?point\s+of\s+(?:the\s+)?(?:side\s+|seg\s+)?([A-Z])([A-Z])(?![A-Za-z])/);
+  if (!st || st.letter || st.segs.size !== 4 || st.eqs.length !== 1 || !tri || !mid) return null;
+  const [, M, B, C] = mid, A = tri.find(c_ => c_ !== B && c_ !== C);
+  if (!A || !tri.includes(B) || !tri.includes(C) || !distinct(A + B + C + M)) return null;
+  const has = s => st.segs.has([...s].sort().join(""));
+  if (![A + B, A + C, A + M].every(has) || !(has(B + M) || has(M + C))) return null;
+  const figure = roll => {
+    const w = 2 + 4 * roll(), x = -1 + 6 * roll(), h = 1 + 4 * roll();
+    return { points: { [B]: [0, 0], [C]: [w, 0], [M]: [w / 2, 0], [A]: [x, h] }, a: 1 };
+  };
+  if (!always(st, figure)) return wrong();
+  taken(q);
+  return { id: "thm-apollonius", values: { a: A, b: B, c: C, m: M, d: spare([A + B + C + M], "D")[0] } };
+}
+/* the letters of a right angled triangle with the altitude on its hypotenuse, when the question names them */
+function altitudeNames(q) {
+  const tri = names(q.s), corner = rightAngle(q);
+  const perp = q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s*(?:⊥|is\s+perpendicular\s+to)\s*(?:seg\s+|hypotenuse\s+)?([A-Z])([A-Z])(?![A-Za-z])/) || q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+(?:the\s+|an\s+)?altitude\s+(?:on|to)\s+(?:the\s+)?(?:hypotenuse\s+)?([A-Z])([A-Z])(?![A-Za-z])/);
+  if (!perp) return tri || corner ? null : {};
+  let [, x, y, A, C] = perp;
+  let B = corner && (x === corner || y === corner) ? corner : x;
+  const D = x === B ? y : x;
+  if (!distinct(A + B + C + D) || (tri && [...tri].sort().join("") !== [A, B, C].sort().join(""))) return null;
+  return { a: A, b: B, c: C, d: D };
+}
+function theoremGeomean(q) {
+  if (!q.has(ASKED)) return null;
+  const phrases = [re(P_ + "(?:theorem\\s+of\\s+(?:the\\s+)?geometric\\s+mean|geometric\\s+mean\\s+theorem)"),
+    re("(?:in\\s+a\\s+right[\\s-]*angled\\s+triangle,?\\s*)?(?:prove\\s+that\\s+)?(?:the\\s+)?(?:altitude|perpendicular(?:\\s+segment)?)\\s+(?:drawn\\s+)?(?:on|to)\\s+(?:the\\s+)?hypotenuse(?:\\s+from\\s+(?:the\\s+)?(?:opposite\\s+)?vertex(?:\\s+of\\s+(?:the\\s+)?right\\s+angle)?)?\\s+is\\s+(?:the\\s+)?geometric\\s+mean\\s+of\\s+(?:the\\s+)?(?:two\\s+)?(?:segments|parts)(?:\\s+(?:into|in)\\s+which\\s+(?:the\\s+)?hypotenuse\\s+is\\s+divided|\\s+of\\s+(?:the\\s+)?hypotenuse)?")];
+  if (only(q, phrases)) { taken(q); return { id: "thm-geomean", values: {} }; }
+  /* "∠ABC = 90°, seg BD ⊥ hypotenuse AC. Prove that BD² = AD × DC" */
+  if (!q.has(PROVE) || !q.has(/⊥|perpendicular|altitude/i)) return null;
+  const st = statement(q);
+  if (!st || st.letter || st.segs.size !== 3 || st.eqs.length !== 1) return null;
+  const n = altitudeNames(q);
+  if (!n || !n.a) return null;
+  if (![n.b + n.d, n.a + n.d, n.d + n.c].every(s => st.segs.has([...s].sort().join("")))) return null;
+  const figure = roll => {
+    const p = 1 + 3 * roll(), r = 1 + 3 * roll();
+    return { points: { [n.a]: [0, 0], [n.d]: [p, 0], [n.c]: [p + r, 0], [n.b]: [p, Math.sqrt(p * r)] }, a: 1 };
+  };
+  if (!always(st, figure)) return wrong();
+  taken(q);
+  return { id: "thm-geomean", values: n };
+}
+/* "∠B = 90°. Prove that AC² = AB² + BC²", or the same statement rearranged */
+function rightClaim(q) {
+  if (!q.has(PROVE) || q.has(/median|mid[\s-]?point|⊥|perpendicular|altitude|circle|rectangle|rhombus|parallelogram|trapezium|equilateral|\bfind\b|\bhence\b/i)) return null;
+  const st = statement(q);
+  if (!st || st.letter || st.segs.size !== 3 || st.eqs.length !== 1) return null;
+  const tri = names(q.s), letters = [...new Set([...st.segs].join(""))];
+  if (letters.length !== 3 || (tri && [...tri].sort().join("") !== [...letters].sort().join(""))) return null;
+  const B = rightAngle(q);
+  if (!B || !letters.includes(B)) return null;
+  const [A, C] = (tri || letters.slice().sort()).filter(x => x !== B);
+  const figure = roll => ({ points: { [B]: [0, 0], [A]: [0, 1 + 5 * roll()], [C]: [1 + 5 * roll(), 0] }, a: 1 });
+  if (!always(st, figure)) return wrong();
+  used(q, st);
+  return { id: "thm-pythagoras", values: { a: A, b: B, c: C, d: spare([A + B + C], "D")[0], as: claims(st) } };
+}
+/* "Prove that ΔADB ~ ΔABC" for the altitude on the hypotenuse */
+function similarClaim(q) {
+  const claimed = [...q.s.matchAll(/Δ\s*([A-Z]{3})\s*~\s*Δ\s*([A-Z]{3})/g)];
+  if (!claimed.length || !q.has(PROVE) || !q.has(/⊥|perpendicular|altitude/i) || q.has(/\bfind\b|\bhence\b/i)) return null;
+  const n = altitudeNames(q);
+  if (!n || !n.a || /\d/.test(q.s.replace(/90\s*°/g, ""))) return null;
+  const P = { [n.a]: [0, 0], [n.d]: [2.34, 0], [n.c]: [6.5, 0], [n.b]: [2.34, 3.12] };
+  const at = (t, i) => { const [v, x, y] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]].map(c_ => P[c_]); return Math.atan2(Math.abs((x[0] - v[0]) * (y[1] - v[1]) - (x[1] - v[1]) * (y[0] - v[0])), (x[0] - v[0]) * (y[0] - v[0]) + (x[1] - v[1]) * (y[1] - v[1])); };
+  for (const [, one, two] of claimed) {
+    if (![...one + two].every(c_ => P[c_]) || !distinct(one) || !distinct(two)) return null;
+    if ([0, 1, 2].some(i => Math.abs(at(one, i) - at(two, i)) > 1e-6)) return wrong();
+  }
+  taken(q);
+  return { id: "thm-similar", values: n };
+}
+function theoremSimilar(q) {
+  const out = named(q, "thm-similar", [re("(?:in\\s+a\\s+right[\\s-]*angled\\s+triangle,?\\s*)?(?:prove\\s+that,?\\s*)?(?:if\\s+)?(?:the\\s+)?altitude\\s+is\\s+drawn\\s+(?:on|to)\\s+(?:the\\s+)?hypotenuse,?\\s*(?:then\\s+)?(?:prove\\s+that\\s+)?(?:the\\s+)?(?:two\\s+)?(?:smaller\\s+)?triangles\\s+(?:so\\s+)?(?:formed\\s+)?are\\s+similar\\s+to\\s+(?:the\\s+)?(?:original|given|whole)\\s+triangle\\s+and(?:\\s+also)?\\s+(?:similar\\s+)?to\\s+(?:each\\s+other|one\\s+another)"),
+    re(P_ + "(?:theorem\\s+of\\s+)?similarity\\s+(?:theorem\\s+)?of\\s+right[\\s-]*angled\\s+triangles(?:\\s+theorem)?")]);
+  return out;
+}
+function theorem30(q) {
+  const T30 = "30\\s*°?\\s*-\\s*60\\s*°?\\s*-\\s*90\\s*°?";
+  return named(q, "thm-30", [re(P_ + T30 + "(?:\\s+triangle)?(?:'s)?\\s+theorem"),
+    re("(?:if\\s+)?(?:the\\s+)?(?:acute\\s+)?angles\\s+of\\s+a\\s+(?:right[\\s-]*angled\\s+)?triangle\\s+(?:are|measure)\\s+30\\s*°\\s*(?:and|,)\\s*60\\s*°(?:\\s*(?:and|,)\\s*90\\s*°)?"),
+    re("(?:then\\s+)?(?:prove\\s+that\\s+)?(?:the\\s+)?(?:length\\s+of\\s+(?:the\\s+)?)?side\\s+opposite\\s+(?:to\\s+)?(?:the\\s+)?(?:angle\\s+(?:of\\s+)?)?30\\s*°(?:\\s+angle)?\\s+is\\s+(?:half|1\\s*/\\s*2\\s*(?:of|times))(?:\\s+of)?\\s+(?:the\\s+)?hypotenuse"),
+    re("(?:(?:and\\s+)?(?:the\\s+)?(?:length\\s+of\\s+(?:the\\s+)?)?side\\s+opposite\\s+(?:to\\s+)?(?:the\\s+)?(?:angle\\s+(?:of\\s+)?)?60\\s*°(?:\\s+angle)?\\s+is\\s+√\\s*3\\s*/\\s*2\\s*(?:times|of|x)\\s+(?:the\\s+)?hypotenuse)")]);
+}
+function theorem45(q) {
+  const T45 = "45\\s*°?\\s*-\\s*45\\s*°?\\s*-\\s*90\\s*°?";
+  return named(q, "thm-45", [re(P_ + T45 + "(?:\\s+triangle)?(?:'s)?\\s+theorem"),
+    re("(?:prove\\s+that\\s+)?if\\s+(?:the\\s+)?(?:measures\\s+of\\s+)?(?:the\\s+)?angles\\s+of\\s+a\\s+triangle\\s+are\\s+45\\s*°\\s*,\\s*45\\s*°\\s*(?:and|,)\\s*90\\s*°,?\\s*(?:then\\s+)?(?:prove\\s+that\\s+)?(?:the\\s+length\\s+of\\s+)?each\\s+(?:of\\s+)?(?:the\\s+)?perpendicular\\s+sides?\\s+is\\s+(?:\\(\\s*)?1\\s*/\\s*√\\s*2(?:\\s*\\))?\\s*(?:times|of|x)\\s*(?:the\\s+)?hypotenuse")]);
+}
+function theoremEquilateral(q) {
+  if (!q.has(ASKED) || !q.has(/equilateral/i)) return null;
+  const phrases = [re("(?:prove\\s+that\\s+)?(?:three|3)\\s+times\\s+(?:the\\s+)?square\\s+of\\s+(?:the\\s+|a\\s+|any\\s+|one\\s+|its\\s+)?side(?:\\s+of\\s+(?:an?\\s+)?equilateral\\s+triangle)?\\s+is\\s+equal\\s+to\\s+(?:four|4)\\s+times\\s+(?:the\\s+)?square\\s+of\\s+(?:its\\s+|the\\s+|one\\s+of\\s+(?:its\\s+|the\\s+))?(?:altitudes?|height)")];
+  if (only(q, phrases)) { taken(q); return { id: "thm-equilateral", values: {} }; }
+  if (!q.has(PROVE)) return null;
+  const st = statement(q), tri = names(q.s);
+  const alt = q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+(?:an?\s+|the\s+)?altitude/) || q.match(/altitude\s+([A-Z])([A-Z])(?![A-Za-z])/) || q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s*(?:⊥|is\s+perpendicular\s+to)\s*(?:side\s+|seg\s+)?[A-Z]{2}(?![A-Za-z])/);
+  if (!st || st.letter || st.segs.size !== 2 || !tri || !alt) return null;
+  const A = tri.includes(alt[1]) ? alt[1] : alt[2], D = A === alt[1] ? alt[2] : alt[1];
+  if (!tri.includes(A) || tri.includes(D)) return null;
+  const [B, C] = tri.filter(c_ => c_ !== A);
+  const has = s => st.segs.has([...s].sort().join(""));
+  if (!has(A + D) || ![A + B, B + C, A + C].some(has)) return null;
+  const figure = roll => {
+    const s = 1 + 5 * roll();
+    return { points: { [B]: [0, 0], [C]: [s, 0], [D]: [s / 2, 0], [A]: [s / 2, s * Math.sqrt(3) / 2] }, a: 1 };
+  };
+  if (!always(st, figure)) return wrong();
+  taken(q);
+  return { id: "thm-equilateral", values: { a: A, b: B, c: C, d: D } };
+}
+
+const rules = [theoremConverse, theoremPythagoras, theoremApollonius, theoremGeomean, theoremSimilar, similarClaim, rightClaim, theorem30, theorem45, theoremEquilateral, apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle];
 /* a rule that did not take the question must not leave its marks on it */
 R.RULES.push(...rules.map(rule => Object.assign(q => {
   const marks = q.used.length, angles = q.angles.map(a => a.ok), shown = q.shown;

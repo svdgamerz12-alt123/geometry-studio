@@ -2,7 +2,7 @@
    gives an answer its own numeric checks must have passed. */
 const K = require("../js/solve/core.js");
 require("../js/solve/circle.js");
-require("../js/solve/similarity.js"); require("../js/solve/pythagoras.js"); require("../js/solve/coordinate.js"); require("../js/solve/proof.js");
+require("../js/solve/similarity.js"); require("../js/solve/pythagoras.js"); require("../js/solve/coordinate.js"); require("../js/solve/proof.js"); require("../js/solve/theorem.js");
 let seed = 7;
 const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -18,6 +18,7 @@ for (const t of K.TYPES) {
     for (const f of t.fields) {
       if (f.type === "select") v[f.k] = pick(f.options)[0];
       else if (f.type === "number") v[f.k] = n < 2 ? f.def : f.signed ? Math.floor(rnd() * 41) - 20 : number();
+      else if (f.type === "whole") v[f.k] = n < 2 ? f.def : 1 + Math.floor(rnd() * Math.min(f.max || 30, 30));
     }
     current = t.id + " " + JSON.stringify(v);
     const out = K.run(t.id, v);

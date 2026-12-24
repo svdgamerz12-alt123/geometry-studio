@@ -37,7 +37,20 @@ const PRESETS = {
     ["proof-third", "ΔPQR is an equilateral triangle. Point S is on seg QR such that QS = 1/3 QR. Prove that 9PS² = 7PQ²."],
     ["proof-midleg", "In ΔPQR, ∠PRQ = 90° and M is the midpoint of side QR. Prove that PQ² = 4PM² − 3PR²."],
     ["proof-median-foot", "In ΔPQR, seg PS is a median and seg PT ⊥ seg QR. Prove that PR² = PS² + QR × ST + (QR/2)² and PQ² = PS² − QR × ST + (QR/2)²."],
-    ["proof-rectangle", "Point T is in the interior of rectangle PQRS. Prove that TS² + TQ² = TP² + TR²."]
+    ["proof-rectangle", "Point T is in the interior of rectangle PQRS. Prove that TS² + TQ² = TP² + TR²."],
+    ["triplet-list", "Identify, with reason, which of the following are Pythagorean triplets. (1) (3, 5, 4) (2) (4, 9, 12) (3) (5, 12, 13) (4) (24, 70, 74) (5) (10, 24, 27) (6) (11, 60, 61)"],
+    ["hyp-sum", "In a right angled triangle, if the sum of the squares of the sides making the right angle is 169, what is the length of the hypotenuse? (A) 15 (B) 13 (C) 5 (D) 12"],
+    ["angle-sides", "In ΔABC, AB = 6√3 cm, AC = 12 cm and BC = 6 cm. Find the measure of ∠A."],
+    ["side-letter", "Find the height of an equilateral triangle having side 2a."],
+    ["trapezium-diag", "In a trapezium ABCD, seg AB ∥ seg DC, seg BD ⊥ seg AD and seg AC ⊥ seg BC. If AD = 15, BC = 15 and AB = 25, find A(□ABCD)."],
+    ["thm-pythagoras", "State and prove Pythagoras theorem."],
+    ["thm-converse", "State and prove the converse of Pythagoras theorem."],
+    ["thm-apollonius", "State and prove Apollonius theorem."],
+    ["thm-similar", "In a right angled triangle, if the altitude is drawn to the hypotenuse, prove that the two triangles formed are similar to the original triangle and to each other."],
+    ["thm-geomean", "Prove the theorem of geometric mean."],
+    ["thm-30", "State and prove the 30°-60°-90° triangle theorem."],
+    ["thm-45", "State and prove the 45°-45°-90° triangle theorem."],
+    ["thm-equilateral", "Prove that three times the square of the side of an equilateral triangle is equal to four times the square of its altitude."]
   ],
   circle: [
     ["tan-point", "From a point P, tangents PA and PB are drawn to a circle with centre O and radius 6 cm. OP = 12 cm. Find PA, ∠APB and the area enclosed by PA, PB and arc AB."],

@@ -305,6 +305,8 @@ function diagonal(q) {
     put(q, box, "l", q.seg(B, C)); put(q, box, "l", q.seg(D, A));
     put(q, box, "b", q.seg(A, B)); put(q, box, "b", q.seg(C, D));
   }
+  let area = null;
+  if (!square) q.take(new RegExp(`area\\s*(?:of\\s+(?:the\\s+|a\\s+)?rectangle\\s*(?:[A-Z]{4}\\s*)?)?(?:is|=|of)\\s*(${V})\\s*(?:sq\\.?\\s*(?:units?|cm|m)\\b\\.?|(?:cm|m)\\s*\\^\\s*2|(?:cm|m)\\s+sq(?:uare)?\\b\\.?)?`, "i"), m => { area = value(m[1]); });
   const w = asks(q, [
     ["diag", /(?:length\s+of\s+)?(?:a\s+|the\s+|its\s+|each\s+)?diagonal(?:\s+(?!of)[A-Z]{2}\b)?/i],
     ["per", /perimeter/i], ["area", /area/i],
@@ -322,6 +324,13 @@ function diagonal(q) {
     if (!box.a && !box.d) return missing();
     if (box.a ? wantsSide : keys.has("diag")) return unclear();
     return { id: "diagonal", values: Object.assign(numbers(box), { shape: "square", find: box.a ? "diag" : "side", extra, abcd: names }) };
+  }
+  if (area) {
+    if (box.d || (box.l && box.b)) return tooMany();
+    if (!(box.l || box.b)) return missing();
+    if (keys.size !== 1 || !keys.has("diag")) return beyond();
+    if (box.b) { names = C + B + A + D; box.l = box.b; delete box.b; }
+    return { id: "diagonal", values: Object.assign(numbers({ l: box.l, s: area }), { shape: "rect", find: "area", extra: "none", abcd: names }) };
   }
   if (box.l && box.b) {
     if (box.d) return tooMany();
@@ -504,17 +513,28 @@ function check(q) {
 /* ---------- 30°-60°-90° and 45°-45°-90° ---------- */
 function special(q) {
   const deg = q.angles.map(a => a.x);
-  if (!deg.some(x => x === 30 || x === 45 || x === 60)) return null;
+  /* "AB = BC" with the right angle between them: the other two angles are 45° */
+  const legs = q.match(/(?<![A-Za-z√])([A-Z])([A-Z])\s*=\s*([A-Z])([A-Z])(?![A-Za-z])(?!\s*[\d√^=])/);
+  const between = legs && q.angles.some(a => a.x === 90 && !a.expr && (c => c && [legs[1], legs[2]].includes(c) && [legs[3], legs[4]].includes(c))(a.name.length === 3 ? a.name[1] : a.name));
+  if (!between && !deg.some(x => x === 30 || x === 45 || x === 60)) return null;
   if (q.angles.some(a => a.expr || ![30, 45, 60, 90].includes(a.x))) return null;
   if (q.has(/circle|tangent|chord|arc\b|cyclic|quadrilateral|rhombus|rectangle|square|parallel|median|bisector|ladder|⊥|perpendicular|altitude|area|perimeter/i)) return null;
   if (symbolic(q)) return beyond();
-  const tri = q.match(TRI);
+  /* "AB = BC, ∠ABC = 90°" names the triangle by its angle */
+  const named = between && q.angles.find(a => a.x === 90 && a.name.length === 3);
+  const tri = q.match(TRI) || (named && [null, named.name]);
   if (!tri || new Set(tri[1]).size !== 3) return missing();
   const names = tri[1], at = {};
   for (const a of q.angles) {
     const c = a.name.length === 1 && names.includes(a.name) ? a.name : a.name.length === 3 && same(a.name, names) ? a.name[1] : null;
     if (!c || (at[c] && at[c] !== a.x)) return unclear();
     at[c] = a.x; a.ok = true;
+  }
+  if (between) {
+    const corner90 = [...names].find(c => at[c] === 90);
+    if (!corner90 || ![legs[1] + legs[2], legs[3] + legs[4]].every(x => x.includes(corner90) && [...x].every(c => names.includes(c)))) return unclear();
+    for (const c of names) if (c !== corner90) { if (at[c] && at[c] !== 45) return unsure(T`The angles of this triangle do not add up to 180°. Check the question.`); at[c] = 45; }
+    q.take(/(?<![A-Za-z√])[A-Z]{2}\s*=\s*[A-Z]{2}(?![A-Za-z])(?!\s*[\d√^=])/, () => {});
   }
   const free = [...names].filter(c => !at[c]), sum = Object.values(at).reduce((s, x) => s + x, 0);
   if (free.length > 1) return missing();
@@ -601,6 +621,105 @@ function side(q) {
   return { id: "pyth-side", values: Object.assign(numbers(box), { story: "plain", find }) };
 }
 
-R.RULES.push(...[parallelogram, equiPoint, isoCentroid, street, ladder, walk, rhombus, diagonal, equilateral, altitude, median, check, special, side]
+/* ---------- several triplets, or one to be chosen ---------- */
+const GROUP = /\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/;
+const DATE = /(?<![\d\/])(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{2})(?![\d\/])/;
+function triplets(q) {
+  if (!q.has(/triplet/i)) return null;
+  const pack = (ask, list, labels) => {
+    const values = { ask, count: list.length, labels: labels ? labels.join("|") : "" };
+    list.forEach((t, i) => ["x", "y", "z"].forEach((k, j) => { values[k + i] = t[j]; }));
+    return { id: "triplet-list", values };
+  };
+  const whole = (re, text) => { const m = new RegExp(`^\\s*(?:${re.source})\\s*[.,;]?\\s*$`).exec(text); return m && m.slice(1).map(Number); };
+  if (q.options) {
+    const bare = q.options.map(o => whole(GROUP, o)), dated = q.options.map(o => whole(DATE, o));
+    if (bare.every(Boolean)) { q.chosen = true; return pack("mcq", bare, q.options.map(o => o.replace(/[.,;]\s*$/, ""))); }
+    if (dated.every(Boolean)) { q.chosen = true; return pack("dates", dated, q.options.map(o => o.replace(/[.,;]\s*$/, ""))); }
+    return null;
+  }
+  if ((q.s.match(new RegExp(GROUP.source, "g")) || []).length < 2) return null;
+  const list = [];
+  /* "(1)", "(ii)" before each triplet only number the list */
+  q.take(/\(\s*(?:\d|[ivx]{1,4})\s*\)(?=\s*\()/, () => {});
+  q.take(GROUP, m => { list.push(m.slice(1).map(Number)); });
+  if (list.length > 6) return unsure(T`Ask at most six triplets at a time.`);
+  return pack("all", list);
+}
+
+/* ---------- the hypotenuse from the sum of the squares ---------- */
+function hypSum(q) {
+  if (!q.has(/sum\s+of\s+(?:the\s+)?squares/i) || !q.has(/hypotenuse/i) || !q.has(/right/i)) return null;
+  const s = q.stated("sum\\s+of\\s+(?:the\\s+)?squares\\s+of\\s+(?:the\\s+)?(?:two\\s+)?(?:remaining\\s+|other\\s+)?(?:two\\s+)?sides(?:\\s+(?:making|containing|forming)\\s+(?:the\\s+)?right\\s+angle)?(?:\\s+of\\s+(?:a\\s+|the\\s+)?right[\\s-]*angled\\s+triangle)?\\s*(?:is|=)\\s*V");
+  if (!s) return null;
+  const w = asks(q, [["hyp", /(?:length\s+of\s+)?(?:the\s+|its\s+)?hypotenuse/i], ["noise", /\b(?:what|then|length)\b/i]]);
+  if (!w || !w.some(f => f.key === "hyp")) return unclear();
+  return { id: "hyp-sum", values: numbers({ s }) };
+}
+
+/* ---------- an angle from the three sides ---------- */
+function angleSides(q) {
+  if (q.angles.length || !q.has(/∠/) || q.has(/median|altitude|circle|⊥|perpendicular|mid[\s-]?point|bisect|similar|parallel/i)) return null;
+  const tri = q.match(TRI);
+  if (!tri || new Set(tri[1]).size !== 3 || q.lengths.length !== 3) return null;
+  const names = tri[1], [A, B, C] = names, box = { x: q.seg(A, B), y: q.seg(B, C), z: q.seg(C, A) };
+  if (!box.x || !box.y || !box.z) return null;
+  const w = asks(q, [["ang", /(?:measure\s+of\s+)?∠\s*([A-Z]{1,3})(?![A-Za-z])/], ["noise", /(?:of\s+)?Δ\s*[A-Z]{3}/i]]);
+  if (!w) return unclear();
+  const asked = w.filter(f => f.key === "ang");
+  if (asked.length !== 1) return unclear();
+  const name = asked[0].g[0], corner = name.length === 3 ? name[1] : name;
+  if (name.length === 2 || !names.includes(corner) || [...name].some(c => !names.includes(c))) return unclear();
+  return { id: "angle-sides", values: Object.assign(numbers(box), { at: String(names.indexOf(corner)), abc: names }) };
+}
+
+/* ---------- a side written as 2a or x ---------- */
+function sideLetter(q) {
+  const shape = q.has(/equilateral/i) && q.has(/height|altitude/i) ? "equi"
+    : q.has(/isosceles/i) && q.has(/right/i) && q.has(/hypotenuse/i) ? "isoright"
+    : q.has(/\bsquare\b/i) && q.has(/diagonal/i) && !q.has(/rectang|rhombus|sum\s+of/i) ? "square" : null;
+  if (!shape || q.lengths.length || q.angles.some(a => a.expr || a.x !== 90)) return null;
+  let found = null;
+  for (const re of [
+    /(?<![A-Za-z])side\s*(?:of\s+length\s+|of\s+|=\s*|is\s+)?(\d{1,3})\s*([abxys])(?![A-Za-z])/,
+    /(?<![A-Za-z])side\s*(?:is\s+|=\s*|of\s+length\s+)()([abxys])(?![A-Za-z])(?!\s+[a-z]{2})/,
+    /(?:triangle|square)\s+is\s+(\d{0,3})\s*([abxys])(?![A-Za-z])(?!\s+(?:square|right|rectangle|triangle|equilateral|isosceles))/]) {
+    q.take(re, m => { if (found) return false; found = { k: m[1] ? +m[1] : 1, x: m[2] }; });
+    if (found) break;
+  }
+  if (!found) return null;
+  for (const a of q.angles) a.ok = true;
+  const WANT = { equi: /(?:length\s+of\s+)?(?:its\s+|the\s+|an\s+)?(?:height|altitude)/i, isoright: /(?:length\s+of\s+)?(?:its\s+|the\s+)?hypotenuse/i, square: /(?:length\s+of\s+)?(?:its\s+|the\s+|a\s+)?diagonal/i };
+  const w = asks(q, [["it", WANT[shape]], ["noise", /(?:of\s+)?(?:an?\s+|the\s+)?(?:(?:equilateral|isosceles\s+right(?:\s+angled)?|right\s+angled\s+isosceles)(?:\s+triangle)?|square)(?:\s+[A-Z]{3,4}\b)?|\b(?:having|with|whose|triangle|side)\b/i]]);
+  if (!w || !w.some(f => f.key === "it")) return unclear();
+  return { id: "side-letter", values: { shape, k: found.k, x: found.x } };
+}
+
+/* ---------- trapezium with diagonals perpendicular to the slant sides ---------- */
+function trapezium(q) {
+  if (!q.has(/trapezium/i) || !q.has(/⊥|perpendicular/i) || !q.has(/area|A\s*\(\s*□/i)) return null;
+  const named = q.match(/(?:[Tt]rapezium|□)\s*([A-Z]{4})(?![A-Za-z])/);
+  const name = named ? named[1] : "ABCD";
+  if (new Set(name).size !== 4) return unclear();
+  const [A, B, C, D] = name, pair = (s, x, y) => is(s, x, y);
+  const par = q.match(/(?<![A-Za-z])([A-Z]{2})\s+parallel\s+to\s+([A-Z]{2})(?![A-Za-z])/);
+  if (!par || !((pair(par[1], A, B) && pair(par[2], D, C)) || (pair(par[1], D, C) && pair(par[2], A, B)))) return beyond();
+  const found = new Set();
+  q.take(/(?<![A-Za-z])([A-Z]{2})\s*(?:⊥|is\s+perpendicular\s+to|perpendicular\s+to)\s*([A-Z]{2})(?![A-Za-z])/, m => {
+    for (const [x, y] of [[m[1], m[2]], [m[2], m[1]]]) {
+      if (pair(x, B, D) && pair(y, A, D)) found.add(1);
+      if (pair(x, A, C) && pair(y, B, C)) found.add(2);
+    }
+  });
+  if (found.size !== 2) return beyond();
+  const ab = q.seg(A, B), ad = q.seg(A, D), bc = q.seg(B, C);
+  if (!ab || !(ad || bc)) return missing();
+  if (ad && bc && Math.abs(ad.x - bc.x) > 1e-9) return { status: "wrong", message: T`Such a trapezium cannot be drawn: with both diagonals perpendicular to the slant sides, ${A + D} and ${B + C} must be equal.` };
+  const w = asks(q, [["area", /(?:the\s+)?area(?:\s+of\s+(?:the\s+)?(?:trapezium|□)(?:\s*[A-Z]{4})?)?|A\s*\(\s*□\s*[A-Z]{4}\s*\)/i], ["noise", /□\s*[A-Z]{4}|\btrapezium\b/i]]);
+  if (!w || !w.some(f => f.key === "area")) return unclear();
+  return { id: "trapezium-diag", values: Object.assign(numbers({ base: ab, leg: ad || bc }), { abcd: name }) };
+}
+
+R.RULES.push(...[triplets, hypSum, angleSides, sideLetter, trapezium, parallelogram, equiPoint, isoCentroid, street, ladder, walk, rhombus, diagonal, equilateral, altitude, median, check, special, side]
   .map(rule => q => { figureName(q); return rule(q); }));
 })(this);
