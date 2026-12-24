@@ -14,6 +14,7 @@ const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", vo
 I.set(settings.lang || deviceLang());
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 let solved = null; // the problem on the solver's screen
+let diagrams = []; // what was read from the diagrams of the last photo
 /* two parts of one app: constructions, and questions that are solved */
 const solving = () => settings.mode === "solve";
 const lib = () => solving() ? S : C;
@@ -114,9 +115,10 @@ const player = window.Player($("cv"), {
 /* ---------- question form ---------- */
 function listTypes() {
   const keep = typeSel.value, groupOf = t => solving() ? S.CHAPTERS[t.chapter] : t.group;
-  typeSel.replaceChildren(...[...new Set(lib().TYPES.map(groupOf))].map(group => {
+  const types = lib().TYPES.filter(t => !t.hidden); // some problems come only from a photo's diagram
+  typeSel.replaceChildren(...[...new Set(types.map(groupOf))].map(group => {
     const og = document.createElement("optgroup"); og.label = I.t(group);
-    for (const t of lib().TYPES.filter(t => groupOf(t) === group)) og.append(new Option(I.t(t.name), t.id));
+    for (const t of types.filter(t => groupOf(t) === group)) og.append(new Option(I.t(t.name), t.id));
     return og;
   }));
   if (keep) typeSel.value = keep;
@@ -146,7 +148,9 @@ function markReady(text) {
   for (const b of $("readyList").querySelectorAll("button")) b.setAttribute("aria-pressed", b.querySelector("span").textContent === text);
 }
 function solveReady(text) {
-  const got = SR.read(text);
+  /* a ready problem that comes with a diagram brings its own */
+  const own = Object.values(window.SolvePresets).flat().find(p => p[1] === text);
+  const got = SR.read(text, own && own[2]);
   if (got.status !== "ok") { error.textContent = got.message || ""; return; }
   hush(); markReady(text); choose(got.id, got.values);
   if (solve({ id: got.id, values: got.values, asked: text })) { show.toggle(); toFigure(); }
@@ -223,9 +227,9 @@ function draw(opt = {}) {
   return true;
 }
 function choose(id, values) {
-  type = lib().TYPES.find(t => t.id === id) || lib().TYPES[0];
+  type = lib().TYPES.find(t => t.id === id && !t.hidden) || lib().TYPES[0];
   typeSel.value = type.id;
-  renderFields(Object.assign(lib().defaults(type), values));
+  renderFields(Object.assign(lib().defaults(type), type.id === id ? values : {}));
 }
 
 /* ---------- the problem solver ---------- */
@@ -264,6 +268,15 @@ const toFigure = () => (solving() ? document.querySelector(".sv-card") : viewer)
 /* ---------- ask in words or with a photo ---------- */
 const qtext = $("qtext"), reply = $("reply");
 let answer = null, fromPhoto = null; // the words the last photo gave
+/* the diagrams of the photo, on the screen for the student to check */
+const forSolver = () => window.Diagram.forSolver(diagrams);
+function showDiagram() {
+  window.Diagram.show($("diagram"), solving() ? diagrams : [], () => {
+    store.set("gs-figures", diagrams);
+    if (qtext.value.trim()) showReply(true);
+  });
+}
+function keepDiagrams(list) { diagrams = list || []; store.set("gs-figures", diagrams); showDiagram(); }
 const HEADS = { ok: () => T`✓ I understood this question`, wrong: () => T`✗ This question is wrong`, ask: () => T`I am not sure about this question`, limit: () => solving() ? T`This cannot be solved here yet` : T`The app cannot draw this clearly`, unsupported: () => T`This kind of question is not supported yet`, switch: () => solving() ? T`This is a construction question` : T`This is a question to solve` };
 /* words that ask for something to be drawn */
 const MAKES = /\b(?:construct|draw)\b|रचना|रचें|काढा|खींचिए|बनाइए|દોરો|রচনা|অঙ্কন|வரை|గీయండి|ರಚಿಸಿ/i;
@@ -285,11 +298,11 @@ function readQuestion(text) {
 function understand() {
   try {
     if (solving()) {
-      const got = SR.read(qtext.value);
+      const got = SR.read(qtext.value, forSolver());
       return got.status === "construction" ? { status: "switch", message: got.message } : got;
     }
     /* a question that asks for a value, and nothing to draw, belongs to the solver */
-    if (!MAKES.test(qtext.value) && SR.read(qtext.value).status === "ok") return { status: "switch", message: T`This question asks you to find something, not to construct. The Problem solver can answer it.` };
+    if (!MAKES.test(qtext.value) && SR.read(qtext.value, forSolver()).status === "ok") return { status: "switch", message: T`This question asks you to find something, not to construct. The Problem solver can answer it.` };
     const got = readQuestion(qtext.value);
     const odd = qtext.value === fromPhoto && got.status === "ok" ? window.Photo.unread(qtext.value) : [];
     return odd.length ? { status: "ask", message: T`One word in the photo could not be read: “${odd[0]}”. Correct it in the box, then tap "Read the question".` } : got;
@@ -307,6 +320,8 @@ function showReply(quiet) {
      and a question that reads well may still carry a misread number */
   if (qtext.value === fromPhoto) notes.unshift(answer.status !== "ok" ? T`These words were read from a photo, which can be misread. Check them against your book.`
     : solving() ? T`This was read from a photo. Check the numbers against your book before solving.` : T`This was read from a photo. Check the numbers against your book before drawing.`);
+  const odd = diagrams.flatMap(f => window.Figure.odd(f));
+  if (solving() && odd.length && /similar/i.test(qtext.value)) notes.unshift(T`Check ${odd.join(", ")}: the number read does not fit the way it is drawn.`);
   $("replyNotes").replaceChildren(...notes.map(item));
   $("drawIt").hidden = answer.status !== "ok" && answer.status !== "switch";
   goWords();
@@ -317,14 +332,14 @@ function showReply(quiet) {
   if (answer.status === "wrong" && settings.voice) say(aloud(() => HEADS.wrong().replace("✗", "") + ". " + understand().message));
 }
 $("solve").onclick = () => { hush(); showReply(); };
-qtext.addEventListener("input", () => { reply.hidden = true; answer = null; store.set(askKey(), qtext.value); });
+qtext.addEventListener("input", () => { reply.hidden = true; answer = null; store.set(askKey(), qtext.value); if (!qtext.value.trim() && diagrams.length) keepDiagrams([]); });
 $("drawIt").onclick = () => {
   if (answer && answer.status === "switch") {
     /* the same question, taken to the other part of the app */
     const text = qtext.value, photo = fromPhoto === text;
     setMode(solving() ? "construct" : "solve");
     qtext.value = text; if (photo) fromPhoto = text; store.set(askKey(), text);
-    setTab("ask"); showReply();
+    setTab("ask"); showDiagram(); showReply();
     return;
   }
   if (!answer || answer.status !== "ok") return;
@@ -354,9 +369,9 @@ function offer(list) {
 }
 $("photoBtn").onclick = () => $("photo").click();
 /* what figure the words from a photo ask for, "" if they cannot be understood */
-function figureOf(text) {
+function figureOf(text, figures) {
   try {
-    const r = solving() ? SR.read(text) : window.Reader.read(text);
+    const r = solving() ? SR.read(text, window.Diagram.forSolver(figures || [])) : window.Reader.read(text);
     return r.status === "ok" && !window.Photo.unread(text).length ? JSON.stringify([solving() ? r.id : r.type, r.values]) : "";
   }
   catch (e) { return ""; }
@@ -365,13 +380,14 @@ $("photo").onchange = async e => {
   const file = e.target.files[0], note = $("ocr"), shot = $("shot");
   e.target.value = "";
   if (!file) return;
-  hush(); reply.hidden = true; answer = null; offer([]);
+  hush(); reply.hidden = true; answer = null; offer([]); keepDiagrams([]);
   if (shot.src) URL.revokeObjectURL(shot.src);
   shot.src = URL.createObjectURL(file); shot.hidden = false;
   note.hidden = false; note.textContent = T`Reading the photo…`; note.classList.add("busy");
   $("photoBtn").disabled = $("solve").disabled = true;
   try {
-    const { text: found, questions, choices, left } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
+    const { text: found, questions, choices, left, figures } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
+    keepDiagrams(figures);
     if (!found) note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
     else if (questions.length > 1 || choices) {
       qtext.value = ""; fromPhoto = null; store.set(askKey(), "");
@@ -445,7 +461,7 @@ function setTextLang(code) {
   const before = voiceLang();
   settings.lang = I.set(code);
   if (voiceLang() !== before) settings.voiceName = "";
-  words(); listTypes(); relabel(); listLangs();
+  words(); listTypes(); relabel(); listLangs(); showDiagram();
   if (solving()) { if (solved) solve(solved, true); }
   else if (applied) redraw(applied);
   if (!reply.hidden) showReply(true);
@@ -588,7 +604,7 @@ function setMode(mode) {
   settings.mode = mode; store.set("gs-settings", settings);
   answer = null; fromPhoto = null; reply.hidden = true; offer([]); $("ocr").hidden = true; $("shot").hidden = true; error.textContent = "";
   qtext.value = store.get(askKey()) || "";
-  stale(false); modeScreen(); listTypes(); openSaved(); apply();
+  stale(false); modeScreen(); listTypes(); openSaved(); showDiagram(); apply();
 }
 $("modeCon").onclick = () => setMode("construct");
 $("modeSol").onclick = () => setMode("solve");
@@ -596,6 +612,7 @@ $("modeSol").onclick = () => setMode("solve");
 function start(data) {
   words(); listLangs(); Voice.setLang(voiceLang()); modeScreen(); listTypes(); setTab(settings.tab);
   qtext.value = store.get(askKey()) || "";
+  diagrams = store.get("gs-figures") || []; showDiagram();
   openSaved(data);
   apply();
 }

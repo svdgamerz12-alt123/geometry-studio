@@ -2,6 +2,7 @@
    gives an answer its own numeric checks must have passed. */
 const K = require("../js/solve/core.js");
 require("../js/solve/circle.js");
+require("../js/solve/similarity.js");
 let seed = 7;
 const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];

@@ -85,3 +85,25 @@ body.sv-locked{overflow:hidden}
   #modes{gap:10px}
   .sv-stage{height:clamp(280px,calc(100vh - 430px),560px)}
 }
+
+/* ---------- what was read from a photo's diagram ---------- */
+#diagram{display:grid;gap:10px;margin:10px 0}
+#diagram[hidden]{display:none}
+.dg-head{margin:0;font-weight:700}
+.dg-tip{margin:0;font-size:13px;color:var(--mute)}
+.dg-card{display:grid;gap:8px;padding:10px;border:1px solid var(--rule);border-radius:12px}
+.dg-card h3{margin:0;font-size:14px}
+.dg-draw svg{display:block;width:100%;max-height:260px}
+.dg-draw line{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.dg-draw circle{fill:currentColor}
+.dg-draw circle.lost{fill:var(--warn)}
+.dg-draw text{fill:currentColor;font-size:13px;text-anchor:middle;dominant-baseline:central}
+.dg-draw text.name{font-weight:700;font-size:15px}
+.dg-draw text.lost{fill:var(--warn)}
+.dg-draw text.len,.dg-draw text.ang{fill:var(--gold);font-weight:600}
+.dg-warn{margin:0;font-size:13px;color:var(--gold)}
+.dg-warn[hidden]{display:none}
+.dg-letters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dg-letters span{font-size:13px;margin-right:2px}
+.dg-letters input{width:40px;min-height:40px;padding:4px;text-align:center;text-transform:uppercase}
+#diagram input[aria-invalid="true"]{border-color:var(--warn)}

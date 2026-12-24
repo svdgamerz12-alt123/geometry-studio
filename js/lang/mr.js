@@ -956,7 +956,29 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Circle":"वर्तुळ",
 "Coordinate geometry":"निर्देशक भूमिती",
 "Trigonometry":"त्रिकोणमिती",
-"Mensuration":"महत्त्वमापन"};
+"Mensuration":"महत्त्वमापन",
+"The diagram as it was read":"वाचलेली आकृती",
+"What I read from the diagram":"आकृतीतून मी काय वाचले",
+"Check it against your book. Correct anything that is wrong.":"हे तुमच्या पुस्तकाशी ताडून पाहा. चुकीचे असेल ते दुरुस्त करा.",
+"Figure":"आकृती",
+"Straight lines":"सरळ रेषा",
+"Sides":"बाजू",
+"Angles":"कोन",
+"A corner has no letter. If your book gives it one, type it in the box marked ?.":"एका कोपऱ्यावर अक्षर नाही. पुस्तकात असेल तर ? च्या चौकटीत लिहा.",
+"Some marks were not clear. Check the drawing carefully.":"काही खुणा स्पष्ट नव्हत्या. रेखाचित्र नीट तपासा.",
+"Points":"बिंदू",
+"Point":"बिंदू",
+"This question needs its figure. Tap \"Add a photo\" and take the figure in with the question.":"या प्रश्नासाठी आकृती हवी. \"फोटो जोडा\" दाबा आणि प्रश्नासोबत आकृतीही घ्या.",
+"I could not find figure {0} in the photo. Take the photo again with the whole figure and its number.":"फोटोत आकृती {0} सापडली नाही. पूर्ण आकृती व तिचा क्रमांक येईल असा पुन्हा फोटो घ्या.",
+"The photo has more than one figure and the question does not say which one. Type \"in figure\" and its number.":"फोटोत एकापेक्षा जास्त आकृत्या आहेत आणि कोणती ते प्रश्नात नाही. \"in figure\" आणि तिचा क्रमांक लिहा.",
+"I cannot tell which angle at {0} is meant. Write it with three letters.":"{0} जवळचा कोणता कोन ते स्पष्ट नाही. तो तीन अक्षरांनी लिहा.",
+"The question names ∠{0}, which I did not find in the figure. Check what was read.":"प्रश्नात ∠{0} आहे, पण तो आकृतीत सापडला नाही. वाचलेले तपासा.",
+"The question names {0}, which I did not find in the figure. Check what was read.":"प्रश्नात {0} आहे, पण ते आकृतीत सापडले नाही. वाचलेले तपासा.",
+"I could not read which lines are parallel. Write it like \"DE ∥ BC\".":"कोणत्या रेषा समांतर आहेत ते वाचता आले नाही. असे लिहा: \"DE ∥ BC\".",
+"Similar triangles in a figure":"आकृतीतील समरूप त्रिकोण",
+"Are two triangles similar? (by their sides)":"दोन त्रिकोण समरूप आहेत का? (बाजूंवरून)",
+"Check {0}: the number read does not fit the way it is drawn.":"{0} तपासा: वाचलेली संख्या आकृती काढलेल्या पद्धतीशी जुळत नाही.",
+"The number at {0} was not read surely. Type it in the Angles box.":"{0} येथील संख्या खात्रीने वाचता आली नाही. ती कोनांच्या चौकटीत लिहा."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

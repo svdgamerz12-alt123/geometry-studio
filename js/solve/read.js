@@ -6,6 +6,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const RULES = []; // each chapter adds its rules: (q) => null or { id, values, notes }
+/* q.figures holds the diagrams read from the photo, for the rules that need one */
 
 /* ---------- putting the words in one form ---------- */
 const SUP = { "²": "^2", "³": "^3" };
@@ -156,10 +157,11 @@ function numbers(map) {
 /* ---------- reading ---------- */
 const BUILD = /\b(?:construct|draw)\b|रचना|आकृति\s+(?:खींच|बना)|काढा|बनाइए|खींचिए|रचें/i;
 const unsure = message => ({ status: "ask", message });
-function read(text) {
+function read(text, figures) {
   if (!String(text || "").trim()) return unsure(T`Type the question first.`);
   if (BUILD.test(text) && !/\b(?:find|calculate|prove|determine)\b/i.test(text)) return { status: "construction", message: T`This looks like a construction question. Switch to Construction to have it drawn.` };
   const q = new Q(text);
+  q.figures = figures || [];
   if (/\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s)) return { status: "unsupported", message: T`Proofs are not covered yet. The solver works out questions that ask you to find a value.` };
   if (q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (q.odd) return unsure(q.odd);

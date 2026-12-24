@@ -69,6 +69,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <p id="ocr" role="status" hidden></p>
       <div id="picks" hidden></div>
       <img id="shot" alt="" hidden>
+      <div id="diagram" hidden></div>
       <div id="reply" role="status" hidden>
         <strong id="replyHead"></strong>
         <p id="replyText"></p>
@@ -146,13 +147,17 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/steps.js"></script>
 <script src="js/reader.js"></script>
 <script src="js/clean.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/diagram.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/player.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/solve/core.js"></script>
 <script src="js/solve/circle.js"></script>
+<script src="js/solve/similarity.js"></script>
 <script src="js/solve/read.js"></script>
 <script src="js/solve/read-circle.js"></script>
+<script src="js/solve/read-similarity.js"></script>
 <script src="js/solve/show.js"></script>
 <script src="js/solve/presets.js"></script>
 <script src="js/app.js"></script>

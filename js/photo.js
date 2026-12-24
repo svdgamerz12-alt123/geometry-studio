@@ -4,7 +4,7 @@
 (function (g) {
 "use strict";
 const node = typeof module === "object" && module.exports;
-const Clean = node ? require("./clean.js") : g.Clean;
+const Clean = node ? require("./clean.js") : g.Clean, Figure = node ? require("./figure.js") : g.Figure;
 const SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
 /* the browser refuses the file if it is not exactly the one this app was tested with */
 const SEAL = "sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM";
@@ -16,6 +16,8 @@ const LETTER = 34; // height of a small letter in the picture handed to the engi
 const DEG = "(?:[°\"“”'’%*º˚⁰]|o(?![a-z]))";
 function tidy(text) {
   return String(text || "")
+    /* with an Indian language loaded, ∠ can come out as a slash or a Devanagari digit */
+    .replace(new RegExp("(?<![A-Za-z0-9)])[\\/८४]\\s?(?=[A-Z]{3}\\s*=\\s*\\d{1,3}\\s*" + DEG + ")", "g"), "∠")
     /* ∠ read as L, Z, £, « or 2 in "LB = 55°", "«D=30°", "2PQR = 115°" */
     .replace(new RegExp("(?<![A-Za-z0-9])(?:[LZz£«∟<¢(]|2)\\s?([A-Z]{1,3})(?=\\s*=\\s*(?:\\d{1,3}\\s*" + DEG + "|(?:[2-9]\\d|1\\d\\d)9(?!\\d)))", "g"), "∠$1")
     .replace(/[£«∟]\s?[Z<]?(?=[A-Z]{3}(?![A-Za-z]))|[£«]\s?(?=[A-Z]{1,2}(?![A-Za-z]))|[<¢](?=[A-Z]{3}(?![A-Za-z]))/g, "∠")
@@ -84,7 +86,7 @@ function questions(lines) {
   return found.length > 1 ? found : [];
 }
 
-let script = null, worker = null, loaded = "", report = () => {};
+let script = null, worker = null, loaded = "", report = () => {}, english = null;
 const load = () => script || (script = new Promise((ok, bad) => {
   if (g.Tesseract) return ok();
   const s = document.createElement("script");
@@ -98,13 +100,21 @@ async function engine(langs) {
   await load();
   if (worker && loaded === langs.join("+")) return worker;
   if (worker) { const old = worker; worker = null; await old.terminate(); }
-  worker = await new Promise((ok, bad) => {
-    const timer = setTimeout(() => bad(new Error("the photo reader took too long to start")), 120000);
-    const done = fn => value => { clearTimeout(timer); fn(value); };
-    g.Tesseract.createWorker(langs, 1, { logger: m => report(m), errorHandler: done(bad) }).then(done(ok), done(bad));
-  });
+  worker = await start(langs, m => report(m));
   loaded = langs.join("+");
   return worker;
+}
+const start = (langs, logger) => new Promise((ok, bad) => {
+  const timer = setTimeout(() => bad(new Error("the photo reader took too long to start")), 120000);
+  const done = fn => value => { clearTimeout(timer); fn(value); };
+  g.Tesseract.createWorker(langs, 1, { logger, errorHandler: done(bad) }).then(done(ok), done(bad));
+});
+/* The single letters and numbers of a diagram are read by the English reader alone: with a second
+   language loaded it mistakes them (a 5 for a 3). It is started only if a picture has a diagram. */
+async function lettersReader(main, langs) {
+  if (langs.length === 1) return main;
+  if (!english) english = start(["eng"], () => {}).catch(e => { english = null; throw e; });
+  return english;
 }
 
 /* ---------- the picture ---------- */
@@ -250,6 +260,64 @@ function compose(data, fractions, dots, cut, signs) {
   }).filter(l => l.text.trim());
 }
 
+/* paints the marked pixels with the colour of the paper round them. Plain white would leave their
+   shapes showing on a grey or shaded page, to be read again as ghost letters */
+function paintOut(rgba, w, h, mask, labels, tile) {
+  const cols = Math.ceil(w / tile), rows = Math.ceil(h / tile), paper = [];
+  for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
+    const seen = [[], [], []];
+    for (let y = ty * tile; y < Math.min(h, (ty + 1) * tile); y += 2) for (let x = tx * tile; x < Math.min(w, (tx + 1) * tile); x += 2) {
+      const i = y * w + x;
+      if (!mask[i] && !(labels[i] > 0)) for (let c = 0; c < 3; c++) seen[c].push(rgba[i * 4 + c]);
+    }
+    paper.push(seen[0].length > 8 ? seen.map(v => v.sort((a, b) => a - b)[v.length >> 1]) : null);
+  }
+  /* a tile that is all diagram takes the paper of its neighbours */
+  for (let left = paper.filter(p => !p).length; left && left < paper.length;) {
+    const found = paper.map((p, i) => {
+      if (p) return p;
+      const near = [i % cols && i - 1, (i + 1) % cols && i + 1, i - cols, i + cols].map(j => j !== 0 && paper[j]).filter(Boolean);
+      return near.length ? near[0] : null;
+    });
+    found.forEach((p, i) => { paper[i] = p; });
+    const now = paper.filter(p => !p).length;
+    if (now === left) break;
+    left = now;
+  }
+  /* shaded smoothly from tile to tile */
+  const at = (tx, ty) => paper[Math.max(0, Math.min(rows - 1, ty)) * cols + Math.max(0, Math.min(cols - 1, tx))] || [255, 255, 255];
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue;
+    const gx = (i % w) / tile - 0.5, gy = Math.floor(i / w) / tile - 0.5, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+    const a = at(x0, y0), b = at(x0 + 1, y0), c = at(x0, y0 + 1), d = at(x0 + 1, y0 + 1);
+    for (let k = 0; k < 3; k++) rgba[i * 4 + k] = (a[k] * (1 - fx) + b[k] * fx) * (1 - fy) + (c[k] * (1 - fx) + d[k] * fx) * fy;
+  }
+}
+/* the diagrams on the picture, and the picture with them painted out: their letters and numbers
+   are read as parts of the diagram, not as words of the question */
+async function diagrams(reader, photo) {
+  const flat = Clean.flatten(grey(photo));
+  const out = await Figure.read(flat, async (pic, mode, only) => words(await reader(), painted(pic), mode, only));
+  if (!out.figures.length) return { figures: [], photo };
+  const { labels, H } = out, { w, h } = flat, ids = new Set([...out.used].map(b => b.id)), reach = Math.max(3, Math.round(H * 0.18));
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < labels.length; i++) {
+    if (!ids.has(labels[i])) continue;
+    const px = i % w, py = (i - px) / w;
+    for (let y = Math.max(0, py - reach); y <= Math.min(h - 1, py + reach); y++)
+      for (let x = Math.max(0, px - reach); x <= Math.min(w - 1, px + reach); x++) {
+        /* a letter of the question that comes close is left alone */
+        if (!(labels[y * w + x] > 0) || ids.has(labels[y * w + x])) mask[y * w + x] = 1;
+      }
+  }
+  const c = canvas(w, h), x = pen(c);
+  x.drawImage(photo, 0, 0);
+  const img = x.getImageData(0, 0, w, h);
+  paintOut(img.data, w, h, mask, labels, Math.max(24, Math.round(H * 2)));
+  x.putImageData(img, 0, 0);
+  return { figures: out.figures, photo: c };
+}
+
 /* one reading of the picture: cleaned first, or exactly as it was taken */
 async function look(worker, photo, cleaned, latin, step, marks, grow) {
   const ready = cleaned ? prepare(photo, grow) : { image: photo, parts: [], dots: [], cut: marks || [], marks };
@@ -306,22 +374,28 @@ async function read(file, langs, progress, judge = () => "") {
     const share = m.status === "recognizing text" ? 0.4 + 0.6 * (turn + (stage + m.progress) / stages) / looks : 0.4 * m.progress;
     if (share > shown) { shown = share; progress(Math.min(1, share)); }
   };
-  const photo = await picture(file);
+  const taken = await picture(file);
   const ready = await engine(want);
   const latin = want.length === 1 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" : "";
   const step = (n, of) => { stage = n; stages = of; };
+  let figures = [], photo = taken;
+  /* a picture whose diagram cannot be read is still read for its words */
+  try { ({ figures, photo } = await diagrams(() => lettersReader(ready, want), taken)); } catch (e) { console.warn("diagram not read", e); }
+  const understands = judge;
+  judge = text => understands(text, figures);
+  const done = got => Object.assign(got, { figures });
   const both = [await look(ready, photo, true, latin, step)];
   /* For an Indian language the picture is also read as it was taken: the cleaning can spoil small marks. */
   if (looks === 2) { turn = 1; step(0, 1); both.push(await look(ready, photo, false, latin, step, both[0].marks)); }
   const chosen = best(both, judge);
-  if (chosen.questions.length || chosen.choices || judge(chosen.text)) return chosen;
+  if (chosen.questions.length || chosen.choices || judge(chosen.text)) return done(chosen);
   /* not understood: one more look with the letters larger, which can bring out a half-hidden word */
   turn = looks++; step(0, 1);
   const closer = await look(ready, photo, true, latin, step, undefined, 1.3);
-  if (closer.questions.length || !judge(closer.text)) return chosen;
+  if (closer.questions.length || !judge(closer.text)) return done(chosen);
   /* it is taken only if it shows no number that the earlier looks did not */
   const numbers = t => t.match(/\d+(?:\.\d+)?/g) || [], seen = new Set(both.flatMap(r => numbers(r.text)));
-  return numbers(closer.text).every(n => seen.has(n)) ? closer : chosen;
+  return done(numbers(closer.text).every(n => seen.has(n)) ? closer : chosen);
 }
 /* the better of the readings; two that ask for different figures are both offered */
 function best(both, judge) {
@@ -338,6 +412,6 @@ function best(both, judge) {
   return understood[0];
 }
 
-const api = { read, tidy, questions, unread, unnumber, trim, prepare, picture, look };
+const api = { read, tidy, questions, unread, unnumber, trim, prepare, picture, look, paintOut };
 if (node) module.exports = api; else g.Photo = api;
 })(this);
