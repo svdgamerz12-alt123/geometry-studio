@@ -14,8 +14,16 @@ const LETTER = 34; // height of a small letter in the picture handed to the engi
 
 /* slips the engine makes with signs, put right only where the text around them leaves no doubt */
 const DEG = "(?:[°\"“”'’%*º˚⁰]|o(?![a-z]))";
+/* θ comes out as ®, ©, 0, 6 or 8 (the reader has no Greek letters) and a little ² as "?" */
+const RATIOS = "(?<![A-Za-z])(cosec|sin|cos|tan|cot|sec)";
+function theta(text) {
+  const out = text.replace(new RegExp(RATIOS + "\\s?\\?(?=\\s*[\\d®©ΘA(])", "g"), "$1²")
+    .replace(new RegExp(RATIOS + "([²³⁴]?)\\s?[®©Θϴ]", "g"), "$1$2 θ");
+  /* a digit after a ratio is θ only when the question has no angle in degrees at all */
+  return /[°º˚]/.test(out) ? out : out.replace(new RegExp(RATIOS + "([²³⁴]?)\\s?[0O68](?!\\d|\\.\\d|%)", "g"), "$1$2 θ");
+}
 function tidy(text) {
-  return String(text || "")
+  return theta(String(text || ""))
     /* with an Indian language loaded, ∠ can come out as a slash or a Devanagari digit */
     .replace(new RegExp("(?<![A-Za-z0-9)])[\\/८४]\\s?(?=[A-Z]{3}\\s*=\\s*\\d{1,3}\\s*" + DEG + ")", "g"), "∠")
     /* ∠ read as L, Z, £, « or 2 in "LB = 55°", "«D=30°", "2PQR = 115°" */
