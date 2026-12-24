@@ -12,17 +12,21 @@ for (const l of LANGS) if (l !== "en") require(`../js/lang/${l}.js`);
 /* every piece of wording a figure carries */
 function words(out, type) {
   const s = out.scene, list = [out.text, I.t(type.name), I.t(type.group)];
-  for (const step of s.steps) list.push(step.title, step.text, step.note && step.note.text, step.note && step.note.say);
+  for (const step of s.steps) {
+    list.push(step.title, step.text, step.note && step.note.text, step.note && step.note.say);
+    for (const c of step.calc || []) list.push(c.head, c.why, ...c.lines);
+  }
   for (const el of s.els) list.push(el.text);
   list.push(s.answer, ...s.why, ...s.checks.map(c => c.label));
   return list.filter(x => typeof x === "string");
 }
 /* the shape of a figure, which must not depend on the language */
-const shape = out => JSON.stringify([out.scene.done, out.scene.steps.map(s => [s.t, s.note && s.note.kind]), out.scene.els.length, out.scene.checks.map(c => c.actual)]);
+const shape = out => JSON.stringify([out.scene.done, out.scene.steps.map(s => [s.t, s.note && s.note.kind, (s.calc || []).map(c => c.lines.length)]), out.scene.els.length, out.scene.checks.map(c => c.actual)]);
 /* what the voice is given for step i, the same way the app builds it */
 const narration = (scene, i) => {
   const s = scene.steps[i], lead = s.note ? s.note.say + ". " : "";
-  return lead + (i < scene.done ? I.T`Step ${i + 1}.` + " " : "") + s.text;
+  const working = (s.calc || []).flatMap(c => [c.why, ...c.lines]).map(x => /[.:।]$/.test(x) ? x : x + ".");
+  return lead + (i < scene.done ? I.T`Step ${i + 1}.` + " " : "") + [s.text, ...working].join(" ");
 };
 const ENGLISH = /[a-z]{2,}/;
 

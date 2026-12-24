@@ -97,7 +97,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
           <canvas id="cv" role="img" aria-label="Animated geometry construction. The written steps below describe it."></canvas>
           <button id="poster" type="button"><span class="emo">▶ </span><span data-t>Play the construction</span></button>
         </div>
-        <div class="sub" aria-live="polite"><p id="txt"></p></div>
+        <div class="sub" aria-live="polite"><p id="txt"></p><div id="calc" hidden></div></div>
       </div>
       <div class="ctl">
         <button id="back" type="button" data-t>Back</button>

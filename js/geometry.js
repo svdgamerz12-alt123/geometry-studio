@@ -73,7 +73,7 @@ class Scene {
       return turn <= Math.abs(sweep) + 1e-6 || turn >= TAU - 1e-6;
     };
     const armDrawn = (v, toward_) => { const q = toward(v, toward_, Math.min(0.02, dist(v, toward_))); return lines.some(l => onLine(v, l) && onLine(q, l)); };
-    const said = (text, unitMark) => { const m = String(text || "").match(new RegExp("([0-9]+(?:\\.[0-9]+)?)\\s*" + unitMark)); return m ? Number(m[1]) : null; };
+    const said = (text, unitMark) => { const m = String(text || "").match(new RegExp("(√?)([0-9]+(?:\\.[0-9]+)?)\\s*" + unitMark)); return m ? m[1] ? Math.sqrt(Number(m[2])) : Number(m[2]) : null; };
     const off = (stated, real) => stated !== null && Math.abs(stated - real) > 0.0051;
     const bad = [];
     for (const e of this.els) {
@@ -98,6 +98,12 @@ class Scene {
   /* note = a label shown on the animation itself and spoken: {kind: "important" | "done" | "bonus", text, say} */
   step(title, text, focus, note) { this.steps.push({ t: this.T, title, text, focus: focus || "new", note: note || null }); this.T += 0.8; }
   wait(s) { this.T += s; }
+  /* the working behind a number, kept with the step that uses it: the reason, then the sum line by line */
+  calc(why, ...lines) {
+    const s = this.steps[this.steps.length - 1];
+    (s.calc || (s.calc = [])).push({ why, lines });
+    this.T += Math.max(2.4, 0.8 + 0.8 * lines.length); // time to read it
+  }
   add(o) { o.step = this.steps.length - 1; if (o.t0 === undefined) o.t0 = this.T; this.els.push(o); return o; }
   point(label, p, o = {}) {
     const t0 = this.T;

@@ -15,9 +15,9 @@ const K = {
   isosceles: words(["isosceles", "समद्विबाहु", "समद्विभुज", "સમદ્વિબાજુ", "সমদ্বিবাহু", "இரு\\s?சமபக்க", "సమద్విబాహు", "ಸಮದ್ವಿಬಾಹು"]),
   equilateral: words(["equilateral", "समबाहु", "समभुज", "સમબાજુ", "সমবাহু", "சமபக்க", "సమబాహు", "ಸಮಬಾಹು"]),
   perpBis: words(["perpendicular\\s+bisector", "ल(?:ं|म्)ब\\s?समद्विभाज\\S*", "लंब\\s?दुभाज\\S*", "લંબ\\s?(?:દ્વિભાજક|દુભાજક)", "লম্ব\\s?(?:সম)?দ্বিখণ্ডক", "(?:மையக்|செங்)\\s?குத்து\\S*\\s?(?:இரு\\s?சம\\S*)?", "లంబ\\s?సమద్విఖండ\\S*", "ಲಂಬಾರ್ಧಕ", "ಲಂಬ\\s?ದ್ವಿಭಾಜಕ"]),
-  tangent: words(["tangents?", "स्पर्श[\\s-]?रेखा\\S*", "स्पर्श\\s?रेषा\\S*", "स्पर्शिका\\S*", "સ્પર્શક\\S*", "স্পর্শক\\S*", "தொடு\\s?கோ\\S*", "స్పర్శ\\s?రేఖ\\S*", "ಸ್ಪರ್ಶಕ\\S*"]),
+  tangent: words(["tangents?", "स्पर्श[\\s-]?रेखा\\S*", "स्पर्श\\s?रेषा\\S*", "स्पर्शिका\\S*", "સ્પર્શક\\S*", "સ્પર્શ\\s?રેખા\\S*", "স্পর্শক\\S*", "தொடு\\s?கோ\\S*", "స్పర్శ\\s?రేఖ\\S*", "ಸ್ಪರ್ಶಕ\\S*"]),
   touch: words(["touch\\w*", "स्पर्श\\s?कर\\S*", "स्पर्शेल\\S*", "સ્પર્શ\\s?(?:કર|તું|તા|તી|તો|ે|શે)\\S*", "স্পর্শ\\s?কর\\S*", "தொட்டு\\S*", "தொடும்", "తాక\\S+", "స్పృశ\\S*", "ಸ್ಪರ್ಶಿಸು\\S*"]),
-  radius: words(["radius", "radii", "त्रिज्या", "त्रिज्ये\\S*", "ત્રિજ્યા\\S*", "ব্যাসার্ধ\\S*", "ஆர(?:ம|த்)\\S*", "వ్యాసార(?:్ధ|్థ)\\S*", "ತ್ರಿಜ್ಯ\\S*"]),
+  radius: words(["radius", "radii", "त्रिज्या", "त्रिज्ये\\S*", "ત્રિજ્યા\\S*", "ব্যাসার্ধ\\S*", "ஆர(?:ம|த்|ங்)\\S*", "వ్యాసార(?:్ధ|్థ)\\S*", "ತ್ರಿಜ್ಯ\\S*"]),
   diameter: words(["diameter", "व्यास(?!ार)", "વ્યાસ(?!ાર)", "ব্যাস(?!ার)", "விட்ட\\S*", "వ్యాసం|వ్యాసము", "ವ್ಯಾಸ(?!ಾರ)"]),
   without: words(["without", "बिना", "बगैर", "न\\s+करते\\s+हुए", "वापर\\s+न\\s+कर\\S*", "न\\s+वापरता", "વિના", "વગર", "ব্যবহার\\s+না\\s+করে", "ছাড়া", "பயன்படுத்தாமல்", "இல்லாமல்", "ఉపయోగించకుండా", "లేకుండా", "ಬಳಸದೆ", "ಇಲ್ಲದೆ"]),
   centre: words(["cent(?:re|er)\\w*", "कें?न?्?द्र", "केंद्र", "केन्द्र", "કેન્દ્ર", "কেন্দ্র", "மைய\\S*", "కేంద్ర\\S*", "ಕೇಂದ್ರ"]),
@@ -52,18 +52,18 @@ const found = (s, re) => { re.lastIndex = 0; const m = re.exec(s); return m ? m[
 /* ---------- words that ask for more than a construction may do ---------- */
 const MORE = {
   /* not drawn by this app at all */
-  never: words(["altitudes?", "\\bheights?\\b", "\\bmedians?\\b", "centroid", "ortho[\\s-]?cent(?:re|er)", "concentric", "common\\s+tangents?", "trisect\\w*", "\\b(?:pentagon|hexagon|octagon|polygon)s?\\b", "(?:three|four|five|3|4|5)\\s+equal\\s+(?:parts?|angles?)", "(?:two|2)\\s+(?:\\w+\\s+)?(?:diameters|chords)",
+  never: words(["\\bheights?\\b", "common\\s+tangents?", "trisect\\w*", "\\b(?:pentagon|hexagon|octagon|polygon)s?\\b", "(?:three|four|five|3|4|5)\\s+equal\\s+(?:parts?|angles?)", "(?:two|2)\\s+(?:\\w+\\s+)?(?:diameters|chords)",
     "congruent\\w*", "semi[\\s-]?circle\\w*", "\\bex[\\s-]?circles?\\b", "escribed", "ex-?cent(?:re|er)", "nine[\\s-]?point", "\\blocus\\b", "\\bloci\\b", "\\breflex\\b", "mirror\\s+image", "\\bkite\\b",
     "(?:exterior|external)\\s+(?:angle\\s+)?bisector", "bisector\\s+of\\s+(?:the\\s+|an\\s+)?(?:exterior|external)\\s+angle", "(?:triangle|square)\\s+(?:on|upon)\\s+(?:the\\s+)?(?:side\\s+)?[A-Z]{2}(?![A-Za-z])",
     "सर्वांगसम", "अर्ध\\s?वृत्त", "अर्ध\\s?वर्तुळ", "बहिर्वृत्त", "बहिर्वर्तुळ", "बाह्य\\s?(?:कोण|कोन)", "એકરૂપ", "અર્ધ\\s?વર્તુળ", "બહિર્વૃત્ત", "બહિષ્કોણ", "সর্বসম", "অর্ধ\\s?বৃত্ত", "বহির্বৃত্ত", "বহিঃ\\s?কোণ",
     "சர்வசம\\S*", "அரை\\s?வட்ட\\S*", "வெளிக்கோண\\S*", "సర్వసమాన\\S*", "అర్ధ\\s?వృత్త\\S*", "బాహ్య\\s?కోణ\\S*", "ಸರ್ವಸಮ\\S*", "ಅರ್ಧ\\s?ವೃತ್ತ\\S*", "ಬಾಹ್ಯ\\s?ಕೋನ\\S*",
-    "शीर्षल(?:ंब|म्ब)", "ऊ[ँं]चाई", "माध्यिका\\S*", "गुरुत्व\\s?(?:केन्?द्र|मध्य)", "केन्द्रक", "लंब\\s?(?:केन्?द्र|संपात)", "संकेन्?द्री\\S*", "उभयनिष्ठ\\s?स्पर्श\\S*", "समत्रिभाज\\S*", "पंचभुज", "षट्भुज", "बहुभुज",
-    "शिरोल(?:ंब|म्ब)", "उंची", "मध्यगा\\S*", "समकेंद्री", "एककेंद्री", "सामाईक\\s?स्पर्श\\S*", "पंचकोन", "षटकोन",
-    "વેધ(?![\\p{L}\\p{M}])", "ઊંચાઈ", "મધ્યગા\\S*", "સમકેન્દ્રી\\S*", "એકકેન્દ્રી\\S*", "સામાન્ય\\s?સ્પર્શક\\S*", "પંચકોણ", "ષટ્કોણ", "બહુકોણ",
-    "উচ্চতা", "মধ্যমা\\S*", "ভরকেন্দ্র", "লম্ববিন্দু", "সমকেন্দ্রিক", "এককেন্দ্রীয়", "সাধারণ\\s?স্পর্শক", "পঞ্চভুজ", "ষড়ভুজ", "বহুভুজ",
-    "குத்துயர\\S*", "உயரம்", "நடுக்கோ\\S*", "நடுக்கோட்டு\\s?மையம்", "செங்கோட்டு\\s?மையம்", "பொதுமைய\\S*", "பொதுத்?\\s?தொடு\\S*", "ஐங்கோண\\S*", "அறுகோண\\S*", "பலகோண\\S*",
-    "ఎత్తు(?![ల])", "ఉన్నతి", "మధ్యగత\\S*", "గురుత్వ\\S*", "లంబ\\s?కేంద్ర\\S*", "ఏకకేంద్ర\\S*", "ఉమ్మడి\\s?స్పర్శ\\S*", "పంచభుజ\\S*", "షడ్భుజ\\S*", "బహుభుజ\\S*",
-    "ಎತ್ತರ\\S*", "ಮಧ್ಯರೇಖ\\S*", "ಗುರುತ್ವ\\S*", "ಲಂಬಕೇಂದ್ರ", "ಏಕಕೇಂದ್ರ\\S*", "ಸಾಮಾನ್ಯ\\s?ಸ್ಪರ್ಶ\\S*", "ಪಂಚಭುಜ", "ಷಡ್ಭುಜ", "ಬಹುಭುಜ"]),
+    "ऊ[ँं]चाई", "उभयनिष्ठ\\s?स्पर्श\\S*", "समत्रिभाज\\S*", "पंचभुज", "षट्भुज", "बहुभुज",
+    "उंची", "सामाईक\\s?स्पर्श\\S*", "पंचकोन", "षटकोन",
+    "ઊંચાઈ", "સામાન્ય\\s?સ્પર્શક\\S*", "પંચકોણ", "ષટ્કોણ", "બહુકોણ",
+    "সাধারণ\\s?স্পর্শক", "পঞ্চভুজ", "ষড়ভুজ", "বহুভুজ",
+    "உயரம்", "பொதுத்?\\s?தொடு\\S*", "ஐங்கோண\\S*", "அறுகோண\\S*", "பலகோண\\S*",
+    "ఎత్తు(?![ల])", "ఉమ్మడి\\s?స్పర్శ\\S*", "పంచభుజ\\S*", "షడ్భుజ\\S*", "బహుభుజ\\S*",
+    "ಸಾಮಾನ್ಯ\\s?ಸ್ಪರ್ಶ\\S*", "ಪಂಚಭುಜ", "ಷಡ್ಭುಜ", "ಬಹುಭುಜ"]),
   parallel: words(["parallel(?!ogram)", "समान्तर", "समानांतर", "समांतर", "સમાંતર", "সমান্তরাল", "இணை(?:யான|யாக|\\s?கோ)\\S*", "సమాంతర", "ಸಮಾಂತರ"]),
   /* perpendicular, other than in "perpendicular bisector", "perpendicular to the radius" or "perpendicular sides" */
   perp: words(["perpendicular(?!\\s+bisector)(?!\\s+sides?)(?!\\s+(?:to\\s+)?(?:the\\s+)?(?:radius|ray\\s+[A-Z]{2}|seg(?:ment)?\\s+[A-Z]{2}|[A-Z]{2}(?![A-Za-z])))", "⟂",
@@ -80,7 +80,7 @@ const MORE = {
   relative: words(["\\btwice\\b", "\\bthrice\\b", "\\bdoubled?\\b", "\\btripled?\\b", "(?<!more than )\\bhalf\\b", "\\bhalved\\b", "\\bone[\\s-]?(?:third|fourth|quarter)\\b", "\\btwo[\\s-]?thirds?\\b", "\\bthree[\\s-]?(?:fourths?|quarters?)\\b",
     "(?<![\\d\\s])\\s+times\\b", "\\band\\s+(?:a|one)\\s+(?:half|quarter)\\b", "साढ़े", "साढे", "साडे", "(?<![\\p{L}\\p{M}])(?:सवा|पौने|पावणे|डेढ़|डेढ|ढाई|दीड|अडीच)(?![\\p{L}\\p{M}])", "સાડા", "(?<![\\p{L}\\p{M}])(?:દોઢ|અઢી|સવા|પોણા)(?![\\p{L}\\p{M}])", "(?<![\\p{L}\\p{M}])(?:সাড়ে|দেড়|আড়াই|সওয়া|পৌনে)(?![\\p{L}\\p{M}])", "\\d\\s*న్నర", "\\d\\s*(?:ரை|ವರೆ)(?![\\p{L}\\p{M}])", "(?:more|less|longer|shorter|greater|smaller|bigger)\\s+than(?!\\s+half)",
     "दुगु(?:ना|नी|ने)", "दोगु(?:ना|नी|ने)", "तिगु(?:ना|नी|ने)", "(?<![\\p{L}\\p{M}])आध(?:ा|ी|े)(?![\\p{L}\\p{M}])(?!\\s+से)", "दुप्पट", "तिप्पट", "निम्म(?:ा|ी|े)", "બમણ\\S*", "અડધ(?!\\S*\\s+(?:થી|કરતાં))\\S*", "দ্বিগুণ", "অর্ধেক(?!ের\\s+(?:বেশি|চেয়ে))", "இருமடங்கு", "பாதி(?!க்கு|யை\\s+விட)", "రెట్టింపు", "సగం(?!\\s?కంటే)", "ಎರಡರಷ್ಟು", "ಅರ್ಧದಷ್ಟು",
-    "से\\s+[\\d.]*\\s*(?:cm\\s*)?(?:अधिक|ज्यादा|ज़्यादा|कम)(?![\\p{L}\\p{M}])(?<!आधे से अधिक)", "पेक्षा\\s+[\\d.]*\\s*(?:cm\\s*)?(?:ने\\s+)?(?:जास्त|कमी|मोठ\\S*|लहान\\S*)", "કરતાં\\s+[\\d.]*\\s*(?:cm\\s*)?(?:વધુ|વધારે|ઓછ\\S*|મોટ\\S*|નાન\\S*)", "(?:চেয়ে|থেকে)\\s+[\\d.]*\\s*(?:cm\\s*)?(?:বেশি|কম|বড়|ছোট)", "விட\\s+[\\d.]*\\s*(?:cm\\s*)?(?:அதிக\\S*|குறை\\S*|பெரி\\S*|சிறி\\S*)", "కంటే\\s+[\\d.]*\\s*(?:cm\\s*)?(?:ఎక్కువ|తక్కువ|పెద్ద\\S*|చిన్న\\S*)", "ಗಿಂತ\\s+[\\d.]*\\s*(?:cm\\s*)?(?:ಹೆಚ್ಚು|ಕಡಿಮೆ|ದೊಡ್ಡ\\S*|ಚಿಕ್ಕ\\S*)"]),
+    "से\\s+[\\d.]*\\s*(?:cm\\s*)?(?:अधिक|ज्यादा|ज़्यादा|कम)(?![\\p{L}\\p{M}])(?<!आधे से अधिक)", "पेक्षा\\s+[\\d.]*\\s*(?:cm\\s*)?(?:ने\\s+)?(?:जास्त|कमी|मोठ\\S*|लहान\\S*)", "કરતાં\\s+[\\d.]*\\s*(?:cm\\s*)?(?:વધુ|વધારે|ઓછ\\S*|મોટ\\S*|નાન\\S*)", "(?:চেয়ে|থেকে)\\s+[\\d.]*\\s*(?:cm\\s*)?(?:বেশি|কম|বড়|ছোট)(?!\\s+বৃত্ত)", "விட\\s+[\\d.]*\\s*(?:cm\\s*)?(?:அதிக\\S*|குறை\\S*|பெரி\\S*|சிறி\\S*)", "కంటే\\s+[\\d.]*\\s*(?:cm\\s*)?(?:ఎక్కువ|తక్కువ|పెద్ద\\S*|చిన్న\\S*)", "ಗಿಂತ\\s+[\\d.]*\\s*(?:cm\\s*)?(?:ಹೆಚ್ಚು|ಕಡಿಮೆ|ದೊಡ್ಡ\\S*|ಚಿಕ್ಕ\\S*)"]),
   /* measured from the circle itself, not from its centre */
   fromCircle: words(["(?:from|away\\s+from)\\s+(?:the\\s+|this\\s+|that\\s+)?(?:circle(?!['’]s)(?!\\s+(?:cent|with\\s+cent))|circumference)", "from\\s+(?:the\\s+)?nearest\\s+point", "outside\\s+the\\s+circle\\s+by",
     "(?<![\\p{L}\\p{M}])(?:वृत्त|परिधि)\\s+से\\s+[\\d.]+\\s*(?:cm)?\\s*(?:की\\s+)?(?:दूरी|दूर)", "(?<![\\p{L}\\p{M}])(?:वर्तुळापासून|परिघापासून)\\s+[\\d.]+", "(?<![\\p{L}\\p{M}])(?:વર્તુળથી|પરિઘથી)\\s+[\\d.]+", "(?<![\\p{L}\\p{M}])(?:বৃত্ত\\s+থেকে|পরিধি\\s+থেকে)\\s+[\\d.]+", "(?<![\\p{L}\\p{M}])(?:வட்டத்திலிருந்து|பரிதியிலிருந்து)\\s+[\\d.]+", "(?<![\\p{L}\\p{M}])(?:వృత్తం|పరిధి)\\s+(?:నుండి|నుంచి)\\s+[\\d.]+", "(?<![\\p{L}\\p{M}])(?:ವೃತ್ತದಿಂದ|ಪರಿಧಿಯಿಂದ)\\s+[\\d.]+"]),
@@ -125,6 +125,9 @@ function tidy(raw, notes) {
     return /^cms?\.$/i.test(m) && /^\s*$|^\s+[A-Z][a-z]/.test(all.slice(at + m.length)) ? " cm. " : " cm "; }).replace(/(\d)\s*(?:crn|cem|cn)\b/g, "$1 cm");
   s = s.replace(/(?:º|˚|degrees?(?![a-z])|डिग्री|अंश|અંશ|ডিগ্রি|டிகிரி|பாகை|డిగ్రీ\S*|ಡಿಗ್ರಿ)/gi, "°").replace(/(\d)\s*°/g, "$1°");
   s = s.replace(/<\s*(?=[A-Z]{1,3}\s*=)/g, "∠").replace(/\bm\s*∠/g, "∠");
+  /* "sqrt 40", "root 40", "under root 40", "√(40)", "40 का वर्गमूल" all mean √40 */
+  s = s.replace(/(?:\b(?:square\s*root(?:\s+of)?|sq\.?\s*root(?:\s+of)?|under\s*root(?:\s+of)?|sqrt|root(?:\s+of)?)|(?:वर्गमूल|वर्गमूळ|વર્ગમૂળ|বর্গমূল|வர்க்கமூலம்|వర్గమూలం|ವರ್ಗಮೂಲ)|√)\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?/gi, "√$1")
+    .replace(/(\d+(?:\.\d+)?)\s*(?:का|के|चे|च्या|ના|નું|এর|இன்|యొక్క|ನ)\s*(?:वर्गमूल|वर्गमूळ|વર્ગમૂળ|বর্গমূল|வர்க்கமூலம்|వర్గమూలం|ವರ್ಗಮೂಲ)/g, "√$1");
   s = s.replace(/(?:[Tt]riangles?|त्रिभुजों|त्रिभुज|त्रिकोण|ત્રિકોણ|ত্রিভুজ|முக்கோணம்|முக்கோண|త్రిభుజం|త్రిభుజ|ತ್ರಿಭುಜ)\s*(?=[A-Z]{3}(?![A-Za-z]))/g, "Δ");
   s = s.replace(/(?<![\p{L}\p{M}])(?:(?:m\s*)?[Aa]ngle|कोण|कोन|ખૂણો|কোণ|கோணம்|கோணம|కోణం|ಕೋನ)\s*(?=[A-Z]{1,3}(?![A-Za-z]))/gu, "∠");
   for (const [slip, word] of SLIPS) s = s.replace(slip, m => m[0] === m[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word);
@@ -134,6 +137,8 @@ function tidy(raw, notes) {
     .replace(/(?<![A-Za-z])m\s*\(\s*((?:arc\s*|∠\s*)[A-Z]{1,3})\s*\)/g, "$1");
   /* a photo reader often sees Δ as the letter A */
   if (!/quadrilateral|चतुर्भुज|चौकोन|rectangle|square/i.test(s)) s = s.replace(/(?<![A-Za-z])A\s?(?=[A-Z]{3}(?![A-Za-z′’']))/g, "Δ");
+  /* centre 'O' is a letter in quotes, not a primed letter */
+  s = s.replace(/(^|[\s(,=])[‘'"“]([A-Z]{1,4})[’'"”](?![A-Za-z])/g, "$1$2");
   /* primed letters get ordinary letters */
   if (/[A-Z][′’'ʹ](?![a-z])/.test(s)) {
     const used = new Set(s.match(/[A-Z]/g)), free = [..."PQRSTUVWXYZLMN"].filter(c => !used.has(c)), map = {};
@@ -254,6 +259,8 @@ function parts(x, y) {
 const rotate = (name, i) => name[(i + 2) % 3] + name[i] + name[(i + 1) % 3]; // letter i moves to the middle
 const middle = (name, i) => { const n = [...name]; [n[1], n[i]] = [n[i], n[1]]; return n.join(""); };
 const spare = (taken, ...prefs) => [...prefs, ..."ABCDEFGHJKLNPQRSTUVWXYZ"].find(c => !taken.includes(c));
+
+const halfNote = d => T`Radius = diameter ÷ 2 = ${d} ÷ 2 = ${d / 2} cm.`;
 
 /* ---------- one triangle from sides and angles ---------- */
 function triangleData(f, name, rest) {
@@ -504,6 +511,7 @@ function tangents(f, s, notes) {
   if (f.kw.diameter !== undefined) {
     if (r !== undefined && Math.abs(2 * r - f.kw.diameter) > 1e-9) return wrong(T`The radius and the diameter given do not agree.`);
     r = f.kw.diameter / 2;
+    notes.push(halfNote(f.kw.diameter));
   }
   const without = has(s, K.without) && has(s, K.centre);
   if (r === undefined) {
@@ -547,6 +555,9 @@ function tangents(f, s, notes) {
   /* "the tangent ... passing through point X and point Y": one at each */
   const through = pair ? null : s.match(/[Tt]angents?\b[^.?!]{0,60}?\bthrough\s+(?:the\s+)?(?:points?\s+)?([A-Z])\s*(?:and|&)\s*(?:through\s+)?(?:the\s+)?(?:point\s+)?([A-Z])(?![A-Za-z])/);
   const pairName = pair ? (pair[1] || pair[3] || pair[5]) + (pair[2] || pair[4] || pair[6]) : through ? through[1] + through[2] : null;
+  f.notes = notes;
+  const stated = tangentSegment(f, s, centre, r);
+  if (stated) return stated;
   /* tangents from two outside points on a line through the centre */
   const fromCentre = [...f.seg.values()].filter(e => e.name.includes(centre || "O") && e.value > r + 1e-9);
   if (f.kw.chord === undefined && f.kw.arc === undefined && (fromCentre.length === 2 || (has(s, MORE.twoPoints) && f.kw.distance !== undefined && !f.seg.size))) {
@@ -841,6 +852,7 @@ function circleLine(f, s, notes) {
 const LINE_NAME = new RegExp("(?:line|रेखा|रेषा|રેખા|রেখা|கோட்\\S*|కోடு|రేఖ\\S*|ರೇಖೆ\\S*)\\s+(?<![A-Za-z])([A-Z]{2})(?![A-Za-z])|(?<![A-Za-z∠])([A-Z]{2})\\s*(?:ஐ\\s+)?(?:line\\b|रेखा|रेषा|રેખા|রেখা|கோட்\\S*|கோடு|రేఖ\\S*|ರೇಖೆ\\S*)", "u");
 function circlePointLine(f, s, notes) {
   const r = f.kw.radius !== undefined ? f.kw.radius : f.kw.diameter / 2, h = f.kw.distance;
+  if (f.kw.radius === undefined) notes.push(halfNote(f.kw.diameter));
   const named = s.match(LINE_NAME), line = named ? named[1] || named[2] : "AB";
   if (!named && /\bline\s+[a-z]\b/.test(s)) notes.push(T`The line is named ${line} in the figure.`);
   const centre = centreName(s);
@@ -856,7 +868,7 @@ function squareAround(f, s, notes) {
   if (r === undefined) {
     if (!has(s, K.any) && !has(s, Q.suitable)) return noRadius(s);
     r = 3; notes.push(T`The question says any circle, so radius ${r} cm is used.`);
-  }
+  } else if (f.kw.radius === undefined) notes.push(halfNote(f.kw.diameter));
   const four = (s.match(/(?<![A-Za-z])[A-Z]{4}(?![A-Za-z])/) || [])[0], name = four && new Set(four).size === 4 ? four : "PQRS";
   let centre = centreName(s);
   if (!centre || name.includes(centre)) centre = spare(name, "O");
@@ -922,7 +934,7 @@ const SECOND_CIRCLE = new RegExp(["\\b(?:another|second)\\s+circle\\b",
   "বৃত্ত\\S*\\s*(?:ও(?![\\p{L}\\p{M}])|এবং)\\s*(?:এই\\s+)?(?:দুটি|উভয়|দুই)\\s+স্পর্শ", "வட்ட\\S*(?:ும்|\\s+மற்றும்)\\s*(?:இரு|இரண்டு)\\s+தொடு",
   "వృత్త\\S*(?:ీ|\\s*,|\\s+మరియు)\\s*(?:రెండు|ఇరు)\\s+స్పర్శ", "ವೃತ್ತ\\S*(?:ೂ|\\s+ಮತ್ತು)\\s*(?:ಎರಡೂ|ಎರಡು)\\s+ಸ್ಪರ್ಶ"].join("|"), "iu");
 const circlesAsked = s => Math.max((s.match(CIRCLE_ASKED) || []).length, SECOND_CIRCLE.test(s) ? 2 : 0);
-const circlesDrawn = r => r.type === "both-circles" || (r.type === "tangent-outside" && r.values.extra === "yes") ? 2 : 1;
+const circlesDrawn = r => r.type === "both-circles" || r.type === "tangent-concentric" || (r.type === "tangent-outside" && r.values.extra === "yes") ? 2 : 1;
 
 /* the single gate every figure passes through */
 function finish(result, f, s, notes) {
@@ -999,7 +1011,8 @@ function method(result, s, notes) {
     notes.push(T`This figure uses a protractor for the angle given in degrees.`);
   return result;
 }
-const COMBINED = ["circum-tangents", "incircle-tangents", "both-circles", "circle-line", "circle-point-line", "square-around", "tangent-two", "diameter-circle", "perp-at-point"];
+const COMBINED = ["circum-tangents", "incircle-tangents", "both-circles", "circle-line", "circle-point-line", "square-around", "tangent-two", "diameter-circle", "perp-at-point",
+  "tangent-length", "tangent-concentric", "median", "altitude"];
 /* a combined figure has taken the facts it draws; anything left means the question asks for more */
 function finishCombined(result, f, s) {
   const id = result.type;
@@ -1018,9 +1031,11 @@ function finishCombined(result, f, s) {
   if (f.ang.size) return unclear([...f.ang.values()][0].name);
   if (has(s, MORE.parallel) && id !== "circle-point-line") return cannot(MORE.parallel);
   if (has(s, K.chord) && id !== "circle-line") return cannot(K.chord);
-  if (has(s, MORE.otherCircle) && id !== "both-circles") return cannot(MORE.otherCircle);
+  if (has(s, MORE.otherCircle) && id !== "both-circles" && id !== "tangent-concentric") return cannot(MORE.otherCircle);
   if (has(s, Q.extra)) return cannot(Q.extra);
-  if (has(s, MIDDLE) && !(id === "both-circles" && has(s, K.equilateral))) return cannot(MIDDLE);
+  if (has(s, MIDDLE) && !(id === "both-circles" && has(s, K.equilateral)) && !["median", "tangent-length", "tangent-concentric"].includes(id)) return cannot(MIDDLE);
+  if (id.startsWith("tangent-") && close(s, K.without, K.centre)) return cannot(K.without);
+  if (["tangent-length", "tangent-concentric"].includes(id) && /perpendicular\s+from/i.test(s)) return cannot(MORE.perp);
   if (id === "perp-at-point" && has(s, K.bisect)) return mixed();
   if (result.values.name && ["circum-tangents", "incircle-tangents", "both-circles"].includes(id)) {
     const from = s.match(/perpendicular\s+(?:line\s+|segment\s+)?from\s+(?:the\s+)?(?:point\s+|vertex\s+)?([A-Z])(?![A-Za-z])/i);
@@ -1089,11 +1104,20 @@ function read(raw) {
   let s = tidy(raw, notes);
   if (!s) return ask(T`Type or photograph a question first.`);
   if (s.length > 900) return ask(T`This is long. Keep only the one question you want.`);
+  /* a square root is set aside as its value; only a tangent length may be one */
+  const roots = [];
+  s = s.replace(/(\d+(?:\.\d+)?)?√\s*(\d+(?:\.\d+)?)/g, (m, times, inside) => {
+    const all = Math.round((times ? times * times : 1) * inside * 1e6) / 1e6, value = Math.round(Math.sqrt(all) * 1e6) / 1e6;
+    if (times) notes.push(T`${m} = √${all} is used.`);
+    roots.push({ inside: all, value });
+    return String(value);
+  });
   const odd = s.match(UNREAD) || s.match(METRES);
   if (odd) return ask(T`The app cannot work with "${odd[0].replace(/^\d\s*/, "")}". Write each length as a number in cm or mm, for example 2.5 cm.`);
   const range = radiusRange(s);
   if (range) s = range.rest;
   const f = facts(s, notes);
+  f.roots = roots;
   if (range) {
     if (range.lo !== undefined && range.hi !== undefined && !(range.lo < range.hi)) return wrong(T`No radius fits the range in the question.`);
     if (f.kw.radius !== undefined || f.kw.diameter !== undefined) return ask(T`I could not tell what the number ${range.lo !== undefined ? range.lo : range.hi} means here. Please check the question.`);
@@ -1104,6 +1128,8 @@ function read(raw) {
   if (f.clash) return wrong(T`The question gives two different values for ${f.clash}.`);
   if (/(?<![\d.])-\s?\d+(?:\.\d+)?\s*cm/.test(s) && !/[A-Z]\s*-\s*\d/.test(s)) return wrong(T`A length cannot be negative.`);
   const result = route(f, s, notes);
+  if (roots.length && !(result.type === "tangent-length" && result.values.by === "root") && (result.status === "ok" || result.status === "wrong" || result.status === "limit"))
+    return ask(T`The app can use "√" only for the length of a tangent segment. Write the other lengths as numbers.`);
   /* a request the app has no construction for comes first: without it the reader may call a sound question wrong */
   if (has(s, MORE.never) && (result.status !== "ask" || f.seg.size || /[Δ∠]/.test(s) || has(s, MORE.circle))) return no(T`The app cannot draw this part yet: ${found(s, MORE.never)}.`);
   return finish(result, f, s, notes);
@@ -1122,7 +1148,10 @@ function readTriangle(f, s, names, notes) {
   const [x, y, z] = name, loose = f.kw.sideList || [];
   if (equal) {
     const values = [...f.seg.values()].map(e => e.value).concat(loose);
-    if (!values.length && f.kw.perimeter !== undefined) values.push(f.kw.perimeter / 3);
+    if (!values.length && f.kw.perimeter !== undefined) {
+      values.push(f.kw.perimeter / 3);
+      notes.push(T`All sides are equal, so each side = perimeter ÷ 3 = ${f.kw.perimeter} ÷ 3 = ${Math.round(f.kw.perimeter / 3 * 100) / 100} cm.`);
+    }
     if (!values.length) return { stop: ask(T`The length of the side is missing.`) };
     if (values.some(q => Math.abs(q - values[0]) > 1e-9)) return { stop: wrong(T`An equilateral triangle has all sides equal, but the question gives different lengths.`) };
     for (const seg of [x + y, y + z, z + x]) f.seg.set(key(seg), { name: seg, value: values[0] });
@@ -1152,10 +1181,148 @@ function noRadius(s) {
   return ask(bare ? T`Is ${bare[1]} cm the radius or the diameter? Write it, for example, radius ${bare[1]} cm.` : T`The radius of the circle is missing.`);
 }
 
+/* ---------- a tangent of a stated length, concentric circles, medians and altitudes ---------- */
+const nfc = list => words(list.map(x => x.normalize("NFC")));
+const INDIC = /[\u0900-\u0D7F]/;
+/* wordings that tie a number to the length of a tangent */
+const TANGENT_LENGTH = words(["length\\s+of\\s+(?:(?:each|the|a|an|its|both|these|this)\\s+){0,2}(?:of\\s+the\\s+)?(?:two\\s+)?tangents?",
+  "tangents?(?:\\s+(?:line\\s+)?segments?)?(?:\\s+[A-Z]{2}(?:\\s+(?:and|&)\\s+[A-Z]{2})?)?\\s*,?\\s*(?:(?:from\\s+(?:an?\\s+)?(?:(?:external|exterior|outside)\\s+)?point\\s+[A-Z]|to\\s+(?:the\\s+|this\\s+)?circle)\\s*,?\\s*)?(?:(?:each\\s+)?(?:of|having|with|whose)\\s+(?:a\\s+|the\\s+)?length|(?:of|measuring)\\s+\\d|length\\s+(?:is|=|be|being|should|will)|(?:is|=)\\s*\\d)",
+  "(?:its|their|whose)\\s+length", "\\d\\s*cm\\s+long\\s+tangent", "tangents?[^.?!]{0,50}?such\\s+that\\s+(?:the\\s+)?length"]);
+const TWO_TANGENTS = nfc(["\\btangents\\b", "\\bboth\\b", "\\beach\\b", "\\btwo\\s+tangent", "pair\\s+of\\s+tangents?", "दो\\s+स्पर्श", "स्पर्श[\\s-]?रेखा(?:एँ|एं|ओं)", "दोन\\s+स्पर्श", "બે\\s+સ્પર્શ", "સ્પર્શકો", "দুটি\\s+স্পর্শক", "স্পর্শক(?:দ্বয়|গুলি|গুলো)",
+  "தொடு\\s?கோடுகள", "(?:இரு|இரண்டு)\\s+தொடு", "స్పర్శ\\s?రేఖలు", "రెండు\\s+స్పర్శ", "ಸ್ಪರ್ಶಕಗಳ", "ಎರಡು\\s+ಸ್ಪರ್ಶ"]);
+const TANGENT_AT = /tangents?\s+(?:to\s+[^.]{0,30}?\s+)?at\s+(?:the\s+|a\s+)?(?:points?\s+)?[A-Z](?![A-Za-z])/;
+
+function tangentSegment(f, s, centre, r) {
+  if (f.kw.distance !== undefined || f.kw.chord !== undefined || f.kw.arc !== undefined || f.kw.between !== undefined || f.kw.perimeter !== undefined
+    || f.ang.size || f.ratios.length || f.frac || f.sums.length || f.diffs.length || f.collinear || TANGENT_AT.test(s)) return null;
+  const c = centre || "O", all = [...f.seg.values()], segs = all.filter(e => !e.name.includes(c)), loose = f.kw.sideList || [];
+  if (segs.length !== all.length || segs.length > 2 || loose.length > 1) return null;
+  const values = segs.map(e => e.value).concat(loose);
+  if (!values.length || values.some(x => Math.abs(x - values[0]) > 1e-9)) return null;
+  const length = values[0];
+  const parts = sentences(s).filter(x => has(x, K.tangent));
+  const mentions = x => segs.some(e => x.includes(e.name)) || (x.match(/\d+(?:\.\d+)?/g) || []).some(n => Math.abs(+n - length) < 1e-9);
+  const written = [...s.matchAll(/tangents?(?:\s+(?:line\s+)?segments?)?\s+([A-Z]{2})(?![A-Za-z])(?:\s*(?:and|&|,)\s*([A-Z]{2})(?![A-Za-z]))?/g)].flatMap(m => [m[1], m[2]]).filter(w => w && !w.includes(c));
+  const linked = parts.some(x => mentions(x) && (has(x, TANGENT_LENGTH) || (INDIC.test(x) && has(x, K.side))))
+    || segs.some(e => written.some(w => key(w) === key(e.name)));
+  if (!linked) return null;
+  /* anything the question joins must belong to this figure */
+  const named = [...new Map(segs.map(e => e.name).concat(written).map(w => [key(w), w])).values()].sort((a, b) => s.indexOf(a) - s.indexOf(b));
+  if (named.length > 2) return mixed();
+  const paired_ = paired(s, c), two = named.length === 2 || (paired_ !== null) || has(s, TWO_TANGENTS);
+  let point, ends = "";
+  if (paired_) { point = paired_.point; ends = paired_.ends; }
+  else if (named.length === 2) {
+    point = [...named[0]].find(x => named[1].includes(x));
+    if (!point) return ask(T`I could not tell what ${named[1]} is in this question.`);
+    ends = named.map(w => [...w].find(x => x !== point)).join("");
+  } else if (named.length === 1) {
+    const [x, y] = named[0];
+    const outside = (s.match(/from\s+(?:an?\s+|the\s+)?(?:(?:external|exterior|outside)\s+)?point\s+([A-Z])(?![A-Za-z])/i) || s.match(/(?:external|exterior|outside)\s+point\s+([A-Z])(?![A-Za-z])/i) || [])[1];
+    point = outside && named[0].includes(outside) ? outside : named[0].includes("P") ? "P" : x;
+    ends = point === x ? y : x;
+    if (two) ends += spare(point + ends + c, "B", "A", "C");
+  } else {
+    const said = (s.match(/(?:[Pp]oint|बिंदु|बिंदू|બિંદુ|বিন্দু|புள்ளி|బిందువు|ಬಿಂದು)\s+([A-Z])(?![A-Za-z])/) || s.match(/(?<![A-Za-z])([A-Z])\s*(?:बिंदू|बिंदु)?\s*(?:से|पासून|मधून|थी|થી|থেকে|இலிருந்து|నుండి|నుంచి|ದಿಂದ)/) || [])[1];
+    point = said && said !== c ? said : spare(c, "P");
+  }
+  if (point === c) return null;
+  const root = (f.roots || []).find(q => Math.abs(q.value - length) < 1e-9);
+  f.seg.clear(); delete f.kw.sideList; delete f.kw.radius; delete f.kw.diameter;
+  return done("tangent-length", Object.assign({ r, two: two ? "yes" : "no", centre: c, point, ends }, root ? { by: "root", n: root.inside } : { by: "number", l: length }), f.notes);
+}
+
+const CONCENTRIC = nfc(["concentric", "(?:same|common)\\s+cent(?:re|er)", "संकें?न?्?द्री\\S*", "समकेंद्री\\S*", "एककेंद्री\\S*", "સમકેન્દ્રી\\S*", "એકકેન્દ્રી\\S*", "সমকেন্দ্রিক\\S*", "এককেন্দ্রীয়\\S*", "பொதுமைய\\S*", "ஒரே\\s+மைய\\S*", "ఏకకేంద్ర\\S*", "ಏಕಕೇಂದ್ರ\\S*"]);
+const BIGGER = "(?:larger|bigger|outer|greater|big|large)", SMALLER = "(?:smaller|inner|small)";
+const BIGGER_INDIC = nfc(["बड़े\\s+वृत्त", "बाह(?:री|्य)\\s+वृत्त", "मोठ्या\\s+वर्तुळ", "बाहेरील\\s+वर्तुळ", "મોટા\\s+વર્તુળ", "બહારના\\s+વર્તુળ", "বড়\\s+বৃত্ত", "বাইরের\\s+বৃত্ত", "பெரிய\\s+வட்ட", "வெளி\\s?வட்ட", "పెద్ద\\s+వృత్త", "బయటి\\s+వృత్త", "ದೊಡ್ಡ\\s+ವೃತ್ತ", "ಹೊರ\\s+ವೃತ್ತ"]);
+function concentric(f, s, notes) {
+  const cannot = re => no(T`The app cannot draw this part yet: ${found(s, re)}.`);
+  if ((f.roots || []).length) return null;
+  if (has(s, K.chord)) return cannot(K.chord);
+  if (/∠|°/.test(s)) return ask(T`I could not tell what the number ${(s.match(/\d+(?:\.\d+)?°/) || ["∠"])[0]} means here. Please check the question.`);
+  if (f.seg.size) return ask(T`I could not tell what ${[...f.seg.values()][0].name} is in this question.`);
+  const plain = s.replace(/(?<![\d.])[12]\s*(?=(?:concentric\s+)?(?:circles?|tangents?|स्पर्श|वृत्त))/gi, " ");
+  const numbers = [...new Set((plain.match(/\d+(?:\.\d+)?/g) || []).map(Number))];
+  if (numbers.length !== 2) return ask(numbers.length < 2 ? T`The radius of the circle is missing.` : T`I could not tell what the number ${numbers[2]} means here. Please check the question.`);
+  const radius = has(s, K.radius), diameter = has(s, K.diameter);
+  if (radius === diameter) return ask(T`Say whether the two numbers are radii or diameters.`);
+  const half = diameter ? 2 : 1, r = Math.min(...numbers) / half, big = Math.max(...numbers) / half, shown = String(Math.max(...numbers)).replace(".", "\\.");
+  if (new RegExp("(?:point|from|on)[^.]{0,30}?" + SMALLER + "\\s+(?:circle|one)", "i").test(s) && !new RegExp("(?:from|on)\\s+(?:a\\s+point\\s+(?:[A-Z]\\s+)?on\\s+)?(?:the\\s+)?" + BIGGER, "i").test(s)) return no(T`The app cannot draw this part yet: ${found(s, new RegExp(SMALLER + "\\s+(?:circle|one)", "i"))}.`);
+  const fromBig = new RegExp(BIGGER + "\\s+(?:circle|one)", "i").test(s) || has(s, BIGGER_INDIC)
+    || new RegExp("point[^.]{0,30}?circle\\s+(?:with|of|having)\\s+(?:the\\s+)?(?:radius|diameter)\\s+" + shown, "i").test(s);
+  if (!fromBig) return ask(T`Say from which point the tangent is drawn, for example "from a point on the bigger circle".`);
+  const c = centreName(s) || "O";
+  const written = (s.match(/tangents?(?:\s+(?:line\s+)?segments?)?\s+([A-Z]{2})(?![A-Za-z])/) || [])[1];
+  const said = (s.match(/(?:[Pp]oint|बिंदु|बिंदू|બિંદુ|বিন্দু|புள்ளி|బిందువు|ಬಿಂದು)\s+([A-Z])(?![A-Za-z])/) || [])[1];
+  const point = said && said !== c ? said : written ? written[0] : spare(c, "A");
+  const pair = paired(s, c), ends = pair && pair.point === point ? pair.ends : written && written.includes(point) ? [...written].find(x => x !== point) : "";
+  const two = !!pair || has(s, TWO_TANGENTS);
+  f.seg.clear(); f.kw = {}; f.rest = []; f.frac = null; f.ratios = []; f.triple = [];
+  return done("tangent-concentric", { r, big, two: two ? "yes" : "no", centre: c, point, ends: !ends ? "" : two && ends.length === 1 ? ends + spare(point + ends + c, "C", "B") : ends }, notes);
+}
+
+const MEDIAN = nfc(["\\bmedians?\\b", "\\bcentroid\\b", "माध्यिका\\S*", "गुरुत्व\\s?(?:केन्?द्र|मध्य)\\S*", "केन्द्रक", "मध्यगा\\S*", "મધ્યગા\\S*", "મધ્યકેન્દ્ર\\S*", "মধ্যমা\\S*", "ভরকেন্দ্র\\S*", "நடுக்கோ\\S*", "நடுக்கோட்டு\\S*", "మధ్యగత\\S*", "గురుత్వ\\S*", "ಮಧ್ಯರೇಖ\\S*", "ಗುರುತ್ವ\\S*"]);
+const ALTITUDE = nfc(["\\baltitudes?\\b", "\\bortho[\\s-]?cent(?:re|er)\\b", "शीर्षल(?:ंब|म्ब)\\S*", "शिरोल(?:ंब|म्ब)\\S*", "लंब\\s?(?:केन्?द्र|संपात)\\S*", "વેધ(?![\\p{L}\\p{M}])", "વેધો\\S*", "લંબકેન્દ્ર\\S*", "লম্ববিন্দু\\S*", "উচ্চতা", "குத்துயர\\S*", "செங்கோட்டு\\s?மைய\\S*", "ఉన్నతి\\S*", "ఉన్నతు\\S*", "లంబ\\s?కేంద్ర\\S*", "ಎತ್ತರ\\S*", "ಲಂಬಕೇಂದ್ರ\\S*"]);
+const CENTROID = nfc(["\\bcentroid\\b", "\\bortho[\\s-]?cent(?:re|er)\\b", "गुरुत्व", "केन्द्रक", "लंब\\s?(?:केन्?द्र|संपात)", "મધ્યકેન્દ્ર", "લંબકેન્દ્ર", "ভরকেন্দ্র", "লম্ববিন্দু", "நடுக்கோட்டு\\s?மைய", "செங்கோட்டு\\s?மைய", "గురుత్వ", "లంబ\\s?కేంద్ర", "ಗುರುತ್ವ", "ಲಂಬಕೇಂದ್ರ"]);
+const EVERY = nfc(["\\b(?:all|three)\\b[^.,;]{0,20}?\\b(?:medians?|altitudes?)\\b", "\\b(?:medians|altitudes)\\b[^.,;]{0,20}?\\ball\\b", "सभी", "तीनों", "तीनो", "सर्व", "तिन्ही", "ત્રણેય", "ત્રણે", "બધી", "সব", "তিনটি", "மூன்று", "எல்லா", "அனைத்து", "మూడు", "అన్ని", "ಮೂರು", "ಮೂರೂ", "ಎಲ್ಲಾ"]);
+const PERP_DROPPED = /perpendicular\s+(?:segment\s+|seg\s+|line\s+)?(?:from|through)\s+(?:the\s+)?(?:vertex\s+|point\s+)?([A-Z])\s+(?:to|on|upon)\s+(?:the\s+)?(?:side\s+|seg\s+|line\s+|segment\s+)?([A-Z]{2})(?![A-Za-z])/i;
+/* one corner or several: "from B", "from A and B", "A, B நின்று". Every one of them must be drawn. */
+const ALSO = "(?:\\s*(?:,\\s*(?:and\\s+)?|&|\\band\\b|और|तथा|एवं|आणि|व(?![\\p{L}\\p{M}])|અને|તથા|ও|এবং|மற்றும்|మరియు|ಮತ್ತು)\\s*(?:(?:from\\s+)?(?:(?:the\\s+)?(?:vertex|point|angle)\\s+)?)?[A-Z](?![A-Za-z]))*";
+const CORNERS = "[A-Z](?![A-Za-z])" + ALSO;
+const FROM_CORNER = [
+  new RegExp("(?:\\b[Ff]rom|\\b[Tt]hrough)\\s+(?:the\\s+)?(?:(?:vertex|vertices|point|points|angle|angles)\\s+)?(" + CORNERS + ")", "gu"),
+  new RegExp("(?<![A-Za-z])(" + CORNERS + ")\\s*(?:से|पासून|मधून|थी|થી|માંથી|থেকে|இலிருந்து|யிலிருந்து|நிலிருந்து|నుండి|నుంచి|ನಿಂದ|ದಿಂದ|ಇಂದ|ಯಿಂದ)", "gu")];
+/* is this a question about the medians or altitudes of a triangle? "perpendicular from A to BC" is an altitude too */
+const cevianAsked = (s, names) => has(s, MEDIAN) || has(s, ALTITUDE) || names.some(n => { const m = s.match(PERP_DROPPED); return !!m && n.includes(m[1]) && [...m[2]].every(c => n.includes(c)) && !m[2].includes(m[1]); });
+function cevians(f, s, names, notes) {
+  const median = has(s, MEDIAN), altitude = has(s, ALTITUDE) || (!median && PERP_DROPPED.test(s));
+  if (median && altitude) return mixed();
+  const id = median ? "median" : "altitude", word = median ? MEDIAN : ALTITUDE;
+  if (has(s, K.tangent) || has(s, K.circum) || has(s, K.incircle) || has(s, MORE.circle) || has(s, K.similar)) return mixed();
+  if (/∠[^.]{0,20}bisector|bisector[^.]{0,20}∠|angle\s+bisector|\bbisect\w*\s+(?:the\s+)?∠/i.test(s) || (has(s, K.perpBis) && !has(s, MIDDLE) && !(median && /mid[\s-]?point/i.test(s)))) return mixed();
+  const written = names[0];
+  if (written && [...f.seg.keys()].some(k => [...k].some(c => !written.includes(c)))) return no(T`The app cannot draw a triangle from a given median or altitude yet.`);
+  /* the sentences that speak of the median or altitude; their lengths have already been blanked */
+  const about = sentences(f.work).filter(x => has(x, word) || (altitude && PERP_DROPPED.test(x)));
+  const t = readTriangle(f, s, names, notes);
+  if (t.stop) return t.stop;
+  if (t.form) return otherForm();
+  const { name } = t.values, at = c => name.indexOf(c);
+  const corner = C.rightAt(t.values);
+  if (has(s, K.right) && corner === undefined) return wrong(T`These measurements do not make a right angle, although the question says the triangle is right angled.`);
+  let picked = [], feet = [];
+  const add = (i, foot) => { if (!picked.includes(i)) { picked.push(i); feet.push(foot || ""); } };
+  const two = about.flatMap(x => x.match(/(?<![A-Za-z∠Δ])[A-Z]{2}(?![A-Za-z])/g) || []);
+  for (const w of two) { const inside = [...w].filter(c => name.includes(c)); if (inside.length === 1) add(at(inside[0]), [...w].find(c => c !== inside[0])); }
+  if (!picked.length) for (const x of about) {
+    for (const re of FROM_CORNER) for (const m of x.matchAll(re)) for (const c of m[1].match(/[A-Z]/g)) if (name.includes(c)) add(at(c));
+    const dropped = altitude && x.match(PERP_DROPPED);
+    if (dropped && name.includes(dropped[1])) add(at(dropped[1]));
+  }
+  if (!picked.length) for (const w of two) if ([...w].every(c => name.includes(c))) add([0, 1, 2].find(i => !w.includes(name[i])));
+  if (!picked.length && about.some(x => has(x, K.hypotenuse))) {
+    if (corner === undefined || corner === null) return ask(T`Which angle is the right angle?`);
+    add(corner);
+  }
+  const every = has(s, CENTROID) || about.some(x => has(x, EVERY) || (!picked.length && !has(x, K.hypotenuse) && /\b(?:medians|altitudes)\b/i.test(x)));
+  if (every) for (let i = 0; i < 3; i++) add(i);
+  /* a corner that is named beside the median or altitude but would not be drawn means the sentence was not understood */
+  const alone = about.flatMap(x => x.replace(/^\s*A\s+(?=[a-z])/, "").match(/(?<![A-Za-z∠Δ∆△])[A-Z](?![A-Za-z])/g) || []);
+  if (!picked.length || alone.some(c => name.includes(c) && !picked.includes(at(c)))) return ask(T`Say from which corner it is drawn, for example "median AD" or "altitude from A".`);
+  const order = [...picked.keys()].sort((a, b) => picked[a] - picked[b]);
+  const from = order.map(k => picked[k]).join(""), own = order.map(k => feet[k]);
+  const given = own.every(c => c) ? own.join("") : "";
+  const meet = every ? (s.match(/(?:centroid|ortho[\s-]?cent(?:re|er))\s+(?:as\s+|is\s+|be\s+|by\s+|=\s*)?([A-Z])(?![A-Za-z])/i) || s.match(/(?<![A-Za-z])([A-Z])\s+(?:is\s+|be\s+|as\s+)?(?:the\s+)?(?:centroid|ortho[\s-]?cent(?:re|er))/i) || [])[1] : "";
+  consume(f, name);
+  return done(id, Object.assign({ from, feet: new Set(given).size === given.length ? given : "", meet: meet && !name.includes(meet) ? meet : "" }, t.values), notes);
+}
+
 /* which construction the question is about */
 function route(f, s, notes) {
   const names = [...new Set([...s.matchAll(/Δ\s*([A-Z]{3})(?![A-Za-z])/g)].map(m => m[1]))].filter(n => new Set(n).size === 3);
   const circum = has(s, K.circum), inc = has(s, K.incircle);
+  if (has(s, CONCENTRIC) && has(s, K.tangent) && !circum && !inc) { const two = concentric(f, s, notes); if (two) return two; }
+  if (cevianAsked(s, names)) return cevians(f, s, names, notes);
   const tri = s.includes("Δ") || /triangle|त्रिभुज|त्रिकोण|ત્રિકોણ|ত্রিভুজ|முக்கோண|త్రిభుజ|ತ್ರಿಭುಜ/i.test(s);
   const tan = has(s, K.tangent), touches = tan || has(s, K.touch);
   if (!tri && has(s, Q.square) && has(s, MORE.circle) && (touches || has(s, Q.around)) && !has(s, Q.within) && !f.seg.size && !f.kw.sideList) return squareAround(f, s, notes);

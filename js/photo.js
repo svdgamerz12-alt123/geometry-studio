@@ -174,12 +174,16 @@ function prepare(c, grow = 1) {
     flat = turned; found = Clean.analyse(flat);
   }
   const { H, labels, keep, parts } = found;
+  /* square-root signs are taken out of the picture and written back into the words afterwards */
+  const signs = Clean.radicals(flat, found.list, labels, H);
+  for (const r of signs) keep.delete(r.blot);
   const k = Math.min(3.5, Math.max(0.4, LETTER * grow / H), 3200 * grow / Math.max(flat.w, flat.h));
   const page = Clean.only(flat, labels, keep, H, 0.9, parts.map(p => p.bar), Clean.gaps(keep, H));
-  if (!page) return { image: painted(flat), parts: [], dots: [], cut, marks };
+  if (!page) return { image: painted(flat), parts: [], dots: [], signs: [], cut, marks };
   return {
     image: painted(sharpen(page), k),
     marks,
+    signs: signs.map(r => ({ x0: (r.x0 - page.x0) * k, x1: (r.x1 - page.x0) * k, y0: (r.y0 - page.y0) * k, y1: (r.y1 - page.y0) * k, H: H * k })),
     cut: cut.map(p => ({ x: (p.x - page.x0) * k, y: (p.y - page.y0) * k, top: p.top })),
     dots: Clean.points(flat, labels, keep, H).map(d => ({ x: (d.x - page.x0) * k, y: (d.y - page.y0) * k })),
     parts: parts.map(p => {
@@ -187,6 +191,11 @@ function prepare(c, grow = 1) {
       return { x: ((p.bar.x0 + p.bar.x1) / 2 - page.x0) * k, y: ((p.bar.y0 + p.bar.y1) / 2 - page.y0) * k, equals: p.equals, top: painted(top, k), under: painted(under, k) };
     })
   };
+}
+
+function rootSigns(c) {
+  const flat = Clean.flatten(grey(c)), found = Clean.analyse(flat);
+  return Clean.radicals(flat, found.list, found.labels, found.H).map(r => ({ x0: r.x0, x1: r.x1, y0: r.y0, y1: r.y1, H: found.H }));
 }
 
 /* ---------- reading ---------- */
@@ -205,11 +214,11 @@ function mend(words, dot) {
 }
 /* the lines as the engine found them, with each stacked fraction and lost decimal point put back */
 const BARE = /^(?:Q\.?)?\(?(?:\d{1,2}|[ivx]{1,4}|[a-h])[.)\]]$/i;
-function compose(data, fractions, dots, cut) {
+function compose(data, fractions, dots, cut, signs) {
   const lines = (data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines).map(l => {
     const words = l.words.map(w => ({ bbox: w.bbox, text: w.text, symbols: w.symbols || [] }));
     for (const d of dots || []) if (d.y > l.bbox.y0 && d.y < l.bbox.y1) mend(words, d);
-    return { y0: l.bbox.y0, y1: l.bbox.y1, x0: l.bbox.x0, x1: l.bbox.x1, words: words.map(w => ({ x: (w.bbox.x0 + w.bbox.x1) / 2, text: w.text })) };
+    return { y0: l.bbox.y0, y1: l.bbox.y1, x0: l.bbox.x0, x1: l.bbox.x1, words: words.map(w => ({ x: (w.bbox.x0 + w.bbox.x1) / 2, text: w.text, bbox: w.bbox })) };
   });
   /* question numbers printed in a column of their own go back in front of their lines */
   for (const n of lines.filter(l => l.words.length && l.words.every(w => BARE.test(w.text)))) {
@@ -226,6 +235,15 @@ function compose(data, fractions, dots, cut) {
     const at = best.words.findIndex(w => w.x > f.x);
     best.words.splice(at < 0 ? best.words.length : at, 0, { x: f.x, text: f.text });
   }
+  /* a root sign goes in front of the number that stands under it; if that number cannot be found the
+     sign is left on its own, so the app asks instead of reading √40 as 40 */
+  for (const r of signs || []) {
+    const mid = (r.y0 + r.y1) / 2, line = lines.filter(l => mid > l.y0 - r.H && mid < l.y1 + r.H).sort((a, b) => Math.abs((a.y0 + a.y1) / 2 - mid) - Math.abs((b.y0 + b.y1) / 2 - mid))[0];
+    if (!line) continue;
+    const word = line.words.find(w => w.bbox && w.bbox.x1 > r.x1 && w.bbox.x0 < r.x1 + 1.6 * r.H && w.bbox.x0 > r.x0 - 0.5 * r.H && /^[^\d]{0,2}\d/.test(w.text));
+    if (word) word.text = "√" + word.text.replace(/^[^\d]+/, "");
+    else { const at = line.words.findIndex(w => w.x > r.x1); line.words.splice(at < 0 ? line.words.length : at, 0, { x: r.x1, text: "√" }); }
+  }
   return lines.map(l => {
     const run = (cut || []).filter(p => p.x >= l.x0 - 4 && p.x <= l.x1 + 4 && p.y >= l.y0 - 4 && p.y <= l.y1 + 4);
     return { text: l.words.map(w => w.text).join(" "), x0: l.x0, y0: l.y0, y1: l.y1, cutTop: run.filter(p => p.top).length >= 2, cutBottom: run.filter(p => !p.top).length >= 2 };
@@ -235,6 +253,8 @@ function compose(data, fractions, dots, cut) {
 /* one reading of the picture: cleaned first, or exactly as it was taken */
 async function look(worker, photo, cleaned, latin, step, marks, grow) {
   const ready = cleaned ? prepare(photo, grow) : { image: photo, parts: [], dots: [], cut: marks || [], marks };
+  /* the look at the picture as taken needs the root signs too, at their places on that picture */
+  const signs = cleaned ? ready.signs : rootSigns(photo);
   const { image, parts, dots, cut } = ready;
   step(0, 1 + parts.length * 2);
   const data = await words(worker, image, cleaned ? "3" : "6");
@@ -261,7 +281,7 @@ async function look(worker, photo, cleaned, latin, step, marks, grow) {
     const figure = (t, other) => /^\d+$/.test(other) && /^[SOIl]$/.test(t) ? { S: "5", O: "0", I: "1", l: "1" }[t] : t;
     if (top && under) fractions.push({ x: p.x, y: p.y, text: (p.equals ? "= " : "") + figure(top, under) + "/" + figure(under, top) });
   }
-  const lines = compose(data, fractions, dots, cut), left = trim(lines).map(tidy), strings = lines.map(l => l.text);
+  const lines = compose(data, fractions, dots, cut, signs), left = trim(lines).map(tidy), strings = lines.map(l => l.text);
   const text = unnumber(tidy(strings.join("\n")));
   const readable = data.confidence >= 35 && text.length >= 8;
   return { text: readable ? text : "", questions: readable ? questions(strings) : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks };

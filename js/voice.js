@@ -6,7 +6,7 @@ const SUBS = "₀₁₂₃₄₅₆₇₈₉";
 
 const I = typeof module === "object" && module.exports ? require("./i18n.js") : g.I18N;
 /* how each sign is spoken; other languages give their own words under "say:..." */
-const EN = { angle: "angle", triangle: "triangle", perp: "is perpendicular to", about: "about", degrees: "degrees", divided: "divided by", times: "times", minus: "minus", plus: "plus", equals: "equals", similar: "is similar to", to: "to", cm: "centimetres" };
+const EN = { angle: "angle", triangle: "triangle", perp: "is perpendicular to", about: "about", degrees: "degrees", divided: "divided by", times: "times", minus: "minus", plus: "plus", equals: "equals", similar: "is similar to", to: "to", cm: "centimetres", squared: "squared", root: "square root of", half: "half of" };
 /* the voice has its own language, which need not be the language on the screen */
 let lang = "en";
 function setLang(next) { lang = next; }
@@ -22,6 +22,7 @@ function speakable(s) {
   let out = s
     .replace(/✓|★/g, "").replace(/ · /g, ", ")
     .replace(/∠/g, w("angle")).replace(/Δ/g, w("triangle")).replace(/⟂/g, w("perp")).replace(/≈/g, w("about"))
+    .replace(/²/g, w("squared")).replace(/√/g, w("root")).replace(/½/g, w("half"))
     .replace(/°/g, w("degrees")).replace(/÷/g, w("divided")).replace(/×/g, w("times")).replace(/−/g, w("minus"))
     .replace(/ \+ /g, w("plus")).replace(/ = /g, w("equals")).replace(/ ~ /g, w("similar")).replace(/ : /g, w("to"))
     .replace(/[₀-₉]+/g, m => " " + [...m].map(c => SUBS.indexOf(c)).join(""))

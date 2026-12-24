@@ -87,7 +87,7 @@ function nameTags(els) {
     if (e.k !== "tag") continue;
     e.shown = e.text;
     const a = pts.find(o => dist(o.p, e.p) < 1e-6), b = pts.find(o => dist(o.p, e.q) < 1e-6);
-    if (!a || !b || !/^(≈ )?[\d.]+ cm$/.test(e.text)) continue;
+    if (!a || !b || !/^(≈ )?√?[\d.]+ cm$/.test(e.text)) continue;
     if (pts.some(o => segDist(o.p, e.p, e.q) < 1e-6 && dist(o.p, e.p) > 1e-4 && dist(o.p, e.q) > 1e-4))
       e.shown = [a.label, b.label].sort().join("") + (e.text[0] === "≈" ? " " : " = ") + e.text;
   }

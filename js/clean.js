@@ -363,6 +363,39 @@ function only(flat, labels, chosen, H, margin, room, also) {
   return { data: out, w, h, x0, y0 };
 }
 
-const api = { flatten, analyse, only, gaps, points, box, fractions, grain };
+/* square-root signs: a short tick down to a point, then one long stroke up and to the right, with a
+   figure standing beside it under the bar. The reading engine drops the sign, turning √40 into 40,
+   so it is looked for here. */
+function radicals({ w, h }, list, labels, H) {
+  const found = [];
+  for (const b of list) {
+    const bw = wide(b), bh = tall(b);
+    if (bh < 1.05 * H || bh > 3.3 * H || bw < 0.5 * H || bw > 9 * H || b.area > 0.4 * bw * bh) continue;
+    const ink = (x, y) => labels[y * w + x] === b.id;
+    const row = (y, from = b.x0, to = b.x1) => { const at = []; for (let x = Math.max(b.x0, Math.round(from)); x <= Math.min(b.x1, Math.round(to)); x++) if (ink(x, y)) at.push(x); return at; };
+    /* the point at the foot */
+    const foot = []; for (let y = b.y1 - Math.round(0.06 * bh); y <= b.y1; y++) foot.push(...row(y));
+    const xb = foot.reduce((a, x) => a + x, 0) / foot.length;
+    if (Math.max(...foot) - Math.min(...foot) > 0.45 * H) continue;
+    /* the tick: ink well to the left of the point, none of it high up (a V or a 7 reaches the top there) */
+    let left = Infinity, leftTop = Infinity, high = false;
+    for (let y = b.y0; y <= b.y1; y++) for (const x of row(y, b.x0, xb - 0.18 * H)) { left = Math.min(left, x); leftTop = Math.min(leftTop, y); if (y < b.y0 + 0.3 * bh) high = true; }
+    if (high || !(left < xb - 0.18 * H)) continue;
+    /* the long stroke: its top is the leftmost ink of the highest rows that lies right of the point */
+    const top = []; for (let y = b.y0; y <= b.y0 + Math.round(0.08 * bh); y++) top.push(...row(y, xb + 0.1 * H, b.x1));
+    if (!top.length) continue;
+    const xs = Math.min(...top);
+    if (xs - xb < 0.15 * bh || xs - xb > 1.1 * bh) continue;
+    const onStroke = [0.2, 0.35, 0.5, 0.65, 0.8].every(t => { const y = Math.round(b.y1 - t * (bh - 1)), x = xb + (xs - xb) * t; return row(y, x - 0.2 * H, x + 0.2 * H).length > 0; });
+    if (!onStroke) continue;
+    /* the figure under the bar */
+    const figure = list.some(d => d !== b && tall(d) >= 0.6 * H && tall(d) <= 1.8 * H && wide(d) <= 1.6 * H && d.x0 >= xs - 0.35 * H && d.x0 <= xs + 1.4 * H
+      && (d.y0 + d.y1) / 2 > b.y0 + 0.25 * bh && (d.y0 + d.y1) / 2 < b.y1 + 0.15 * bh && d.y0 > b.y0 + 0.04 * bh);
+    if (figure) found.push({ blot: b, x0: b.x0, x1: xs, y0: b.y0, y1: b.y1 });
+  }
+  return found;
+}
+
+const api = { flatten, analyse, only, gaps, points, box, fractions, grain, radicals };
 if (node) module.exports = api; else g.Clean = api;
 })(this);

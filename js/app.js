@@ -21,7 +21,7 @@ const say = text => Voice.say(text, settings.voiceRate * ({ 0.5: 0.8, 1.6: 1.3, 
 /* the figure on the screen, worded again for the voice */
 function revoice() {
   Voice.setLang(voiceLang());
-  voiced = !scene || voiceLang() === I.lang ? scene : aloud(() => C.run(applied.id, applied.values).scene) || scene;
+  voiced = !scene || voiceLang() === I.lang ? scene : aloud(() => derived(C.run(applied.id, applied.values), applied.asked, voiceLang())) || scene;
 }
 
 /* a button's wording, with its little symbol set apart so a look can show its own icon instead */
@@ -44,6 +44,28 @@ document.addEventListener("pointerdown", e => {
 
 /* ---------- step wording ---------- */
 const written = () => scene.steps.slice(0, scene.done);
+/* what was worked out while reading the question goes with the first step, in the language asked for */
+function derived(out, asked, lang) {
+  if (!asked || !out.scene) return out.scene;
+  const got = I.use(lang, () => window.Reader.read(asked));
+  if (got.status === "ok" && got.type === applied.id && got.notes && got.notes.length) {
+    const first = out.scene.steps[0];
+    first.calc = [{ head: I.use(lang, () => T`From your question`), why: got.notes.join(" "), lines: [] }, ...(first.calc || [])];
+  }
+  return out.scene;
+}
+/* the working behind a step's numbers: the reason, then the sum line by line */
+function working(s) {
+  return (s.calc || []).map(c => {
+    const box = document.createElement("div"); box.className = "calc";
+    const head = document.createElement("strong"); head.textContent = c.head || T`Calculation`;
+    const why = document.createElement("span"); why.textContent = c.why;
+    box.append(head, why);
+    for (const line of c.lines) { const p = document.createElement("code"); p.textContent = line; box.append(p); }
+    return box;
+  });
+}
+const workingText = s => (s.calc || []).flatMap(c => [c.why, ...c.lines]);
 function heading(i) {
   const note = scene.steps[i].note;
   if (i < scene.done) return T`Step ${i + 1} of ${scene.done}`;
@@ -52,7 +74,7 @@ function heading(i) {
 function narration(i) {
   return aloud(() => {
     const s = voiced.steps[i], lead = s.note ? s.note.say + ". " : "";
-    return lead + (i < voiced.done ? T`Step ${i + 1}.` + " " : "") + s.text;
+    return lead + (i < voiced.done ? T`Step ${i + 1}.` + " " : "") + [s.text, ...workingText(s).map(x => /[.:।]$/.test(x) ? x : x + ".")].join(" ");
   });
 }
 function speakStep(i) { spoken = i; if (settings.voice) say(narration(i)); }
@@ -64,10 +86,11 @@ const player = window.Player($("cv"), {
     const s = scene.steps[info.step], note = info.started ? s.note : null;
     if (!info.started) {
       $("num").textContent = T`Finished figure`; $("ttl").textContent = T`Watch it being built`;
-      $("txt").textContent = T`Press Play, or Next step to go one step at a time.`; shown = -2;
+      $("txt").textContent = T`Press Play, or Next step to go one step at a time.`; $("calc").hidden = true; shown = -2;
     } else if (info.step !== shown) {
       shown = info.step; $("num").textContent = heading(info.step);
       $("ttl").textContent = s.title; $("txt").textContent = s.text; $("txt").parentElement.scrollTop = 0;
+      $("calc").replaceChildren(...working(s)); $("calc").hidden = !s.calc;
       again($("num"), $("ttl"), $("txt"));
     }
     const badge = $("badge");
@@ -139,10 +162,13 @@ function draw(opt = {}) {
   if (out.error) return false;
   stale(false);
   hush();
-  scene = out.scene; applied = { id: type.id, values }; shown = -2;
+  applied = { id: type.id, values, asked: opt.asked || "" }; shown = -2;
+  scene = derived(out, applied.asked, I.lang);
   revoice();
   if ($("question").textContent !== out.text) { $("question").textContent = out.text; again($("question")); }
-  $("written").replaceChildren(...written().map(s => item(s.text)));
+  $("written").replaceChildren(...written().map(s => { const li = item(s.text); li.append(...working(s)); return li; }));
+  /* a figure with working gets a taller caption, the same height at every step so the drawing does not jump */
+  viewer.classList.toggle("hascalc", scene.steps.some(s => s.calc));
   $("result").textContent = scene.answer ? "∴ " + scene.answer : ""; $("result").hidden = !scene.answer;
   $("why").replaceChildren(...scene.why.map(item)); $("whyBox").hidden = !scene.why.length;
   $("checks").replaceChildren(...scene.checks.map(c => {
@@ -202,7 +228,7 @@ qtext.addEventListener("input", () => { reply.hidden = true; answer = null; stor
 $("drawIt").onclick = () => {
   if (!answer || answer.status !== "ok") return;
   choose(answer.type, answer.values);
-  if (draw({ play: true })) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (draw({ play: true, asked: qtext.value })) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 /* several questions on one picture: the student taps the one wanted */
 function offer(list) {
@@ -298,7 +324,7 @@ function setTextLang(code) {
   settings.lang = I.set(code);
   if (voiceLang() !== before) settings.voiceName = "";
   words(); listTypes(); relabel(); listLangs();
-  if (applied) { const form = { id: type.id, values: read() }; choose(applied.id, applied.values); draw(); choose(form.id, form.values); }
+  if (applied) { const form = { id: type.id, values: read() }; choose(applied.id, applied.values); draw({ asked: applied.asked }); choose(form.id, form.values); }
   if (!reply.hidden) showReply(true);
   revoice(); listVoices(); apply();
 }
@@ -388,7 +414,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && player.info().playing) toggle(); });
 $("copy").onclick = () => {
-  const lines = [$("question").textContent, "", T`Steps of construction` + ":", ...written().map((s, i) => `${i + 1}. ${s.text}`), ...(scene.answer ? ["∴ " + scene.answer] : [])];
+  const lines = [$("question").textContent, "", T`Steps of construction` + ":", ...written().flatMap((s, i) => [`${i + 1}. ${s.text}`, ...workingText(s).map(x => "   " + x)]), ...(scene.answer ? ["∴ " + scene.answer] : [])];
   navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copy").textContent = T`Copied`; }, () => { $("copy").textContent = T`Could not copy`; });
   setTimeout(() => { $("copy").textContent = T`Copy steps`; }, 2000);
 };
@@ -404,7 +430,7 @@ function start(data) {
   qtext.value = store.get("gs-ask") || "";
   const saved = data && data.id ? data : store.get("gs-question");
   choose(saved ? saved.id : "tangent-outside", saved ? saved.values : {});
-  if (!draw(data && data.started ? { t: data.t } : {})) { choose("tangent-outside", {}); draw(); }
+  if (!draw(Object.assign({ asked: saved && saved.asked }, data && data.started ? { t: data.t } : {}))) { choose("tangent-outside", {}); draw(); }
   apply();
 }
 const hot = window.claude && window.claude.hot;

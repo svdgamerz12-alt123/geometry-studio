@@ -81,6 +81,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #poster{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;background:#f4c95d;color:#1a1405;border:0;border-radius:999px;font:600 15px var(--body);padding:11px 22px}
 .sub{height:calc(6.4em * var(--big));overflow-y:auto;padding:8px 12px;border-top:1px solid var(--rule);font-size:14.5px;line-height:1.45}
 .sub p{margin:0;font-size:calc(14.5px * var(--big));text-align:center}
+.hascalc .sub{height:min(calc(14.8em * var(--big)),38vh)}
+.sub .calc{margin-top:6px;padding:5px 10px;gap:1px}
+.sub .calc span{order:1;font-size:.92em}
+.calc{display:flex;flex-direction:column;gap:3px;margin:8px auto 2px;max-width:560px;padding:8px 12px;border:1px solid var(--rule);border-left:4px solid var(--gold);border-radius:10px;text-align:left;font-size:calc(14px * var(--big));line-height:1.45;overflow-x:auto}
+.calc strong{font-size:.8em;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.calc span{opacity:.85}
+.calc code{font:600 1em var(--mono);white-space:nowrap}
+#written .calc{margin:8px 0 2px;font-size:14px}
 .nosubs .sub{display:none}
 .ctl{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.25fr;gap:8px;margin-top:8px}
 .ctl button{padding-left:4px;padding-right:4px}
@@ -99,6 +107,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   #badge{grid-column:2;grid-row:1}
   #full{grid-column:3;grid-row:1}
   .sub{height:calc(3em * var(--big));padding:4px 10px}
+  .hascalc .sub{height:calc(6em * var(--big))}
 }
 section{border-top:1px solid var(--rule);margin-top:24px;padding-top:14px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
