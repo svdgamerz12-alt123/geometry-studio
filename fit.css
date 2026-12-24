@@ -1,0 +1,127 @@
+/* The page outside full screen uses the whole screen: the card with the figure is as tall as the screen, and the
+   figure gets all of it that the title, the words and the buttons do not need. js/app.js and js/solve/show.js
+   measure how tall the words of the longest step are (--words), so the figure keeps still from step to step.
+   Full screen is not touched here (glass.css). A phone held sideways keeps its own rules (style.css). */
+@media screen and (min-width:1200px){
+  header,main,#settings,#modes{max-width:1800px}
+}
+
+/* a small laptop or tablet: a slimmer form leaves the figure more width */
+@media screen and (min-width:900px) and (max-width:1199px){
+  [data-skin] main{grid-template-columns:320px minmax(0,1fr);gap:14px}
+}
+
+/* a phone held sideways: the figure on the left, the words beside it, all on one screen */
+@media screen and (orientation:landscape) and (max-height:520px) and (min-width:600px){
+  #viewer:not(.full){display:flex;flex-direction:column;height:calc(100vh - 8px);height:calc(100dvh - 8px);min-height:300px}
+  #viewer:not(.full) .stage{flex:1;height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);grid-template-rows:auto minmax(0,1fr)}
+  #viewer.nosubs:not(.full) .stage{grid-template-columns:minmax(0,1fr)}
+  #viewer:not(.full) .top{grid-column:1 / -1;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;align-content:center;min-height:46px;padding:4px 10px}
+  #viewer:not(.full) .title span{display:inline;margin:0 10px 0 0}
+  #viewer:not(.full) .board{grid-column:1;grid-row:2;min-height:0}
+  #viewer:not(.full):not(.nosubs) .stage>.sub:not(.probe){grid-column:2;grid-row:2;height:auto;min-height:0;padding:6px 10px;border-top:0;border-left:1px solid var(--rule);
+    display:flex;flex-direction:column;justify-content:center;justify-content:safe center}
+  #viewer:not(.full) .stage>.sub>*{flex:none}
+  #viewer:not(.full) .ctl{flex:none;margin-top:4px}
+
+  .sv-card:not(.full){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 8px);height:calc(100dvh - 8px);min-height:300px}
+  .sv-card:not(.full) .sv-bar{grid-column:1 / -1;grid-template-columns:auto minmax(0,auto) minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:4px 10px;min-height:42px}
+  .sv-card:not(.full) .sv-tag{grid-column:1;grid-row:1}
+  .sv-card:not(.full) .sv-title{grid-column:2;grid-row:1;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+  .sv-card:not(.full) .sv-done{grid-column:3;grid-row:1;margin:0;padding:4px 12px}
+  .sv-card:not(.full) .sv-count{grid-column:4;grid-row:1}
+  .sv-card:not(.full) .sv-stage{grid-column:1;grid-row:2;height:auto;min-height:0}
+  .sv-card:not(.full) .sv-subs{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow-y:auto;border-left:1px solid var(--c-rule);
+    justify-content:center;justify-content:safe center}
+  .sv-card:not(.full) .sv-subs>*{flex:none}
+  .sv-card:not(.full) .sv-board{border-top:0;min-height:0}
+  .sv-card[data-style="reduced"]:not(.full) .sv-mid{flex:1;min-height:0;display:flex;flex-direction:column}
+  .sv-card[data-style="reduced"]:not(.full) .sv-board{flex:1;height:auto;min-height:0}
+  .sv-card:not(.full) .sv-ctl{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px;align-items:center;padding:4px 8px}
+  .sv-card:not(.full) .sv-row2{margin-top:0}
+  [data-skin] .sv-card:not(.full) .sv-row button{min-height:40px}
+  .sv-card:not(.full) .sv-speed{min-height:38px}
+}
+
+@media screen and (min-height:521px){
+  /* ---------- constructions ---------- */
+  #viewer:not(.full){display:flex;flex-direction:column;height:calc(100vh - 12px);height:calc(100dvh - 12px);min-height:500px;container:viewer / inline-size}
+  #viewer:not(.full) .stage{position:relative;flex:1;height:auto;min-height:0}
+  #viewer:not(.full) .ctl{flex:none}
+  #viewer.measured:not(.full) .stage>.sub{height:var(--words)}
+  #viewer.measured:not(.full) .top{min-height:var(--head,0px);align-content:start}
+  #viewer.measured:not(.full):not(.nosubs) .stage>.sub:not(.probe){display:flex;flex-direction:column;justify-content:center;justify-content:safe center}
+  #viewer:not(.full) .stage>.sub>*{flex:none}
+  #viewer:not(.full) .stage>.sub.probe{position:absolute;visibility:hidden;left:0;right:0;height:auto;max-height:none}
+
+  /* ---------- solved problems ---------- */
+  #solved:not(.is-full){container:solved / inline-size} /* never in full screen: a container would hold the fixed card inside it */
+  .sv-card:not(.full){position:relative;display:flex;flex-direction:column;height:calc(100vh - 12px);height:calc(100dvh - 12px);min-height:500px}
+  .sv-card:not(.full) .sv-bar,.sv-card:not(.full) .sv-ctl{flex:none}
+  .sv-card:not(.full) .sv-bar{min-height:var(--bar,0px);align-content:start} /* as tall as its longest line: the figure keeps still */
+  .sv-card:not(.full) .sv-stage{flex:1;height:auto;min-height:180px}
+  .sv-card:not(.full) .sv-subs{display:flex;flex-direction:column;flex:none;overflow-y:auto}
+  .sv-card:not(.full) .sv-subs>*{flex:none}
+  .sv-card[data-style="full"].measured:not(.full) .sv-subs{height:var(--words);justify-content:center;justify-content:safe center}
+  .sv-card[data-style="full"].measured:not(.full) .sv-board{min-height:0}
+  .sv-card[data-style="full"]:not(.full) .sv-subs.probe{position:absolute;visibility:hidden;left:0;right:0;height:auto}
+
+  /* ---------- a wide card: one line for the title, the working beside its explanation ---------- */
+  @container viewer (min-width:560px){ #viewer.measured:not(.full) .top{align-content:center} }
+  @container viewer (min-width:560px){
+    #viewer:not(.full) .top{min-height:calc(56px + (var(--big) - 1) * 36px);align-content:center;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;padding:8px 12px}
+    #viewer:not(.full) .title span{display:inline;margin:0 10px 0 0}
+    #viewer:not(.full) #full{grid-column:3;grid-row:1}
+    #viewer:not(.full) #badge{grid-column:2;grid-row:1}
+    #viewer:not(.full) .sub .calc{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);column-gap:24px;row-gap:0;max-width:820px}
+    #viewer:not(.full) .sub .calc strong{grid-column:1/-1}
+    #viewer:not(.full) .sub .calc code{grid-column:1}
+    #viewer:not(.full) .sub .calc span{grid-column:2;grid-row:2 / span 8;align-self:center;margin:0}
+  }
+  /* the buttons and the timeline on one row */
+  @container viewer (min-width:900px){
+    #viewer:not(.full) .ctl{grid-template-columns:1fr 1.2fr 1fr 1.25fr 2.4fr .8fr}
+    #viewer:not(.full) .ctl input,#viewer:not(.full) .ctl select{grid-column:auto;align-self:center}
+  }
+  /* narrow: the "solved" banner takes the title's place, so the header stays the same height */
+  @container solved (max-width:619px){
+    .sv-card:not(.full) .sv-title{display:flex;align-items:center;min-height:calc(31px * var(--big))}
+    .sv-card:not(.full).done .sv-title{display:none}
+    .sv-card:not(.full) .sv-done{margin:0;min-height:calc(31px * var(--big))}
+  }
+  @container solved (min-width:620px){
+    .sv-card:not(.full) .sv-bar{grid-template-columns:auto minmax(0,auto) minmax(0,1fr) auto;align-items:center;align-content:center;min-height:calc(31px + 18px + (var(--big) - 1) * 24px)}
+    .sv-card:not(.full) .sv-tag{grid-column:1;grid-row:1}
+    .sv-card:not(.full) .sv-title{grid-column:2;grid-row:1;min-height:0}
+    .sv-card:not(.full) .sv-done{grid-column:3;grid-row:1;margin:0}
+    .sv-card:not(.full) .sv-count{grid-column:4;grid-row:1}
+  }
+  @container solved (min-width:900px){
+    .sv-card:not(.full) .sv-ctl{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px;align-items:center}
+    .sv-card:not(.full) .sv-row2{margin-top:0}
+  }
+
+  /* ---------- a very wide card: the words stand beside the figure, which gets the full height ---------- */
+  @container viewer (min-width:1080px){
+    #viewer:not(.full) .stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
+    #viewer.nosubs:not(.full) .stage{grid-template-columns:minmax(0,1fr)}
+    #viewer:not(.full) .top{grid-column:1 / -1}
+    #viewer:not(.full) .board{grid-column:1;grid-row:2;min-height:0}
+    #viewer:not(.full):not(.nosubs) .stage>.sub:not(.probe){grid-column:2;grid-row:2;height:auto;min-height:0;padding:14px 16px;
+      border-top:0;border-left:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;justify-content:safe center}
+    #viewer:not(.full) .sub .calc{display:flex;width:100%;font-size:calc(15px * var(--big))}
+    #viewer:not(.full) .stage>.sub p{font-size:calc(17px * var(--big))}
+  }
+  @container solved (min-width:1080px){
+    .sv-card:not(.full){display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto}
+    .sv-card:not(.full) .sv-bar,.sv-card:not(.full) .sv-ctl{grid-column:1 / -1}
+    .sv-card:not(.full) .sv-stage{grid-column:1;grid-row:2;min-height:0}
+    .sv-card[data-style]:not(.full) .sv-subs:not(.probe){grid-column:2;grid-row:2;height:auto;min-height:0;
+      border-left:1px solid var(--c-rule);justify-content:center;justify-content:safe center}
+    .sv-card:not(.full) .sv-board{border-top:0}
+    .sv-card:not(.full) .sv-subs .sv-ln code{font-size:calc(17px * var(--big))}
+    .sv-card:not(.full) .sv-subs .sv-caption{font-size:calc(15.5px * var(--big))}
+    .sv-card[data-style="reduced"]:not(.full) .sv-mid{flex:1;min-height:0;display:flex;flex-direction:column}
+    .sv-card[data-style="reduced"]:not(.full) .sv-board{flex:1;height:auto;min-height:0}
+  }
+}

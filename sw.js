@@ -2,8 +2,9 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "545bf92c07ae";
+const VERSION = "4632206922a1";
 const FILES = {
+ "fit.css": "2d5b8fe81c968780",
  "fonts.css": "c09c42f1e8510f85",
  "fonts/fraunces-latin-opsz-normal.woff2": "460720442a1e802a",
  "fonts/ibm-plex-mono-latin-500-normal.woff2": "6e618344335cc436",
@@ -30,8 +31,8 @@ const FILES = {
  "glass.css": "1decf03951d459c7",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "8e9db49745248f2a",
- "js/app.js": "cd86354d856fb116",
+ "index.html": "29750af171e5c94f",
+ "js/app.js": "74e02044f16c9dda",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
@@ -65,9 +66,9 @@ const FILES = {
  "js/solve/read-ratio.js": "ced72791669e636b",
  "js/solve/read-similarity.js": "60f71472003acb71",
  "js/solve/read.js": "c283b867a8dba516",
- "js/solve/show.js": "ee635365acb14c7f",
+ "js/solve/show.js": "44ebab7627cd1171",
  "js/solve/similarity.js": "f3714b47cfd668cb",
- "js/solve/theorem-sim.js": "bd05348d9ce8da04",
+ "js/solve/theorem-sim.js": "a748edd81f3df9c9",
  "js/solve/theorem.js": "b64135592475abb0",
  "js/steps.js": "6d5d2e303d0ac4b2",
  "js/voice.js": "ff05853e16f0af55",

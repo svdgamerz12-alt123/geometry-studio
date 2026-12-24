@@ -216,4 +216,6 @@ def({
     L.check("right angle", angleAt(pd, pa, pc), 90);
   }
 });
+/* the textbook's proof questions of this chapter use the same beginning and ending */
+K.simProof = { open, close, corners };
 })(this);

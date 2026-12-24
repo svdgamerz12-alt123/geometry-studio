@@ -244,7 +244,7 @@ function draw(opt = {}) {
     const li = item(`${c.label}: ${c.actual.toFixed(4)}${c.unit} ✓`); li.title = T`Required ${c.expected.toFixed(4) + c.unit}`; return li;
   }));
   $("count").textContent = T`All ${scene.checks.length} measurements match.`;
-  clearRoom();
+  clearRoom(); fitWords();
   player.load(scene, opt);
   store.set("gs-question", applied);
   return true;
@@ -551,9 +551,9 @@ $("voiceLang").onchange = e => setVoiceLang(e.target.value);
 
 /* ---------- playback ---------- */
 function toggle() { player.toggle(); if (!player.info().playing) hush(); }
-playB.onclick = poster.onclick = toggle;
-$("next").onclick = () => { hush(); player.next(); };
-$("back").onclick = () => { hush(); player.back(); };
+playB.onclick = poster.onclick = () => { toggle(); seeFigure(); };
+$("next").onclick = () => { hush(); player.next(); seeFigure(); };
+$("back").onclick = () => { hush(); player.back(); seeFigure(); };
 seek.oninput = () => { hush(); player.seek(+seek.value); };
 
 /* ---------- settings ---------- */
@@ -581,7 +581,7 @@ function apply() {
   for (const b of document.querySelectorAll(".view-steps")) b.textContent = settings.allSteps ? T`Swipe view` : T`Show all`;
   if (styled !== settings.anim) show.setStyle(styled = settings.anim);
   show.refresh();
-  if (viewer.classList.contains("full")) clearRoom();
+  if (viewer.classList.contains("full")) clearRoom(); else fitWords();
   if (solving() && document.body.classList.contains("sv-locked")) show.relay();
   $("skin").value = premium ? "premium" : "classic";
   store.set("gs-settings", settings);
@@ -649,7 +649,49 @@ function clearRoom() {
   viewer.style.setProperty("--subs", words + "px");
   player.setInsets(top.offsetTop + top.offsetHeight + 4, under + words + 16);
 }
-new ResizeObserver(() => { if (viewer.classList.contains("full")) clearRoom(); }).observe(viewer);
+/* outside full screen the words get a box as tall as the longest step needs and no taller: the figure has the rest */
+function fitWords() {
+  const stage = viewer.querySelector(".stage");
+  if (!scene || viewer.classList.contains("full") || !stage.clientWidth) return;
+  const probe = document.createElement("div"); probe.className = "sub probe";
+  stage.append(probe);
+  let words = 0;
+  const measure = (text, sums) => {
+    const p = document.createElement("p"), box = document.createElement("div");
+    p.textContent = text; box.className = "calcs"; box.append(...sums);
+    probe.replaceChildren(p, ...(sums.length ? [box] : []));
+    words = Math.max(words, probe.offsetHeight);
+  };
+  measure(T`Press Play, or Next step to go one step at a time.`, []);
+  for (const s of scene.steps) measure(s.text, s.calc ? working(s) : []);
+  probe.remove();
+  fitHead();
+  /* the figure always keeps a good height; only very large letters make the words scroll */
+  const cap = Math.max(stage.clientHeight * 0.34, stage.clientHeight - stage.querySelector(".top").offsetHeight - 240);
+  viewer.style.setProperty("--words", Math.min(words + 2, Math.round(cap)) + "px");
+  viewer.classList.add("measured");
+}
+/* the title bar too is held at the height of its tallest step (a long title, an "extra" label) */
+function fitHead() {
+  const top = viewer.querySelector(".top"), num = $("num"), ttl = $("ttl"), badge = $("badge");
+  const was = [num.textContent, ttl.textContent, badge.textContent, badge.hidden];
+  viewer.style.removeProperty("--head");
+  let tall = 0;
+  scene.steps.forEach((s, i) => {
+    num.textContent = heading(i); ttl.textContent = s.title;
+    badge.hidden = !s.note; badge.textContent = s.note ? s.note.text : "";
+    tall = Math.max(tall, top.offsetHeight);
+  });
+  [num.textContent, ttl.textContent, badge.textContent, badge.hidden] = was;
+  viewer.style.setProperty("--head", tall + "px");
+}
+new ResizeObserver(() => { if (viewer.classList.contains("full")) clearRoom(); else fitWords(); }).observe(viewer);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWords);
+/* a tap on a button brings the whole card on to the screen, so the figure is never half out of sight */
+function seeFigure() {
+  const r = viewer.getBoundingClientRect();
+  if (!viewer.classList.contains("full") && r.height <= innerHeight && (r.top < -4 || r.bottom > innerHeight + 4)) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 /* full screen: a page overlay everywhere, plus the browser's real full screen where it exists */
 function setFull(on) {

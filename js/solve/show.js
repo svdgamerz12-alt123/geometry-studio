@@ -271,12 +271,16 @@ function draw(o) {
     } else if (e.k === "axes") {
       layer = 0;
       const line = (a, b, w, op) => stroke(`M${pt(a)}L${pt(b)}`, C.faint, w, op);
-      /* a number on an axis, unless words or a point stand there */
+      /* a number on an axis, unless words, a point or another number stand there */
+      const written_ = [];
       const tick = (p, value) => {
         const t_ = K.m.num(value), w = (t_.length * 3 + 1) * upp, h = 5 * upp;
-        const covered = (at[BOXES] || []).some(b => p[0] + w > b[0] && p[0] - w < b[2] && p[1] + h > b[1] && p[1] - h < b[3])
+        const covered = written_.some(o => Math.abs(o[0] - p[0]) < o[2] + w && Math.abs(o[1] - p[1]) < 2 * h)
+          || (at[BOXES] || []).some(b => p[0] + w > b[0] && p[0] - w < b[2] && p[1] + h > b[1] && p[1] - h < b[3])
           || els.some(q => q.k === "pt" && seen.has(q.id) && Math.abs(XY(q.p)[0] - p[0]) < w + 3 * upp && Math.abs(XY(q.p)[1] - p[1]) < h + 3 * upp);
-        return covered ? "" : word(p, t_, C.faint, 10);
+        if (covered) return "";
+        written_.push([p[0], p[1], w]);
+        return word(p, t_, C.faint, 10);
       };
       for (let x = Math.ceil(e.x0 / e.step) * e.step; x <= e.x1 + 1e-9; x += e.step) {
         const zero = Math.abs(x) < 1e-9;
@@ -539,13 +543,53 @@ function Show(root, o) {
     $("legend").innerHTML = (lesson.els.some(e => e.c === "helper") ? `<span><i></i>${esc(T`in the question`)}</span><span class="h"><i></i>${esc(T`helper line we add`)}</span>` : "") + (lesson.notToScale ? `<span>${esc(T`Figure not to scale`)}</span>` : "");
     svg.setAttribute("aria-label", lesson.question.join(" "));
     labelsOfPage(); written(); controls();
-    clearRoom(); lay(); render();
+    clearRoom(); fitWords(); lay(); render();
   }
   function setStyle(s) {
     style = s === "reduced" ? "reduced" : "full";
     card.dataset.style = style;
     for (const b of root.querySelectorAll(".sv-styles button")) b.setAttribute("aria-pressed", b.dataset.s === style);
-    if (lesson) { p = plan(lesson, style); shown = -1; $("flyers").textContent = ""; clearRoom(); lay(); render(); }
+    if (lesson) { p = plan(lesson, style); shown = -1; $("flyers").textContent = ""; clearRoom(); fitWords(); lay(); render(); }
+  }
+  /* the height the words of the longest line need, so the figure keeps still from line to line */
+  function tallest(cls) {
+    const probe = document.createElement("div"); probe.className = cls;
+    card.append(probe);
+    let most = 116; // the button shown before it starts
+    const hide = root.classList.contains("nosubs");
+    probe.innerHTML = `<div class="sv-board"><p class="sv-hint">${esc(lesson.chips.join(" · "))}</p></div>`;
+    most = Math.max(most, probe.offsetHeight);
+    lesson.beats.forEach((b, i) => {
+      probe.innerHTML = `<div class="sv-board">${lineHTML(b, i, true)}</div>${!hide && b.kind !== "answer" && b.w ? `<p class="sv-caption">${esc(b.w)}</p>` : ""}`;
+      most = Math.max(most, probe.offsetHeight);
+    });
+    probe.remove();
+    return most;
+  }
+  /* outside full screen: the words get that much room and no more, the figure has the rest */
+  function fitWords() {
+    if (!lesson || root.hidden || card.classList.contains("full") || !card.clientWidth || style !== "full") return;
+    card.classList.add("measured");
+    card.style.setProperty("--words", Math.min(tallest("sv-subs probe") + 2, Math.round(card.clientHeight * 0.48)) + "px");
+    fitBar();
+  }
+  /* the header too is held at the height of the longest title */
+  function fitBar() {
+    const bar = $("bar"), title = $("title"), name = $("tag"), count = $("count");
+    const was = [title.textContent, name.textContent, count.textContent];
+    card.style.removeProperty("--bar");
+    let most = 0;
+    lesson.beats.forEach((line, i) => {
+      title.textContent = line.title || ""; name.textContent = tag(line); count.textContent = T`Line ${i + 1} of ${lesson.beats.length}`;
+      most = Math.max(most, bar.offsetHeight);
+    });
+    [title.textContent, name.textContent, count.textContent] = was;
+    card.style.setProperty("--bar", most + "px");
+  }
+  /* a tap on a button brings the whole card on to the screen */
+  function seeFigure() {
+    const r = card.getBoundingClientRect();
+    if (!card.classList.contains("full") && r.height <= innerHeight && (r.top < -4 || r.bottom > innerHeight + 4)) card.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   /* full screen with glass subtitles: keep strips for the title and the words, so nothing covers the figure */
   function clearRoom() {
@@ -559,16 +603,7 @@ function Show(root, o) {
     let words = Math.min(300, Math.round(tall * 0.34)); // the running list of the reduced animation
     if (style === "full") {
       /* sized for the longest line, so the figure keeps still from line to line */
-      const probe = document.createElement("div"); probe.className = "sv-subs probe";
-      card.append(probe);
-      let most = 116; // the button shown before it starts
-      const hide = root.classList.contains("nosubs");
-      lesson.beats.forEach((b, i) => {
-        probe.innerHTML = `<div class="sv-board">${lineHTML(b, i, true)}</div>${!hide && b.kind !== "answer" && b.w ? `<p class="sv-caption">${esc(b.w)}</p>` : ""}`;
-        most = Math.max(most, probe.offsetHeight);
-      });
-      probe.remove();
-      words = Math.min(most, Math.round(tall * 0.36)); // a very long line scrolls in its own box
+      words = Math.min(tallest("sv-subs probe"), Math.round(tall * 0.36)); // a very long line scrolls in its own box
     }
     card.style.setProperty("--under", under + "px");
     card.style.setProperty("--subs", words + "px");
@@ -577,6 +612,7 @@ function Show(root, o) {
   function setFull(on) {
     const was = card.classList.contains("full");
     card.classList.toggle("full", on);
+    root.classList.toggle("is-full", on);
     document.body.classList.toggle("sv-locked", on);
     labelsOfPage(); shown = -1;
     clearRoom();
@@ -589,9 +625,9 @@ function Show(root, o) {
   }
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && card.classList.contains("full")) setFull(false); });
 
-  $("play").onclick = $("poster").onclick = toggle;
-  $("next").onclick = next;
-  $("back").onclick = back;
+  $("play").onclick = $("poster").onclick = () => { toggle(); seeFigure(); };
+  $("next").onclick = () => { next(); seeFigure(); };
+  $("back").onclick = () => { back(); seeFigure(); };
   $("voice").onclick = () => o.setVoice(!o.voiceOn());
   $("seek").oninput = e => {
     if (!lesson) return;
@@ -609,6 +645,14 @@ function Show(root, o) {
     navigator.clipboard.writeText(text()).then(() => { $("copy").textContent = T`Copied`; }, () => { $("copy").textContent = T`Could not copy`; });
     setTimeout(() => { $("copy").textContent = T`Copy solution`; }, 2000);
   };
+  /* the figure is laid out again whenever the room it has changes */
+  let room = "";
+  new ResizeObserver(() => {
+    const now = svg.clientWidth + "x" + svg.clientHeight;
+    if (!lesson || root.hidden || !svg.clientWidth || now === room) return;
+    room = now; lay(); render();
+  }).observe(svg);
+  new ResizeObserver(() => fitWords()).observe(card);
   let resize = 0;
   addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => { if (lesson && !root.hidden) { clearRoom(); lay(); render(); } }, 120); });
   addEventListener("scroll", () => { if (!playing) $("flyers").textContent = ""; }, { passive: true });
@@ -626,6 +670,7 @@ function Show(root, o) {
     refresh(restart) {
       if (!lesson) return;
       voiceButton(); $("speed").value = String(o.speed());
+      fitWords(); // bigger letters or no instructions: the words need another height
       if (restart && playing) go(n, single);
     },
     /* a setting that changes the room on the screen */
