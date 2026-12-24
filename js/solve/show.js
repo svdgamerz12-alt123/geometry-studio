@@ -612,7 +612,11 @@ function Show(root, o) {
   addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => { if (lesson && !root.hidden) { clearRoom(); lay(); render(); } }, 120); });
   addEventListener("scroll", () => { if (!playing) $("flyers").textContent = ""; }, { passive: true });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && card.classList.contains("full")) setFull(false); });
-  if (document.fonts) document.fonts.ready.then(() => { if (lesson && !root.hidden) render(); });
+  if (document.fonts) {
+    const again = () => { if (lesson && !root.hidden) { lay(); render(); } };
+    document.fonts.ready.then(again);
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", again);
+  }
   setStyle(style);
 
   return {

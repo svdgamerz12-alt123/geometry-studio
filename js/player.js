@@ -458,7 +458,8 @@ g.Player = function (cv, hooks) {
   }
   new ResizeObserver(size).observe(cv);
   g.requestAnimationFrame(loop);
-  if (g.document.fonts && g.document.fonts.ready) g.document.fonts.ready.then(draw);
+  /* a lettering that arrives late changes the widths the labels were placed by */
+  if (g.document.fonts) { g.document.fonts.ready.then(draw); if (g.document.fonts.addEventListener) g.document.fonts.addEventListener("loadingdone", () => { layout(); draw(); }); }
 
   return {
     redraw: render,

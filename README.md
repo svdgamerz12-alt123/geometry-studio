@@ -68,6 +68,10 @@ node test/fuzz.js        # scrambled questions never crash the reader
 
 Open `index.html` in a browser. There is nothing to install or build.
 
+## After changing any file
+
+The published app keeps a full copy of itself on each device, so it opens at once. Run `node tools/stamp.js` to update the list in `sw.js`; without it, devices keep the old version. `node test/stamp.js` checks that this was done.
+
 ## Keyboard
 
 Space: play or pause. Left and right arrows: previous and next step. Escape: leave full screen.

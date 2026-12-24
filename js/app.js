@@ -497,7 +497,16 @@ function listLangs() {
   $("voiceLang").replaceChildren(new Option(T`Same as the text`, ""), ...options());
   $("voiceLang").value = settings.voiceLang; if ($("voiceLang").selectedIndex < 0) $("voiceLang").value = "";
 }
+/* the language is fetched before it is put on; only the latest choice counts */
+let textTurn = 0, voiceTurn = 0;
 function setTextLang(code) {
+  const turn = ++textTurn;
+  I.need(code).then(ok => {
+    if (turn !== textTurn) return;
+    if (ok) putTextLang(code); else listLangs();
+  });
+}
+function putTextLang(code) {
   hush();
   const before = voiceLang();
   settings.lang = I.set(code);
@@ -516,6 +525,13 @@ function redraw(was) {
 }
 /* only the voice changes, so the figure stays where it is */
 function setVoiceLang(code) {
+  const turn = ++voiceTurn;
+  I.need(code || I.lang).then(ok => {
+    if (turn !== voiceTurn) return;
+    if (ok) putVoiceLang(code); else listLangs();
+  });
+}
+function putVoiceLang(code) {
   hush();
   const before = voiceLang();
   settings.voiceLang = code;
@@ -657,7 +673,30 @@ $("copy").onclick = () => {
 let prompt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; $("install").hidden = false; });
 $("install").onclick = () => { if (prompt) prompt.prompt(); $("install").hidden = true; };
-if (!window.claude && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+/* sw.js keeps the whole app on the device, so it opens at once. A newer version is fetched in the
+   background; if the app has only just opened and nothing has been touched it starts again on it,
+   otherwise a small bar offers it */
+if (!window.claude && "serviceWorker" in navigator && location.protocol === "https:") {
+  const workers = navigator.serviceWorker, opened = Date.now();
+  let had = !!workers.controller, touched = false;
+  for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => { touched = true; }, { once: true, capture: true, passive: true });
+  workers.addEventListener("controllerchange", () => {
+    if (!had) { had = true; return; } // the first copy being saved, not a newer one
+    if (!touched && Date.now() - opened < 8000) location.reload(); else offerUpdate();
+  });
+  const register = () => workers.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  if (document.readyState === "complete") register(); else addEventListener("load", register, { once: true });
+}
+function offerUpdate() {
+  if ($("update")) return;
+  const bar = document.createElement("div"), words = document.createElement("span"), button = document.createElement("button");
+  bar.id = "update"; bar.setAttribute("role", "status");
+  words.textContent = T`A new version is ready.`; button.type = "button"; button.textContent = T`Update`;
+  button.onclick = () => location.reload();
+  bar.append(words, button); document.body.append(bar);
+}
 
 /* the screen for the chosen part of the app */
 function modeScreen() {
@@ -699,5 +738,7 @@ function start(data) {
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => { const i = player.info(); return Object.assign({}, applied, { t: i.t, started: i.started }); });
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+/* only the languages in use are fetched, the screen's and the voice's */
+const begin = data => Promise.all([I.need(I.lang), I.need(voiceLang())]).then(() => start(data));
+if (hot && hot.ready) hot.ready(begin); else begin((hot && hot.data) || {});
 })();
