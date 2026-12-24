@@ -597,7 +597,9 @@ const table = {"over half":"অর্ধেকের বেশি",
 "This photo has {0} questions. Tap the one you want.":"এই ছবিতে {0}টি প্রশ্ন আছে। যে প্রশ্নটি চান সেটিতে ট্যাপ করুন।",
 "This was read from a photo. Check the numbers against your book before drawing.":"এটি ছবি থেকে পড়া হয়েছে। আঁকার আগে সংখ্যাগুলি বইয়ের সঙ্গে মিলিয়ে নিন।",
 "One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"ছবির একটি শব্দ পড়া যায়নি: “{0}”। বাক্সে সেটি ঠিক করো, তারপর \"প্রশ্ন পড়ো\" চাপো।",
-"I read this photo two ways. Tap the one that matches your book.":"এই ছবিটি দুইভাবে পড়া হয়েছে। যেটি তোমার বইয়ের সঙ্গে মেলে সেটিতে ট্যাপ করো।"};
+"I read this photo two ways. Tap the one that matches your book.":"এই ছবিটি দুইভাবে পড়া হয়েছে। যেটি তোমার বইয়ের সঙ্গে মেলে সেটিতে ট্যাপ করো।",
+"A second circle is asked for, but I could not read how it is to be drawn. Check that sentence and correct any word.":"প্রশ্নে দ্বিতীয় একটি বৃত্তও চাওয়া হয়েছে, কিন্তু সেটি কীভাবে আঁকতে হবে তা পড়া যায়নি। ওই বাক্যটি মিলিয়ে দেখো এবং ভুল শব্দ ঠিক করো।",
+"Left out a line cut off at the edge of the photo: “{0}”. If it belongs to your question, take the photo again.":"ছবির ধারে কাটা পড়া একটি লাইন বাদ দেওয়া হয়েছে: “{0}”। সেটি তোমার প্রশ্নের অংশ হলে আবার ছবি তোলো।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

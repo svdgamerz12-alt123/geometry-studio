@@ -16,7 +16,8 @@ let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken
 /* ---------- the voice's own language ("" = the same as the screen) ---------- */
 const voiceLang = () => settings.voiceLang && I.has(settings.voiceLang) ? settings.voiceLang : I.lang;
 const aloud = fn => I.use(voiceLang(), fn);
-const say = text => Voice.say(text, settings.voiceRate, settings.voiceName);
+/* the voice keeps step with the animation speed, within what still sounds clear */
+const say = text => Voice.say(text, settings.voiceRate * ({ 0.5: 0.8, 1.6: 1.3, 2.5: 1.6 }[settings.speed] || 1), settings.voiceName);
 /* the figure on the screen, worded again for the voice */
 function revoice() {
   Voice.setLang(voiceLang());
@@ -233,7 +234,7 @@ $("photo").onchange = async e => {
   note.hidden = false; note.textContent = T`Reading the photo…`; note.classList.add("busy");
   $("photoBtn").disabled = $("solve").disabled = true;
   try {
-    const { text: found, questions, choices } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
+    const { text: found, questions, choices, left } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
     if (!found) note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
     else if (questions.length > 1 || choices) {
       qtext.value = ""; fromPhoto = null; store.set("gs-ask", "");
@@ -244,6 +245,11 @@ $("photo").onchange = async e => {
       qtext.value = fromPhoto = found; store.set("gs-ask", found);
       note.textContent = T`Check the words below against your book, correct any mistake, then tap "Read the question".`;
       qtext.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    /* nothing is left out without saying so */
+    if (found && left && left.length) {
+      const words = left[0].replace(/^.*?(?=[\p{L}\p{M}]{3,})/u, ""); // the half-read marks before the first word are not shown
+      note.append(" " + T`Left out a line cut off at the edge of the photo: “${words.length > 50 ? words.slice(0, 50) + "…" : words}”. If it belongs to your question, take the photo again.`);
     }
   } catch (err) {
     note.textContent = T`The photo reader could not start. It needs the internet the first time. You can type the question instead.`;
@@ -271,6 +277,7 @@ function words() {
   }
   qtext.placeholder = T`Type or paste the question here`;
   $("lang").setAttribute("aria-label", T`Text language`);
+  $("pace").setAttribute("aria-label", T`Animation speed`);
   fullLabel(viewer.classList.contains("full"));
 }
 function fullLabel(on) {
@@ -332,7 +339,7 @@ function apply() {
   $("voiceNote").hidden = speaks;
   $("voiceNote").textContent = !Voice.supported ? T`This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.` : T`This device has no voice for this language. Add it in your phone's text-to-speech settings.`;
   for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
-  for (const [id, key] of [["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"]]) $(id).value = String(settings[key]);
+  for (const [id, key] of [["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"]]) $(id).value = String(settings[key]);
   $("skin").value = premium ? "premium" : "classic";
   store.set("gs-settings", settings);
 }
@@ -346,6 +353,7 @@ $("voice").onclick = () => setVoice(!settings.voice);
 $("voiceOn").onchange = e => setVoice(e.target.checked);
 $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
 for (const id of ["voiceRate", "theme", "size", "speed", "skin"]) $(id).onchange = e => { settings[id] = id === "theme" || id === "skin" ? e.target.value : +e.target.value; apply(); };
+$("pace").onchange = e => { settings.speed = +e.target.value; apply(); };
 function listVoices() {
   const sel = $("voiceName");
   sel.replaceChildren(new Option(T`Device default`, ""), ...Voice.voices().map(v => new Option(`${v.name} (${v.lang})`, v.name)));

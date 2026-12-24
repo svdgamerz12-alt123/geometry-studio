@@ -37,6 +37,8 @@ function tidy(text) {
     .replace(/(?<![A-Za-z∠])([A-Z]{3}\s*=\s*\d{1,3})\s*["“”˚º⁰]/g, "$1°")
     /* between two stacked fractions only an "=" can stand */
     .replace(/(?<![A-Za-z])([A-Z]{2}\/[A-Z]{2})[^0-9A-Za-z()∠Δ]{0,8}(?=\d{1,2}\/\d{1,2}(?!\d))/g, "$1 = ")
+    /* "touches" with its end hidden, by a shadow or by something lying on the page */
+    .replace(/\btouc(?:h|he)?\b(?=\s+(?:the|both|all|each|this|that|these|its)\b)/g, "touches")
     /* words that a poor picture often turns into non-words */
     .replace(/\b(?:wircle|cwcle|arcle|uircle|clrcle|cirde|circie)\b/g, "circle").replace(/\bpont\b/g, "point").replace(/\bradws\b/g, "radius")
     .replace(/[ \t]*\n[ \t]*/g, " ").replace(/\s{2,}/g, " ").trim();
@@ -44,6 +46,32 @@ function tidy(text) {
 
 /* a page often holds several questions: each begins with its number */
 const NUMBER = /^\s*(?:[|:._*•'"-]+\s*)?(?:(?:Q|Que?s?|प्र)\.?\s*)?(?:\(\s*(?:\d{1,2}|[ivxIVX]{1,4}|[a-hA-H])\s*\)|(?:\d{1,2}|[ivx]{1,4})\s*[.)](?!\d)|[a-h]\)(?!\w))/;
+/* the number in front of a single question is not part of it, nor is a stray mark before the number */
+const LEAD = /^[^\p{L}\p{N}(\[{∠Δ∆△]{0,3}\s*(?:(?:Q|Que?s?|प्र)\.?\s*\d{1,2}\s*[.):-]?\s*)?(?:[(\[{]\s*(?:\d{1,2}|[ivxIVXl|!]{1,4}|[a-hA-H])\s*[)\]}]\s*|(?:\d{1,2}|[ivx]{1,4})\s*[.)](?!\d)\s*)?/u;
+const unnumber = text => String(text || "").replace(LEAD, "");
+
+/* A photo often catches part of the question above or below. A line cut off by the edge of the
+   picture that does not run on from the question is left out, and the student is told. */
+const ENDS = /[.?!।]["'”’)\]]*$/, UNIT = /\b(?:c\.?m|m\.?m)\.$/i;
+const OPENS = /^["'“‘(]*(?:[A-Z][a-z]|[A-Z]\s+[a-z]|[\u0900-\u0D7F])/;
+function trim(lines) {
+  const left = [], middle = list => list.slice().sort((a, b) => a - b)[list.length >> 1];
+  const ends = l => ENDS.test(l.text.trim()) && !UNIT.test(l.text.trim());
+  const margin = middle(lines.map(l => l.x0)), high = middle(lines.map(l => l.y1 - l.y0));
+  while (lines.length > 1) {
+    const last = lines[lines.length - 1];
+    const aside = last.x0 > margin + 4 * high, opens = OPENS.test(last.text); // aside: starts far right of the other lines
+    if (!(ends(lines[lines.length - 2]) && ((last.cutBottom && (NUMBER.test(last.text) || !opens || aside)) || (aside && !opens)))) break;
+    left.push(lines.pop().text);
+  }
+  while (lines.length > 1) {
+    const [first, next] = lines;
+    if (!(first.cutTop && (NUMBER.test(next.text) || (ends(first) && OPENS.test(next.text) && !OPENS.test(first.text))))) break;
+    left.push(lines.shift().text);
+  }
+  return left;
+}
+
 function questions(lines) {
   const blocks = [];
   for (const line of lines) {
@@ -95,10 +123,12 @@ async function picture(file) {
   return c;
 }
 function grey(c) {
-  const rgba = pen(c).getImageData(0, 0, c.width, c.height).data, data = new Uint8Array(c.width * c.height);
-  let light = 0;
-  for (let i = 0, j = 0; i < data.length; i++, j += 4) light += data[i] = (rgba[j] * 299 + rgba[j + 1] * 587 + rgba[j + 2] * 114) / 1000;
-  if (light / data.length < 110) for (let i = 0; i < data.length; i++) data[i] = 255 - data[i]; // light writing on a dark screen
+  const rgba = pen(c).getImageData(0, 0, c.width, c.height).data, data = new Uint8Array(c.width * c.height), hist = new Uint32Array(256);
+  for (let i = 0, j = 0; i < data.length; i++, j += 4) hist[data[i] = (rgba[j] * 299 + rgba[j + 1] * 587 + rgba[j + 2] * 114) / 1000]++;
+  const at = share => { let v = 0, seen = 0; while (v < 255 && seen + hist[v] <= data.length * share) seen += hist[v++]; return v; };
+  /* light writing on a dark screen is turned round. A dim photo of paper is not: its writing is darker than most of it */
+  const mid = at(0.5);
+  if (mid < 100 && at(0.99) - mid > 1.5 * (mid - at(0.03))) for (let i = 0; i < data.length; i++) data[i] = 255 - data[i];
   return { data, w: c.width, h: c.height };
 }
 function painted({ data, w, h }, k = 1) {
@@ -129,15 +159,28 @@ function sharpen(p) {
   for (let i = 0; i < p.data.length; i++) { const v = (p.data[i] - lo) * 255 / (220 - lo); p.data[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
   return p;
 }
-function prepare(c) {
+/* where a point of the picture lands when it is levelled */
+function turn(p, from, to, angle) {
+  const dx = p.x - from.w / 2, dy = p.y - from.h / 2, cos = Math.cos(angle), sin = Math.sin(angle);
+  return { x: dx * cos + dy * sin + to.w / 2, y: dy * cos - dx * sin + to.h / 2, top: p.top };
+}
+function prepare(c, grow = 1) {
   let flat = Clean.flatten(grey(c)), found = Clean.analyse(flat);
-  if (Math.abs(found.tilt) > 0.005) { flat = level(flat, found.tilt); found = Clean.analyse(flat); }
+  const marks = found.cut; // on the picture as taken
+  let cut = marks;
+  if (Math.abs(found.tilt) > 0.005) {
+    const turned = level(flat, found.tilt);
+    cut = cut.map(p => turn(p, flat, turned, found.tilt));
+    flat = turned; found = Clean.analyse(flat);
+  }
   const { H, labels, keep, parts } = found;
-  const k = Math.min(3.5, Math.max(0.4, LETTER / H), 3200 / Math.max(flat.w, flat.h));
+  const k = Math.min(3.5, Math.max(0.4, LETTER * grow / H), 3200 * grow / Math.max(flat.w, flat.h));
   const page = Clean.only(flat, labels, keep, H, 0.9, parts.map(p => p.bar), Clean.gaps(keep, H));
-  if (!page) return { image: painted(flat), parts: [], dots: [] };
+  if (!page) return { image: painted(flat), parts: [], dots: [], cut, marks };
   return {
     image: painted(sharpen(page), k),
+    marks,
+    cut: cut.map(p => ({ x: (p.x - page.x0) * k, y: (p.y - page.y0) * k, top: p.top })),
     dots: Clean.points(flat, labels, keep, H).map(d => ({ x: (d.x - page.x0) * k, y: (d.y - page.y0) * k })),
     parts: parts.map(p => {
       const top = Clean.only(flat, labels, new Set(p.over), H, 0.5), under = Clean.only(flat, labels, new Set(p.under), H, 0.5);
@@ -162,7 +205,7 @@ function mend(words, dot) {
 }
 /* the lines as the engine found them, with each stacked fraction and lost decimal point put back */
 const BARE = /^(?:Q\.?)?\(?(?:\d{1,2}|[ivx]{1,4}|[a-h])[.)\]]$/i;
-function compose(data, fractions, dots) {
+function compose(data, fractions, dots, cut) {
   const lines = (data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines).map(l => {
     const words = l.words.map(w => ({ bbox: w.bbox, text: w.text, symbols: w.symbols || [] }));
     for (const d of dots || []) if (d.y > l.bbox.y0 && d.y < l.bbox.y1) mend(words, d);
@@ -179,16 +222,20 @@ function compose(data, fractions, dots) {
   for (const f of fractions) {
     let best = null, gap = Infinity;
     for (const l of lines) { const d = (f.y < l.y0 ? l.y0 - f.y : f.y > l.y1 ? f.y - l.y1 : 0) + 0.01 * Math.max(0, l.x0 - f.x, f.x - l.x1); if (d < gap) { gap = d; best = l; } }
-    if (!best || gap > 60) { best = { y0: f.y, y1: f.y, words: [] }; lines.push(best); lines.sort((a, b) => a.y0 - b.y0); }
+    if (!best || gap > 60) { best = { y0: f.y, y1: f.y, x0: f.x, x1: f.x, words: [] }; lines.push(best); lines.sort((a, b) => a.y0 - b.y0); }
     const at = best.words.findIndex(w => w.x > f.x);
     best.words.splice(at < 0 ? best.words.length : at, 0, { x: f.x, text: f.text });
   }
-  return lines.map(l => l.words.map(w => w.text).join(" ")).filter(t => t.trim());
+  return lines.map(l => {
+    const run = (cut || []).filter(p => p.x >= l.x0 - 4 && p.x <= l.x1 + 4 && p.y >= l.y0 - 4 && p.y <= l.y1 + 4);
+    return { text: l.words.map(w => w.text).join(" "), x0: l.x0, y0: l.y0, y1: l.y1, cutTop: run.filter(p => p.top).length >= 2, cutBottom: run.filter(p => !p.top).length >= 2 };
+  }).filter(l => l.text.trim());
 }
 
 /* one reading of the picture: cleaned first, or exactly as it was taken */
-async function look(worker, photo, cleaned, latin, step) {
-  const { image, parts, dots } = cleaned ? prepare(photo) : { image: photo, parts: [], dots: [] };
+async function look(worker, photo, cleaned, latin, step, marks, grow) {
+  const ready = cleaned ? prepare(photo, grow) : { image: photo, parts: [], dots: [], cut: marks || [], marks };
+  const { image, parts, dots, cut } = ready;
   step(0, 1 + parts.length * 2);
   const data = await words(worker, image, cleaned ? "3" : "6");
   const fractions = [];
@@ -214,9 +261,10 @@ async function look(worker, photo, cleaned, latin, step) {
     const figure = (t, other) => /^\d+$/.test(other) && /^[SOIl]$/.test(t) ? { S: "5", O: "0", I: "1", l: "1" }[t] : t;
     if (top && under) fractions.push({ x: p.x, y: p.y, text: (p.equals ? "= " : "") + figure(top, under) + "/" + figure(under, top) });
   }
-  const lines = compose(data, fractions, dots), text = tidy(lines.join("\n"));
+  const lines = compose(data, fractions, dots, cut), left = trim(lines).map(tidy), strings = lines.map(l => l.text);
+  const text = unnumber(tidy(strings.join("\n")));
   const readable = data.confidence >= 35 && text.length >= 8;
-  return { text: readable ? text : "", questions: readable ? questions(lines) : [], confidence: data.confidence };
+  return { text: readable ? text : "", questions: readable ? questions(strings) : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks };
 }
 
 /* In an Indian-language question a stray little English "word" (वृत्त can come out as "ga") is a word
@@ -233,8 +281,7 @@ function unread(text) {
 async function read(file, langs, progress, judge = () => "") {
   /* English first: letters, numbers and signs come out best that way */
   const want = [...new Set(["eng", ...[].concat(langs).map(l => CODES[l]).filter(Boolean)])];
-  const looks = want.length > 1 ? 2 : 1;
-  let shown = 0, turn = 0, stage = 0, stages = 1;
+  let shown = 0, turn = 0, looks = want.length > 1 ? 2 : 1, stage = 0, stages = 1;
   report = m => {
     const share = m.status === "recognizing text" ? 0.4 + 0.6 * (turn + (stage + m.progress) / stages) / looks : 0.4 * m.progress;
     if (share > shown) { shown = share; progress(Math.min(1, share)); }
@@ -243,12 +290,23 @@ async function read(file, langs, progress, judge = () => "") {
   const ready = await engine(want);
   const latin = want.length === 1 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" : "";
   const step = (n, of) => { stage = n; stages = of; };
-  const cleaned = await look(ready, photo, true, latin, step);
-  if (looks === 1) return cleaned;
+  const both = [await look(ready, photo, true, latin, step)];
   /* For an Indian language the picture is also read as it was taken: the cleaning can spoil small marks. */
-  turn = 1; step(0, 1);
-  const taken = await look(ready, photo, false, latin, step);
-  const both = [cleaned, taken];
+  if (looks === 2) { turn = 1; step(0, 1); both.push(await look(ready, photo, false, latin, step, both[0].marks)); }
+  const chosen = best(both, judge);
+  if (chosen.questions.length || chosen.choices || judge(chosen.text)) return chosen;
+  /* not understood: one more look with the letters larger, which can bring out a half-hidden word */
+  turn = looks++; step(0, 1);
+  const closer = await look(ready, photo, true, latin, step, undefined, 1.3);
+  if (closer.questions.length || !judge(closer.text)) return chosen;
+  /* it is taken only if it shows no number that the earlier looks did not */
+  const numbers = t => t.match(/\d+(?:\.\d+)?/g) || [], seen = new Set(both.flatMap(r => numbers(r.text)));
+  return numbers(closer.text).every(n => seen.has(n)) ? closer : chosen;
+}
+/* the better of the readings; two that ask for different figures are both offered */
+function best(both, judge) {
+  const [cleaned, taken] = both;
+  if (!taken) return cleaned;
   if (cleaned.questions.length || taken.questions.length) {
     const score = r => r.questions.filter(judge).length * 100 + r.questions.length;
     return score(taken) > score(cleaned) ? taken : cleaned;
@@ -260,6 +318,6 @@ async function read(file, langs, progress, judge = () => "") {
   return understood[0];
 }
 
-const api = { read, tidy, questions, unread, prepare, picture, look };
+const api = { read, tidy, questions, unread, unnumber, trim, prepare, picture, look };
 if (node) module.exports = api; else g.Photo = api;
 })(this);

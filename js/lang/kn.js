@@ -597,7 +597,9 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "This photo has {0} questions. Tap the one you want.":"ಈ ಫೋಟೋದಲ್ಲಿ {0} ಪ್ರಶ್ನೆಗಳಿವೆ. ಬೇಕಾದ ಪ್ರಶ್ನೆಯ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
 "This was read from a photo. Check the numbers against your book before drawing.":"ಇದನ್ನು ಫೋಟೋದಿಂದ ಓದಲಾಗಿದೆ. ರಚಿಸುವ ಮೊದಲು ಸಂಖ್ಯೆಗಳನ್ನು ಪುಸ್ತಕದೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.",
 "One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"ಫೋಟೋದಲ್ಲಿನ ಒಂದು ಪದವನ್ನು ಓದಲಾಗಲಿಲ್ಲ: “{0}”. ಅದನ್ನು ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ, \"ಪ್ರಶ್ನೆ ಓದಿ\" ಒತ್ತಿ.",
-"I read this photo two ways. Tap the one that matches your book.":"ಈ ಫೋಟೋವನ್ನು ಎರಡು ರೀತಿಯಲ್ಲಿ ಓದಲಾಗಿದೆ. ನಿಮ್ಮ ಪುಸ್ತಕಕ್ಕೆ ಹೊಂದುವುದರ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ."};
+"I read this photo two ways. Tap the one that matches your book.":"ಈ ಫೋಟೋವನ್ನು ಎರಡು ರೀತಿಯಲ್ಲಿ ಓದಲಾಗಿದೆ. ನಿಮ್ಮ ಪುಸ್ತಕಕ್ಕೆ ಹೊಂದುವುದರ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
+"A second circle is asked for, but I could not read how it is to be drawn. Check that sentence and correct any word.":"ಪ್ರಶ್ನೆಯಲ್ಲಿ ಎರಡನೇ ವೃತ್ತವನ್ನೂ ಕೇಳಲಾಗಿದೆ, ಆದರೆ ಅದನ್ನು ಹೇಗೆ ರಚಿಸಬೇಕೆಂದು ಓದಲಾಗಲಿಲ್ಲ. ಆ ವಾಕ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ, ತಪ್ಪು ಪದವನ್ನು ಸರಿಪಡಿಸಿ.",
+"Left out a line cut off at the edge of the photo: “{0}”. If it belongs to your question, take the photo again.":"ಫೋಟೋದ ಅಂಚಿನಲ್ಲಿ ಕತ್ತರಿಸಿಹೋದ ಒಂದು ಸಾಲನ್ನು ಬಿಡಲಾಗಿದೆ: “{0}”. ಅದು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯ ಭಾಗವಾಗಿದ್ದರೆ, ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

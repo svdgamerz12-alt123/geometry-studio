@@ -86,14 +86,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ctl button{padding-left:4px;padding-right:4px}
 .ctl #play{background:#7aa0e6;border-color:#7aa0e6;color:#07101f;font-weight:600}
 .ctl #voice[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
-.ctl input{grid-column:1/-1;width:100%;accent-color:var(--gold);margin:4px 0;padding:0;background:transparent;border:0}
+.ctl input{grid-column:1/4;width:100%;accent-color:var(--gold);margin:4px 0;padding:0;background:transparent;border:0}
+.ctl select{grid-column:4;width:100%;min-width:0}
 #viewer.full{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
 #viewer.full .stage{flex:1;height:auto;min-height:0}
 @media (orientation:landscape) and (max-height:520px){
   .stage{height:92vh}
   #poster{display:none}
-  .ctl{grid-template-columns:1fr 1.2fr 1fr 1.25fr 2.6fr;margin-top:6px}
-  .ctl input{grid-column:auto;align-self:center}
+  .ctl{grid-template-columns:1fr 1.2fr 1fr 1.25fr 2.6fr .9fr;margin-top:6px}
+  .ctl input,.ctl select{grid-column:auto;align-self:center}
   .top{min-height:0;padding:4px 10px;grid-template-columns:auto minmax(0,1fr) auto}
   #badge{grid-column:2;grid-row:1}
   #full{grid-column:3;grid-row:1}

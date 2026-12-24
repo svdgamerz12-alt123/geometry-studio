@@ -597,7 +597,9 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "This photo has {0} questions. Tap the one you want.":"ఈ ఫోటోలో {0} ప్రశ్నలు ఉన్నాయి. కావలసిన ప్రశ్నపై ట్యాప్ చేయండి.",
 "This was read from a photo. Check the numbers against your book before drawing.":"ఇది ఫోటో నుండి చదవబడింది. గీయడానికి ముందు సంఖ్యలను పుస్తకంతో సరిచూసుకోండి.",
 "One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"ఫోటోలోని ఒక పదాన్ని చదవలేకపోయాం: “{0}”. దాన్ని పెట్టెలో సరిచేసి, \"ప్రశ్న చదవండి\" నొక్కండి.",
-"I read this photo two ways. Tap the one that matches your book.":"ఈ ఫోటోను రెండు విధాలుగా చదివాం. మీ పుస్తకంతో సరిపోయేదానిపై ట్యాప్ చేయండి."};
+"I read this photo two ways. Tap the one that matches your book.":"ఈ ఫోటోను రెండు విధాలుగా చదివాం. మీ పుస్తకంతో సరిపోయేదానిపై ట్యాప్ చేయండి.",
+"A second circle is asked for, but I could not read how it is to be drawn. Check that sentence and correct any word.":"ప్రశ్నలో రెండవ వృత్తం కూడా అడిగారు, కానీ దాన్ని ఎలా గీయాలో చదవలేకపోయాం. ఆ వాక్యాన్ని సరిచూసి, తప్పు పదాన్ని సరిచేయండి.",
+"Left out a line cut off at the edge of the photo: “{0}”. If it belongs to your question, take the photo again.":"ఫోటో అంచున కత్తిరించబడిన ఒక పంక్తిని వదిలేశాం: “{0}”. అది మీ ప్రశ్నలో భాగమైతే, ఫోటో మళ్లీ తీయండి."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

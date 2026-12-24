@@ -212,15 +212,67 @@ function writing(list, H, w, h, parts) {
     const mid = (b.y0 + b.y1) / 2;
     if (spans.some(s => Math.abs(mid - s.mid) < 1.1 * H && b.x0 > s.x0 - 2 * H && b.x1 < s.x1 + 2.5 * H)) keep.add(b);
   }
-  return { keep, kept };
+  return { keep, kept, spans };
+}
+
+/* A dark object or a shadow beside a line can join up with its last (or first) letters, and the
+   whole blot is then thrown out with them: "touches" loses its "hes". The part of such a blot that
+   stays within the height of the line is taken back. */
+function rescue(flat, list, labels, H, keep, spans) {
+  const w = flat.w, thrown = list.filter(b => !keep.has(b) && tall(b) > 1.7 * H && (wide(b) > 3 * H || tall(b) > 3.3 * H));
+  if (!thrown.length) return;
+  for (const span of spans) {
+    const letters = span.run.filter(i => i.blot).map(i => i.blot).sort((a, b) => a.x0 - b.x0);
+    if (letters.length < 3) continue;
+    for (const side of [1, -1]) { // past the end of the line, then before its start
+      const near = side > 0 ? letters.slice(-3) : letters.slice(0, 3);
+      const head = Math.min(...near.map(b => b.y0)) - 0.3 * H, foot = Math.max(...near.map(b => b.y1)) + 0.3 * H;
+      const edge = side > 0 ? Math.max(...letters.map(b => b.x1)) : Math.min(...letters.map(b => b.x0));
+      for (const b of thrown) {
+        const from = side > 0 ? b.x0 : b.x1, gap = (from - edge) * side;
+        if (gap > 1.2 * H || gap < -2 * H || b.y0 > foot || b.y1 < head) continue;
+        const columns = [];
+        let out = false;
+        /* column by column, away from the line, until the blot leaves the line: there the object begins */
+        for (let x = from, bare = 0; x >= b.x0 && x <= b.x1 && Math.abs(x - from) < 6 * H && bare <= 0.6 * H; x += side) {
+          const column = [];
+          for (let y = b.y0; y <= b.y1 && !out; y++) if (labels[y * w + x] === b.id) { if (y < head || y > foot) out = true; else column.push(y * w + x); }
+          if (out) break;
+          bare = column.length ? 0 : bare + 1;
+          columns.push(column);
+        }
+        /* half a letter left against the object is read worse than none: cut back to the last thin place */
+        if (out) {
+          let at = -1;
+          for (let i = columns.length - 1; i >= Math.max(1, columns.length - 0.9 * H); i--) {
+            if (columns[i].length <= 0.2 * H) { at = i; break; }
+            if (at < 0 || columns[i].length < columns[at].length) at = i;
+          }
+          if (at > 0) columns.length = at;
+        }
+        const taken = columns.flat();
+        const xs = taken.map(i => i % w), ys = taken.map(i => (i / w) | 0);
+        const piece = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), area: taken.length, id: list.length + 1 };
+        /* only something with the height of a letter: a shadow's tip is left out */
+        if (!taken.length || tall(piece) < 0.5 * H || wide(piece) < 0.25 * H) continue;
+        for (const i of taken) labels[i] = piece.id;
+        list.push(piece);
+        keep.add(piece);
+      }
+    }
+  }
 }
 
 /* everything about one grey picture: the writing kept, the box around it and the fractions */
 function analyse(flat) {
   const { list, labels } = blots(flat, inkLevel(flat, grain(flat) >= 7 ? 170 : 195));
   const H = letterHeight(list, flat.h), parts = fractions(list, H);
-  const { keep, kept } = writing(list, H, flat.w, flat.h, parts);
-  return { list, labels, H, parts: kept, keep, tilt: tilt([...keep], H) };
+  const { keep, kept, spans } = writing(list, H, flat.w, flat.h, parts);
+  rescue(flat, list, labels, H, keep, spans);
+  /* letters that run into the top or bottom of the picture: their line is cut off */
+  const cut = [...keep].filter(b => tall(b) >= 0.4 * H && (b.y0 <= 1 || b.y1 >= flat.h - 2))
+    .map(b => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, top: b.y0 <= 1 }));
+  return { list, labels, H, parts: kept, keep, cut, tilt: tilt([...keep], H) };
 }
 
 /* the places just above the foot of the line between two letters: a decimal point blurred to pale
@@ -296,6 +348,8 @@ function only(flat, labels, chosen, H, margin, room, also) {
       const sx = x + x0;
       if (sx < 0 || sx >= flat.w) continue;
       /* a pixel is copied if it, or a neighbour within two pixels, is chosen ink: soft edges stay */
+      const at = labels[sy * flat.w + sx];
+      if (at && !ids.has(at)) continue; // ink of something else, such as the object a letter was joined to
       let mine = false;
       for (let dy = -2; dy <= 2 && !mine; dy++) for (let dx = -2; dx <= 2; dx++) {
         const nx = sx + dx, ny = sy + dy;

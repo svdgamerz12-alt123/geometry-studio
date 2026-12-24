@@ -113,7 +113,7 @@ function tidy(raw, notes) {
     .replace(/[०-९০-৯੦-੯૦-૯௦-௯౦-౯೦-೯൦-൯]/g, ch => String(ch.charCodeAt(0) - ZEROS.find(z => ch.charCodeAt(0) >= z && ch.charCodeAt(0) <= z + 9)))
     .replace(/[△∆▲]/g, "Δ").replace(/[∼∽]/g, "~").replace(/[−–—]/g, "-").replace(/[：﹕∶]/g, ":").replace(/(\d)\s*·\s*(\d)/g, "$1.$2");
   /* question numbers and marks are not part of the question */
-  s = s.split(/\n+/).map(l => l.replace(/^\s*(?:(?:Q|प्र|Que?s?)\.?\s*\d+\s*[.):\]-]?\s*)?(?:[(\[]\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*[)\]]\s*|(?:\d{1,2}|[ivx]{1,4})\s*[.)]\s+){0,3}/i, "")).join(" ");
+  s = s.split(/\n+/).map(l => l.replace(/^\s*[*•·|«»“”"'~^_]{1,3}\s*(?=[(\[]|\d{1,2}\s*[.)]|Q)/i, "").replace(/^\s*(?:(?:Q|प्र|Que?s?)\.?\s*\d+\s*[.):\]-]?\s*)?(?:[(\[]\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*[)\]]\s*|(?:\d{1,2}|[ivx]{1,4})\s*[.)]\s+){0,3}/i, "")).join(" ");
   s = s.replace(/[\[(]\s*\d{1,2}\s*(?:marks?|M|गुण|अंक|ગુણ|নম্বর|மதிப்பெண்\S*|మార్కు\S*|ಅಂಕ\S*)\s*[\])]|\b\d{1,2}\s*marks?\b|[\[(]\s*\d\s*[\])]\s*$/gi, " ");
   /* "2½ cm" and "2 1/2 cm" are 2.5 cm; millimetres become centimetres */
   const PART = { "½": 0.5, "¼": 0.25, "¾": 0.75, "1/2": 0.5, "1/4": 0.25, "3/4": 0.75 };
@@ -913,7 +913,27 @@ const EXTRA = words(["\\bjoin(?:ing|ed)?\\b", "\\bextend\\w*", "\\bproduc(?:e|ed
   "मिलाइए", "मिलाएँ", "जोड़िए", "जोड़ें", "बढ़ाइए", "बढ़ाएँ", "कोई\\s+बिंदु\\s+(?:लीजिए|लें)", "जोडा(?![\\p{L}\\p{M}])", "वाढवा", "बिंदू\\s+घ्या", "જોડો", "લંબાવો", "બિંદુ\\s+લો", "যোগ\\s+করুন", "বর্ধিত\\s+করুন", "বিন্দু\\s+নিন", "சேர்க்க\\S*", "நீட்ட\\S*", "కలపండి", "పొడిగించ\\S*", "ಸೇರಿಸಿ", "ವೃದ್ಧಿಸಿ"]);
 const MIDDLE = words(["mid[\\s-]?points?", "मध्य\\s?बिंदु", "मध्य\\s?बिंदू", "મધ્ય\\s?બિંદુ", "মধ্য\\s?বিন্দু", "நடுப்புள்ளி\\S*", "మధ్య\\s?బిందువు", "ಮಧ್ಯ\\s?ಬಿಂದು"]);
 const UPRIGHT = /perpendicular(?!\s+bisector)(?!\s+sides?)|[⊥⟂]/gi;
+/* "draw a circle …, also draw a circle …" and "… the circle and both tangents" ask for a second circle */
+const CIRCLE_ASKED = /\b(?:draw|construct)\s+(?:also\s+)?(?:a|an|another|one\s+more)\s+(?:[a-z]+\s+){0,2}?circle\b/gi;
+/* in each language the circle and the two tangents must be joined by "and": "draw two tangents to the circle" is not meant */
+const SECOND_CIRCLE = new RegExp(["\\b(?:another|second)\\s+circle\\b",
+  "\\bcircle\\s*(?:,\\s*)?(?:and|&)\\s+(?:both|the\\s+two)\\s+(?:the\\s+)?tangents\\b", "\\b(?:both|the\\s+two)\\s+(?:the\\s+)?tangents\\s+and\\s+(?:the\\s+|this\\s+)?(?:original\\s+|given\\s+|first\\s+)?circle\\b",
+  "वृत्त\\S*\\s*(?:और|तथा|एवं)\\s*(?:उन\\s+|इन\\s+)?दोनों\\s+स्पर्श", "वर्तुळ\\S*\\s*(?:आणि|व(?![\\p{L}\\p{M}]))\\s*(?:या\\s+)?दोन्ही\\s+स्पर्श", "વર્તુળ\\S*\\s*અને\\s*(?:આ\\s+)?બંને\\s+સ્પર્શ",
+  "বৃত্ত\\S*\\s*(?:ও(?![\\p{L}\\p{M}])|এবং)\\s*(?:এই\\s+)?(?:দুটি|উভয়|দুই)\\s+স্পর্শ", "வட்ட\\S*(?:ும்|\\s+மற்றும்)\\s*(?:இரு|இரண்டு)\\s+தொடு",
+  "వృత్త\\S*(?:ీ|\\s*,|\\s+మరియు)\\s*(?:రెండు|ఇరు)\\s+స్పర్శ", "ವೃತ್ತ\\S*(?:ೂ|\\s+ಮತ್ತು)\\s*(?:ಎರಡೂ|ಎರಡು)\\s+ಸ್ಪರ್ಶ"].join("|"), "iu");
+const circlesAsked = s => Math.max((s.match(CIRCLE_ASKED) || []).length, SECOND_CIRCLE.test(s) ? 2 : 0);
+const circlesDrawn = r => r.type === "both-circles" || (r.type === "tangent-outside" && r.values.extra === "yes") ? 2 : 1;
+
+/* the single gate every figure passes through */
 function finish(result, f, s, notes) {
+  const out = checked(result, f, s, notes);
+  /* every circle the question asks for must be in the figure: one misread word must not drop one */
+  if (out.status === "ok" && circlesAsked(s) > circlesDrawn(out))
+    return ask(T`A second circle is asked for, but I could not read how it is to be drawn. Check that sentence and correct any word.`);
+  return out;
+}
+
+function checked(result, f, s, notes) {
   /* a comparison is not worked out here, so neither a figure nor a verdict of "wrong" can rest on it */
   if ((result.status === "ok" || result.status === "wrong") && has(s, MORE.relative))
     return ask(T`I could not tell what ${found(s, MORE.relative)} is in this question.`);

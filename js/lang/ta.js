@@ -597,7 +597,9 @@ const table = {"over half":"பாதிக்கு மேல்",
 "This photo has {0} questions. Tap the one you want.":"இந்தப் புகைப்படத்தில் {0} கேள்விகள் உள்ளன. வேண்டிய கேள்வியைத் தட்டவும்.",
 "This was read from a photo. Check the numbers against your book before drawing.":"இது புகைப்படத்திலிருந்து படிக்கப்பட்டது. வரைவதற்கு முன் எண்களைப் புத்தகத்துடன் சரிபார்க்கவும்.",
 "One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"புகைப்படத்தில் உள்ள ஒரு சொல்லைப் படிக்க முடியவில்லை: “{0}”. பெட்டியில் அதைத் திருத்தி, \"வினாவைப் படி\" அழுத்தவும்.",
-"I read this photo two ways. Tap the one that matches your book.":"இந்தப் புகைப்படம் இரண்டு விதமாகப் படிக்கப்பட்டது. உங்கள் புத்தகத்துடன் ஒத்துப்போவதைத் தட்டவும்."};
+"I read this photo two ways. Tap the one that matches your book.":"இந்தப் புகைப்படம் இரண்டு விதமாகப் படிக்கப்பட்டது. உங்கள் புத்தகத்துடன் ஒத்துப்போவதைத் தட்டவும்.",
+"A second circle is asked for, but I could not read how it is to be drawn. Check that sentence and correct any word.":"வினாவில் இரண்டாவது வட்டமும் கேட்கப்பட்டுள்ளது, ஆனால் அதை எப்படி வரைய வேண்டும் என்பதைப் படிக்க முடியவில்லை. அந்த வாக்கியத்தைச் சரிபார்த்து, தவறான சொல்லைத் திருத்தவும்.",
+"Left out a line cut off at the edge of the photo: “{0}”. If it belongs to your question, take the photo again.":"புகைப்படத்தின் விளிம்பில் வெட்டுப்பட்ட ஒரு வரி விடப்பட்டது: “{0}”. அது உங்கள் வினாவின் பகுதி என்றால், மீண்டும் புகைப்படம் எடுக்கவும்."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);
