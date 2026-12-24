@@ -1,6 +1,6 @@
 # Geometry Studio
 
-Animated, step-by-step compass and ruler constructions. Type a question, photograph it, or pick a preset, and watch it being built.
+Animated, step-by-step geometry. Pick **Construction** to watch a compass and ruler construction being built, or **Problem solver** to watch a question being worked out on its figure.
 
 **Live app:** https://svdgamerz12-alt123.github.io/geometry-studio/
 
@@ -14,6 +14,16 @@ Animated, step-by-step compass and ruler constructions. Type a question, photogr
 | Combined and board questions | Circumcircle with tangents at the corners; incircle with tangents from a point on a perpendicular through the incentre; both circles of one triangle; circle through two points touching a line; circle of a given radius through a point touching a line; square around a circle; tangents from two points; circle on a diameter |
 | Similar triangles | With a common vertex, drawn separately |
 | Basics | Perpendicular bisector, angle bisector, perpendicular at a point, dividing a segment in a ratio |
+
+## Problem solver
+
+Maths 2 questions that ask you to find something, solved on an animated figure with every calculation explained. **Full** animation is cinematic; **Reduced** is a still, simple figure. Switch below the animation or in Settings.
+
+| Chapter | Questions |
+| --- | --- |
+| Circle | Tangents from an outside point, touching circles (two or three), chord and its distance from the centre, arcs and inscribed angles, cyclic quadrilaterals, tangent and chord angle, intersecting chords, secants, tangent with secant, angles between chords or secants |
+
+Other chapters are being added. Proofs are not covered. Typed and photo questions for the solver are read in English; the solver's steps are shown in English for now.
 
 ## Asking a question
 

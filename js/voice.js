@@ -6,7 +6,7 @@ const SUBS = "₀₁₂₃₄₅₆₇₈₉";
 
 const I = typeof module === "object" && module.exports ? require("./i18n.js") : g.I18N;
 /* how each sign is spoken; other languages give their own words under "say:..." */
-const EN = { angle: "angle", triangle: "triangle", perp: "is perpendicular to", about: "about", degrees: "degrees", divided: "divided by", times: "times", minus: "minus", plus: "plus", equals: "equals", similar: "is similar to", to: "to", cm: "centimetres", squared: "squared", root: "square root of", half: "half of" };
+const EN = { angle: "angle", triangle: "triangle", perp: "is perpendicular to", about: "about", degrees: "degrees", divided: "divided by", times: "times", minus: "minus", plus: "plus", equals: "equals", similar: "is similar to", to: "to", cm: "centimetres", squared: "squared", root: "square root of", half: "half of", therefore: "therefore", congruent: "is congruent to", parallel: "is parallel to", pi: "pie", theta: "theta", upon: "upon", quad: "quadrilateral", cube: "cubed", sqcm: "square centimetres", cucm: "cubic centimetres", arcm: "measure of arc", areaof: "area of" };
 /* the voice has its own language, which need not be the language on the screen */
 let lang = "en";
 function setLang(next) { lang = next; }
@@ -21,8 +21,11 @@ function speakable(s) {
   const w = k => ` ${word(k)} `;
   let out = s
     .replace(/✓|★/g, "").replace(/ · /g, ", ")
+    .replace(/([0-9A-Zr²)θ])\s*\/\s*(?=[0-9A-Z(])/g, "$1" + w("upon")).replace(/[\[\]…]/g, " ")
+    .replace(/\bm\(arc (\w+)\)/g, w("arcm") + "$1").replace(/\bA\(/g, w("areaof") + "(").replace(/cm²/g, w("sqcm")).replace(/cm³/g, w("cucm"))
     .replace(/∠/g, w("angle")).replace(/Δ/g, w("triangle")).replace(/⟂/g, w("perp")).replace(/≈/g, w("about"))
-    .replace(/²/g, w("squared")).replace(/√/g, w("root")).replace(/½/g, w("half"))
+    .replace(/²/g, w("squared")).replace(/³/g, w("cube")).replace(/√/g, w("root")).replace(/½/g, w("half"))
+    .replace(/∴/g, w("therefore")).replace(/≅/g, w("congruent")).replace(/∥/g, w("parallel")).replace(/π/g, w("pi")).replace(/θ/g, w("theta")).replace(/□/g, w("quad"))
     .replace(/°/g, w("degrees")).replace(/÷/g, w("divided")).replace(/×/g, w("times")).replace(/−/g, w("minus"))
     .replace(/ \+ /g, w("plus")).replace(/ = /g, w("equals")).replace(/ ~ /g, w("similar")).replace(/ : /g, w("to"))
     .replace(/[₀-₉]+/g, m => " " + [...m].map(c => SUBS.indexOf(c)).join(""))
@@ -35,7 +38,7 @@ function speakable(s) {
 function hasVoice() { const list = ok ? synth.getVoices() : []; return !list.length || list.some(speaks); }
 
 let token = 0, active = false, began = false, startBy = 0, endBy = 0, keep = [];
-function stop() { token++; active = false; keep = []; if (ok) synth.cancel(); }
+function stop() { token++; active = false; began = false; keep = []; if (ok) synth.cancel(); }
 function say(text, rate, voiceName) {
   stop();
   if (!ok || !hasVoice()) return;
@@ -65,6 +68,9 @@ function busy() {
 function voices() { return ok ? synth.getVoices().filter(speaks) : []; }
 function onVoices(fn) { if (ok && synth.addEventListener) synth.addEventListener("voiceschanged", fn); }
 
-const api = { supported: ok, setLang, say, stop, busy, voices, onVoices, speakable, hasVoice };
+/* true once the device has really started to sound the words last asked for */
+const heard = () => began;
+
+const api = { supported: ok, setLang, say, stop, busy, heard, voices, onVoices, speakable, hasVoice };
 if (typeof module === "object" && module.exports) module.exports = api; else g.Voice = api;
 })(this);

@@ -1,0 +1,178 @@
+/* Reads a typed (or photographed) question for the problem solver. It never guesses: every number
+   in the question must be understood and every part that is asked must be one that gets answered,
+   otherwise it says so instead of solving a different question. */
+(function (g) {
+"use strict";
+const node = typeof module === "object" && module.exports;
+const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
+const RULES = []; // each chapter adds its rules: (q) => null or { id, values, notes }
+
+/* ---------- putting the words in one form ---------- */
+const SUP = { "²": "^2", "³": "^3" };
+function normalize(text) {
+  return String(text || "").normalize("NFC").replace(/[\u00a0\u2000-\u200b]/g, " ")
+    .replace(/[−–—]/g, "-").replace(/[º˚]/g, "°").replace(/[∆▲△]/g, "Δ").replace(/[☐▢◻]/g, "□").replace(/×/g, "x").replace(/[’‘]/g, "'")
+    .replace(/[⌢◠]/g, "⌒")
+    .replace(/(^|\n)\s*(?:Q(?:ue(?:stion)?)?\s*\.?\s*(?:no\.?\s*)?\d+\s*[.):]?|\(\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*\)|(?:\d{1,2}|[ivx]{1,4})\s*[.)](?=\s+\D))\s*/gi, "$1")
+    .replace(/(\s|:)\(\s*(?:\d|[ivx]{1,4}|[a-h])\s*\)(?=\s*(?:[A-Za-z∠⌒Δ□]))/g, "$1")
+    .replace(/\bangle\s+(?=[A-Z]{1,3}\b)/gi, "∠").replace(/\btriangle\s+(?=[A-Z]{3}\b)/gi, "Δ")
+    .replace(/\b(?:cyclic\s+)?quadrilateral\s+(?=[A-Z]{4}\b)/g, m => /cyclic/i.test(m) ? "cyclic □" : "quadrilateral □")
+    .replace(/(?:\bm\s*\(\s*|\bmeasure\s+of\s+(?:the\s+)?(?:minor\s+|major\s+)?)arc\s*([A-Z]{2,3})\b\s*\)?/gi, "⌒$1")
+    .replace(/\bm\s*\(\s*⌒\s*([A-Z]{2,3})\s*\)/g, "⌒$1").replace(/\b(?:minor\s+|major\s+)?arc\s+([A-Z]{2,3})\b/g, "⌒$1").replace(/⌒\s+/g, "⌒")
+    .replace(/\bd\s*\(\s*([A-Z])\s*,\s*([A-Z])\s*\)/g, "$1$2")
+    .replace(/\b(?:l|m)\s*\(\s*(?:seg(?:ment)?\.?\s*)?([A-Z]{2})\s*\)/g, "$1")
+    .replace(/\b(?:seg(?:ment)?\.?|side|line segment)\s+(?=[A-Z]{2}\b)/g, "")
+    .replace(/\bsqrt\s*\(?\s*(\d+)\s*\)?|\broot\s*(?=\d)(\d+)/gi, (m, a, b) => "√" + (a || b))
+    .replace(/(\d)\s*(?:degrees?\b|deg\b)/gi, "$1°")
+    .replace(/\bcent(?:er)\b/gi, "centre").replace(/(\d),(\d{3})\b/g, "$1$2")
+    .replace(/[²³]/g, c => SUP[c]).replace(/[ \t]+/g, " ");
+}
+/* a number, possibly with a square root: 6, 2.5, 6√3, √2 */
+const V = "(?:\\d+(?:\\.\\d+)?\\s*)?√\\s*\\d+|\\d+(?:\\.\\d+)?";
+const UNIT = "(?:\\s*(?:cm|mm|km|m|units?)\\b\\.?)?";
+function value(raw) {
+  const m = /^(\d+(?:\.\d+)?)?\s*√\s*(\d+)$/.exec(raw.trim());
+  if (m) return { x: (m[1] ? +m[1] : 1) * Math.sqrt(+m[2]), text: (m[1] || "") + "√" + m[2] };
+  return { x: +raw, text: null };
+}
+
+/* ---------- one question being read ---------- */
+class Q {
+  constructor(text) {
+    this.raw = String(text || ""); this.s = normalize(text); this.used = []; this.notes = [];
+    this.lengths = []; this.angles = []; this.arcs = [];
+    this.units = /\d\s*(?:mm|km|m)\b(?!\w)/.test(this.s) && !/\d\s*cm\b/.test(this.s) ? "m" : "cm";
+    this.constants();
+    this.facts();
+  }
+  /* the question with everything already understood blanked out, so that positions stay the same */
+  open() {
+    let s = this.s;
+    for (const [a, b] of this.used) s = s.slice(0, a) + " ".repeat(b - a) + s.slice(b);
+    return s;
+  }
+  has(re) { return re.test(this.s); }
+  /* take a fact out of the question so that nothing is counted twice */
+  take(re, fn) {
+    const all = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+    let m;
+    const s = this.open();
+    while ((m = all.exec(s))) {
+      if (fn(m) !== false) this.used.push([m.index, m.index + m[0].length]);
+    }
+  }
+  constants() {
+    this.pi = "auto";
+    this.take(/(?:π|\bpi\b)\s*(?:=|as|is|to be)\s*(22\s*\/\s*7|3\.14\d*)/i, m => { this.pi = m[1].startsWith("22") ? "22/7" : "3.14"; });
+    this.take(/(22\s*\/\s*7|3\.14)\s+as\s+(?:the\s+value\s+of\s+)?(?:π|pi)\b/i, m => { this.pi = m[1].startsWith("22") ? "22/7" : "3.14"; });
+    this.take(/√\s*(2|3)\s*(?:=|as|is)\s*(1\.\d+)/, m => {
+      if (Math.abs(+m[2] - K.m.BOOK[m[1]]) > 0.0005) this.odd = T`The question gives √${m[1]} = ${m[2]}, but this app works with √${m[1]} = ${K.m.BOOK[m[1]]}.`;
+    });
+  }
+  facts() {
+    const put = (list, name, raw, at) => { const v = value(raw); list.push({ name, x: v.x, text: v.text, at }); };
+    this.take(new RegExp(`⌒([A-Z]{2,3})\\s*\\)?\\s*(?:=|is|measures)\\s*(${V})\\s*°?`), m => put(this.arcs, m[1], m[2], m.index));
+    this.take(/∠\s*([A-Z]{1,3})\s*(?:=|is)\s*\(?\s*(-?\s*\d*(?:\.\d+)?)\s*x\s*(?:([+-])\s*(\d+(?:\.\d+)?))?\s*\)?\s*°?/, m => {
+      const a = m[2].replace(/\s/g, "");
+      this.angles.push({ name: m[1], a: a === "" ? 1 : a === "-" ? -1 : +a, b: m[3] ? (m[3] === "-" ? -1 : 1) * +m[4] : 0, expr: true, at: m.index });
+    });
+    this.take(new RegExp(`∠\\s*([A-Z]{1,3})\\s*(?:=|is|measures)\\s*(${V})\\s*°?`), m => put(this.angles, m[1], m[2], m.index));
+    this.take(new RegExp(`(?<![A-Za-z∠⌒Δ□])([A-Z]{2})\\s*(?:=|is(?:\\s+equal\\s+to)?|measures|of\\s+length)\\s*(${V})${UNIT}`), m => put(this.lengths, m[1], m[2], m.index));
+  }
+  /* what the question asks to find: the givens already understood are left out */
+  get targets() {
+    const s = this.open(), parts = [];
+    const re = /\b(?:find(?:\s+out)?|calculate|determine|what\s+(?:is|are|will\s+be)|how\s+(?:long|much|far))\b\s*:?/gi;
+    let m;
+    while ((m = re.exec(s))) {
+      const rest = s.slice(m.index + m[0].length);
+      const end = rest.search(/(?:\.(?!\d)|\?|\bif\b|\bgiven\b|$)/i);
+      parts.push(rest.slice(0, end < 0 ? rest.length : end));
+    }
+    return parts.join(" ; ").replace(/\s+/g, " ").trim();
+  }
+  /* the length of the segment with these two ends, in either order */
+  length(a, b) { return this.lengths.find(l => l.name === a + b || l.name === b + a); }
+  /* every number must have been understood */
+  left() {
+    const m = /\d+(?:\.\d+)?/.exec(this.open());
+    return m ? m[0] : null;
+  }
+  /* split what is asked into the listed kinds; clean is false when something else is asked too */
+  want(list) {
+    let s = " " + this.targets + " ";
+    const found = [];
+    for (const [key, re] of list) s = s.replace(new RegExp(re.source, re.flags.includes("i") ? "gi" : "g"), (...m) => { found.push({ key, g: m.slice(1, -2) }); return " ; "; });
+    s = s.replace(FILLER, " ");
+    return { found, has: k => found.some(f => f.key === k), all: k => found.filter(f => f.key === k), clean: !/[A-Za-z∠⌒Δ□√]/.test(s) };
+  }
+  /* the first value stated in one of these ways; two different values for one thing are not accepted */
+  stated(...patterns) {
+    let out = null;
+    for (const source of patterns) this.take(new RegExp(source.replace(/V/g, `(${V})${UNIT}`), "i"), m => {
+      const v = value(m[m.length - 1]);
+      if (out && Math.abs(out.x - v.x) > 1e-9) this.odd = T`The question gives two different values for the same thing.`;
+      out = v;
+    });
+    return out;
+  }
+  /* a length named by its two end letters, in either order; marks it as used */
+  seg(a, b) {
+    const all = this.lengths.filter(l => l.name === a + b || l.name === b + a);
+    for (const l of all) l.ok = true;
+    if (all.some(l => Math.abs(l.x - all[0].x) > 1e-9)) this.odd = T`The question gives two different values for ${a + b}.`;
+    return all[0] || null;
+  }
+  /* the first match whose captured point names really are capital letters */
+  match(re) {
+    const all = new RegExp(re.source, re.flags.replace("g", "") + "g");
+    let m;
+    while ((m = all.exec(this.s))) {
+      if (m.slice(1).every(x => x === undefined || x === x.toUpperCase())) return m;
+      all.lastIndex = m.index + 1;
+    }
+    return null;
+  }
+}
+const FILLER = /\b(?:which|drawn|away|has|have|cm|the|its|their|of|a|an|and|also|then|each|both|length|lengths|measure|measures|value|values|segment|seg|side|is|are|be|will|it|this|that|these|from|to|in|on|at|circle|circles|following|i|ii|iii)\b/gi;
+/* unused capital letters, for points the question does not name */
+function spare(used, ...wanted) {
+  const taken = new Set(used.join(""));
+  return wanted.map(w => {
+    for (const c of w + "ABCDEFGHJKLMNPQRSTUVWXYZ") if (!taken.has(c)) { taken.add(c); return c; }
+  });
+}
+/* put values, with any surds as typed, in the form the solver takes */
+function numbers(map) {
+  const out = {}, text = {};
+  for (const k in map) if (map[k]) { out[k] = map[k].x; if (map[k].text) text[k] = map[k].text; }
+  out.text = text;
+  return out;
+}
+
+/* ---------- reading ---------- */
+const BUILD = /\b(?:construct|draw)\b|रचना|आकृति\s+(?:खींच|बना)|काढा|बनाइए|खींचिए|रचें/i;
+const unsure = message => ({ status: "ask", message });
+function read(text) {
+  if (!String(text || "").trim()) return unsure(T`Type the question first.`);
+  if (BUILD.test(text) && !/\b(?:find|calculate|prove|determine)\b/i.test(text)) return { status: "construction", message: T`This looks like a construction question. Switch to Construction to have it drawn.` };
+  const q = new Q(text);
+  if (/\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s)) return { status: "unsupported", message: T`Proofs are not covered yet. The solver works out questions that ask you to find a value.` };
+  if (q.odd) return unsure(q.odd);
+  let out = null;
+  for (const rule of RULES) if ((out = rule(q))) break;
+  if (!out) return { status: "unsupported", message: T`I cannot solve this one surely yet. Check the wording, or choose the kind of question under Presets.` };
+  if (out.status) return out;
+  if (q.odd) return unsure(q.odd);
+  const idle = [...q.lengths, ...q.angles, ...q.arcs].find(f => !f.ok);
+  if (idle) return unsure(T`I could not tell how ${idle.name} is used here, so I have not solved it. Check the wording, or use Presets.`);
+  const extra = q.left();
+  if (extra !== null) return unsure(T`I could not tell what the number ${extra} means here, so I have not solved it. Check the wording, or use Presets.`);
+  const values = Object.assign(K.defaults(K.byId(out.id)), out.values), got = K.run(out.id, values);
+  if (got.error) return { status: got.wrong ? "wrong" : "limit", message: got.error };
+  return { status: "ok", id: out.id, values, question: got.lesson.question.map(l => /[.?!।]$/.test(l) ? l : l + ".").join(" "), notes: [...(out.notes || []), ...q.notes] };
+}
+
+const api = { read, RULES, normalize, Q, unsure, spare, numbers, value, V, UNIT };
+if (node) module.exports = api; else g.SolveReader = api;
+})(this);
