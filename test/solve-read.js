@@ -1,7 +1,7 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "similarity", "pythagoras", "read-circle", "read-similarity", "read-pythagoras"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "similarity", "pythagoras", "coordinate", "read-circle", "read-similarity", "read-pythagoras", "read-coordinate"]) require(`../js/solve/${f}.js`);
 const ok = [
   /* Pythagoras theorem */
   ["Is (7, 24, 25) a Pythagorean triplet?", "Yes, (7, 24, 25) is a Pythagorean triplet."],
@@ -99,9 +99,62 @@ const ok = [
   ["In the circle with centre O, radius = 7 cm, tangent segments PA and PB are drawn from P such that OP = 14 cm. Find the angle between the tangents. (π = 22/7, √3 = 1.73)", "60°"],
   ["The radius of a circle is 5 m and the length of a chord is 8 m. Find the distance of the chord from the centre.", "3 m"],
   ["A circle has a radius of 5 mm. Find the length of the tangent segment drawn to it from a point 13 mm away from the centre.", "PA = 12 mm"]
+,
+  /* coordinate geometry */
+  ["Find the distance between the points A(2, 3) and B(4, 1).", "d(A, B) = 2√2"],
+  ["The distance between points A(1, 15) and B(k, 7) is 10 units. Find k.", "k = 7, k = −5"],
+  ["Find the coordinates of the midpoint of seg joining A(22, 20) and B(0, 16).", "M(11, 18)"],
+  ["Find the coordinates of point P which divides seg AB in the ratio 2 : 3, where A(−2, 5) and B(8, −10).", "P(2, −1)"],
+  ["In what ratio does point P(−1, 6) divide the seg joining A(−3, 10) and B(6, −8)?", "AP : PB = 2 : 7"],
+  ["Find the ratio in which the X-axis divides the segment joining A(1, −5) and B(−4, 5).", "AP : PB = 1 : 1 | P(−1.5, 0)"],
+  ["Find the coordinates of the points of trisection of seg AB, where A(2, −2) and B(−7, 4).", "P(−1, 0) | Q(−4, 2)"],
+  ["Find the coordinates of the centroid of ΔABC whose vertices are A(−7, 6), B(2, −2) and C(8, 5).", "G(1, 3)"],
+  ["The origin is the centroid of ΔABC with vertices A(h, −6), B(2, 3) and C(4, k). Find h and k.", "h = −6 | k = 3"],
+  ["Find the lengths of the medians of a triangle whose vertices are A(−1, 1), B(5, −3) and C(3, 5).", "AD = 5 | BE = 2√13 | CF = √37"],
+  ["Find a point on X-axis which is equidistant from A(−3, 4) and B(1, −4).", "P(−1, 0)"],
+  ["Find the centre of the circle passing through the points A(6, −6), B(3, −7) and C(3, 3). Also find its radius.", "O(3, −2) | r = 5"],
+  ["Find the slope of the line passing through the points A(2, 3) and B(4, 7).", "slope of AB: 2"],
+  ["Find the slope of the line which makes an angle of 45° with the positive X-axis.", "m: 1"],
+  ["Show that line AB is parallel to line CD, where A(1, 1), B(3, 3), C(2, 5) and D(4, 7).", "Yes, line AB is parallel to line CD."],
+  ["Find k, if the slope of the line passing through the points A(k, 2) and B(4, 5) is 3/2.", "k = 2"],
+  ["Determine whether the points A(1, −3), B(2, −5) and C(−4, 7) are collinear.", "The points A, B and C are collinear."],
+  ["Show that the points P(−2, 2), Q(2, 2) and R(2, 7) are the vertices of a right angled triangle.", "ΔPQR is a right angled triangle."],
+  ["Show that points P(2, −2), Q(7, 3), R(11, −1) and S(6, −6) are vertices of a parallelogram.", "□PQRS is a parallelogram."],
+  ["If A(−7, 6), B(2, −2) and C(8, 5) are the vertices of a parallelogram ABCD, find the coordinates of D.", "D(−1, 13)"],
+  ["Find the distance between the following points: R(0, −3), S(0, 5/2).", "d(R, S) = 5.5"],
+  ["Find the distance of point P(3, 4) from the origin.", "d(P, O) = 5"],
+  ["M is the midpoint of seg AB. If A(3, 5) and B(7, 9), find M.", "M(5, 7)"],
+  ["A(3, 5) and B(7, 9) are end points of a diameter of a circle with centre C. Find C.", "C(5, 7)"],
+  ["Find the coordinates of the other end of the diameter if one end is A(2, 3) and the centre is P(−2, 5).", "B(−6, 7)"],
+  ["Point A divides seg PQ in the ratio 2 : 3, where P(−2, 5) and Q(8, −10). Find A.", "A(2, −1)"],
+  ["Find the point which divides the join of B(8, −10) and A(−2, 5) in the ratio 2 : 3.", "P(4, −4)"],
+  ["Find the point P which divides seg BA in the ratio 2 : 3, where A(−2, 5) and B(8, −10).", "P(4, −4)"],
+  ["In what ratio does the point P(2, −1) divide the segment joining B(8, −10) and A(−2, 5)?", "BP : PA = 3 : 2"],
+  ["If point P(4, 6) lies on seg AB with A(2, 3) and B(8, 12), find AP : PB.", "AP : PB = 1 : 2"],
+  ["If the points (k, −1), (2, 1) and (4, 5) are collinear, find k.", "k = 1"],
+  ["Find x if the distance between the points (x, 2) and (3, 4) is 8.", "x = 3 + 2√15, x = 3 − 2√15"],
+  ["Which point on the X axis is equidistant from (2, −5) and (−2, 9)?", "P(−7, 0)"],
+  ["Show that the points A(1, 2), B(1, 6) and C(1 + 2√3, 4) are vertices of an equilateral triangle.", "ΔABC is an equilateral triangle."],
+  ["A(5, 4), B(−3, −2) and C(1, −8) are the vertices of ΔABC. Find the length of median AD.", "AD = 3√13"]
 ];
 /* these must NOT be solved */
 const no = [
+  "Show that the point (0, 9) is equidistant from the points (−4, 1) and (4, 1).",
+  "Is the point (0, 9) equidistant from the points (−4, 1) and (4, 1)?",
+  "Show that (0, 4) is the centre of the circle passing through (−4, 1) and (4, 1).",
+  "Find the radius of the circle passing through (−4, 1) and (4, 1).",
+  "A circle passes through the points (2, 3) and (4, 5). Find the radius.",
+  "The centre of a circle is (3, −2). It passes through A(6, −6) and B(3, −7). Find the radius.",
+  "P(2, −1) divides seg AB with A(−2, 5) and B(8, −10). Find the ratio PB : PA.",
+  "Point P divides seg AB such that PB : PA = 2 : 3, where A(−2, 5) and B(8, −10). Find P.",
+  "Point P(3, 3) divides seg AB. If A(1, 1) and B(9, 9), then find AP : AB.",
+  "Point P divides seg AB with A(2, 3), B(8, 9) such that AP : AB = 1 : 3. Find P.",
+  "Point P is on seg AB such that AP = 2 PB, where A(1, 2) and B(7, 8). Find P.",
+  "Find the area of the triangle with vertices A(0, 0), B(4, 0) and C(0, 3).",
+  "What is the slope of a line perpendicular to the line joining A(1, 2) and B(3, 8)?",
+  "Find the distance of the point P(3, 4) from the X-axis.",
+  "Find the points on the X-axis which are at a distance of 5 units from A(3, 4).",
+  "Find the distance between the centroid and the origin of the triangle with vertices A(3, 3), B(6, 0) and C(0, 0).",
   "ΔABC is an equilateral triangle. Point P is on base BC such that PC = 1/3 BC. If AB = 6 cm, find AP and the area of ΔABC.",
   "In an isosceles triangle the equal sides are 13 cm and the base is 10 cm. Find the distance between the centroid and the circumcentre.",
   "Pranali and Prasad started walking to the East and to the North respectively, at different speeds. After 2 hours distance between them was 10 km. Find their speed per hour.",

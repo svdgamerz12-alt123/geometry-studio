@@ -48,6 +48,28 @@ const PRESETS = {
     ["tan-secant", "Ray PT is a tangent at T and line PAB is a secant. If PA = 4 and PB = 9, find PT."],
     ["angle-arcs", "Chords AB and CD intersect inside the circle at E. m(arc AC) = 40°, m(arc BD) = 100°. Find ∠AEC."],
     ["angle-arcs", "Secants PAB and PCD intersect outside at P. m(arc BD) = 110°, m(arc AC) = 30°. Find ∠APC."]
+  ],
+  coordinate: [
+    ["distance", "Find the distance between the points A(2, 3) and B(4, 1)."],
+    ["distance-k", "The distance between points A(1, 15) and B(k, 7) is 10 units. Find k."],
+    ["midpoint", "Find the coordinates of the midpoint of seg joining A(22, 20) and B(0, 16)."],
+    ["section", "Find the coordinates of point P which divides seg AB in the ratio 2 : 3, where A(−2, 5) and B(8, −10)."],
+    ["ratio", "In what ratio does point P(−1, 6) divide the seg joining A(−3, 10) and B(6, −8)?"],
+    ["axis-ratio", "Find the ratio in which the X-axis divides the segment joining A(1, −5) and B(−4, 5)."],
+    ["equal-parts", "Find the coordinates of the points of trisection of seg AB, where A(2, −2) and B(−7, 4)."],
+    ["centroid", "Find the coordinates of the centroid of ΔABC whose vertices are A(−7, 6), B(2, −2) and C(8, 5)."],
+    ["centroid-k", "The origin is the centroid of ΔABC with vertices A(h, −6), B(2, 3) and C(4, k). Find h and k."],
+    ["medians", "Find the lengths of the medians of a triangle whose vertices are A(−1, 1), B(5, −3) and C(3, 5)."],
+    ["equidistant", "Find a point on X-axis which is equidistant from A(−3, 4) and B(1, −4)."],
+    ["circumcentre", "Find the centre of the circle passing through the points A(6, −6), B(3, −7) and C(3, 3). Also find its radius."],
+    ["slope", "Find the slope of the line passing through the points A(2, 3) and B(4, 7)."],
+    ["slope-angle", "Find the slope of the line which makes an angle of 45° with the positive X-axis."],
+    ["parallel-lines", "Show that line AB is parallel to line CD, where A(1, 1), B(3, 3), C(2, 5) and D(4, 7)."],
+    ["slope-k", "Find k, if the slope of the line passing through the points A(k, 2) and B(4, 5) is 3/2."],
+    ["collinear", "Determine whether the points A(1, −3), B(2, −5) and C(−4, 7) are collinear."],
+    ["triangle-type", "Show that the points P(−2, 2), Q(2, 2) and R(2, 7) are the vertices of a right angled triangle."],
+    ["quad-type", "Show that points P(2, −2), Q(7, 3), R(11, −1) and S(6, −6) are vertices of a parallelogram."],
+    ["fourth-vertex", "If A(−7, 6), B(2, −2) and C(8, 5) are the vertices of a parallelogram ABCD, find the coordinates of D."]
   ]
 };
 if (typeof module === "object" && module.exports) module.exports = PRESETS;

@@ -78,6 +78,9 @@ function fit(b, W, H, roomy) {
 const roomy = (els, seen) => els.some(l => l.k === "len" && seen.has(l.id) && els.some(q => q.k === "pt" && seen.has(q.id) && between(q.p, l.a, l.b)));
 
 /* ---------- where the words on the figure go ---------- */
+const BOXES = "words placed"; // not an id any element can have
+/* where the letters X and Y go: the end of the axis, and the shift from it in screen pixels */
+const axisNames = e => [[[e.x1 * e.sx, Math.max(e.y0, Math.min(e.y1, 0)) * e.sy], -6, -11, "X"], [[Math.max(e.x0, Math.min(e.x1, 0)) * e.sx, e.y1 * e.sy], 11, 8, "Y"]];
 /* how far a point is from the piece of line ab */
 const apart = (p, a, b) => { const d = sub(b, a), k = clamp(((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1] || 1)); return dist(p, add(a, mul(d, k))); };
 /* everything is measured in screen pixels round the point the words belong to */
@@ -114,6 +117,8 @@ function labels(els, seen, moved, view, W) {
     out[id] = [view[0] + best[0] * upp, view[1] + best[1] * upp]; // in svg units
   }
   const vis = k => els.filter(e => e.k === k && seen.has(e.id));
+  /* the letters X and Y of the axes stay clear; a number on an axis gives way to any words that need its place */
+  for (const e of vis("axes")) for (const [q, dx, dy] of axisNames(e)) { const c = px(q); taken.push([c[0] + dx - 5, c[1] + dy - 7, c[0] + dx + 5, c[1] + dy + 7]); }
   /* names of points: in the widest gap between the lines that meet there */
   for (const e of vis("pt")) {
     const p = px(e.p), used = [];
@@ -131,7 +136,7 @@ function labels(els, seen, moved, view, W) {
       a.forEach((from, i) => { const g_ = (i + 1 < a.length ? a[i + 1] : a[0] + 360) - from; if (g_ > gap) { gap = g_; want = from + g_ / 2; } });
     }
     const spots = [];
-    for (const r of [15, 22]) for (const turn of [0, 30, -30, 60, -60, 100, -100, 180]) spots.push(polar(p, r, want + turn));
+    for (const r of [15, 22, 36]) for (const turn of [0, 30, -30, 60, -60, 100, -100, 180]) spots.push(polar(p, r, want + turn));
     place(e.id, e.name, 16, spots);
   }
   for (const e of vis("ang")) {
@@ -183,6 +188,7 @@ function labels(els, seen, moved, view, W) {
     for (const [x, y] of [[0, -18], [0, 18], [-30, 0], [30, 0], [0, -34], [0, 34], [-44, -16], [44, -16], [-44, 16], [44, 16], [0, -52], [0, 52]]) spots.push([p[0] + x, p[1] + y]);
     place(e.id, e.text, 13, spots);
   }
+  out[BOXES] = taken.map(b => [view[0] + b[0] * upp, view[1] + b[1] * upp, view[0] + b[2] * upp, view[1] + b[3] * upp]);
   return out;
 }
 
@@ -264,17 +270,24 @@ function draw(o) {
     } else if (e.k === "axes") {
       layer = 0;
       const line = (a, b, w, op) => stroke(`M${pt(a)}L${pt(b)}`, C.faint, w, op);
+      /* a number on an axis, unless words or a point stand there */
+      const tick = (p, value) => {
+        const t_ = K.m.num(value), w = (t_.length * 3 + 1) * upp, h = 5 * upp;
+        const covered = (at[BOXES] || []).some(b => p[0] + w > b[0] && p[0] - w < b[2] && p[1] + h > b[1] && p[1] - h < b[3])
+          || els.some(q => q.k === "pt" && seen.has(q.id) && Math.abs(XY(q.p)[0] - p[0]) < w + 3 * upp && Math.abs(XY(q.p)[1] - p[1]) < h + 3 * upp);
+        return covered ? "" : word(p, t_, C.faint, 10);
+      };
       for (let x = Math.ceil(e.x0 / e.step) * e.step; x <= e.x1 + 1e-9; x += e.step) {
         const zero = Math.abs(x) < 1e-9;
         s += line([x * e.sx, e.y0 * e.sy], [x * e.sx, e.y1 * e.sy], zero ? 1.8 : 0.7, zero ? 1 : 0.28);
-        if (!zero) s += word(add(XY([x * e.sx, Math.max(e.y0, Math.min(e.y1, 0)) * e.sy]), [0, 11 * upp]), K.m.num(x), C.faint, 10);
+        if (!zero) s += tick(add(XY([x * e.sx, Math.max(e.y0, Math.min(e.y1, 0)) * e.sy]), [0, 11 * upp]), x);
       }
       for (let y = Math.ceil(e.y0 / e.step) * e.step; y <= e.y1 + 1e-9; y += e.step) {
         const zero = Math.abs(y) < 1e-9;
         s += line([e.x0 * e.sx, y * e.sy], [e.x1 * e.sx, y * e.sy], zero ? 1.8 : 0.7, zero ? 1 : 0.28);
-        if (!zero) s += word(add(XY([Math.max(e.x0, Math.min(e.x1, 0)) * e.sx, y * e.sy]), [-11 * upp, 0]), K.m.num(y), C.faint, 10);
+        if (!zero) s += tick(add(XY([Math.max(e.x0, Math.min(e.x1, 0)) * e.sx, y * e.sy]), [-11 * upp, 0]), y);
       }
-      s += word(add(XY([e.x1 * e.sx, Math.max(e.y0, Math.min(e.y1, 0)) * e.sy]), [-6 * upp, -11 * upp]), "X", C.faint, 12) + word(add(XY([Math.max(e.x0, Math.min(e.x1, 0)) * e.sx, e.y1 * e.sy]), [11 * upp, 8 * upp]), "Y", C.faint, 12);
+      for (const [q, dx, dy, name] of axisNames(e)) s += word(add(XY(q), [dx * upp, dy * upp]), name, C.faint, 12);
     } else if (e.k === "pt") {
       layer = 3;
       const k = prog(e, 0.1, 0.5), [x, y] = XY(e.p), color = !full && lit ? C.hot : C.ink;
