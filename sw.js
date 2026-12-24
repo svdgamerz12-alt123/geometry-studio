@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "78ab8c621c08";
+const VERSION = "b148aebcfcde";
 const FILES = {
  "fonts.css": "c09c42f1e8510f85",
  "fonts/fraunces-latin-opsz-normal.woff2": "460720442a1e802a",
@@ -27,11 +27,11 @@ const FILES = {
  "fonts/plus-jakarta-sans-latin-ext-500-normal.woff2": "d1584f50c388cae7",
  "fonts/plus-jakarta-sans-latin-ext-600-normal.woff2": "080a1fea8589c2bd",
  "fonts/plus-jakarta-sans-latin-ext-700-normal.woff2": "b202ec87899e7882",
- "glass.css": "5d36c5c6d8aea263",
+ "glass.css": "1decf03951d459c7",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "1897debecc1da72d",
- "js/app.js": "7cf80ffcc2f8c503",
+ "js/app.js": "cd86354d856fb116",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
@@ -72,7 +72,7 @@ const FILES = {
  "menu.css": "538eb88759e018db",
  "premium.css": "be5edbc0c321fcae",
  "solve.css": "45c8885b9ae58044",
- "style.css": "17ab18a3acaf5eea"
+ "style.css": "37a32674f91c996f"
 };
 /* stamp:end */
 const PREFIX = "geometry-studio", CACHE = PREFIX + "-" + VERSION;

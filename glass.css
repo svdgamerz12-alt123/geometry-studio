@@ -126,7 +126,12 @@
 
 /* a short screen (a phone on its side): the buttons become icons in one row, so the words have room */
 @media (max-height:520px){
-  #viewer.full.glass.side .top{gap:4px;padding:8px 12px 4px}
+  /* on a short screen the step's name and Close share a row, leaving room for the sums */
+  #viewer.full.glass.side .top{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:4px 8px;padding:8px 12px 4px}
+  #viewer.full.glass.side .title{order:0;flex:1 1 0;min-width:0}
+  #viewer.full.glass.side #full{order:1;margin-left:auto;align-self:flex-start}
+  #viewer.full.glass.side #badge{order:2}
+  [data-skin="premium"] #viewer.full.glass.side #full{width:40px;min-height:40px;padding:0;gap:0;font-size:0}
   #viewer.full.glass.side #badge{padding:3px 8px;font-size:11px}
   #viewer.full.glass.side .sub{padding:2px 12px}
   #viewer.full.glass.side .sub p{font-size:14px;line-height:1.4}

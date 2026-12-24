@@ -100,7 +100,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .calc{display:flex;flex-direction:column;gap:3px;margin:8px auto 2px;max-width:560px;padding:8px 12px;border:1px solid var(--rule);border-left:4px solid var(--gold);border-radius:10px;text-align:left;font-size:calc(14px * var(--big));line-height:1.45;overflow-x:auto}
 .calc strong{font-size:.8em;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
 .calc span{opacity:.85}
-.calc code{font:600 1em var(--mono);white-space:nowrap}
+.calc code{font:600 1em var(--mono);overflow-wrap:anywhere}
+.calc code i{display:inline-block;max-width:100%;font-style:normal}
 #written .calc{margin:8px 0 2px;font-size:14px}
 .nosubs .sub{display:none}
 .ctl{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.25fr;gap:8px;margin-top:8px}

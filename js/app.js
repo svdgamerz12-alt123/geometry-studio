@@ -68,7 +68,12 @@ function working(s) {
     const head = document.createElement("strong"); head.textContent = c.head || T`Calculation`;
     const why = document.createElement("span"); why.textContent = c.why;
     box.append(head, why);
-    for (const line of c.lines) { const p = document.createElement("code"); p.textContent = line; box.append(p); }
+    /* a long sum must never be cut off at the edge (half a sum reads as a wrong one): it wraps before an = sign */
+    for (const line of c.lines) {
+      const p = document.createElement("code");
+      line.split(/ (?=[=≈] )/).forEach((part, i) => { const piece = document.createElement("i"); piece.textContent = part; p.append(...(i ? [" ", piece] : [piece])); });
+      box.append(p);
+    }
     return box;
   });
 }
@@ -258,7 +263,7 @@ const show = window.Show($("solved"), {
   voiceOn: () => settings.voice && Voice.supported,
   canSpeak: () => Voice.supported && Voice.hasVoice(),
   speed: () => +settings.speed,
-  panes: () => settings.full === "panels" ? "" : settings.full === "side" && wide() ? "glass side" : "glass",
+  panes: () => settings.full === "panels" ? "" : sidePanel() ? "glass side" : "glass",
   setVoice: on => setVoice(on),
   setSpeed: v => { settings.speed = v; apply(); },
   setStyle: v => { settings.anim = v; apply(); }
@@ -610,10 +615,14 @@ $("openSettings").onclick = () => {
 };
 /* a screen wide enough for a panel at the side; a phone held upright keeps the words at the bottom */
 const wide = () => innerWidth >= 600 && innerWidth > innerHeight * 1.1;
+/* a phone held sideways is too short for words under the figure (the drawing would shrink to a dot),
+   so there the glass panel stands at the side without being asked */
+const sideways = () => innerWidth >= 480 && innerHeight <= 520 && innerWidth > innerHeight * 1.1;
+const sidePanel = () => sideways() || (settings.full === "side" && wide());
 /* full screen with glass subtitles: keep a strip for the title and one for the words, so nothing covers the figure.
    The words' strip is sized for the longest step, so the figure keeps still from step to step. */
 function clearRoom() {
-  const on = viewer.classList.contains("full") && settings.full !== "panels", side = on && settings.full === "side" && wide();
+  const on = viewer.classList.contains("full") && settings.full !== "panels", side = on && sidePanel();
   viewer.classList.toggle("glass", on);
   viewer.classList.toggle("side", side);
   if (!on || !scene) { player.setInsets(0, 0); return; }
