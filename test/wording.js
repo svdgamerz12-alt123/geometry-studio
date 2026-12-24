@@ -14,7 +14,7 @@ function words(out, type) {
   const s = out.scene, list = [out.text, I.t(type.name), I.t(type.group)];
   for (const step of s.steps) list.push(step.title, step.text, step.note && step.note.text, step.note && step.note.say);
   for (const el of s.els) list.push(el.text);
-  list.push(...s.why, ...s.checks.map(c => c.label));
+  list.push(s.answer, ...s.why, ...s.checks.map(c => c.label));
   return list.filter(x => typeof x === "string");
 }
 /* the shape of a figure, which must not depend on the language */

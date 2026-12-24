@@ -107,6 +107,7 @@ section h2{font:600 20px var(--disp);margin:0}
 section h3{font:600 15px var(--body);margin:18px 0 6px;color:var(--gold)}
 section ol,section ul{margin:8px 0 0;padding-left:22px;max-width:68ch}
 section li{margin-bottom:6px}
+#result{margin:12px 0 0;font-weight:600;max-width:68ch}
 #count{margin:0;color:var(--mint)}
 #checks{font:500 13px var(--mono);color:var(--mute);overflow-wrap:anywhere}
 @media print{header,form,#viewer,.head button,#settings{display:none!important}body{background:#fff;color:#000}}

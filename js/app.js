@@ -143,6 +143,7 @@ function draw(opt = {}) {
   revoice();
   if ($("question").textContent !== out.text) { $("question").textContent = out.text; again($("question")); }
   $("written").replaceChildren(...written().map(s => item(s.text)));
+  $("result").textContent = scene.answer ? "∴ " + scene.answer : ""; $("result").hidden = !scene.answer;
   $("why").replaceChildren(...scene.why.map(item)); $("whyBox").hidden = !scene.why.length;
   $("checks").replaceChildren(...scene.checks.map(c => {
     const li = item(`${c.label}: ${c.actual.toFixed(4)}${c.unit} ✓`); li.title = T`Required ${c.expected.toFixed(4) + c.unit}`; return li;
@@ -387,7 +388,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && player.info().playing) toggle(); });
 $("copy").onclick = () => {
-  const lines = [$("question").textContent, "", T`Steps of construction` + ":", ...written().map((s, i) => `${i + 1}. ${s.text}`)];
+  const lines = [$("question").textContent, "", T`Steps of construction` + ":", ...written().map((s, i) => `${i + 1}. ${s.text}`), ...(scene.answer ? ["∴ " + scene.answer] : [])];
   navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copy").textContent = T`Copied`; }, () => { $("copy").textContent = T`Could not copy`; });
   setTimeout(() => { $("copy").textContent = T`Copy steps`; }, 2000);
 };

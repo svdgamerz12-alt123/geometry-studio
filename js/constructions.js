@@ -78,36 +78,36 @@ function rhsTriangle(S, v, [a, b, c], ox = 0) {
   S.step(T`Construct 90° at ${b}`, T`Construct the perpendicular to line ${b}${c} at ${b}.`, "new");
   const K = perpAt(S, B, V(1, 0), s, 1);
   S.line(B, polar(B, leg * 1.18 + 0.4, ang(sub(K, B))), { d: 1.1 }); S.right(B, C, K);
-  S.step(T`Locate point ${a}`, T`With centre ${c} and radius ${fmt(v.h)} cm, cut the perpendicular at ${a}.`, "all");
+  S.step(T`Locate point ${a}`, T`With ${c} as centre and radius ${fmt(v.h)} cm, draw an arc intersecting the perpendicular. Name the point of intersection as ${a}.`, "all");
   const pair = lineCircle(B, K, C, v.h), Ap = pair[0].y > pair[1].y ? pair[0] : pair[1];
   S.cut(C, Ap, { lab: fmt(v.h) + " cm", d: 1 }); S.point(a, Ap);
-  S.step(T`Join the hypotenuse`, T`Join ${a}${c}. Δ${a}${b}${c} is ready.`, "all");
+  S.step(T`Join the hypotenuse`, T`Join seg ${a}${c} to obtain Δ${a}${b}${c}.`, "all");
   S.line(C, Ap); S.tag(C, Ap, fmt(v.h) + " cm", { keep: true });
   return { A: Ap, B, C };
 }
 function triangle(S, mode, v, [a, b, c], ox = 0) {
   if (mode === "rhs") return rhsTriangle(S, v, [a, b, c], ox);
   const t = thirdCorner(mode, v), B = add(t.B, V(ox, 0)), C = add(t.C, V(ox, 0)), A = add(t.A, V(ox, 0));
-  S.step(T`Draw the base ${b}${c}`, T`Draw seg ${b}${c} = ${fmt(v.a)} cm with the ruler.`, "new");
+  S.step(T`Draw the base ${b}${c}`, T`Draw seg ${b}${c} = ${fmt(v.a)} cm.`, "new");
   const from = V((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
   S.point(b, B); S.measure(B, C, { from }); S.point(c, C);
   if (mode === "sss") {
-    S.step(T`Locate point ${a}`, T`With centre ${b} and radius ${fmt(v.c)} cm draw an arc. With centre ${c} and radius ${fmt(v.b)} cm cut it. The cut is ${a}.`, "all");
+    S.step(T`Locate point ${a}`, T`With ${b} as centre and radius ${fmt(v.c)} cm, draw an arc. With ${c} as centre and radius ${fmt(v.b)} cm, draw another arc intersecting it. Name the point of intersection as ${a}.`, "all");
     S.cut(B, A, { lab: fmt(v.c) + " cm", d: 1 }); S.cut(C, A, { lab: fmt(v.b) + " cm", d: 1 }); S.point(a, A);
-    S.step(T`Join the sides`, T`Join ${a}${b} and ${a}${c}. Δ${a}${b}${c} is ready.`, "all");
+    S.step(T`Join the sides`, T`Join seg ${a}${b} and seg ${a}${c} to obtain Δ${a}${b}${c}.`, "all");
     S.line(B, A); S.line(C, A);
     S.tag(B, A, fmt(v.c) + " cm", { keep: true, from }); S.tag(C, A, fmt(v.b) + " cm", { keep: true, from });
   } else if (mode === "sas") {
-    S.step(T`Draw ∠${b} = ${fmt(v.angB)}°`, T`At ${b}, measure ${fmt(v.angB)}° with the protractor and draw a ray.`, "all");
+    S.step(T`Draw ∠${b} = ${fmt(v.angB)}°`, T`At ${b} draw a ray making ${fmt(v.angB)}° with ${b}${c}.`, "all");
     S.angleRay(B, C, v.angB, 1, v.c + 1);
-    S.step(T`Cut off ${a}${b} = ${fmt(v.c)} cm`, T`With centre ${b} and radius ${fmt(v.c)} cm, cut the ray at ${a}.`, "all");
+    S.step(T`Cut off ${a}${b} = ${fmt(v.c)} cm`, T`With ${b} as centre and radius ${fmt(v.c)} cm, draw an arc intersecting the ray. Name the point of intersection as ${a}.`, "all");
     S.cut(B, A, { lab: fmt(v.c) + " cm", d: 1 }); S.point(a, A); S.tag(B, A, fmt(v.c) + " cm", { keep: true, from });
-    S.step(T`Join the third side`, T`Join ${a}${c}. Δ${a}${b}${c} is ready.`, "all");
+    S.step(T`Join the third side`, T`Join seg ${a}${c} to obtain Δ${a}${b}${c}.`, "all");
     S.line(A, C);
   } else {
-    S.step(T`Draw ∠${b} = ${fmt(v.angB)}°`, T`At ${b}, measure ${fmt(v.angB)}° with the protractor and draw a ray.`, "all");
+    S.step(T`Draw ∠${b} = ${fmt(v.angB)}°`, T`At ${b} draw a ray making ${fmt(v.angB)}° with ${b}${c}.`, "all");
     S.angleRay(B, C, v.angB, 1, dist(B, A) * 1.18 + 0.4);
-    S.step(T`Draw ∠${c} = ${fmt(v.angC)}°`, T`At ${c}, measure ${fmt(v.angC)}° and draw a ray. The rays meet at ${a}.`, "all");
+    S.step(T`Draw ∠${c} = ${fmt(v.angC)}°`, T`At ${c} draw a ray making ${fmt(v.angC)}° with ${c}${b}. Name the point where the two rays intersect as ${a}.`, "all");
     S.angleRay(C, B, v.angC, -1, dist(C, A) * 1.18 + 0.4);
     S.point(a, A);
   }
@@ -146,11 +146,11 @@ function triText(mode, v, [a, b, c]) {
 function tangentsFrom(S, M, r, P, { m, p, o, a, b }) {
   S.step(T`Bisect seg ${m}${p}`, T`Draw the perpendicular bisector of seg ${m}${p}. Name the midpoint ${o}.`, "all");
   const O = perpBisector(S, M, P).M; S.point(o, O, { role: "helper" });
-  S.step(T`Circle on diameter ${m}${p}`, T`With centre ${o} and radius ${o}${m}, draw a circle. It cuts the first circle at ${a} and ${b}.`, "all");
+  S.step(T`Circle on diameter ${m}${p}`, T`With ${o} as centre and radius ${o}${m}, draw a circle intersecting the given circle at points ${a} and ${b}.`, "all");
   S.circle(O, dist(O, M), { st: "aux", role: "aux", lab: `${o}${m}` });
   const [X, Y] = circleCircle(O, dist(O, M), M, r), first = Math.abs(X.y - Y.y) > 1e-6 ? X.y > Y.y : X.x < Y.x, Ap = first ? X : Y, Bp = first ? Y : X;
   S.point(a, Ap); S.point(b, Bp);
-  S.step(T`Draw the tangents`, T`Draw lines ${p}${a} and ${p}${b}. These are the tangents.`, "all");
+  S.step(T`Draw the tangents`, T`Draw line ${p}${a} and line ${p}${b}. These are the tangents from point ${p}.`, "all");
   const ext = Math.min(1.2, 0.2 * dist(P, Ap)), Ae = toward(P, Ap, dist(P, Ap) + ext), Be = toward(P, Bp, dist(P, Bp) + ext);
   S.line(P, Ae, { st: "tan", role: "result", d: 1.4 }); S.line(P, Be, { st: "tan", role: "result", d: 1.4 });
   S.line(M, Ap, { st: "thin", role: "temp", pencil: false, d: 0.5 }); S.line(M, Bp, { st: "thin", role: "temp", pencil: false, d: 0.5 });
@@ -246,7 +246,7 @@ def({
     S.measure(M, P); S.point(p, P);
     if (v.via) {
       const F = lineCircle(M, P, M, r)[1];
-      S.step(T`Point ${v.via}`, T`Seg ${m}${p} cuts the circle at ${v.via}, so ${v.via}${p} = ${fmt(d - r)} cm.`, "all");
+      S.step(T`Point ${v.via}`, T`Seg ${m}${p} intersects the circle at ${v.via}, so ${v.via}${p} = ${fmt(d - r)} cm.`, "all");
       S.point(v.via, F); S.tag(F, P, `${fmt(d - r)} cm`, { st: "mint" }); S.wait(1.6);
     }
     const { Ap, Bp, Ae, Be } = tangentsFrom(S, M, r, P, { m, p, o, a, b });
@@ -254,6 +254,7 @@ def({
       S.step(T`Join ${a}${b}`, T`Join ${a} and ${b}. Seg ${a}${b} measures about ${fmt(dist(Ap, Bp))} cm.`, "all");
       S.line(Ap, Bp, { st: "ans", role: "result" }); S.need(Ap, Bp); S.tag(Ap, Bp, `≈ ${fmt(dist(Ap, Bp))} cm`, { st: "mint" }); S.wait(2.4);
     }
+    S.answer = T`Line ${p}${a} and line ${p}${b} are the required tangents.`;
     S.why.push(T`∠${m}${a}${p} is an angle in a semicircle, so it is 90°. A line perpendicular to a radius at its end is a tangent. The same holds at ${b}.`);
     S.needCircle(M, r); S.need(M, P); S.need(P, Ap); S.need(P, Bp);
     S.check(`∠${m}${a}${p}`, angleAt(Ap, M, P), 90, "°"); S.check(`∠${m}${b}${p}`, angleAt(Bp, M, P), 90, "°");
@@ -261,19 +262,19 @@ def({
     S.check(`${p}${a} (cm)`, dist(P, Ap), Math.sqrt(d * d - r * r));
     if (v.extra === "yes") {
       const Q = lineCircle(M, P, M, r)[1];
-      S.step(T`Perpendicular at ${q}`, T`Seg ${m}${p} cuts the circle at ${q}. Construct the perpendicular to ${m}${p} at ${q}. It cuts ${p}${a} at ${c} and ${p}${b} at ${e}.`, "new");
+      S.step(T`Perpendicular at ${q}`, T`Seg ${m}${p} intersects the circle at ${q}. Construct the perpendicular to seg ${m}${p} at ${q}, intersecting line ${p}${a} at ${c} and line ${p}${b} at ${e}.`, "new");
       if (!v.via) S.point(q, Q);
       const half = dist(Q, lineLine(Q, add(Q, V(0, 1)), P, Ap));
       const K = perpAt(S, Q, V(1, 0), 0.5 * Math.min(d - r, half, r), 1);
       const C = lineLine(Q, K, P, Ap), D = lineLine(Q, K, P, Bp), up = unit(sub(C, D));
       S.line(add(C, mul(up, 0.18 * half)), sub(D, mul(up, 0.18 * half)), { st: "build2", role: "aid", d: 1.2 });
       S.right(Q, P, C); S.point(c, C); S.point(e, D);
-      S.step(T`Bisect ∠${p}${c}${e}`, T`Draw the bisector of ∠${p}${c}${e}. It cuts seg ${m}${p} at ${w}, the centre of the new circle.`, "new");
+      S.step(T`Bisect ∠${p}${c}${e}`, T`Draw the bisector of ∠${p}${c}${e}, intersecting seg ${m}${p} at ${w}. Point ${w} is the centre of the required circle.`, "new");
       const K2 = bisectAngle(S, C, P, D, 0.5 * Math.min(dist(C, P), dist(C, D)));
       const Np = lineLine(C, K2, M, P), rho = dist(Np, Q);
       S.line(C, toward(C, Np, dist(C, Np) * 1.12), { st: "build2", role: "aid", d: 1.1 });
       S.point(w, Np, { st: "mint" });
-      S.step(T`Draw the required circle`, T`With centre ${w} and radius ${w}${q}, draw the circle.`, "new");
+      S.step(T`Draw the required circle`, T`With ${w} as centre and radius ${w}${q}, draw the circle. It touches the given circle and both tangents.`, "new");
       S.circle(Np, rho, { from: Math.PI, st: "ans", role: "result", lab: `${w}${q}` });
       S.disc(Np, rho); S.needCircle(Np, rho); S.need(C, D); S.tag(Np, Q, `${w}${q} ≈ ${fmt(rho)} cm`, { st: "mint" }); S.wait(2);
       S.why.push(T`${w} is on the bisectors of ∠${c}${p}${e} and ∠${p}${c}${e}, so it is the same distance from both tangents and from ${c}${e}.`);
@@ -282,6 +283,7 @@ def({
       S.check(`d(${w}, ${p}${b}) (cm)`, lineDist(Np, P, Bp), rho);
       S.check(`${m}${w} = r₁ + r₂ (cm)`, dist(M, Np), r + rho);
       S.check(`r₂ (cm)`, rho, r * (d - r) / (d + r));
+      S.answer = T`Line ${p}${a} and line ${p}${b} are the required tangents, and the circle with centre ${w} is the required circle.`;
       S.ctx = { done: T`The tangents touch the first circle at ${a} and ${b}. The new circle touches it at ${q} and touches both tangents.`, pings: [Q, foot(Np, P, Ap), foot(Np, P, Bp)], M, P, Ap, Bp, Ae, Be, names: { m, p, w, q } };
     }
   }
@@ -300,8 +302,9 @@ def({
     S.point(p, P); S.line(O, X, { role: "aid", st: "build2" });
     S.step(T`Perpendicular at ${p}`, T`Construct the perpendicular to ray ${o}${p} at ${p}.`, "new");
     const K = perpAt(S, P, u, 0.42 * r, 1), w = unit(sub(K, P));
-    S.step(T`Draw the tangent`, T`The line through ${p} perpendicular to ${o}${p} is the tangent.`, "all");
+    S.step(T`Draw the tangent`, T`The line through ${p} perpendicular to ray ${o}${p} is the tangent at ${p}.`, "all");
     const T1 = add(P, mul(w, 1.3 * r)), T2 = sub(P, mul(w, 1.3 * r));
+    S.answer = T`The line drawn at ${p} is the required tangent.`;
     S.line(T2, T1, { st: "tan", role: "result", d: 1.6 }); S.right(P, O, T1); S.needCircle(O, r); S.need(O, P); S.need(T2, T1); S.wait(2);
     S.why.push(T`A line perpendicular to a radius at its outer end is a tangent to the circle.`);
     S.check(`∠(t, ${o}${p})`, angleAt(P, O, K), 90, "°");
@@ -322,15 +325,16 @@ def({
     const ap = -Math.PI / 2 - central / 2, P = polar(O, r, ap), Q = polar(O, r, ap + central), Rp = polar(O, r, ap + central + 0.56 * (2 * Math.PI - central));
     S.step(T`Draw the circle`, T`Draw a circle of radius ${fmt(r)} cm. The centre will not be used for the tangent.`, "new", { kind: "important", text: T`IMPORTANT · tangent without using the centre`, say: T`Important. We will not use the centre to draw this tangent` });
     S.givenCircle(O, r, 0.5, { fade: true });
-    S.step(T`Draw a chord and an angle`, T`Take ${p} on the circle and draw chord ${p}${q} = ${fmt(chord)} cm. Take ${t} on the other arc and join ${t}${p} and ${t}${q}.`, "all");
+    S.step(T`Draw a chord and an angle`, T`Take any point ${p} on the circle and draw chord ${p}${q} = ${fmt(chord)} cm. Take a point ${t} on the other arc and join seg ${t}${p} and seg ${t}${q}.`, "all");
     S.point(p, P); S.cut(P, Q, { lab: fmt(chord) + " cm" }); S.point(q, Q); S.line(P, Q);
     S.point(t, Rp); S.line(Rp, P, { role: "aid", st: "build2" }); S.line(Rp, Q, { role: "aid", st: "build2" });
-    S.step(T`Copy ∠${p}${t}${q} to ${p}`, T`With the compass, copy ∠${p}${t}${q} at ${p} along ${p}${q}, on the side away from ${t}.`, "all");
+    S.step(T`Copy ∠${p}${t}${q} to ${p}`, T`Using the compass, at ${p} construct an angle equal to ∠${p}${t}${q}, with chord ${p}${q} as one arm, on the side opposite to ${t}.`, "all");
     const away = sub(mul(mid(P, Q), 2), Rp);
     const J = copyAngle(S, Rp, P, Q, P, Q, away, 0.42 * Math.min(chord, dist(Rp, P), dist(Rp, Q)));
-    S.step(T`Draw the tangent`, T`Draw the line through ${p} and the point just marked. It is the tangent at ${p}.`, "all");
+    S.step(T`Draw the tangent`, T`Draw the line through ${p} along the other arm of this angle. This line is the tangent at ${p}.`, "all");
     const w = unit(sub(J, P)), T1 = add(P, mul(w, 1.35 * r)), T2 = sub(P, mul(w, 1.35 * r));
     S.line(T2, T1, { st: "tan", role: "result", d: 1.6 }); S.needCircle(O, r); S.need(P, Q); S.need(T2, T1); S.need(Rp, P); S.need(Rp, Q); S.wait(2);
+    S.answer = T`The line drawn at ${p} is the required tangent.`;
     S.why.push(T`The angle between a tangent and a chord equals the angle in the alternate segment (tangent–secant angle theorem).`);
     S.check(`∠(t, ${p}${q}) = ∠${p}${t}${q}`, angleAt(P, Q, J), angleAt(Rp, P, Q), "°");
     S.check("∠(t, r)", angleAt(P, O, J), 90, "°");
@@ -362,9 +366,10 @@ def({
       tangents.push([Tp, perpAt(S, Tp, u, 0.4 * r, side)]);
     }
     const P = lineLine(...tangents[0], ...tangents[1]);
-    S.step(T`Draw both tangents`, T`The two perpendiculars meet at ${p}. The angle between the tangents is ${fmt(angle)}°.`, "all");
+    S.step(T`Draw both tangents`, T`The two perpendiculars intersect at ${p}. The angle between the tangents is ${fmt(angle)}°.`, "all");
     for (const Tp of [Ap, Bp]) { S.line(P, toward(P, Tp, dist(P, Tp) + 0.5 * r), { st: "tan", role: "result", d: 1.4 }); S.need(P, Tp); S.need(O, Tp); }
     S.needCircle(O, r);
+    S.answer = T`Line ${p}${a} and line ${p}${b} are the required tangents.`;
     S.right(Ap, O, P); S.right(Bp, O, P); S.point(p, P); S.angleMark(P, Ap, Bp, fmt(angle) + "°"); S.wait(2);
     S.why.push(T`In quadrilateral ${o}${a}${p}${b} two angles are 90°, so the angle at ${p} and the angle at ${o} add to 180°.`);
     S.check(`∠${a}${p}${b}`, angleAt(P, Ap, Bp), angle, "°");
@@ -411,13 +416,13 @@ def({
     S.step(T`Draw the circle`, T`Draw a circle with centre ${o} and radius ${fmt(r)} cm.`);
     S.point(o, O); S.givenCircle(O, r, 4.2);
     if (v.by === "diameter") {
-      S.step(T`Draw diameter ${m}${n}`, T`Draw a line through the centre ${o}. It cuts the circle at ${m} and ${n}, so ${m}${n} is a diameter.`, "all");
+      S.step(T`Draw diameter ${m}${n}`, T`Draw a line through the centre ${o}, intersecting the circle at ${m} and ${n}. Seg ${m}${n} is a diameter.`, "all");
       S.line(Mp, Np); S.point(m, Mp); S.point(n, Np);
     } else if (v.by === "chord") {
-      S.step(T`Draw chord ${m}${n}`, T`Take point ${m} on the circle. With centre ${m} and radius ${fmt(v.chord)} cm cut the circle at ${n}. Join ${m}${n}.`, "all");
+      S.step(T`Draw chord ${m}${n}`, T`Take a point ${m} on the circle. With ${m} as centre and radius ${fmt(v.chord)} cm, draw an arc intersecting the circle at ${n}. Join seg ${m}${n}.`, "all");
       S.point(m, Mp); S.cut(Mp, Np, { lab: fmt(v.chord) + " cm" }); S.point(n, Np); S.line(Mp, Np); S.tag(Mp, Np, fmt(v.chord) + " cm", { keep: true });
     } else {
-      S.step(T`Mark arc ${m}${n}`, T`Draw radius ${o}${m}. With the protractor make ∠${m}${o}${n} = ${fmt(v.arc)}°. It cuts the circle at ${n}, so arc ${m}${n} measures ${fmt(v.arc)}°.`, "all");
+      S.step(T`Mark arc ${m}${n}`, T`Draw radius ${o}${m}. Using the protractor, draw ∠${m}${o}${n} = ${fmt(v.arc)}°, whose other arm intersects the circle at ${n}. So m(arc ${m}${n}) = ${fmt(v.arc)}°.`, "all");
       S.point(m, Mp); S.line(O, Mp); S.angleRay(O, Mp, v.arc, -1, r); S.point(n, Np);
     }
     const lines = [];
@@ -435,6 +440,7 @@ def({
       S.step(T`Observe`, flat ? T`${m}${n} is a diameter, so the two tangents are parallel.` : meet ? T`The two tangents meet at a point. Both tangent lengths from that point are equal.` : T`The two tangents are not parallel. Produced further, they meet at one point.`, "all");
       S.wait(2.4);
     }
+    S.answer = T`The lines drawn at ${m} and ${n} are the required tangents.`;
     S.needCircle(O, r); if (v.by !== "arc") S.need(Mp, Np);
     S.why.push(T`A line perpendicular to a radius at its outer end is a tangent to the circle.`);
     if (v.by !== "arc") S.check(`${m}${n} (cm)`, dist(Mp, Np), v.by === "diameter" ? 2 * r : v.chord); else S.check(`∠${m}${o}${n}`, angleAt(O, Mp, Np), v.arc, "°");
@@ -456,13 +462,13 @@ function chordNoCentre(S, v, { O, Mp, Np, half, apex, name }) {
   const { r, chord } = v, [m, n] = v.ends, t = namer([m, n, name, v.centre])("R", "Q", "S"), Z = polar(O, r, Math.PI / 2 + half + 0.56 * (2 * Math.PI - 2 * half));
   S.step(T`Draw the circle`, T`Draw a circle of radius ${fmt(r)} cm. The centre will not be used for the tangents.`, "new", { kind: "important", text: T`IMPORTANT · tangents without using the centre`, say: T`Important. We will not use the centre to draw these tangents` });
   S.givenCircle(O, r, 0.5, { fade: true });
-  S.step(T`Draw chord ${m}${n}`, T`Take point ${m} on the circle. With centre ${m} and radius ${fmt(chord)} cm cut the circle at ${n}. Join ${m}${n}.`, "all");
+  S.step(T`Draw chord ${m}${n}`, T`Take a point ${m} on the circle. With ${m} as centre and radius ${fmt(chord)} cm, draw an arc intersecting the circle at ${n}. Join seg ${m}${n}.`, "all");
   S.point(m, Mp); S.cut(Mp, Np, { lab: fmt(chord) + " cm" }); S.point(n, Np); S.line(Mp, Np); S.tag(Mp, Np, fmt(chord) + " cm", { keep: true });
-  S.step(T`Take a third point ${t}`, T`Take point ${t} on the other arc and join ${t}${m} and ${t}${n}.`, "all");
+  S.step(T`Take a third point ${t}`, T`Take a point ${t} on the other arc and join seg ${t}${m} and seg ${t}${n}.`, "all");
   S.point(t, Z); S.line(Z, Mp, { role: "aid", st: "build2" }); S.line(Z, Np, { role: "aid", st: "build2" });
   const away = sub(mul(mid(Mp, Np), 2), Z), lines = [];
   for (const [E, other, end] of [[Mp, Np, m], [Np, Mp, n]]) {
-    S.step(T`Tangent at ${end}`, T`Copy ∠${m}${t}${n} at ${end} along chord ${m}${n}, on the side away from ${t}. The new line is the tangent at ${end}.`, "all");
+    S.step(T`Tangent at ${end}`, T`At ${end} construct an angle equal to ∠${m}${t}${n}, with chord ${m}${n} as one arm, on the side opposite to ${t}. Its other arm is the tangent at ${end}.`, "all");
     const J = copyAngle(S, Z, Mp, Np, E, other, away, 0.42 * Math.min(chord, dist(Z, Mp), dist(Z, Np)));
     let w = unit(sub(J, E));
     if (dot(w, sub(V(0, r / Math.max(0.05, Math.cos(half))), E)) < 0) w = mul(w, -1); // toward where they meet
@@ -472,6 +478,7 @@ function chordNoCentre(S, v, { O, Mp, Np, half, apex, name }) {
   }
   if (name) meetPart(S, name, apex, Mp, Np, m, n);
   else S.wait(2.4);
+  S.answer = T`The lines drawn at ${m} and ${n} are the required tangents.`;
   S.needCircle(O, r); S.need(Mp, Np); S.need(Z, Mp); S.need(Z, Np);
   S.why.push(T`The angle between a tangent and a chord equals the angle in the alternate segment (tangent–secant angle theorem).`);
   S.check(`${m}${n} (cm)`, dist(Mp, Np), chord);
@@ -489,7 +496,7 @@ for (const [mode, id, name, fields] of [
   id, group: T`Triangles`, name, fields,
   check: v => triError(mode, v),
   text: v => T`Construct Δ${v.name} such that ${triText(mode, v, v.name)}.`,
-  build(S, v) { const t = triangle(S, mode, v, v.name); S.wait(2); checkTriangle(S, mode, v, v.name, t); }
+  build(S, v) { const [a, b, c] = v.name, t = triangle(S, mode, v, v.name); S.answer = T`Δ${a}${b}${c} is the required triangle.`; S.wait(2); checkTriangle(S, mode, v, v.name, t); }
 });
 
 def({
@@ -504,6 +511,7 @@ def({
     const [a, b, c] = v.name, { A: Ap, B, C } = rhsTriangle(S, v, v.name);
     S.wait(2);
     S.needTriangle(Ap, B, C);
+    S.answer = T`Δ${a}${b}${c} is the required triangle.`;
     S.check(`∠${b}`, angleAt(B, Ap, C), 90, "°"); S.check(`${a}${c} (cm)`, dist(Ap, C), v.h); S.check(`${b}${c} (cm)`, dist(B, C), v.a);
   }
 });
@@ -528,11 +536,12 @@ def({
     S.step(T`Mark ${b}${d} = ${fmt(v.s)} cm`, T`On the ray mark point ${d} so that ${b}${d} = ${fmt(v.s)} cm. Join ${d}${c}.`, "all");
     S.cut(B, D, { lab: fmt(v.s) + " cm", d: 1 }); S.point(d, D); S.line(D, C, { role: "aid", st: "build2" });
     const u = unit(sub(C, D)), Ap = lineLine(mid(D, C), add(mid(D, C), perp(u)), B, D);
-    S.step(T`Bisect seg ${d}${c}`, T`Draw the perpendicular bisector of seg ${d}${c}. It cuts ${b}${d} at ${a}.`, "all");
+    S.step(T`Bisect seg ${d}${c}`, T`Draw the perpendicular bisector of seg ${d}${c}, intersecting seg ${b}${d} at ${a}.`, "all");
     perpBisector(S, D, C, [Ap]); S.point(a, Ap);
-    S.step(T`Join ${a}${c}`, T`Join ${a}${c}. Δ${a}${b}${c} is the required triangle.`, "all");
+    S.step(T`Join ${a}${c}`, T`Join seg ${a}${c}.`, "all");
     S.line(Ap, C, { st: "ans", role: "result" }); S.line(B, Ap, { st: "ans", role: "result" }); S.line(B, C, { st: "ans", role: "result" }); S.wait(2);
     S.needTriangle(Ap, B, C);
+    S.answer = T`Δ${a}${b}${c} is the required triangle.`;
     S.why.push(T`${a} is on the perpendicular bisector of ${d}${c}, so ${a}${d} = ${a}${c}. Then ${a}${b} + ${a}${c} = ${a}${b} + ${a}${d} = ${b}${d}.`);
     S.check(`${b}${c} (cm)`, dist(B, C), v.a); S.check(`∠${b}`, angleAt(B, Ap, C), v.angB, "°"); S.check(`${a}${b} + ${a}${c} (cm)`, dist(Ap, B) + dist(Ap, C), v.s);
   }
@@ -565,11 +574,12 @@ def({
     if (!first) S.line(B, polar(B, -(v.k + 0.8), v.angB * RAD), { role: "aid", st: "build2" });
     S.step(T`Mark ${b}${d} = ${fmt(v.k)} cm`, first ? T`Mark point ${d} on the ray so that ${b}${d} = ${fmt(v.k)} cm. Join ${d}${c}.` : T`Mark point ${d} on the opposite ray so that ${b}${d} = ${fmt(v.k)} cm. Join ${d}${c}.`, "all");
     S.cut(B, D, { lab: fmt(v.k) + " cm", d: 1 }); S.point(d, D); S.line(D, C, { role: "aid", st: "build2" });
-    S.step(T`Bisect seg ${d}${c}`, T`Draw the perpendicular bisector of seg ${d}${c}. It cuts the ray from ${b} at ${a}.`, "all");
+    S.step(T`Bisect seg ${d}${c}`, T`Draw the perpendicular bisector of seg ${d}${c}, intersecting the ray from ${b} at ${a}.`, "all");
     perpBisector(S, D, C, [Ap]); S.point(a, Ap);
-    S.step(T`Join ${a}${c}`, T`Join ${a}${c}. Δ${a}${b}${c} is the required triangle.`, "all");
+    S.step(T`Join ${a}${c}`, T`Join seg ${a}${c}.`, "all");
     S.line(Ap, C, { st: "ans", role: "result" }); S.line(B, Ap, { st: "ans", role: "result" }); S.line(B, C, { st: "ans", role: "result" }); S.wait(2);
     S.needTriangle(Ap, B, C);
+    S.answer = T`Δ${a}${b}${c} is the required triangle.`;
     S.why.push(T`${a} is on the perpendicular bisector of ${d}${c}, so ${a}${d} = ${a}${c}. The difference of the two sides is therefore ${b}${d}.`);
     S.check(`${b}${c} (cm)`, dist(B, C), v.a); S.check(`∠${b}`, angleAt(B, Ap, C), v.angB, "°");
     S.check(first ? `${a}${b} − ${a}${c} (cm)` : `${a}${c} − ${a}${b} (cm)`, first ? dist(Ap, B) - dist(Ap, C) : dist(Ap, C) - dist(Ap, B), v.k);
@@ -591,15 +601,16 @@ def({
     const C = lineLine(mid(Y, Ap), add(mid(Y, Ap), perp(unit(sub(Ap, Y)))), X, Y);
     S.step(T`Draw the perimeter`, T`Draw seg ${x}${y} = perimeter = ${fmt(v.p)} cm.`);
     S.point(x, X); S.measure(X, Y); S.point(y, Y);
-    S.step(T`Draw the half angles`, T`At ${x} draw ${fmt(v.angB / 2)}° (half of ∠${b}). At ${y} draw ${fmt(v.angC / 2)}° (half of ∠${c}). The rays meet at ${a}.`, "all");
+    S.step(T`Draw the half angles`, T`At ${x} draw a ray making ${fmt(v.angB / 2)}° (half of ∠${b}) and at ${y} a ray making ${fmt(v.angC / 2)}° (half of ∠${c}) with seg ${x}${y}. Name the point where the rays intersect as ${a}.`, "all");
     S.angleRay(X, Y, v.angB / 2, 1, dist(X, Ap) * 1.12 + 0.3); S.angleRay(Y, X, v.angC / 2, -1, dist(Y, Ap) * 1.12 + 0.3); S.point(a, Ap);
-    S.step(T`Bisect ${a}${x}`, T`The perpendicular bisector of seg ${a}${x} cuts ${x}${y} at ${b}.`, "all");
+    S.step(T`Bisect ${a}${x}`, T`Draw the perpendicular bisector of seg ${a}${x}, intersecting seg ${x}${y} at ${b}.`, "all");
     perpBisector(S, X, Ap, [B]); S.point(b, B);
-    S.step(T`Bisect ${a}${y}`, T`The perpendicular bisector of seg ${a}${y} cuts ${x}${y} at ${c}.`, "all");
+    S.step(T`Bisect ${a}${y}`, T`Draw the perpendicular bisector of seg ${a}${y}, intersecting seg ${x}${y} at ${c}.`, "all");
     perpBisector(S, Y, Ap, [C]); S.point(c, C);
-    S.step(T`Join the triangle`, T`Join ${a}${b} and ${a}${c}. Δ${a}${b}${c} is the required triangle.`, "all");
+    S.step(T`Join the triangle`, T`Join seg ${a}${b} and seg ${a}${c}.`, "all");
     S.line(Ap, B, { st: "ans", role: "result" }); S.line(Ap, C, { st: "ans", role: "result" }); S.line(B, C, { st: "ans", role: "result" }); S.wait(2);
     S.needTriangle(Ap, B, C);
+    S.answer = T`Δ${a}${b}${c} is the required triangle.`;
     S.why.push(T`${b} is on the perpendicular bisector of ${a}${x}, so ${b}${x} = ${b}${a}. In the same way ${c}${y} = ${c}${a}. So the three sides together equal ${x}${y}.`);
     S.check(`${a}${b} + ${b}${c} + ${c}${a} (cm)`, dist(Ap, B) + dist(B, C) + dist(C, Ap), v.p);
     S.check(`∠${b}`, angleAt(B, Ap, C), v.angB, "°"); S.check(`∠${c}`, angleAt(C, Ap, B), v.angC, "°");
@@ -624,8 +635,8 @@ function footPerp(S, I, P, Q, d) {
 function circumPart(S, t, [a, b, c], o) {
   const O = lineLine(mid(t.B, t.C), add(mid(t.B, t.C), perp(unit(sub(t.C, t.B)))), mid(t.A, t.B), add(mid(t.A, t.B), perp(unit(sub(t.B, t.A)))));
   S.step(T`Bisect side ${b}${c}`, T`Draw the perpendicular bisector of seg ${b}${c}.`, "all"); perpBisector(S, t.B, t.C, [O]);
-  S.step(T`Bisect side ${a}${b}`, T`Draw the perpendicular bisector of seg ${a}${b}. The two bisectors meet at ${o}.`, "all"); perpBisector(S, t.A, t.B, [O]); S.point(o, O);
-  S.step(T`Draw the circumcircle`, T`With centre ${o} and radius ${o}${a}, draw the circle through ${a}, ${b} and ${c}.`, "all");
+  S.step(T`Bisect side ${a}${b}`, T`Draw the perpendicular bisector of seg ${a}${b}. Name the point of intersection of the two bisectors as ${o}.`, "all"); perpBisector(S, t.A, t.B, [O]); S.point(o, O);
+  S.step(T`Draw the circumcircle`, T`With ${o} as centre and radius ${o}${a}, draw the circle passing through ${a}, ${b} and ${c}.`, "all");
   const r = dist(O, t.A);
   S.needCircle(O, r); S.circle(O, r, { from: ang(sub(t.A, O)), st: "ans", role: "result", lab: `${o}${a}` }); S.line(O, t.A, { st: "thin", role: "aux", pencil: false, d: 0.4 }); S.tag(O, t.A, `≈ ${fmt(r)} cm`, { st: "mint" }); S.wait(2.4);
   S.why.push(T`Every point of a perpendicular bisector is equally far from both ends of the side, so the meeting point is equally far from all three corners.`);
@@ -637,13 +648,13 @@ function incirclePart(S, t, [a, b, c], i, d, side = "12") {
   S.step(T`Bisect ∠${b}`, T`Draw the bisector of ∠${a}${b}${c}.`, "all");
   const K1 = bisectAngle(S, B, C, Ap, gap), E1 = lineLine(B, K1, C, Ap);
   S.line(B, toward(B, E1, dist(B, E1) * 0.9), { role: "aid", st: "build2" });
-  S.step(T`Bisect ∠${c}`, T`Draw the bisector of ∠${a}${c}${b}. The bisectors meet at ${i}.`, "all");
+  S.step(T`Bisect ∠${c}`, T`Draw the bisector of ∠${a}${c}${b}. Name the point of intersection of the two bisectors as ${i}.`, "all");
   const K2 = bisectAngle(S, C, Ap, B, gap), I = lineLine(B, K1, C, K2), E2 = lineLine(C, K2, B, Ap);
   S.line(C, toward(C, E2, dist(C, E2) * 0.9), { role: "aid", st: "build2" }); S.point(i, I);
   const [from, to, ends] = side === "01" ? [Ap, B, a + b] : side === "20" ? [C, Ap, c + a] : [B, C, b + c];
-  S.step(T`Perpendicular from ${i}`, T`From ${i} construct the perpendicular to ${ends[0]}${ends[1]}. Name its foot ${d}.`, "new");
+  S.step(T`Perpendicular from ${i}`, T`From ${i} draw a perpendicular to seg ${ends[0]}${ends[1]}. Name the foot of the perpendicular as ${d}.`, "new");
   const D = footPerp(S, I, from, to, d);
-  S.step(T`Draw the incircle`, T`With centre ${i} and radius ${i}${d}, draw the circle. It touches all three sides.`, "all");
+  S.step(T`Draw the incircle`, T`With ${i} as centre and radius ${i}${d}, draw the circle. It touches all three sides.`, "all");
   const r = dist(I, D);
   S.needCircle(I, r); S.circle(I, r, { from: ang(sub(D, I)), st: "ans", role: "result", lab: `${i}${d}` }); S.disc(I, r); S.tag(I, D, `≈ ${fmt(r)} cm`, { st: "mint" }); S.wait(2.4);
   S.why.push(T`Every point of an angle bisector is equally far from the two arms of the angle, so the meeting point is equally far from all three sides.`);
@@ -660,6 +671,7 @@ def({
   text: v => T`Construct Δ${v.name} in which ${triText(v.mode, v, v.name)}, and draw its circumcircle.` + centreText(v),
   build(S, v) {
     const o = named(v.centre, [...v.name], "O", "P"), t = triangle(S, v.mode, v, v.name), { O } = circumPart(S, t, v.name, o);
+    S.answer = T`The circle with centre ${o} is the required circumcircle of Δ${v.name}.`;
     checkTriangle(S, v.mode, v, v.name, t);
     circumChecks(S, t, v.name, o, O);
   }
@@ -672,6 +684,7 @@ def({
   text: v => T`Construct Δ${v.name} in which ${triText(v.mode, v, v.name)}, and draw its incircle.` + centreText(v),
   build(S, v) {
     const [a, b, c] = v.name, i = named(v.centre, [a, b, c], "I", "O"), d = named("", [a, b, c, i], "D", "E"), t = triangle(S, v.mode, v, v.name), { I, r } = incirclePart(S, t, v.name, i, d);
+    S.answer = T`The circle with centre ${i} is the required incircle of Δ${v.name}.`;
     checkTriangle(S, v.mode, v, v.name, t);
     inChecks(S, t, v.name, i, I, r);
   }
@@ -690,24 +703,25 @@ def({
   build(S, v) {
     const [a, b, c] = v.name, [p, q] = v.fresh, t = triangle(S, v.mode, v, v.name), { A: Ap, B, C } = t, k = Math.max(v.m, v.n), ratio = v.m / v.n;
     const span = Math.max(dist(B, C), dist(B, Ap), dist(C, Ap)), u = clamp(dist(B, C) * Math.max(1, ratio) * 1.05 / k, Math.max(0.55, 0.085 * span), 4.5), along = -48 * RAD;
-    S.step(T`Mark ${k} equal parts`, T`Draw a ray from ${b} below ${b}${c}. With the compass mark ${k} equal parts ${b}₁ to ${b}${SUBS[k]}.`, "all");
+    S.step(T`Mark ${k} equal parts`, T`Draw a ray from ${b} making an acute angle with seg ${b}${c}, on the side opposite to ${a}. With the compass mark ${k} points ${b}₁ to ${b}${SUBS[k]} on it at equal distances.`, "all");
     const pts = equalParts(S, B, along, u, k, b), Bn = pts[v.n], Bm = pts[v.m];
     const C2 = add(B, mul(sub(C, B), ratio)), A2 = add(B, mul(sub(Ap, B), ratio));
     if (ratio > 1) {
       S.line(C, toward(B, C, dist(B, C2) + 0.6), { role: "aid", st: "build2", d: 0.5 });
       S.line(Ap, toward(B, Ap, dist(B, A2) + 0.6), { role: "aid", st: "build2", d: 0.5 });
     }
-    S.step(T`Join ${b}${SUBS[v.n]} to ${c}`, T`Join ${b}${SUBS[v.n]} and ${c}.`, "all"); S.line(Bn, C, { role: "aid", st: "build2" });
-    S.step(T`Parallel through ${b}${SUBS[v.m]}`, T`Through ${b}${SUBS[v.m]} draw a line parallel to ${b}${SUBS[v.n]}${c} by copying the angle. It cuts line ${b}${c} at ${q}.`, "all");
+    S.step(T`Join ${b}${SUBS[v.n]} to ${c}`, T`Join seg ${b + SUBS[v.n]}${c}.`, "all"); S.line(Bn, C, { role: "aid", st: "build2" });
+    S.step(T`Parallel through ${b}${SUBS[v.m]}`, T`Through ${b}${SUBS[v.m]} draw a line parallel to seg ${b}${SUBS[v.n]}${c} (by copying the angle), intersecting line ${b}${c} at ${q}.`, "all");
     const gap = 0.45 * Math.min(dist(Bn, B), dist(Bn, C), dist(Bm, B));
     const J = copyAngle(S, Bn, B, C, Bm, B, C, gap), Qp = lineLine(Bm, J, B, C);
     S.line(Bm, toward(Bm, Qp, dist(Bm, Qp) * 1.08), { role: "aid", st: "build2" }); S.point(q, Qp, { st: "mint" });
-    S.step(T`Parallel through ${q}`, T`Through ${q} draw a line parallel to ${c}${a}. It cuts line ${b}${a} at ${p}.`, "all");
+    S.step(T`Parallel through ${q}`, T`Through ${q} draw a line parallel to seg ${c}${a}, intersecting line ${b}${a} at ${p}.`, "all");
     const gap2 = 0.4 * Math.min(dist(C, B), dist(C, Ap), dist(Qp, B));
     const J2 = copyAngle(S, C, B, Ap, Qp, B, Ap, gap2), Pp = lineLine(Qp, J2, B, Ap);
     S.line(Qp, Pp, { st: "ans", role: "result" }); S.point(p, Pp, { st: "mint" });
-    S.step(T`The similar triangle`, T`Δ${p}${b}${q} is the required triangle.`, "all");
+    S.step(T`The similar triangle`, T`Darken seg ${p}${b} and seg ${b}${q} to show Δ${p}${b}${q}.`, "all");
     S.line(B, Qp, { st: "ans", role: "result" }); S.line(B, Pp, { st: "ans", role: "result" }); S.needTriangle(Pp, B, Qp); S.wait(2.4);
+    S.answer = T`Δ${p}${b}${q} is the required triangle, similar to Δ${a}${b}${c}.`;
     S.why.push(T`By the basic proportionality theorem the parallel lines divide the sides in the same ratio ${v.m} : ${v.n}.`);
     checkTriangle(S, v.mode, v, v.name, t);
     S.check(`${p}${b} ÷ ${a}${b}`, dist(Pp, B) / dist(Ap, B), ratio); S.check(`${b}${q} ÷ ${b}${c}`, dist(B, Qp) / dist(B, C), ratio); S.check(`${p}${q} ÷ ${a}${c}`, dist(Pp, Qp) / dist(Ap, C), ratio);
@@ -732,6 +746,7 @@ def({
     S.step(T`Work out the new sides`, T`Corresponding sides are in the ratio ${v.m} : ${v.n} and corresponding angles are equal, so ${found}.`, "all"); S.wait(3.2);
     const xs = t => [t.A.x, t.B.x, t.C.x], right = Math.max(...xs(t1)), left2 = Math.min(...xs(thirdCorner(v.mode, w)));
     const t2 = triangle(S, v.mode, w, v.other, right - left2 + Math.max(2.2, 0.3 * (v.a + w.a))); S.wait(2);
+    S.answer = T`Δ${v.name} and Δ${v.other} are the required similar triangles.`;
     S.why.push(T`Corresponding sides of similar triangles are in the same ratio.`);
     checkTriangle(S, v.mode, v, v.name, t1); checkTriangle(S, v.mode, w, v.other, t2);
     for (const [i, j, x, y] of [["A", "B", a + b, p + q], ["B", "C", b + c, q + r], ["C", "A", c + a, r + p]])
@@ -793,6 +808,9 @@ def({
       const P = meetOf(at[0], at[1]);
       meetPart(S, meet, P, corners[at[0]], corners[at[1]], v.name[at[0]], v.name[at[1]]);
     } else S.wait(2.4);
+    S.answer = lines.length === 1
+      ? T`The circle with centre ${o} is the required circumcircle, and the line drawn at ${lines[0].name} is the required tangent.`
+      : T`The circle with centre ${o} is the required circumcircle, and the lines drawn at ${listed(lines.map(l => l.name))} are the required tangents.`;
     S.why.push(T`A line perpendicular to a radius at its outer end is a tangent to the circle.`);
     checkTriangle(S, v.mode, v, v.name, t);
     circumChecks(S, t, v.name, o, O);
@@ -834,6 +852,7 @@ def({
     S.line(I, add(I, mul(dir, v.op + 0.35)), { role: "aid", st: "build2" });
     S.cut(I, P, { lab: fmt(v.op) + " cm" }); S.point(p, P); S.tag(I, P, fmt(v.op) + " cm", { keep: true }); S.need(I, P);
     const { Ap, Bp } = tangentsFrom(S, I, r, P, { m: o, p, o: m1, a: a1, b: b1 });
+    S.answer = T`Line ${p}${a1} and line ${p}${b1} are the required tangents.`;
     S.why.push(T`∠${o}${a1}${p} is an angle in a semicircle, so it is 90°. A line perpendicular to a radius at its end is a tangent. The same holds at ${b1}.`);
     S.needCircle(I, r); S.need(P, Ap); S.need(P, Bp);
     checkTriangle(S, v.mode, v, v.name, t);
@@ -865,11 +884,12 @@ def({
       c2 = o; I = O; D = mid(t.B, t.C); r = dist(O, D);
       S.step(T`The same point is the incentre`, T`Δ${v.name} is equilateral, so ${o} is also its incentre. The perpendicular bisector of ${b}${c} meets ${b}${c} at its midpoint ${d}.`, "all");
       S.line(O, D, { role: "aid", st: "build2", d: 0.5 }); S.right(D, O, t.C); S.point(d, D);
-      S.step(T`Draw the incircle`, T`With centre ${o} and radius ${o}${d}, draw the circle. It touches all three sides.`, "all");
+      S.step(T`Draw the incircle`, T`With ${o} as centre and radius ${o}${d}, draw the circle. It touches all three sides.`, "all");
       S.needCircle(I, r); S.circle(I, r, { from: ang(sub(D, I)), st: "ans", role: "result", lab: `${o}${d}` }); S.disc(I, r); S.wait(1.6);
     } else ({ I, r, D } = incirclePart(S, t, v.name, i, d));
     S.step(T`Compare the radii`, T`Radius of the circumcircle ${o}${a} ≈ ${fmt(R1)} cm and radius of the incircle ${c2}${d} ≈ ${fmt(r)} cm. Their ratio is about ${fmt(R1 / r)} : 1.`, "all");
     S.tag(O, t.A, `≈ ${fmt(R1)} cm`, { st: "mint", keep: true }); S.tag(I, D, `≈ ${fmt(r)} cm`, { st: "mint", keep: true }); S.wait(3.2);
+    S.answer = equal ? T`The two circles with centre ${o} are the required circumcircle and incircle.` : T`The circles with centres ${o} and ${i} are the required circumcircle and incircle.`;
     if (equal) S.why.push(T`In an equilateral triangle the radius of the circumcircle is twice the radius of the incircle.`);
     checkTriangle(S, v.mode, v, v.name, t);
     circumChecks(S, t, v.name, o, O); inChecks(S, t, v.name, c2, I, r);
@@ -894,11 +914,12 @@ def({
     perpAt(S, A1, u, s, side);
     const reach = Math.max(R1 + 0.6, 1.7 * s);
     S.line(mul(n1, side * reach), mul(n1, -side * 0.3), { role: "aid", st: "build2" }); S.right(A1, Q, mul(n1, side));
-    S.step(T`Bisect seg ${a}${b}`, T`Draw the perpendicular bisector of seg ${a}${b}. It cuts the perpendicular at ${o}, the centre.`, "all");
+    S.step(T`Bisect seg ${a}${b}`, T`Draw the perpendicular bisector of seg ${a}${b}, intersecting the perpendicular at ${o}. Point ${o} is the centre of the circle.`, "all");
     perpBisector(S, A1, B, [O]); S.point(o, O);
-    S.step(T`Draw the circle`, T`With centre ${o} and radius ${o}${a}, draw the circle. It passes through ${b} and touches line ${a}${q} at ${a}.`, "all");
+    S.step(T`Draw the circle`, T`With ${o} as centre and radius ${o}${a}, draw the circle. It passes through ${b} and touches line ${a}${q} at ${a}.`, "all");
     S.needCircle(O, R1); S.circle(O, R1, { from: ang(sub(A1, O)), st: "ans", role: "result", lab: `${o}${a}` }); S.tag(O, B, `≈ ${fmt(R1)} cm`, { st: "mint" }); S.wait(2.6);
     S.need(A1, B); S.need(A1, Q);
+    S.answer = T`The circle with centre ${o} is the required circle.`;
     S.why.push(T`${o} is on the perpendicular bisector of ${a}${b}, so ${o}${a} = ${o}${b}. Line ${a}${q} is perpendicular to radius ${o}${a}, so it is a tangent at ${a}.`);
     S.check(`${a}${b} (cm)`, dist(A1, B), v.a); S.check(`∠${b}${a}${q}`, angleAt(A1, B, Q), v.angle, "°");
     S.check(`${o}${a} = ${o}${b} (cm)`, dist(O, A1), dist(O, B)); S.check(`∠${o}${a}${q}`, angleAt(A1, O, Q), 90, "°");
@@ -933,11 +954,11 @@ def({
     S.line(through, V(0, through.y + 1.3 * s2), { role: "aid", st: "build2", d: 0.3 });
     perpAt(S, through, V(0, 1), s2, -1);
     S.line(V(-0.5 * r, through.y), V(dx + 0.7 * r, through.y), { role: "aid", st: "build2" }); S.right(through, M, V(1, through.y));
-    S.step(T`Locate the centre`, T`With centre ${p} and radius ${fmt(r)} cm, cut the parallel line at ${o}.`, "all");
+    S.step(T`Locate the centre`, T`With ${p} as centre and radius ${fmt(r)} cm, draw an arc intersecting the parallel line. Name the point of intersection as ${o}.`, "all");
     S.cut(P, O, { lab: fmt(r) + " cm", d: 1 }); S.point(o, O);
     let touch = tp, D;
     if (dx > 0.2 * r) {
-      S.step(T`Point of contact`, T`From ${o} construct the perpendicular to line ${a}${b}. Name its foot ${tp}.`, "new");
+      S.step(T`Point of contact`, T`From ${o} draw a perpendicular to line ${a}${b}. Name the foot of the perpendicular as ${tp}.`, "new");
       D = footPerp(S, O, X, Y, tp);
     } else {
       touch = m; D = M;
@@ -945,9 +966,10 @@ def({
       S.step(T`Point of contact`, T`The perpendicular from ${o} to line ${a}${b} meets it at ${m}.`, "all");
       S.line(O, D, { role: "aid", st: "build2" }); S.right(D, Y, O);
     }
-    S.step(T`Draw the circle`, T`With centre ${o} and radius ${fmt(r)} cm, draw the circle. It passes through ${p} and touches line ${a}${b} at ${touch}.`, "all");
+    S.step(T`Draw the circle`, T`With ${o} as centre and radius ${fmt(r)} cm, draw the circle. It passes through ${p} and touches line ${a}${b} at ${touch}.`, "all");
     S.needCircle(O, r); S.circle(O, r, { from: ang(sub(P, O)), st: "ans", role: "result", lab: fmt(r) + " cm" }); S.tag(O, D, `${fmt(r)} cm`, { st: "mint", keep: true }); S.wait(2.8);
     S.need(X, Y);
+    S.answer = T`The circle with centre ${o} is the required circle.`;
     S.why.push(T`The centre is ${fmt(r)} cm from line ${a}${b}, because it is on the parallel line, and ${fmt(r)} cm from ${p}. A second circle on the other side of ${m}${p} is also correct.`);
     S.check(`${m}${p} (cm)`, lineDist(P, X, Y), h); S.check(`${o}${p} (cm)`, dist(O, P), r); S.check(`d(${o}, ${a}${b}) (cm)`, lineDist(O, X, Y), r);
   }
@@ -962,18 +984,19 @@ def({
     const { r, centre: o } = v, [p, q, s1, t] = v.names, n = namer([...v.names, o]), a = n("A"), b = n("B"), c = n("C"), d = n("D");
     const O = V(0, 0), A1 = V(r, 0), B = V(-r, 0), C = V(0, r), D = V(0, -r), P = V(r, r), Q = V(-r, r), R2 = V(-r, -r), S2 = V(r, -r);
     S.step(T`Draw the circle`, T`Draw a circle with centre ${o} and radius ${fmt(r)} cm.`); S.point(o, O); S.givenCircle(O, r, 0.62);
-    S.step(T`Draw diameter ${a}${b}`, T`Draw a line through ${o}. It cuts the circle at ${a} and ${b}.`, "all");
+    S.step(T`Draw diameter ${a}${b}`, T`Draw a line through ${o}, intersecting the circle at ${a} and ${b}.`, "all");
     S.line(V(1.18 * r, 0), V(-1.18 * r, 0), { role: "aid", st: "build2", d: 1 }); S.point(a, A1); S.point(b, B);
-    S.step(T`Perpendicular diameter ${c}${d}`, T`Draw the perpendicular bisector of seg ${a}${b}. It passes through ${o} and cuts the circle at ${c} and ${d}.`, "all");
+    S.step(T`Perpendicular diameter ${c}${d}`, T`Draw the perpendicular bisector of seg ${a}${b}. It passes through ${o} and intersects the circle at ${c} and ${d}.`, "all");
     perpBisector(S, B, A1, [C, D]); S.point(c, C); S.point(d, D); S.right(O, A1, C);
-    S.step(T`Find the four corners`, T`With radius ${fmt(r)} cm and centres ${a} and ${c} draw arcs; they cross at ${p}. In the same way find ${q}, ${s1} and ${t}.`, "all");
+    S.step(T`Find the four corners`, T`With ${a} and ${c} as centres and radius ${fmt(r)} cm, draw arcs intersecting at ${p}. In the same way obtain points ${q}, ${s1} and ${t}.`, "all");
     for (const [E, F, corner, name] of [[A1, C, P, p], [C, B, Q, q], [B, D, R2, s1], [D, A1, S2, t]]) {
       S.cut(E, corner, { lab: fmt(r) + " cm", pre: 0.3, d: 0.45 }); S.cut(F, corner, { pre: 0.2, d: 0.45 }); S.point(name, corner, { st: "mint", wait: 0.2 });
     }
-    S.step(T`Join the square`, T`Join ${p}${q}, ${q}${s1}, ${s1}${t} and ${t}${p}. Square ${v.names} touches the circle at ${a}, ${c}, ${b} and ${d}.`, "all");
+    S.step(T`Join the square`, T`Join seg ${p}${q}, seg ${q}${s1}, seg ${s1}${t} and seg ${t}${p}. Each side of square ${v.names} touches the circle, at ${a}, ${c}, ${b} and ${d}.`, "all");
     for (const [E, F] of [[P, Q], [Q, R2], [R2, S2], [S2, P]]) { S.line(E, F, { st: "ans", role: "result", d: 0.7 }); S.need(E, F); }
     S.tag(P, Q, `${fmt(2 * r)} cm`, { keep: true }); S.wait(2.8);
     S.needCircle(O, r);
+    S.answer = T`Square ${v.names} is the required square.`;
     S.why.push(T`${o}${a}${p}${c} has all sides equal to the radius and a right angle at ${o}, so it is a square. Then side ${p}${t} is perpendicular to radius ${o}${a}, so it is a tangent at ${a}.`);
     for (const [E, F, name] of [[P, Q, p + q], [Q, R2, q + s1], [R2, S2, s1 + t], [S2, P, t + p]]) { S.check(`${name} (cm)`, dist(E, F), 2 * r); S.check(`d(${o}, ${name}) (cm)`, lineDist(O, E, F), r); }
     S.check(`∠${t}${p}${q}`, angleAt(P, S2, Q), 90, "°");
@@ -999,6 +1022,7 @@ def({
     S.step(T`Take points ${p} and ${q}`, T`Draw a line through ${o}. On it mark ${o}${p} = ${fmt(d)} cm and, on the other side, ${o}${q} = ${fmt(e)} cm.`, "all");
     S.measure(M, P); S.point(p, P); S.measure(M, Q); S.point(q, Q); S.need(Q, P);
     const one = tangentsFrom(S, M, r, P, { m: o, p, o: m1, a, b }), two = tangentsFrom(S, M, r, Q, { m: o, p: q, o: m2, a: c, b: e2 });
+    S.answer = T`The tangents drawn from ${p} and ${q} are the required tangents.`;
     S.why.push(T`Each angle between a radius and its tangent is an angle in a semicircle, so it is 90°.`);
     S.needCircle(M, r); S.need(P, one.Ap); S.need(P, one.Bp); S.need(Q, two.Ap); S.need(Q, two.Bp);
     S.check(`${o}${p} (cm)`, dist(M, P), d); S.check(`${o}${q} (cm)`, dist(M, Q), e);
@@ -1014,14 +1038,15 @@ def({
   build(S, v) {
     const [a, b] = v.name, c = v.point, o = named("", [a, b, c], "O", "M"), X = V(0, 0), Y = V(v.a, 0), O = V(v.a / 2, 0), r = v.a / 2, C = polar(O, r, 62 * RAD);
     S.step(T`Draw seg ${a}${b}`, T`Draw seg ${a}${b} = ${fmt(v.a)} cm.`); S.point(a, X); S.measure(X, Y); S.point(b, Y);
-    S.step(T`Find the centre`, T`Draw the perpendicular bisector of seg ${a}${b}. It cuts ${a}${b} at its midpoint ${o}.`, "all");
+    S.step(T`Find the centre`, T`Draw the perpendicular bisector of seg ${a}${b}, intersecting seg ${a}${b} at its midpoint ${o}.`, "all");
     perpBisector(S, X, Y); S.point(o, O);
-    S.step(T`Draw the circle`, T`With centre ${o} and radius ${o}${a}, draw the circle. ${a}${b} is its diameter.`, "all");
+    S.step(T`Draw the circle`, T`With ${o} as centre and radius ${o}${a}, draw the circle with seg ${a}${b} as diameter.`, "all");
     S.needCircle(O, r); S.circle(O, r, { from: Math.PI, st: "ans", role: "result", lab: `${o}${a}` });
-    S.step(T`Take point ${c}`, T`Take point ${c} on the circle and join ${a}${c} and ${b}${c}.`, "all");
+    S.step(T`Take point ${c}`, T`Take any point ${c} on the circle and join seg ${a}${c} and seg ${b}${c}.`, "all");
     S.line(X, C, { st: "tan", role: "result" }); S.line(Y, C, { st: "tan", role: "result" }); S.point(c, C); S.need(X, Y); S.need(X, C); S.need(Y, C);
-    S.step(T`Measure ∠${a}${c}${b}`, T`∠${a}${c}${b} = 90°: an angle in a semicircle is a right angle.`, "all");
+    S.step(T`Measure ∠${a}${c}${b}`, T`Measure ∠${a}${c}${b}. It is 90°, since an angle in a semicircle is a right angle.`, "all");
     S.angleMark(C, X, Y, "90°"); S.wait(2.6);
+    S.answer = `∠${a}${c}${b} = 90°.`;
     S.why.push(T`${o}${a} = ${o}${b} = ${o}${c}, so the base angles of the two small triangles add up to give ∠${a}${c}${b} = 90°.`);
     S.check(`${a}${b} (cm)`, dist(X, Y), v.a); S.check(`∠${a}${c}${b}`, angleAt(C, X, Y), 90, "°"); S.check(`${o}${c} (cm)`, dist(O, C), r);
   }
@@ -1034,8 +1059,9 @@ def({
   build(S, v) {
     const [a, b] = v.name, m = namer([a, b])("M", "O"), P = V(0, 0), Q = V(v.a, 0);
     S.step(T`Draw seg ${a}${b}`, T`Draw seg ${a}${b} = ${fmt(v.a)} cm.`); S.point(a, P); S.measure(P, Q); S.point(b, Q);
-    S.step(T`Draw the arcs and join`, T`With centres ${a} and ${b} and a radius more than half of ${a}${b}, draw arcs on both sides. Join the two cuts.`, "all");
+    S.step(T`Draw the arcs and join`, T`With ${a} and ${b} as centres and radius more than half of seg ${a}${b}, draw arcs on both sides of the segment. Draw the line joining the points where the arcs intersect.`, "all");
     const { M, u } = perpBisector(S, P, Q); S.need(P, Q); S.point(m, M); S.right(M, Q, add(M, u)); S.wait(2);
+    S.answer = T`The line drawn is the perpendicular bisector of seg ${a}${b}.`;
     S.check(`${a}${m} = ${m}${b} (cm)`, dist(P, M), dist(M, Q)); S.check(`∠(⟂, ${a}${b})`, angleAt(M, Q, add(M, u)), 90, "°");
   }
 });
@@ -1049,9 +1075,10 @@ def({
     S.step(T`Draw ∠${a}${b}${c}`, T`Draw ∠${a}${b}${c} = ${fmt(v.angle)}° with the protractor.`);
     S.point(b, B); S.line(B, C); S.point(c, C);
     const Ap = S.angleRay(B, C, v.angle, 1, 6); S.point(a, Ap);
-    S.step(T`Bisect it`, T`Draw an arc with centre ${b}. From the two cuts draw equal arcs, then join ${b} to where they meet.`, "all");
+    S.step(T`Bisect it`, T`With ${b} as centre, draw an arc intersecting both arms of the angle. With these two points as centres and equal radius, draw arcs that intersect each other. Draw the ray from ${b} through the point of intersection.`, "all");
     const K = bisectAngle(S, B, C, Ap, 3.4), E = polar(B, 6.6, ang(K));
     S.line(B, E, { st: "ans", role: "result", d: 1.2 }); S.need(B, C); S.need(B, Ap); S.need(B, E); S.wait(2);
+    S.answer = T`The ray drawn from ${b} is the bisector of ∠${a}${b}${c}.`;
     S.check(`½∠${a}${b}${c} (1)`, angleAt(B, C, K), v.angle / 2, "°"); S.check(`½∠${a}${b}${c} (2)`, angleAt(B, K, Ap), v.angle / 2, "°");
   }
 });
@@ -1067,13 +1094,14 @@ def({
   build(S, v) {
     const [a, b] = v.name, p = v.point, X = V(0, 0), Y = V(v.a, 0), P = V(v.x, 0), s = clamp(Math.min(v.x, v.a - v.x, 0.22 * v.a), 0.7, 2.2);
     S.step(T`Draw seg ${a}${b}`, T`Draw seg ${a}${b} = ${fmt(v.a)} cm.`); S.point(a, X); S.measure(X, Y); S.point(b, Y);
-    S.step(T`Mark point ${p}`, T`With centre ${a} and radius ${fmt(v.x)} cm cut seg ${a}${b} at ${p}.`, "all");
+    S.step(T`Mark point ${p}`, T`With ${a} as centre and radius ${fmt(v.x)} cm, draw an arc intersecting seg ${a}${b} at ${p}.`, "all");
     S.cut(X, P, { lab: fmt(v.x) + " cm" }); S.point(p, P); S.tag(X, P, fmt(v.x) + " cm", { keep: true });
-    S.step(T`Perpendicular at ${p}`, T`With ${p} as centre cut the line on both sides, then draw equal arcs from the two cuts and join ${p} to where they cross.`, "new");
+    S.step(T`Perpendicular at ${p}`, T`With ${p} as centre, draw arcs intersecting the line on both sides. With these two points as centres and a larger equal radius, draw arcs that intersect each other. Draw the line from ${p} through the point of intersection.`, "new");
     if (v.x < s) S.line(X, V(v.x - s - 0.2, 0), { role: "aid", st: "build2", d: 0.4 });
     if (v.a - v.x < s) S.line(Y, V(v.x + s + 0.2, 0), { role: "aid", st: "build2", d: 0.4 });
     const K = perpAt(S, P, V(1, 0), s, 1), E = V(v.x, Math.max(K.y + 0.6, 0.3 * v.a));
     S.line(P, E, { st: "ans", role: "result", d: 1.2 }); S.right(P, Y, E); S.need(X, Y); S.need(P, E); S.wait(2.6);
+    S.answer = T`The line through ${p} is perpendicular to seg ${a}${b}.`;
     S.check(`${a}${p} (cm)`, dist(X, P), v.x); S.check(`∠(⟂, ${a}${b})`, angleAt(P, Y, K), 90, "°"); S.check(`${a}${b} (cm)`, dist(X, Y), v.a);
   }
 });
@@ -1087,13 +1115,14 @@ def({
   build(S, v) {
     const [a, b] = v.name, p = v.point && !v.name.includes(v.point) ? v.point : namer([a, b])("P", "Q"), X = V(0, 0), Y = V(v.a, 0), k = v.m + v.n, u = clamp(v.a * 1.05 / k, 0.45, 2.5);
     S.step(T`Draw seg ${a}${b}`, T`Draw seg ${a}${b} = ${fmt(v.a)} cm.`); S.point(a, X); S.measure(X, Y); S.point(b, Y);
-    S.step(T`Mark ${k} equal parts`, T`Draw a ray from ${a}. With the compass mark ${k} equal parts on it.`, "all");
+    S.step(T`Mark ${k} equal parts`, T`Draw a ray from ${a} making an acute angle with seg ${a}${b}. With the compass mark ${k} equal parts on it.`, "all");
     const pts = equalParts(S, X, -46 * RAD, u, k, a), last = pts[k], at = pts[v.m];
-    S.step(T`Join the last point`, T`Join ${subName(a, k)} to ${b}.`, "all"); S.line(last, Y, { role: "aid", st: "build2" });
-    S.step(T`Draw the parallel`, T`Through ${subName(a, v.m)} draw a line parallel to ${subName(a, k)}${b}. It cuts ${a}${b} at ${p}.`, "all");
+    S.step(T`Join the last point`, T`Join seg ${subName(a, k)}${b}.`, "all"); S.line(last, Y, { role: "aid", st: "build2" });
+    S.step(T`Draw the parallel`, T`Through ${subName(a, v.m)} draw a line parallel to seg ${subName(a, k)}${b}, intersecting seg ${a}${b} at ${p}.`, "all");
     const gap = 0.45 * Math.min(dist(last, X), dist(last, Y), dist(at, X));
     const J = copyAngle(S, last, X, Y, at, X, Y, gap), P = lineLine(at, J, X, Y);
     S.line(at, toward(at, P, dist(at, P) * 1.1), { st: "ans", role: "result" }); S.point(p, P, { st: "mint" }); S.need(X, Y); S.need(X, last); S.need(last, Y); S.need(at, P); S.wait(2.4);
+    S.answer = T`Point ${p} divides seg ${a}${b} in the ratio ${v.m} : ${v.n}.`;
     S.why.push(T`By the basic proportionality theorem, ${a}${p} : ${p}${b} equals the ratio of the parts on the ray, ${v.m} : ${v.n}.`);
     S.check(`${a}${p} ÷ ${p}${b}`, dist(X, P) / dist(P, Y), v.m / v.n); S.check(`${a}${b} (cm)`, dist(X, Y), v.a);
   }
@@ -1131,7 +1160,7 @@ function run(id, values) {
     const gaps = scene.missing();
     if (gaps) return { error: T`Part of the required figure was not drawn, so no answer is shown.`, gaps };
     scene.done = scene.steps.length;
-    scene.step(T`Answer complete`, (ctx.done || T`Your construction is finished.`) + T` Do not erase the construction arcs.`, "all",
+    scene.step(T`Answer complete`, (ctx.done || scene.answer || T`Your construction is finished.`) + T` Do not erase the construction arcs.`, "all",
       { kind: "done", text: T`✓ ANSWER COMPLETE`, say: T`Your answer is complete` });
     (ctx.pings || []).forEach((p, i) => scene.ping(p, "mint", i * 0.6));
     scene.wait(3.4);
