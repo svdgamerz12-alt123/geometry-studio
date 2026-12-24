@@ -8,6 +8,8 @@ header,main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(1
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;padding-bottom:6px}
 h1{font:600 clamp(23px,6vw,32px)/1.2 var(--disp);margin:0}
 header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+/* the signature under the title: a faint watermark, in every look and theme */
+header #tagline{margin-top:1px;font-size:11px;line-height:1.3;letter-spacing:.06em;opacity:.42}
 header button{white-space:nowrap}
 button{font:500 14px var(--body);background:var(--btn);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px 10px;min-height:44px;cursor:pointer}
 button:disabled{opacity:.6;cursor:default}
