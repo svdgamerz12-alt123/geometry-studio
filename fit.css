@@ -54,6 +54,15 @@
   #viewer:not(.full) .stage>.sub>*{flex:none}
   #viewer:not(.full) .stage>.sub.probe{position:absolute;visibility:hidden;left:0;right:0;height:auto;max-height:none}
 
+  /* upright: the title and the words lie over the top and bottom of the figure's own space, each only as tall as the
+     step needs, and the player keeps the figure between them (.over, set by js/app.js) */
+  #viewer.over:not(.full) .board{position:absolute;inset:0}
+  #viewer.over:not(.full) .top{position:absolute;z-index:2;left:0;right:0;top:0;background-color:var(--stage)}
+  #viewer.over:not(.full) .stage>.sub:not(.probe){position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--words);background-color:var(--stage)}
+  #viewer.over.nosubs:not(.full) .stage>.sub:not(.probe){display:none}
+  #viewer.over.easing:not(.full) .stage>.sub:not(.probe){overflow:hidden}
+  #viewer.over:not(.full) #poster{z-index:1;bottom:calc(var(--words) + 12px)}
+
   /* ---------- solved problems ---------- */
   #solved:not(.is-full){container:solved / inline-size} /* never in full screen: a container would hold the fixed card inside it */
   .sv-card:not(.full){position:relative;display:flex;flex-direction:column;height:calc(100vh - 12px);height:calc(100dvh - 12px);min-height:500px}
@@ -67,6 +76,8 @@
   .sv-card[data-style="full"]:not(.full) .sv-subs.probe{position:absolute;visibility:hidden;left:0;right:0;height:auto}
 
   /* ---------- a wide card: one line for the title, the working beside its explanation ---------- */
+  /* a narrow card: the title bar is only as tall as this step's title and label */
+  @container viewer (max-width:559px){ #viewer.over.measured:not(.full) .top{min-height:0} }
   @container viewer (min-width:560px){ #viewer.measured:not(.full) .top{align-content:center} }
   @container viewer (min-width:560px){
     #viewer:not(.full) .top{min-height:calc(56px + (var(--big) - 1) * 36px);align-content:center;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;padding:8px 12px}

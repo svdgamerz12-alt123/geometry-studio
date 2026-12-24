@@ -2,9 +2,9 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "d0befef164ac";
+const VERSION = "72bf92249fd7";
 const FILES = {
- "fit.css": "2d5b8fe81c968780",
+ "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
  "fonts/fraunces-latin-opsz-normal.woff2": "460720442a1e802a",
  "fonts/ibm-plex-mono-latin-500-normal.woff2": "6e618344335cc436",
@@ -28,11 +28,11 @@ const FILES = {
  "fonts/plus-jakarta-sans-latin-ext-500-normal.woff2": "d1584f50c388cae7",
  "fonts/plus-jakarta-sans-latin-ext-600-normal.woff2": "080a1fea8589c2bd",
  "fonts/plus-jakarta-sans-latin-ext-700-normal.woff2": "b202ec87899e7882",
- "glass.css": "1decf03951d459c7",
+ "glass.css": "21883148357e55f1",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "34d4c27916ee8611",
- "js/app.js": "cfb1184cc4340b40",
+ "js/app.js": "d7db0f9827da3b48",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
@@ -48,7 +48,7 @@ const FILES = {
  "js/lang/te.js": "d416b3689b7aa2b8",
  "js/menu.js": "f224286a438958bd",
  "js/photo.js": "a569218fe45be732",
- "js/player.js": "8106a224a9caa24e",
+ "js/player.js": "dd729a1e76590960",
  "js/reader.js": "2b71b013e3474397",
  "js/solve/area.js": "4ac4a415ebd817fd",
  "js/solve/circle.js": "4e9348ef2a414817",

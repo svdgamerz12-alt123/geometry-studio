@@ -191,14 +191,25 @@ g.Player = function (cv, hooks) {
 
   const mono = (n = 12.5, w = 500) => `${w} ${n * big}px "IBM Plex Mono",monospace`;
   const letter = () => `600 ${16 * big}px "IBM Plex Sans",sans-serif`;
+  /* step by step insets: each step's title and words take what they need, and the figure glides into the rest */
+  let boxes = null, easing = false;
+  function setRoom(time) {
+    easing = false;
+    if (!boxes) return;
+    if (!started) { [head, foot] = boxes.idle; return; }
+    const i = stepAt(time), k = still || !playing ? 1 : ease((time - steps[i].t) / 0.6), from = i ? [boxes.heads[i - 1], boxes.foots[i - 1]] : boxes.idle;
+    head = lerp(from[0], boxes.heads[i], k); foot = lerp(from[1], boxes.foots[i], k); easing = k < 1;
+  }
   /* leave room for the big Play button while it is showing */
-  const reserve = () => started || H < 300 ? 0 : 54;
+  const reserve = () => started || clear() < 300 ? 0 : 54;
   /* full screen keeps strips at the top and bottom for the title and the subtitles: the figure stays between them */
   const clear = () => H - head - foot;
   const across = () => W - aside; // a panel may stand on the right
   const S = p => V(across() / 2 + (p.x - cam.x) * cam.s, head + (clear() - reserve()) / 2 - (p.y - cam.y) * cam.s);
   const stepAt = time => { let i = 0; while (i + 1 < steps.length && steps[i + 1].t <= time) i++; return i; };
-  const fit = c => Math.max(1, Math.min((across() - 76 * big) / c.w, (clear() - reserve() - Math.min(84 * big, clear() * 0.2)) / c.h, 130));
+  /* the clear space left and right of the figure, for letters: less on a narrow screen */
+  const margin = () => (across() < 520 ? 52 : 76) * big;
+  const fit = c => Math.max(1, Math.min((across() - margin()) / c.w, (clear() - reserve() - Math.min(84 * big, clear() * 0.2)) / c.h, 130));
 
   function prepare() {
     els = scene.els; steps = scene.steps; arcs = els.filter(e => e.k === "arc");
@@ -216,7 +227,7 @@ g.Player = function (cv, hooks) {
      take in everything drawn so far, so that no part of the figure is pushed under them */
   function frames() {
     const all = bbox(els.filter(e => e.step <= scene.done).flatMap(pointsOf));
-    const gw = Math.max(all.w, 1), gh = Math.max(all.h, 1), whole = head || foot || aside;
+    const gw = Math.max(all.w, 1), gh = Math.max(all.h, 1), whole = boxes ? boxes.whole : head || foot || aside;
     cams = [];
     steps.forEach((s, i) => {
       const set = els.filter(e => whole || s.focus === "all" ? e.step <= i : e.step === i);
@@ -290,8 +301,11 @@ g.Player = function (cv, hooks) {
   }
   function ruler(e, time) {
     const k = (time - e.t0) / e.d; if (k < 0 || k > 1) return;
-    const a = Math.min(1, k * e.d / 0.4, (1 - k) * e.d / 0.4), o = S(e.p), q = S(e.q), s = cam.s, L = (e.value + 0.45) * s;
+    const a = Math.min(1, k * e.d / 0.4, (1 - k) * e.d / 0.4), o = S(e.p), q = S(e.q), s = cam.s;
     const an = Math.atan2(q.y - o.y, q.x - o.x), c = S(centre);
+    /* the spare bit past the measured length is cut short rather than run off the screen */
+    const room = Math.min(Math.cos(an) > 0.01 ? (across() - 6 - o.x) / Math.cos(an) : Infinity, Math.cos(an) < -0.01 ? (6 - o.x) / Math.cos(an) : Infinity);
+    const L = Math.max(e.value * s + 8, Math.min((e.value + 0.45) * s, room));
     /* lie on the side away from the figure */
     let side = (-(Math.sin(an)) * (c.x - o.x) + Math.cos(an) * (c.y - o.y)) > 1 ? -1 : 1;
     if (Math.abs(an) > Math.PI / 2) side = -side;
@@ -301,12 +315,12 @@ g.Player = function (cv, hooks) {
     poly([at(-9, 2), at(L, 2), at(L, 36), at(-9, 36)]); x.fill(); x.stroke();
     x.strokeStyle = COL.toolInk;
     const fine = s * 0.1 >= 3;
-    for (let i = 0; i <= Math.round((e.value + 0.4) * 10); i++) {
+    for (let i = 0; i <= Math.round((e.value + 0.4) * 10) && i * s / 10 <= L - 3; i++) {
       if (!fine && i % (s >= 8 ? 5 : 10)) continue;
       x.globalAlpha = a; seg(at(i * s / 10, 2), at(i * s / 10, 2 + (i % 10 === 0 ? 11 : i % 5 === 0 ? 8 : 5)));
     }
     const every = s >= 14 * big ? 1 : s >= 7 * big ? 2 : 5;
-    for (let i = 0; i <= Math.floor(e.value + 0.4); i += every) { const p = at(i * s, 24); text(String(i), p.x, p.y, COL.toolInk, a, mono(10)); }
+    for (let i = 0; i <= Math.floor(e.value + 0.4) && i * s <= L - 3; i += every) { const p = at(i * s, 24); text(String(i), p.x, p.y, COL.toolInk, a, mono(10)); }
     x.globalAlpha = a; x.fillStyle = COL.gold; poly([at(e.value * s, 3), at(e.value * s - 6, -9), at(e.value * s + 6, -9)]); x.fill();
     const lab = at(e.value * s / 2, 52); text(Math.round(e.value * 100) / 100 + " cm", lab.x, lab.y, COL.gold, a, mono(13, 600));
   }
@@ -395,19 +409,21 @@ g.Player = function (cv, hooks) {
   /* laid out for the smaller of the two sizes a finished figure is shown at (with the Play button showing) */
   function layout() {
     if (!W || !H || !scene) return;
-    const room = clear() - (H < 300 ? 0 : 54), width = (str, kind) => { x.font = kind === "name" ? letter() : mono(); return x.measureText(str).width; };
-    const view = c => ({ s: Math.max(1, Math.min((across() - 76 * big) / c.w, (room - Math.min(84 * big, clear() * 0.2)) / c.h, 130)), x: c.cx, y: c.cy, W: across(), H: room });
     const done = Math.min(scene.done, steps.length - 1), last = steps.length - 1;
     if (!cams[done]) return;
+    const width = (str, kind) => { x.font = kind === "name" ? letter() : mono(); return x.measureText(str).width; };
+    /* how much height step i's figure has */
+    const free = i => boxes ? H - boxes.heads[i] - boxes.foots[i] : clear();
+    const view = (c, i = done) => { const all = free(i), room = all - (all < 300 ? 0 : 54); return { s: Math.max(1, Math.min((across() - margin()) / c.w, (room - Math.min(84 * big, all * 0.2)) / c.h, 130)), x: c.cx, y: c.cy, W: across(), H: room }; };
     settle(els, view(cams[done]), big, centre, done, width);
     answerLay = keepLay(); bonusLay = null;
     /* a bonus is drawn on a different view, so everything is placed again for that view */
-    if (last > done && cams[last]) { settle(els, view(cams[last]), big, centre, last, width); bonusLay = keepLay(); }
+    if (last > done && cams[last]) { settle(els, view(cams[last], last), big, centre, last, width); bonusLay = keepLay(); }
     laid = null; useLay(answerLay);
   }
   function draw() {
     if (!W || !H || !scene) return;
-    setCam(t);
+    setRoom(t); setCam(t);
     useLay(stepAt(t) > scene.done && bonusLay || answerLay);
     x.globalAlpha = 1; x.fillStyle = backdrop(); x.fillRect(0, 0, W, H); grid();
     const later = [];
@@ -434,7 +450,7 @@ g.Player = function (cv, hooks) {
     x.globalAlpha = 1;
   }
 
-  const info = () => ({ t, started, playing, END, speed, step: scene ? stepAt(t) : 0 });
+  const info = () => ({ t, started, playing, END, speed, step: scene ? stepAt(t) : 0, foot: boxes ? Math.round(foot) : null, easing });
   const render = () => { draw(); hooks.onChange(info()); };
   const endOf = i => i + 1 < steps.length ? steps[i + 1].t - 0.01 : END;
   function begin() { if (!started) { started = true; t = 0; } }
@@ -464,7 +480,7 @@ g.Player = function (cv, hooks) {
   return {
     redraw: render,
     load(next, opt = {}) {
-      scene = next; prepare(); stopAt = null;
+      scene = next; if (boxes && boxes.heads.length !== next.steps.length) { boxes = null; head = foot = 0; } prepare(); stopAt = null;
       started = !!opt.play || opt.t !== undefined; playing = !!opt.play;
       t = opt.t !== undefined ? Math.min(opt.t, END) : opt.play ? 0 : posterT;
       size(); render();
@@ -477,9 +493,18 @@ g.Player = function (cv, hooks) {
     back() { if (!started) { begin(); go(0); } else go(stepAt(t) - 1); },
     seek(v) { started = true; playing = false; stopAt = null; t = clamp(v, 0, END); render(); },
     setSpeed(v) { speed = v; },
+    /* heads and foots: what the title and the words of each step take from the top and bottom; idle before playing.
+       whole: keep everything drawn so far in view (beside glass, so that nothing slides under it) */
+    setStepInsets(heads, foots, idle, whole) {
+      const same = boxes && !aside && JSON.stringify([boxes.heads, boxes.foots, boxes.idle, boxes.whole]) === JSON.stringify([heads, foots, idle, !!whole]);
+      if (same) return;
+      boxes = { heads, foots, idle, whole: !!whole }; aside = 0; head = idle[0]; foot = idle[1];
+      if (scene) frames();
+      layout(); render();
+    },
     setInsets(a, b, c = 0) {
-      if (a === head && b === foot && c === aside) return;
-      head = a; foot = b; aside = c;
+      if (!boxes && a === head && b === foot && c === aside) return;
+      boxes = null; head = a; foot = b; aside = c;
       if (scene) frames();
       layout(); draw();
     },

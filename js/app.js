@@ -119,6 +119,9 @@ const player = window.Player($("cv"), {
       again($("num"), $("ttl"), $("txt"));
     }
     markStep(info.started ? info.step : -1);
+    /* the words' box follows the figure, so the two move together */
+    if (info.foot !== null && viewer.classList.contains("over")) viewer.style.setProperty("--words", info.foot + "px");
+    viewer.classList.toggle("easing", info.easing);
     const badge = $("badge");
     badge.hidden = !note;
     viewer.classList.toggle("done", !!note && note.kind === "done");
@@ -306,8 +309,8 @@ function draw(opt = {}) {
     const li = item(`${c.label}: ${c.actual.toFixed(4)}${c.unit} ✓`); li.title = T`Required ${c.expected.toFixed(4) + c.unit}`; return li;
   }));
   $("count").textContent = T`All ${scene.checks.length} measurements match.`;
-  clearRoom(); fitWords();
   player.load(scene, opt);
+  clearRoom(); fitWords();
   store.set("gs-question", applied);
   showTweak();
   return true;
@@ -699,71 +702,80 @@ const wide = () => innerWidth >= 600 && innerWidth > innerHeight * 1.1;
    so there the glass panel stands at the side without being asked */
 const sideways = () => innerWidth >= 480 && innerHeight <= 520 && innerWidth > innerHeight * 1.1;
 const sidePanel = () => sideways() || (settings.full === "side" && wide());
-/* full screen with glass subtitles: keep a strip for the title and one for the words, so nothing covers the figure.
-   The words' strip is sized for the longest step, so the figure keeps still from step to step. */
+/* how tall the words are before playing, and at each step */
+function wordHeights(stage) {
+  const probe = document.createElement("div"); probe.className = "sub probe";
+  stage.append(probe);
+  const measure = (text, sums) => {
+    const p = document.createElement("p"), box = document.createElement("div");
+    p.textContent = text; box.className = "calcs"; box.append(...sums);
+    probe.replaceChildren(p, ...(sums.length ? [box] : []));
+    return probe.offsetHeight;
+  };
+  const out = { idle: measure(T`Press Play, or Next step to go one step at a time.`, []), steps: scene.steps.map(s => measure(s.text, s.calc ? working(s) : [])) };
+  probe.remove();
+  return out;
+}
+/* full screen with glass subtitles: the title and the words take strips of their own, so nothing covers the figure.
+   Each step's words take what they need, and the figure glides into the rest. */
 function clearRoom() {
   const on = viewer.classList.contains("full") && settings.full !== "panels", side = on && sidePanel();
   viewer.classList.toggle("glass", on);
   viewer.classList.toggle("side", side);
-  if (!on || !scene) { player.setInsets(0, 0); return; }
+  if (viewer.classList.contains("full")) viewer.classList.remove("over");
+  if (!on || !scene) { if (viewer.classList.contains("full") || !scene) player.setInsets(0, 0); return; }
   if (side) { // the panel's place is set by the style sheet; the figure keeps to the left of it
     player.setInsets(0, 0, Math.ceil(viewer.getBoundingClientRect().right - viewer.querySelector(".ctl").getBoundingClientRect().left) + 8);
     return;
   }
   const stage = viewer.querySelector(".stage"), top = viewer.querySelector(".top"), ctl = viewer.querySelector(".ctl");
   const under = Math.ceil(stage.getBoundingClientRect().bottom - ctl.getBoundingClientRect().top);
-  let words = 0;
+  let words = { idle: 0, steps: scene.steps.map(() => 0) };
   if (settings.subs) {
-    const probe = document.createElement("div"); probe.className = "sub probe";
-    stage.append(probe);
-    for (const s of scene.steps) {
-      const p = document.createElement("p"), sums = document.createElement("div");
-      p.textContent = s.text; sums.className = "calcs"; sums.append(...working(s));
-      probe.replaceChildren(p, ...(s.calc ? [sums] : []));
-      words = Math.max(words, probe.offsetHeight);
-    }
-    probe.remove();
-    words = Math.min(words, Math.round(stage.clientHeight * 0.3)); // a very long step scrolls in its own box
+    words = wordHeights(stage);
+    const cap = Math.round(stage.clientHeight * 0.3); // a very long step scrolls in its own box
+    words = { idle: Math.min(words.idle, cap), steps: words.steps.map(h => Math.min(h, cap)) };
   }
   viewer.style.setProperty("--under", under + "px");
-  viewer.style.setProperty("--subs", words + "px");
-  player.setInsets(top.offsetTop + top.offsetHeight + 4, under + words + 16);
+  viewer.style.setProperty("--subs", Math.max(words.idle, ...words.steps) + "px");
+  viewer.style.setProperty("--idle", words.idle + "px");
+  const head = top.offsetTop + top.offsetHeight + 4, foot = h => under + h + 16;
+  player.setStepInsets(scene.steps.map(() => head), words.steps.map(foot), [head, foot(words.idle)], true);
 }
-/* outside full screen the words get a box as tall as the longest step needs and no taller: the figure has the rest */
+/* upright and outside full screen, the title and the words lie over the top and bottom of the figure's own space,
+   each only as tall as the step needs */
+const stacked = () => !sideways() && matchMedia("(min-height:521px)").matches && viewer.clientWidth < 1080;
+/* otherwise the words get a box as tall as the longest step needs and no taller: the figure has the rest */
 function fitWords() {
   const stage = viewer.querySelector(".stage");
   if (!scene || viewer.classList.contains("full") || !stage.clientWidth) return;
-  const probe = document.createElement("div"); probe.className = "sub probe";
-  stage.append(probe);
-  let words = 0;
-  const measure = (text, sums) => {
-    const p = document.createElement("p"), box = document.createElement("div");
-    p.textContent = text; box.className = "calcs"; box.append(...sums);
-    probe.replaceChildren(p, ...(sums.length ? [box] : []));
-    words = Math.max(words, probe.offsetHeight);
-  };
-  measure(T`Press Play, or Next step to go one step at a time.`, []);
-  for (const s of scene.steps) measure(s.text, s.calc ? working(s) : []);
-  probe.remove();
-  fitHead();
-  /* the figure always keeps a good height; only very large letters make the words scroll */
-  const cap = Math.max(stage.clientHeight * 0.34, stage.clientHeight - stage.querySelector(".top").offsetHeight - 240);
-  viewer.style.setProperty("--words", Math.min(words + 2, Math.round(cap)) + "px");
+  const over = stacked();
+  viewer.classList.toggle("over", over);
   viewer.classList.add("measured");
+  const words = wordHeights(stage), heads = headHeights(), most = Math.max(...heads.steps, heads.idle);
+  viewer.style.setProperty("--head", most + "px");
+  if (over) {
+    /* the figure always keeps a good height; only very large letters make the words scroll */
+    const tall = stage.clientHeight, fit = (h, head) => settings.subs ? Math.round(Math.min(h + 2, Math.max(tall * 0.34, tall - head - 220))) : 0;
+    player.setStepInsets(heads.steps, words.steps.map((h, i) => fit(h, heads.steps[i])), [heads.idle, fit(words.idle, heads.idle)], false);
+    const info = player.info();
+    viewer.style.setProperty("--words", info.foot + "px");
+    return;
+  }
+  player.setInsets(0, 0);
+  const longest = Math.max(words.idle, ...words.steps);
+  const cap = Math.max(stage.clientHeight * 0.34, stage.clientHeight - stage.querySelector(".top").offsetHeight - 240);
+  viewer.style.setProperty("--words", Math.min(longest + 2, Math.round(cap)) + "px");
 }
-/* the title bar too is held at the height of its tallest step (a long title, an "extra" label) */
-function fitHead() {
+/* how tall the title bar is before playing and at each step (a long title, an "extra" label) */
+function headHeights() {
   const top = viewer.querySelector(".top"), num = $("num"), ttl = $("ttl"), badge = $("badge");
   const was = [num.textContent, ttl.textContent, badge.textContent, badge.hidden];
   viewer.style.removeProperty("--head");
-  let tall = 0;
-  scene.steps.forEach((s, i) => {
-    num.textContent = heading(i); ttl.textContent = s.title;
-    badge.hidden = !s.note; badge.textContent = s.note ? s.note.text : "";
-    tall = Math.max(tall, top.offsetHeight);
-  });
+  const tall = (a, b, note) => { num.textContent = a; ttl.textContent = b; badge.hidden = !note; badge.textContent = note ? note.text : ""; return top.offsetHeight; };
+  const out = { idle: tall(T`Finished figure`, T`Watch it being built`, null), steps: scene.steps.map((s, i) => tall(heading(i), s.title, s.note)) };
   [num.textContent, ttl.textContent, badge.textContent, badge.hidden] = was;
-  viewer.style.setProperty("--head", tall + "px");
+  return out;
 }
 new ResizeObserver(() => { if (viewer.classList.contains("full")) clearRoom(); else fitWords(); }).observe(viewer);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWords);
@@ -777,7 +789,7 @@ function seeFigure() {
 function setFull(on) {
   viewer.classList.toggle("full", on);
   fullLabel(on);
-  clearRoom();
+  clearRoom(); fitWords();
   try {
     if (on && viewer.requestFullscreen) viewer.requestFullscreen().catch(() => {});
     else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
