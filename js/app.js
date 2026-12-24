@@ -3,14 +3,14 @@
 "use strict";
 const C = window.Constructions, Voice = window.Voice, I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 const S = window.Solve, SR = window.SolveReader; // the problem solver and its question reader
-const typeSel = $("type"), fields = $("fields"), error = $("error"), seek = $("seek"), playB = $("play"), poster = $("poster"), viewer = $("viewer");
+const fields = $("fields"), error = $("error"), seek = $("seek"), playB = $("play"), poster = $("poster"), viewer = $("viewer");
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage is optional */ } }
 };
 const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
 /* kept in this browser only: one person's choices never change anyone else's copy of the app */
-const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", allSteps: false }, store.get("gs-settings"));
+const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", list: "cards", allSteps: false }, store.get("gs-settings"));
 I.set(settings.lang || deviceLang());
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 let solved = null; // the problem on the solver's screen
@@ -132,21 +132,15 @@ const player = window.Player($("cv"), {
   }
 });
 
-/* ---------- question form ---------- */
-function listTypes() {
-  const keep = typeSel.value, groupOf = t => solving() ? S.CHAPTERS[t.chapter] : t.group;
-  const types = lib().TYPES.filter(t => !t.hidden); // some problems come only from a photo's diagram
-  typeSel.replaceChildren(...[...new Set(types.map(groupOf))].map(group => {
-    const og = document.createElement("optgroup"); og.label = I.t(group);
-    for (const t of types.filter(t => groupOf(t) === group)) og.append(new Option(I.t(t.name), t.id));
-    return og;
-  }));
-  if (keep) typeSel.value = keep;
-  if (typeSel.selectedIndex < 0) typeSel.selectedIndex = 0;
-  listReady();
+/* ---------- ready questions ---------- */
+/* each part of the app has its own: the figures to construct there, ready problems in the solver.
+   The constructions of the Std X textbook come first. */
+const TOPICS = ["Similar triangles", "Circles and tangents", "Combined and board questions", "Triangles", "Circles of a triangle", "Basics"];
+function readyItems() {
+  if (!solving()) return C.TYPES.filter(t => !t.hidden).map(t => ({ group: t.group, key: t.id, id: t.id, text: t.text(C.defaults(t)), name: I.t(t.name), source: t.name }));
+  return Object.entries(window.SolvePresets).flatMap(([chapter, items]) => items.map(([id, text]) => ({ group: S.CHAPTERS[chapter], key: text, id, text, name: I.t(S.byId(id).name), source: S.byId(id).name, proof: isProof(id, text) })));
 }
-/* each part of the app has its own presets: figures to construct there, ready problems in the solver */
-let ready = null; /* the ready problem on the screen */
+let ready = null; /* the ready question on the screen */
 /* a theorem, or a question that asks for a proof */
 function isProof(id, text) { return /^(thm|proof)-/.test(id) || /\bprove\b/i.test(text); }
 /* the names students know the theorems by, shown on their tiles and found by the search */
@@ -160,36 +154,53 @@ function shortName(id) {
 /* other words a student may type in the search box */
 const ALSO = { "thm-bpt": "basic proportionality thales", "thm-bpt-converse": "bpt basic proportionality thales", "thm-30": "30 60 90", "thm-45": "45 45 90", "thm-parallel-lines": "three parallel lines transversals" };
 function listReady() {
-  $("ready").hidden = !solving();
-  if (!solving()) return;
   const list = $("readyList"), top = list.scrollTop, words = $("find").value.toLowerCase().replace(/²/g, "2").split(/\s+/).filter(Boolean);
-  const proofs = settings.kind === "proofs";
-  const all = Object.entries(window.SolvePresets).flatMap(([chapter, items]) => items.map(([id, text]) => ({ chapter, id, text, name: I.t(S.byId(id).name), proof: isProof(id, text) })));
+  const all = readyItems(), proofs = settings.kind === "proofs";
+  $("readyHead").textContent = solving() ? T`Ready problems` : T`Ready constructions`;
+  $("readyTip").textContent = solving() ? T`Tap a problem to solve it.` : T`Tap one to draw it.`;
+  /* only the solver has two kinds: problems, and theorems and proofs */
+  $("kinds").hidden = !solving();
   for (const button of $("kinds").children) {
     const mine = button.dataset.kind === "proofs";
     button.setAttribute("aria-selected", !words.length && mine === proofs);
-    button.lastElementChild.textContent = all.filter(p => p.proof === mine).length;
+    button.lastElementChild.textContent = all.filter(p => !!p.proof === mine).length;
   }
-  $("find").placeholder = T`Search: BPT, tangent, ladder…`;
+  $("find").placeholder = solving() ? T`Search: BPT, tangent, ladder…` : T`Search: tangent, incircle, similar…`;
   $("find").setAttribute("aria-label", $("find").placeholder);
-  /* a search looks through both kinds */
+  /* a search looks through everything, both kinds */
   const shown = words.length
-    ? all.filter(p => { const hay = [p.name, S.byId(p.id).name, p.text, shortName(p.id), ALSO[p.id] || ""].join(" ").toLowerCase().replace(/²/g, "2"); return words.every(w => hay.includes(w)); })
-    : all.filter(p => p.proof === proofs);
+    ? all.filter(p => { const hay = [p.name, p.source, p.text, shortName(p.id), ALSO[p.id] || ""].join(" ").toLowerCase().replace(/²/g, "2"); return words.every(w => hay.includes(w)); })
+    : solving() ? all.filter(p => p.proof === proofs) : all;
   $("none").hidden = shown.length > 0;
-  /* one row to a lesson, as they come in the textbook; in a row the named theorems come first */
-  const order = Object.keys(S.CHAPTERS).map(chapter => ({ head: I.t(S.CHAPTERS[chapter]),
-    items: shown.filter(p => p.chapter === chapter).sort((x, y) => /^thm-/.test(y.id) - /^thm-/.test(x.id)) })).filter(g => g.items.length);
+  /* Settings > Presets list: cards, or one dropdown holding the same questions */
+  const menu = settings.list === "menu", pick = $("pick");
+  list.hidden = menu; pick.hidden = !menu || !shown.length;
+  /* one row to a lesson; in a row of theorems and problems the named theorems come first */
+  const order = (solving() ? Object.values(S.CHAPTERS) : TOPICS).map(group => ({ head: I.t(group),
+    items: shown.filter(p => p.group === group).sort((x, y) => /^thm-/.test(y.id) - /^thm-/.test(x.id)) })).filter(g => g.items.length);
+  pick.setAttribute("aria-label", $("readyHead").textContent);
+  if (menu) {
+    const count = {}; for (const p of all) count[p.name] = (count[p.name] || 0) + 1;
+    /* several ready problems of one kind are told apart by how their questions begin */
+    const option = p => new Option((shortName(p.id) ? shortName(p.id) + ": " : "") + p.name + (count[p.name] > 1 ? " — " + p.text.slice(0, 32).trim() + "…" : ""), p.key);
+    pick.replaceChildren(new Option(words.length ? T`${shown.length} found. Choose one…` : T`Choose one…`, ""), ...order.map(({ head, items }) => {
+      const group = document.createElement("optgroup"); group.label = head; group.append(...items.map(option));
+      return group;
+    }));
+    showPicked();
+    list.replaceChildren();
+    return;
+  }
   list.replaceChildren(...order.flatMap(({ head, items }) => {
     const h = document.createElement("h3"); h.textContent = head;
     const row = document.createElement("div"); row.className = "ready-row";
-    row.append(...items.map(({ id, text, name }) => {
+    row.append(...items.map(({ id, key, text, name }) => {
       const b = document.createElement("button"), title = document.createElement("b"), q = document.createElement("span");
-      b.type = "button"; b.setAttribute("aria-pressed", text === ready);
-      title.textContent = name; q.textContent = text; q.lang = "en";
+      b.type = "button"; b.dataset.key = key; b.setAttribute("aria-pressed", key === ready);
+      title.textContent = name; q.textContent = text; q.lang = solving() ? "en" : I.lang;
       const short = shortName(id);
       if (short) { const tag = document.createElement("em"); tag.textContent = short; b.append(tag); }
-      b.append(title, q); b.onclick = () => solveReady(text);
+      b.append(title, q); b.onclick = () => solving() ? solveReady(text) : drawReady(id);
       return b;
     }));
     return [h, row];
@@ -204,9 +215,21 @@ for (const button of $("kinds").children) button.onclick = () => showKind(button
 $("find").oninput = () => { listReady(); $("readyList").scrollTop = 0; };
 $("find").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } };
 $("toProofs").onclick = () => { stale(false); setTab("presets"); showKind("proofs"); $("ready").scrollIntoView({ behavior: "smooth", block: "start" }); };
-function markReady(text) {
-  ready = text;
-  for (const b of $("readyList").querySelectorAll("button")) b.setAttribute("aria-pressed", b.querySelector("span").textContent === text);
+function showPicked() {
+  $("pick").value = ready || "";
+  if ($("pick").selectedIndex < 0) $("pick").value = "";
+}
+$("pick").onchange = () => {
+  const item = readyItems().find(p => p.key === $("pick").value);
+  if (item) solving() ? solveReady(item.text) : drawReady(item.id);
+};
+function markReady(key) {
+  ready = key; showPicked();
+  for (const b of $("readyList").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.key === key);
+}
+function drawReady(id) {
+  hush(); choose(id, {}); markReady(id); openTweak(false);
+  if (draw({ play: true })) toFigure();
 }
 function solveReady(text) {
   /* a ready problem that comes with a diagram brings its own */
@@ -286,11 +309,11 @@ function draw(opt = {}) {
   clearRoom(); fitWords();
   player.load(scene, opt);
   store.set("gs-question", applied);
+  showTweak();
   return true;
 }
 function choose(id, values) {
   type = lib().TYPES.find(t => t.id === id && !t.hidden) || lib().TYPES[0];
-  typeSel.value = type.id;
   renderFields(Object.assign(lib().defaults(type), type.id === id ? values : {}));
 }
 
@@ -307,17 +330,18 @@ const show = window.Show($("solved"), {
   setSpeed: v => { settings.speed = v; apply(); },
   setStyle: v => { settings.anim = v; apply(); }
 });
-/* The solver has one list of problems to pick from. The numbers and letters of the problem on the screen
-   are changed there, under its question; a construction keeps them in its form. */
-$("solved").querySelector(".sv-q").after($("tweak"));
+/* A ready question is picked from the list; its numbers and letters are changed under the question itself. */
 function openTweak(on) {
   $("tweakBody").hidden = !on; $("tweakBtn").setAttribute("aria-expanded", on);
 }
 function placeEditor() {
-  (solving() ? $("tweakBody") : $("form")).append(fields, error, $("go"));
-  typeSel.closest("label").hidden = solving();
-  $("tweak").hidden = !solving();
+  (solving() ? $("solved").querySelector(".sv-q") : $("question")).after($("tweak"));
   openTweak(false);
+}
+/* only when the form is the one for what is on the screen: a question followed instruction by instruction has none */
+function showTweak() {
+  const on = solving() ? solved : applied;
+  $("tweak").hidden = !(on && type && on.id === type.id);
 }
 $("tweakBtn").onclick = () => openTweak($("tweakBody").hidden);
 /* work a problem and put it on the screen; keep = the same problem again in another language */
@@ -331,9 +355,9 @@ function solve(job, keep) {
   solved = job;
   show.load(out.lesson, worded.lesson || out.lesson, keep, I.t(S.CHAPTERS[out.chapter]));
   store.set("gs-solve", job);
+  showTweak();
   return true;
 }
-typeSel.onchange = () => { choose(typeSel.value); markReady(null); error.textContent = ""; draw(); };
 fields.addEventListener("input", () => { relabel(); markReady(null); });
 $("form").addEventListener("submit", e => {
   e.preventDefault();
@@ -440,6 +464,7 @@ $("drawIt").onclick = () => {
     return;
   }
   if (!answer || answer.status !== "ok") return;
+  openTweak(false);
   if (solving()) {
     choose(answer.id, answer.values);
     if (solve({ id: answer.id, values: answer.values, asked: qtext.value })) { show.toggle(); toFigure(); }
@@ -447,6 +472,7 @@ $("drawIt").onclick = () => {
   }
   const steps = answer.type === "steps" ? answer.values : null;
   if (!steps) choose(answer.type, answer.values);
+  markReady(null);
   if (draw({ play: true, asked: qtext.value, steps })) toFigure();
 };
 /* several questions on one picture: the student taps the one wanted */
@@ -539,7 +565,6 @@ function goWords() {
   label($("drawIt"), answer && answer.status === "switch" ? (solving() ? T`Open Construction` : T`Open the Problem solver`) : go);
 }
 function modeWords() {
-  $("typeLabel").textContent = solving() ? T`Kind of problem` : T`Kind of question`;
   goWords();
 }
 function fullLabel(on) {
@@ -567,7 +592,7 @@ function putTextLang(code) {
   const before = voiceLang();
   settings.lang = I.set(code);
   if (voiceLang() !== before) settings.voiceName = "";
-  words(); listTypes(); relabel(); listLangs(); showDiagram();
+  words(); listReady(); relabel(); listLangs(); showDiagram();
   if (solving()) { if (solved) solve(solved, true); }
   else if (applied) redraw(applied);
   if (!reply.hidden) showReply(true);
@@ -577,7 +602,7 @@ function putTextLang(code) {
 function redraw(was) {
   if (was.id === "steps") return draw({ steps: was.values, asked: was.asked });
   const form = { id: type.id, values: read() };
-  choose(was.id, was.values); draw({ asked: was.asked }); choose(form.id, form.values);
+  choose(was.id, was.values); draw({ asked: was.asked }); choose(form.id, form.values); showTweak();
 }
 /* only the voice changes, so the figure stays where it is */
 function setVoiceLang(code) {
@@ -627,7 +652,7 @@ function apply() {
   $("voiceNote").hidden = speaks;
   $("voiceNote").textContent = !Voice.supported ? T`This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.` : T`This device has no voice for this language. Add it in your phone's text-to-speech settings.`;
   for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
-  for (const [id, key] of [["fullStyle", "full"], ["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"], ["solveAnim", "anim"]]) $(id).value = String(settings[key]);
+  for (const [id, key] of [["fullStyle", "full"], ["listStyle", "list"], ["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"], ["solveAnim", "anim"]]) $(id).value = String(settings[key]);
   $("solved").classList.toggle("nosubs", !settings.subs);
   document.body.classList.toggle("allsteps", !!settings.allSteps);
   for (const b of document.querySelectorAll(".view-steps")) b.textContent = settings.allSteps ? T`Swipe view` : T`Show all`;
@@ -649,6 +674,7 @@ $("voice").onclick = () => setVoice(!settings.voice);
 $("voiceOn").onchange = e => setVoice(e.target.checked);
 $("solveAnim").onchange = e => { settings.anim = e.target.value; apply(); };
 $("fullStyle").onchange = e => { settings.full = e.target.value; apply(); };
+$("listStyle").onchange = e => { settings.list = e.target.value; apply(); listReady(); };
 $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
 for (const id of ["voiceRate", "theme", "size", "speed", "skin"]) $(id).onchange = e => { settings[id] = id === "theme" || id === "skin" ? e.target.value : +e.target.value; apply(); };
 $("pace").onchange = e => { settings.speed = +e.target.value; apply(); };
@@ -828,13 +854,13 @@ function setMode(mode) {
   settings.mode = mode; store.set("gs-settings", settings);
   answer = null; fromPhoto = null; reply.hidden = true; offer([]); $("ocr").hidden = true; $("shot").hidden = true; error.textContent = "";
   qtext.value = store.get(askKey()) || "";
-  stale(false); modeScreen(); listTypes(); openSaved(); showDiagram(); apply();
+  $("find").value = ""; stale(false); modeScreen(); listReady(); openSaved(); showDiagram(); apply();
 }
 $("modeCon").onclick = () => setMode("construct");
 $("modeSol").onclick = () => setMode("solve");
 
 function start(data) {
-  words(); listLangs(); Voice.setLang(voiceLang()); modeScreen(); listTypes(); setTab(settings.tab);
+  words(); listLangs(); Voice.setLang(voiceLang()); modeScreen(); listReady(); setTab(settings.tab);
   qtext.value = store.get(askKey()) || "";
   diagrams = store.get("gs-figures") || []; showDiagram();
   openSaved(data);

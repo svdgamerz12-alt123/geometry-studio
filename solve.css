@@ -167,3 +167,6 @@ body.sv-locked{overflow:hidden}
 #tweakBtn{width:100%;font-weight:600}
 #tweakBtn[aria-expanded="true"]{border-color:var(--gold);color:var(--gold)}
 #tweakBody{margin-top:8px;padding:2px 12px 12px;border:1px solid var(--rule);border-radius:14px;background:var(--panel)}
+/* 32 constructions in six rows: shorter cards, so the figure is not pushed far down */
+body[data-mode="construct"] #readyList button span{-webkit-line-clamp:2}
+#pick{width:100%;min-height:48px}

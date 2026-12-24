@@ -1031,7 +1031,15 @@ const table = {"over half":"অর্ধেকের বেশি",
 "30°-60°-90° theorem":"30°-60°-90° উপপাদ্য",
 "45°-45°-90° theorem":"45°-45°-90° উপপাদ্য",
 "Diagonals² = sides²":"কর্ণ² = বাহু²",
-"Change the numbers or letters":"সংখ্যা বা অক্ষর বদলান"};
+"Change the numbers or letters":"সংখ্যা বা অক্ষর বদলান",
+"Ready constructions":"তৈরি অঙ্কন",
+"Tap one to draw it.":"আঁকতে যেকোনো একটিতে ট্যাপ করো।",
+"Search: tangent, incircle, similar…":"খোঁজো: স্পর্শক, অন্তর্বৃত্ত, সদৃশ…",
+"{0} found. Choose one…":"{0}টি পাওয়া গেছে। একটি বেছে নাও…",
+"Choose one…":"একটি বেছে নাও…",
+"Presets list":"প্রিসেট তালিকা",
+"Cards":"কার্ড",
+"Dropdown":"ড্রপডাউন তালিকা"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

@@ -43,6 +43,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
   <label class="field"><span data-t>Voice</span><select id="voiceName"></select></label>
   <label class="field"><span data-t>Voice speed</span><select id="voiceRate"><option value="0.8" data-t>Slow</option><option value="1" data-t>Normal</option><option value="1.2" data-t>Fast</option></select></label>
   <label class="field"><span data-t>Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
+  <label class="field"><span data-t>Presets list</span><select id="listStyle"><option value="cards" data-t>Cards</option><option value="menu" data-t>Dropdown</option></select></label>
   <label class="field"><span data-t>Look</span><select id="theme"><option value="dark" data-t>Dark board</option><option value="paper" data-t>White paper</option><option value="auto" data-t>Match my device</option></select></label>
   <label class="field"><span data-t>Letters and lines</span><select id="size"><option value="1" data-t>Normal</option><option value="1.25" data-t>Large</option><option value="1.55" data-t>Extra large (projector)</option></select></label>
   <label class="field"><span data-t>Full screen</span><select id="fullStyle"><option value="glass" data-t>Glass subtitles</option><option value="side" data-t>Glass panel on the side</option><option value="panels" data-t>Separate panels</option></select></label>
@@ -85,26 +86,19 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <button id="toProofs" type="button" hidden data-t>See all theorems and proofs</button>
     </div>
     <form id="form" novalidate role="tabpanel">
-      <div id="ready" hidden>
-        <p class="ready-head" data-t>Ready problems</p>
-        <p class="ready-tip" data-t>Tap a problem to solve it.</p>
-        <div id="kinds" class="kinds" role="tablist">
+      <div id="ready">
+        <p class="ready-head" id="readyHead"></p>
+        <p class="ready-tip" id="readyTip"></p>
+        <div id="kinds" class="kinds" role="tablist" hidden>
           <button type="button" role="tab" data-kind="problems"><span data-t>Problems</span> <small></small></button>
           <button type="button" role="tab" data-kind="proofs"><span data-t>Theorems and proofs</span> <small></small></button>
         </div>
         <input type="search" id="find" enterkeyhint="search" autocomplete="off">
         <p id="none" class="ready-tip" hidden data-t>Nothing found. Try another word, or type your question under Ask a question.</p>
+        <select id="pick" hidden></select>
         <div id="readyList"></div>
       </div>
-      <label class="field wide" for="type"><span id="typeLabel">Kind of question</span><select id="type"></select></label>
-      <div id="fields"></div>
-      <p id="error" role="alert"></p>
-      <button id="go" type="submit" form="form">Draw it step by step</button>
     </form>
-    <div id="tweak" hidden>
-      <button id="tweakBtn" type="button" aria-expanded="false" aria-controls="tweakBody"><span class="emo">✎ </span><span data-t>Change the numbers or letters</span></button>
-      <div id="tweakBody" hidden></div>
-    </div>
   </div>
 
   <div class="show">
@@ -115,6 +109,14 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <button id="earlier" type="button" data-t>Show the earlier figure</button>
     </div>
     <p id="question"></p>
+    <div id="tweak" hidden>
+      <button id="tweakBtn" type="button" aria-expanded="false" aria-controls="tweakBody"><span class="emo">✎ </span><span data-t>Change the numbers or letters</span></button>
+      <div id="tweakBody" hidden>
+        <div id="fields"></div>
+        <p id="error" role="alert"></p>
+        <button id="go" type="submit" form="form">Draw it step by step</button>
+      </div>
+    </div>
     <div id="viewer">
       <div class="stage">
         <div class="top">

@@ -1031,7 +1031,15 @@ const table = {"over half":"பாதிக்கு மேல்",
 "30°-60°-90° theorem":"30°-60°-90° தேற்றம்",
 "45°-45°-90° theorem":"45°-45°-90° தேற்றம்",
 "Diagonals² = sides²":"மூலைவிட்டம்² = பக்கங்கள்²",
-"Change the numbers or letters":"எண்கள் அல்லது எழுத்துகளை மாற்றுங்கள்"};
+"Change the numbers or letters":"எண்கள் அல்லது எழுத்துகளை மாற்றுங்கள்",
+"Ready constructions":"தயார் வரைதல்கள்",
+"Tap one to draw it.":"வரைய ஒன்றைத் தட்டவும்.",
+"Search: tangent, incircle, similar…":"தேடு: தொடுகோடு, உள்வட்டம், வடிவொத்த…",
+"{0} found. Choose one…":"{0} கிடைத்தன. ஒன்றைத் தேர்ந்தெடுக்கவும்…",
+"Choose one…":"ஒன்றைத் தேர்ந்தெடுக்கவும்…",
+"Presets list":"முன்னமைவுப் பட்டியல்",
+"Cards":"அட்டைகள்",
+"Dropdown":"கீழ்தோன்றும் பட்டியல்"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

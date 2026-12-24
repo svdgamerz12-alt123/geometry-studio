@@ -1031,7 +1031,15 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "30°-60°-90° theorem":"30°-60°-90° సిద్ధాంతం",
 "45°-45°-90° theorem":"45°-45°-90° సిద్ధాంతం",
 "Diagonals² = sides²":"కర్ణాలు² = భుజాలు²",
-"Change the numbers or letters":"సంఖ్యలు లేదా అక్షరాలను మార్చండి"};
+"Change the numbers or letters":"సంఖ్యలు లేదా అక్షరాలను మార్చండి",
+"Ready constructions":"సిద్ధంగా ఉన్న నిర్మాణాలు",
+"Tap one to draw it.":"గీయడానికి ఒకదాన్ని తాకండి.",
+"Search: tangent, incircle, similar…":"వెతకండి: స్పర్శరేఖ, అంతర వృత్తం, సరూప…",
+"{0} found. Choose one…":"{0} దొరికాయి. ఒకదాన్ని ఎంచుకోండి…",
+"Choose one…":"ఒకదాన్ని ఎంచుకోండి…",
+"Presets list":"ప్రీసెట్ జాబితా",
+"Cards":"కార్డులు",
+"Dropdown":"డ్రాప్‌డౌన్ జాబితా"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

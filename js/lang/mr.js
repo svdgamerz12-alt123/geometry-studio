@@ -1031,7 +1031,15 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "30°-60°-90° theorem":"30°-60°-90° प्रमेय",
 "45°-45°-90° theorem":"45°-45°-90° प्रमेय",
 "Diagonals² = sides²":"कर्ण² = बाजू²",
-"Change the numbers or letters":"संख्या किंवा अक्षरे बदला"};
+"Change the numbers or letters":"संख्या किंवा अक्षरे बदला",
+"Ready constructions":"तयार रचना",
+"Tap one to draw it.":"काढण्यासाठी एकावर टॅप करा.",
+"Search: tangent, incircle, similar…":"शोधा: स्पर्शिका, अंतर्वर्तुळ, समरूप…",
+"{0} found. Choose one…":"{0} सापडले. एक निवडा…",
+"Choose one…":"एक निवडा…",
+"Presets list":"प्रीसेट यादी",
+"Cards":"कार्ड",
+"Dropdown":"ड्रॉपडाउन यादी"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

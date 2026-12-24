@@ -1031,7 +1031,15 @@ const table = {"over half":"आधे से अधिक",
 "30°-60°-90° theorem":"30°-60°-90° प्रमेय",
 "45°-45°-90° theorem":"45°-45°-90° प्रमेय",
 "Diagonals² = sides²":"विकर्ण² = भुजाएँ²",
-"Change the numbers or letters":"संख्याएँ या अक्षर बदलें"};
+"Change the numbers or letters":"संख्याएँ या अक्षर बदलें",
+"Ready constructions":"तैयार रचनाएँ",
+"Tap one to draw it.":"बनाने के लिए किसी एक पर टैप करें।",
+"Search: tangent, incircle, similar…":"खोजें: स्पर्शरेखा, अंतःवृत्त, समरूप…",
+"{0} found. Choose one…":"{0} मिले। कोई एक चुनें…",
+"Choose one…":"कोई एक चुनें…",
+"Presets list":"प्रीसेट सूची",
+"Cards":"कार्ड",
+"Dropdown":"ड्रॉपडाउन सूची"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

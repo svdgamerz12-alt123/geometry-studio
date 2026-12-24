@@ -1031,7 +1031,15 @@ const table = {"over half":"અડધાથી વધુ",
 "30°-60°-90° theorem":"30°-60°-90° પ્રમેય",
 "45°-45°-90° theorem":"45°-45°-90° પ્રમેય",
 "Diagonals² = sides²":"વિકર્ણ² = બાજુ²",
-"Change the numbers or letters":"સંખ્યાઓ અથવા અક્ષરો બદલો"};
+"Change the numbers or letters":"સંખ્યાઓ અથવા અક્ષરો બદલો",
+"Ready constructions":"તૈયાર રચનાઓ",
+"Tap one to draw it.":"દોરવા માટે કોઈ એક પર ટૅપ કરો.",
+"Search: tangent, incircle, similar…":"શોધો: સ્પર્શક, અંતઃવૃત્ત, સમરૂપ…",
+"{0} found. Choose one…":"{0} મળ્યા. કોઈ એક પસંદ કરો…",
+"Choose one…":"કોઈ એક પસંદ કરો…",
+"Presets list":"પ્રીસેટ યાદી",
+"Cards":"કાર્ડ",
+"Dropdown":"ડ્રૉપડાઉન યાદી"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

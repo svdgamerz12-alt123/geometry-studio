@@ -1031,7 +1031,15 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "30°-60°-90° theorem":"30°-60°-90° ಪ್ರಮೇಯ",
 "45°-45°-90° theorem":"45°-45°-90° ಪ್ರಮೇಯ",
 "Diagonals² = sides²":"ಕರ್ಣಗಳು² = ಬಾಹುಗಳು²",
-"Change the numbers or letters":"ಸಂಖ್ಯೆಗಳು ಅಥವಾ ಅಕ್ಷರಗಳನ್ನು ಬದಲಿಸಿ"};
+"Change the numbers or letters":"ಸಂಖ್ಯೆಗಳು ಅಥವಾ ಅಕ್ಷರಗಳನ್ನು ಬದಲಿಸಿ",
+"Ready constructions":"ಸಿದ್ಧ ರಚನೆಗಳು",
+"Tap one to draw it.":"ರಚಿಸಲು ಒಂದನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.",
+"Search: tangent, incircle, similar…":"ಹುಡುಕಿ: ಸ್ಪರ್ಶಕ, ಅಂತರ್ವೃತ್ತ, ಸಮರೂಪ…",
+"{0} found. Choose one…":"{0} ಸಿಕ್ಕಿವೆ. ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ…",
+"Choose one…":"ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ…",
+"Presets list":"ಪ್ರಿಸೆಟ್ ಪಟ್ಟಿ",
+"Cards":"ಕಾರ್ಡ್‌ಗಳು",
+"Dropdown":"ಡ್ರಾಪ್‌ಡೌನ್ ಪಟ್ಟಿ"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);
