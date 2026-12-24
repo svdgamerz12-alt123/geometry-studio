@@ -1,8 +1,38 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "area", "read-circle", "read-similarity", "read-area", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "area", "ratio", "read-circle", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
 const ok = [
+  /* parallel lines and angle bisectors */
+  ["In ΔPQR, seg ST ∥ seg QR, P-S-Q and P-T-R. If PS = 4, SQ = 6, PT = 5, then find TR.","TR = 7.5 units"],
+  ["In ΔABC, DE ∥ BC. If AD = 1.5 cm, DB = 3 cm, AE = 1 cm, find EC.","EC = 2 cm"],
+  ["In ΔXYZ, PQ ∥ YZ, XP = 3, PY = 2 and XZ = 10. Find XQ.","XQ = 6 units"],
+  ["In ΔABC, DE ∥ BC, AD = 4, DB = 6, AE = 5. Find AC.","AC = 12.5 units"],
+  ["In △PQR, seg MN ∥ side QR. PM = 4, MQ = 6 and PR = 25. Find PN.","PN = 10 units"],
+  ["In triangle ABC, DE is parallel to BC. AD = 6, DB = 9 and EC = 12. What is the length of AE?","AE = 8 units"],
+  ["In ΔABC, seg DE ∥ side BC. If AD = 2, AB = 5, AC = 10 then find AE.","AE = 4 units"],
+  ["In ΔABC, seg DE ∥ side BC. If AD = x, DB = x - 2, AE = x + 2, EC = x - 1, then find x.","x = 4"],
+  ["In ΔPQR, ST ∥ QR, PS = x + 1, SQ = 3, PT = 4, TR = 4. Find x.","x = 2"],
+  ["In ΔPQR, PM = 15, PQ = 25, PR = 20, NR = 8. State whether line NM is parallel to side RQ. Give reason.","Yes, seg MN ∥ seg QR."],
+  ["Is DE ∥ BC? In ΔABC, AD = 2, DB = 3, AE = 4 and EC = 6.","Yes, seg DE ∥ seg BC."],
+  ["In ΔMNP, NQ is a bisector of ∠N. If MN = 5, PN = 7, MQ = 2.5 then find QP.","QP = 3.5 units"],
+  ["In ΔLMN, ray MT bisects ∠LMN. If LM = 6, MN = 10, TN = 8, then find LT.","LT = 4.8 units"],
+  ["Seg AD is the bisector of ∠BAC in ΔABC. If AB = 6, AC = 8 and BC = 7, find BD and DC.","BD = 3 units|DC = 4 units"],
+  ["The bisector of ∠A of ΔABC meets side BC at D. If AB = 8, AC = 12, BD = 4, find DC.","DC = 6 units"],
+  ["In ΔABC, AD is the angle bisector of angle A. AB = 5.6, BD = 3.2 and BC = 6. Find AC.","AC = 4.9 units"],
+  ["In ΔPQR, PQ = 10, PR = 7, QM = 6 and RM = 4. Is ray PM the bisector of ∠QPR?","No, ray PM is not the bisector of ∠QPR."],
+  ["In ΔABC, seg BD bisects ∠ABC. If AB = x, BC = x + 5, AD = x - 2, DC = x + 2, then find the value of x.","x = 10"],
+  ["In the figure, AB ∥ PQ ∥ DC. AP = 15, PD = 12, QC = 14, find BQ.","BQ = 17.5 units"],
+  ["Line AP ∥ line BQ ∥ line CR ∥ line DS. AB = 60, BC = 70, CD = 80 and PS = 280. Find PQ, QR and RS.","PQ = 80 units|QR ≈ 93.33 units|RS ≈ 106.67 units"],
+  ["In the figure, AB ∥ CD ∥ FE. AC = 8, BD = 6, DF = 4, CE = x. Find x and AE.","CE ≈ 5.33 units|AE ≈ 13.33 units"],
+  ["A vertical pole of a length 6 m casts a shadow of 4 m long on the ground. At the same time a tower casts a shadow 28 m long. Find the height of the tower.","Height = 42 m"],
+  ["A vertical pole 8 m high casts a shadow 4 m long. At the same time a tower casts a shadow 6 m long. Find the height of the tower.","Height = 12 m"],
+  ["A building 24 m high casts a shadow 16 m long. At the same time how long is the shadow of a pole 9 m high?","Shadow = 6 m"],
+  ["In ΔABC, seg XY ∥ side AC. If 2AX = 3BX and XY = 9 then find the value of AC.","AC = 22.5 units"],
+  ["In trapezium ABCD, side AB ∥ side DC. Diagonals AC and BD intersect each other at point O. If AB = 20, DC = 6, OB = 15, then find OD.","OD = 4.5 units"],
+  ["In trapezium PQRS, side PQ ∥ side SR. Diagonals intersect at M. PQ = 12, SR = 4, PM = 9. Find MR.","MR = 3 units"],
+  ["In trapezium ABCD, AB ∥ DC, diagonals AC and BD intersect in O. AO = 6, OC = 2, DC = 5. Find AB.","AB = 15 units"],
+  ["In ΔABC, the bisectors of ∠B and ∠C intersect each other at point X. Line AX intersects side BC at point Y. AB = 5, AC = 4, BC = 6 then find AX/XY.","AX/XY = 3/2"],
   /* theorems, multiple choice and the rest of the chapter */
   ["Identify, with reason, which of the following are Pythagorean triplets. (1) (3, 5, 4) (2) (4, 9, 12) (3) (5, 12, 13) (4) (24, 70, 74) (5) (10, 24, 27) (6) (11, 60, 61)", "(1) (3, 5, 4): a Pythagorean triplet|(2) (4, 9, 12): not a Pythagorean triplet|(4) (24, 70, 74): a Pythagorean triplet|(5) (10, 24, 27): not|(6) (11, 60, 61): a Pythagorean triplet"],
   ["In a right angled triangle, if the sum of the squares of the sides making the right angle is 169, what is the length of the hypotenuse? (A) 15 (B) 13 (C) 5 (D) 12", "AC = 13 units|Correct option: (B) 13"],
@@ -236,6 +266,13 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "In ΔABC, DE ∥ BC. If AD = 1.5 cm, DB = 3 cm, find EC.",
+  "DE ∥ BC, AD = 2, DB = 3, AE = 4, find EC.",
+  "In ΔABC, DE ∥ BC. If AD = 2, DB = 3, AE = 4, find EC and the perimeter.",
+  "In ΔMNP, NQ is a bisector of ∠N. If MN = 5, PN = 7, MQ = 2.5 then find NQ.",
+  "In ΔMNP, NQ bisects ∠N. MN = 5, PN = 20, MQ = 2. Find QP.",
+  "In trapezium ABCD, AB ∥ DC, diagonals intersect at O. AB = 20, DC = 6, OB = 15, find OA.",
+  "A vertical pole 8 m high casts a shadow 4 m long. Find the height of the pole.",
   "ΔMNT ~ ΔQRS. Length of altitude drawn from point T is 5 and length of altitude drawn from point Q is 9. Find the ratio A(ΔMNT)/A(ΔQRS).",
   "In ΔABC, AP ⊥ BC, BQ ⊥ AC. Prove that ΔCPA ~ ΔQCB. If AP = 7, BQ = 8, BC = 12 then find AC.",
   "In ΔABC, B-D-C and BD = 7, BC = 20. Find the length of DC.",

@@ -135,6 +135,7 @@ function labels(els, seen, moved, view, W) {
       let gap = -1;
       a.forEach((from, i) => { const g_ = (i + 1 < a.length ? a[i + 1] : a[0] + 360) - from; if (g_ > gap) { gap = g_; want = from + g_ / 2; } });
     }
+    if (e.toward) want = dirOf(sub(px(e.toward), p)); // the lesson keeps another side free for a number
     const spots = [];
     for (const r of [15, 22, 36]) for (const turn of [0, 30, -30, 60, -60, 100, -100, 180]) spots.push(polar(p, r, want + turn));
     place(e.id, e.name, 16, spots);

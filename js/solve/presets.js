@@ -24,7 +24,18 @@ const PRESETS = {
     ["area-find", "ΔLMN ~ ΔPQR, 9 × A(ΔPQR) = 16 × A(ΔLMN). If QR = 20 then find MN."],
     ["area-find", "Areas of two similar triangles are 225 sq.cm. 81 sq.cm. If a side of the smaller triangle is 12 cm, then find corresponding side of the bigger triangle."],
     ["area-find", "ΔABC and ΔDEF are equilateral triangles, A(ΔABC) : A(ΔDEF) = 1 : 2. If AB = 4 then what is length of DE? (A) 2√2 (B) 4 (C) 8 (D) 4√2"],
-    ["parallel-area", "In the figure, seg PQ || seg DE, A(ΔPQF) = 20 units, PF = 2 DP, then find A(□DPQE)."]
+    ["parallel-area", "In the figure, seg PQ || seg DE, A(ΔPQF) = 20 units, PF = 2 DP, then find A(□DPQE)."],
+    ["bpt","In ΔPQR, seg ST ∥ seg QR, P-S-Q and P-T-R. If PS = 4, SQ = 6, PT = 5, then find TR."],
+    ["bpt-x","In ΔABC, seg DE ∥ side BC. If AD = x, DB = x - 2, AE = x + 2, EC = x - 1, then find x."],
+    ["bpt-converse","In ΔPQR, PM = 15, PQ = 25, PR = 20, NR = 8. State whether line NM is parallel to side RQ. Give reason."],
+    ["bisector","In ΔMNP, NQ is a bisector of ∠N. If MN = 5, PN = 7, MQ = 2.5 then find QP."],
+    ["bisector-check","In ΔPQR, PQ = 10, PR = 7, QM = 6 and RM = 4. Is ray PM the bisector of ∠QPR?"],
+    ["bisector-x","In ΔABC, seg BD bisects ∠ABC. If AB = x, BC = x + 5, AD = x - 2, DC = x + 2, then find the value of x."],
+    ["intercepts","In the figure, AB ∥ PQ ∥ DC. AP = 15, PD = 12, QC = 14, find BQ."],
+    ["shadows","A vertical pole of a length 6 m casts a shadow of 4 m long on the ground. At the same time a tower casts a shadow 28 m long. Find the height of the tower."],
+    ["parallel-sides","In ΔABC, seg XY ∥ side AC. If 2AX = 3BX and XY = 9 then find the value of AC."],
+    ["trapezium-diagonals","In trapezium ABCD, side AB ∥ side DC. Diagonals AC and BD intersect each other at point O. If AB = 20, DC = 6, OB = 15, then find OD."],
+    ["incentre-ratio","In ΔABC, the bisectors of ∠B and ∠C intersect each other at point X. Line AX intersects side BC at point Y. AB = 5, AC = 4, BC = 6 then find AX/XY."]
   ],
   pythagoras: [
     ["pyth-side", "In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR."],
