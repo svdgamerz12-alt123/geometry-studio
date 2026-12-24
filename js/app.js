@@ -157,12 +157,12 @@ function stale(on) {
   $("nofig").hidden = !on;
 }
 function draw(opt = {}) {
-  const values = read(), out = C.run(type.id, values);
+  const id = opt.steps ? "steps" : type.id, values = opt.steps || read(), out = C.run(id, values);
   error.textContent = out.error || "";
   if (out.error) return false;
   stale(false);
   hush();
-  applied = { id: type.id, values, asked: opt.asked || "" }; shown = -2;
+  applied = { id, values, asked: opt.asked || "" }; shown = -2;
   scene = derived(out, applied.asked, I.lang);
   revoice();
   if ($("question").textContent !== out.text) { $("question").textContent = out.text; again($("question")); }
@@ -195,10 +195,24 @@ $("form").addEventListener("submit", e => {
 const qtext = $("qtext"), reply = $("reply");
 let answer = null, fromPhoto = null; // the words the last photo gave
 const HEADS = { ok: () => T`✓ I understood this question`, wrong: () => T`✗ This question is wrong`, ask: () => T`I am not sure about this question`, limit: () => T`The app cannot draw this clearly`, unsupported: () => T`This kind of question is not supported yet` };
+/* the book types are tried first; a question outside them is followed instruction by instruction */
+function readQuestion(text) {
+  const got = window.Reader.read(text);
+  if (got.status === "ok") {
+    /* a book type that would leave one of the instructions out is not the whole answer */
+    if (!window.Steps.unused(text, got, window.Reader.read)) return got;
+    const all = window.Steps.read(text);
+    return all.status === "ok" ? all : got;
+  }
+  const own = window.Steps.read(text);
+  if (own.status === "ok" || (own.followed && own.status === "wrong")) return own;
+  if (got.status === "unsupported" && own.message) return Object.assign({}, got, { message: own.message });
+  return got;
+}
 /* the reader must never leave the button doing nothing */
 function understand() {
   try {
-    const got = window.Reader.read(qtext.value);
+    const got = readQuestion(qtext.value);
     const odd = qtext.value === fromPhoto && got.status === "ok" ? window.Photo.unread(qtext.value) : [];
     return odd.length ? { status: "ask", message: T`One word in the photo could not be read: “${odd[0]}”. Correct it in the box, then tap "Read the question".` } : got;
   }
@@ -227,8 +241,9 @@ $("solve").onclick = () => { hush(); showReply(); };
 qtext.addEventListener("input", () => { reply.hidden = true; answer = null; store.set("gs-ask", qtext.value); });
 $("drawIt").onclick = () => {
   if (!answer || answer.status !== "ok") return;
-  choose(answer.type, answer.values);
-  if (draw({ play: true, asked: qtext.value })) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+  const steps = answer.type === "steps" ? answer.values : null;
+  if (!steps) choose(answer.type, answer.values);
+  if (draw({ play: true, asked: qtext.value, steps })) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 /* several questions on one picture: the student taps the one wanted */
 function offer(list) {
@@ -324,9 +339,15 @@ function setTextLang(code) {
   settings.lang = I.set(code);
   if (voiceLang() !== before) settings.voiceName = "";
   words(); listTypes(); relabel(); listLangs();
-  if (applied) { const form = { id: type.id, values: read() }; choose(applied.id, applied.values); draw({ asked: applied.asked }); choose(form.id, form.values); }
+  if (applied) redraw(applied);
   if (!reply.hidden) showReply(true);
   revoice(); listVoices(); apply();
+}
+/* the figure on the screen drawn again, leaving the form as it is */
+function redraw(was) {
+  if (was.id === "steps") return draw({ steps: was.values, asked: was.asked });
+  const form = { id: type.id, values: read() };
+  choose(was.id, was.values); draw({ asked: was.asked }); choose(form.id, form.values);
 }
 /* only the voice changes, so the figure stays where it is */
 function setVoiceLang(code) {
@@ -428,9 +449,9 @@ if (!window.claude && "serviceWorker" in navigator && location.protocol === "htt
 function start(data) {
   words(); listLangs(); Voice.setLang(voiceLang()); listTypes(); setTab(settings.tab);
   qtext.value = store.get("gs-ask") || "";
-  const saved = data && data.id ? data : store.get("gs-question");
-  choose(saved ? saved.id : "tangent-outside", saved ? saved.values : {});
-  if (!draw(Object.assign({ asked: saved && saved.asked }, data && data.started ? { t: data.t } : {}))) { choose("tangent-outside", {}); draw(); }
+  const saved = data && data.id ? data : store.get("gs-question"), own = saved && saved.id === "steps";
+  choose(saved && !own ? saved.id : "tangent-outside", saved && !own ? saved.values : {});
+  if (!draw(Object.assign({ asked: saved && saved.asked, steps: own ? saved.values : null }, data && data.started ? { t: data.t } : {}))) { choose("tangent-outside", {}); draw(); }
   apply();
 }
 const hot = window.claude && window.claude.hot;

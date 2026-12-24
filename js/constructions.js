@@ -1507,8 +1507,10 @@ function validate(type, v) {
 }
 /* puts the figure's letters into a label such as "Side {1}{2}" */
 function fill(label, v) { const s = (v && v.name) || "ABC"; return label.replace(/\{(\d)\}/g, (_, i) => s[+i] || "ABC"[+i]); }
+/* figures that are not in the list of presets, such as one built instruction by instruction */
+const HIDDEN = [];
 function run(id, values) {
-  const type = TYPES.find(t => t.id === id);
+  const type = TYPES.find(t => t.id === id) || HIDDEN.find(t => t.id === id);
   if (!type) return { error: T`Unknown question type.` };
   const bad = validate(type, values);
   if (bad) return bad.wrong ? { error: I.t(bad.wrong), wrong: true } : { error: I.t(bad) };
@@ -1525,7 +1527,10 @@ function run(id, values) {
     scene.wait(3.4);
     if (type.bonus) type.bonus(scene, values);
   }
-  catch (e) { return { error: T`These values cannot be constructed.` }; }
+  catch (e) {
+    if (e.stop) return { error: e.message, wrong: e.stop === "wrong" }; // it says itself why nothing is drawn
+    return { error: T`These values cannot be constructed.` };
+  }
   if (scene.audit().length) return { error: I.t("The drawing did not pass inspection, so no figure is shown."), gaps: 1 };
   if (scene.checks.some(c => !c.ok)) return { error: T`The accuracy check failed for these values, so no figure is shown.`, scene };
   return { scene, text: type.text(values) };
@@ -1534,6 +1539,7 @@ function defaults(type) { const v = {}; for (const f of type.fields) v[f.k] = f.
 
 /* the corner of a triangle with the right angle: 0, 1, 2, or undefined */
 const rightAt = v => { try { return rightCorner(thirdCorner(v.mode, v)); } catch (e) { return null; } }; // null: no such triangle
-const api = { TYPES, run, validate, defaults, fill, rightAt };
+const kit = { namer, perpBisector, perpAt, bisectAngle, copyAngle, footPerp, tangentsFrom, tangentLength, circumPart, incirclePart, equalParts, subName, WHY };
+const api = { TYPES, run, validate, defaults, fill, rightAt, hidden: t => HIDDEN.push(t), kit };
 if (typeof module === "object" && module.exports) module.exports = api; else g.Constructions = api;
 })(this);

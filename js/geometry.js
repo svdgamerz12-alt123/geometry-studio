@@ -121,6 +121,7 @@ class Scene {
     this.line(p, q, { d: 1.5, st: o.st }); this.T += 0.6;
     this.tag(p, q, fmt(dist(p, q)) + " cm", { keep: true, from: o.from });
   }
+  tagged(p, q) { return this.els.some(e => e.k === "tag" && (dist(e.p, p) + dist(e.q, q) < 1e-6 || dist(e.p, q) + dist(e.q, p) < 1e-6)); }
   tag(p, q, text, o = {}) { this.add({ k: "tag", p, q, text, d: 0.5, st: o.st || "gold", role: o.keep ? "keep" : "tag", from: o.from }); }
   arc(c, r, a0, a1, o = {}) {
     const pre = o.pre === undefined ? 0.55 : o.pre;
