@@ -61,6 +61,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       </div>
       <input type="file" id="photo" accept="image/*" hidden>
       <p id="ocr" role="status" hidden></p>
+      <div id="picks" hidden></div>
       <img id="shot" alt="" hidden>
       <div id="reply" role="status" hidden>
         <strong id="replyHead"></strong>
@@ -128,6 +129,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/geometry.js"></script>
 <script src="js/constructions.js"></script>
 <script src="js/reader.js"></script>
+<script src="js/clean.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/player.js"></script>
 <script src="js/voice.js"></script>

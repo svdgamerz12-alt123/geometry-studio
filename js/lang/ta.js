@@ -593,7 +593,9 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Classic":"கிளாசிக்",
 "No radius fits the range in the question.":"கேள்வியில் உள்ள வரம்பில் எந்த ஆரமும் பொருந்தவில்லை.",
 "The question lets you choose the radius, so {0} cm is used.":"ஆரத்தை நீங்களே தேர்ந்தெடுக்கலாம் என்பதால் {0} செ.மீ எடுக்கப்பட்டது.",
-"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} செ.மீ என்பது ஆரமா, விட்டமா? அதை எழுதுங்கள், எடுத்துக்காட்டு: ஆரம் {1} செ.மீ."};
+"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} செ.மீ என்பது ஆரமா, விட்டமா? அதை எழுதுங்கள், எடுத்துக்காட்டு: ஆரம் {1} செ.மீ.",
+"This photo has {0} questions. Tap the one you want.":"இந்தப் புகைப்படத்தில் {0} கேள்விகள் உள்ளன. வேண்டிய கேள்வியைத் தட்டவும்.",
+"This was read from a photo. Check the numbers against your book before drawing.":"இது புகைப்படத்திலிருந்து படிக்கப்பட்டது. வரைவதற்கு முன் எண்களைப் புத்தகத்துடன் சரிபார்க்கவும்."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

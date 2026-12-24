@@ -104,7 +104,7 @@ const NUM = "(\\d+(?:\\.\\d+)?)";
 const ZEROS = [0x0966, 0x09E6, 0x0A66, 0x0AE6, 0x0BE6, 0x0C66, 0x0CE6, 0x0D66];
 const CM = /(?:centi-?met(?:re|er)s?|c\.?m\.?s?(?![a-z])|से\.?\s?मी\.?|सें\.?\s?मी\.?|सेंटीमीटर|सेण्टीमीटर|સે\.?\s?મી\.?|સેન્ટિમીટર|সে\.?\s?মি\.?|সেন্টিমিটার|செ\.?\s?மீ\.?|சென்டிமீட்டர்|సెం\.?\s?మీ\.?|సెంటీమీటర్\S*|ಸೆಂ\.?\s?ಮೀ\.?|ಸೆಂಟಿಮೀಟರ್)/gi;
 /* the slips of printed question papers */
-const SLIPS = [[/\blen(?:ght|gh|tgh)\b/gi, "length"], [/\brad(?:uis|ious)\b/gi, "radius"], [/\b(?:daimeter|diamter)\b/gi, "diameter"], [/\btang(?:ant|net|et)(?=s?\b)/gi, "tangent"],
+const SLIPS = [[/\blen(?:ght|gh|tgh)\b/gi, "length"], [/\brad(?:uis|ious|s)\b/gi, "radius"], [/\b(?:daimeter|diamter)\b/gi, "diameter"], [/\btang(?:ant|net|et)(?=s?\b)/gi, "tangent"],
   [/\bbisecter\b/gi, "bisector"], [/\bperpendic(?:ualr|uler|ulr)\b/gi, "perpendicular"], [/\bcircel\b/gi, "circle"], [/\bt(?:ringle|raingle|riange)(?=s?\b)/gi, "triangle"],
   [/\bequilat(?:ral|erial)\b/gi, "equilateral"], [/\b(?:cirumcircle|circumcircel)\b/gi, "circumcircle"], [/\binc(?:irle|ircel)\b/gi, "incircle"], [/\bchrod(?=s?\b)/gi, "chord"], [/\bdis(?:tace|atance)\b/gi, "distance"]];
 function tidy(raw, notes) {
@@ -112,7 +112,7 @@ function tidy(raw, notes) {
     .replace(/[०-९০-৯੦-੯૦-૯௦-௯౦-౯೦-೯൦-൯]/g, ch => String(ch.charCodeAt(0) - ZEROS.find(z => ch.charCodeAt(0) >= z && ch.charCodeAt(0) <= z + 9)))
     .replace(/[△∆▲]/g, "Δ").replace(/[∼∽]/g, "~").replace(/[−–—]/g, "-").replace(/[：﹕∶]/g, ":").replace(/(\d)\s*·\s*(\d)/g, "$1.$2");
   /* question numbers and marks are not part of the question */
-  s = s.split(/\n+/).map(l => l.replace(/^\s*(?:(?:Q|प्र|Que?s?)\.?\s*\d+\s*[.):\]-]?\s*)?(?:[(\[]\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*[)\]]\s*|(?:\d{1,2}|[ivx]{1,4})\s*[.)]\s+)?/i, "")).join(" ");
+  s = s.split(/\n+/).map(l => l.replace(/^\s*(?:(?:Q|प्र|Que?s?)\.?\s*\d+\s*[.):\]-]?\s*)?(?:[(\[]\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*[)\]]\s*|(?:\d{1,2}|[ivx]{1,4})\s*[.)]\s+){0,3}/i, "")).join(" ");
   s = s.replace(/[\[(]\s*\d{1,2}\s*(?:marks?|M|गुण|अंक|ગુણ|নম্বর|மதிப்பெண்\S*|మార్కు\S*|ಅಂಕ\S*)\s*[\])]|\b\d{1,2}\s*marks?\b|[\[(]\s*\d\s*[\])]\s*$/gi, " ");
   /* "2½ cm" and "2 1/2 cm" are 2.5 cm; millimetres become centimetres */
   const PART = { "½": 0.5, "¼": 0.25, "¾": 0.75, "1/2": 0.5, "1/4": 0.25, "3/4": 0.75 };

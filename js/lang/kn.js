@@ -593,7 +593,9 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Classic":"ಕ್ಲಾಸಿಕ್",
 "No radius fits the range in the question.":"ಪ್ರಶ್ನೆಯಲ್ಲಿನ ವ್ಯಾಪ್ತಿಗೆ ಯಾವ ತ್ರಿಜ್ಯವೂ ಹೊಂದುವುದಿಲ್ಲ.",
 "The question lets you choose the radius, so {0} cm is used.":"ತ್ರಿಜ್ಯವನ್ನು ನೀವೇ ಆರಿಸಬಹುದು, ಆದ್ದರಿಂದ {0} ಸೆಂ.ಮೀ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.",
-"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} ಸೆಂ.ಮೀ ತ್ರಿಜ್ಯವೋ ವ್ಯಾಸವೋ? ಅದನ್ನು ಬರೆಯಿರಿ, ಉದಾಹರಣೆಗೆ: ತ್ರಿಜ್ಯ {1} ಸೆಂ.ಮೀ."};
+"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} ಸೆಂ.ಮೀ ತ್ರಿಜ್ಯವೋ ವ್ಯಾಸವೋ? ಅದನ್ನು ಬರೆಯಿರಿ, ಉದಾಹರಣೆಗೆ: ತ್ರಿಜ್ಯ {1} ಸೆಂ.ಮೀ.",
+"This photo has {0} questions. Tap the one you want.":"ಈ ಫೋಟೋದಲ್ಲಿ {0} ಪ್ರಶ್ನೆಗಳಿವೆ. ಬೇಕಾದ ಪ್ರಶ್ನೆಯ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
+"This was read from a photo. Check the numbers against your book before drawing.":"ಇದನ್ನು ಫೋಟೋದಿಂದ ಓದಲಾಗಿದೆ. ರಚಿಸುವ ಮೊದಲು ಸಂಖ್ಯೆಗಳನ್ನು ಪುಸ್ತಕದೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

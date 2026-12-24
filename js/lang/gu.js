@@ -593,7 +593,9 @@ const table = {"over half":"અડધાથી વધુ",
 "Classic":"ક્લાસિક",
 "No radius fits the range in the question.":"પ્રશ્નમાં આપેલી મર્યાદામાં કોઈ ત્રિજ્યા બેસતી નથી.",
 "The question lets you choose the radius, so {0} cm is used.":"પ્રશ્નમાં ત્રિજ્યા તમારે પસંદ કરવાની છે, તેથી {0} સેમી લીધી છે.",
-"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} સેમી ત્રિજ્યા છે કે વ્યાસ? તે લખો, જેમ કે ત્રિજ્યા {1} સેમી."};
+"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} સેમી ત્રિજ્યા છે કે વ્યાસ? તે લખો, જેમ કે ત્રિજ્યા {1} સેમી.",
+"This photo has {0} questions. Tap the one you want.":"આ ફોટામાં {0} પ્રશ્નો છે. જે પ્રશ્ન જોઈએ તેના પર ટેપ કરો.",
+"This was read from a photo. Check the numbers against your book before drawing.":"આ ફોટામાંથી વાંચ્યું છે. દોરતા પહેલાં સંખ્યાઓ પુસ્તક સાથે મેળવી લો."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

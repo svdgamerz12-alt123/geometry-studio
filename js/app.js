@@ -167,8 +167,10 @@ function showReply(quiet) {
   $("replyHead").textContent = HEADS[answer.status]();
   $("replyText").textContent = answer.status === "ok" ? answer.question : answer.message;
   const notes = [...(answer.notes || [])];
-  /* a photo can be misread, so a doubt about the question may only be a doubt about the reading */
-  if (answer.status !== "ok" && qtext.value === fromPhoto) notes.unshift(T`These words were read from a photo, which can be misread. Check them against your book.`);
+  /* a photo can be misread: a doubt about the question may only be a doubt about the reading,
+     and a question that reads well may still carry a misread number */
+  if (qtext.value === fromPhoto) notes.unshift(answer.status === "ok" ? T`This was read from a photo. Check the numbers against your book before drawing.`
+    : T`These words were read from a photo, which can be misread. Check them against your book.`);
   $("replyNotes").replaceChildren(...notes.map(item));
   $("drawIt").hidden = answer.status !== "ok";
   if (quiet) return;
@@ -183,20 +185,40 @@ $("drawIt").onclick = () => {
   choose(answer.type, answer.values);
   if (draw({ play: true })) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
 };
+/* several questions on one picture: the student taps the one wanted */
+function offer(list) {
+  const picks = $("picks");
+  picks.replaceChildren(...list.map(text => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = text; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      for (const other of picks.children) other.setAttribute("aria-pressed", other === b);
+      qtext.value = fromPhoto = text; store.set("gs-ask", text);
+      hush(); showReply();
+    };
+    return b;
+  }));
+  picks.hidden = !list.length;
+}
 $("photoBtn").onclick = () => $("photo").click();
 $("photo").onchange = async e => {
   const file = e.target.files[0], note = $("ocr"), shot = $("shot");
   e.target.value = "";
   if (!file) return;
-  hush(); reply.hidden = true; answer = null;
+  hush(); reply.hidden = true; answer = null; offer([]);
   if (shot.src) URL.revokeObjectURL(shot.src);
   shot.src = URL.createObjectURL(file); shot.hidden = false;
   note.hidden = false; note.textContent = T`Reading the photo…`;
   $("photoBtn").disabled = $("solve").disabled = true;
   try {
-    const found = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; });
+    const { text: found, questions } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; });
     if (!found) note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
-    else {
+    else if (questions.length > 1) {
+      qtext.value = ""; fromPhoto = null; store.set("gs-ask", "");
+      offer(questions);
+      note.textContent = T`This photo has ${questions.length} questions. Tap the one you want.`;
+      note.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } else {
       qtext.value = fromPhoto = found; store.set("gs-ask", found);
       note.textContent = T`Check the words below against your book, correct any mistake, then tap "Read the question".`;
       qtext.scrollIntoView({ behavior: "smooth", block: "nearest" });
