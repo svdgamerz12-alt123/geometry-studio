@@ -95,13 +95,16 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
         <input type="search" id="find" enterkeyhint="search" autocomplete="off">
         <p id="none" class="ready-tip" hidden data-t>Nothing found. Try another word, or type your question under Ask a question.</p>
         <div id="readyList"></div>
-        <p class="ready-head own" data-t>Or type your own numbers</p>
       </div>
       <label class="field wide" for="type"><span id="typeLabel">Kind of question</span><select id="type"></select></label>
       <div id="fields"></div>
       <p id="error" role="alert"></p>
-      <button id="go" type="submit">Draw it step by step</button>
+      <button id="go" type="submit" form="form">Draw it step by step</button>
     </form>
+    <div id="tweak" hidden>
+      <button id="tweakBtn" type="button" aria-expanded="false" aria-controls="tweakBody"><span class="emo">✎ </span><span data-t>Change the numbers or letters</span></button>
+      <div id="tweakBody" hidden></div>
+    </div>
   </div>
 
   <div class="show">
@@ -167,6 +170,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/solve/proof.js"></script>
 <script src="js/solve/theorem.js"></script>
 <script src="js/solve/theorem-sim.js"></script>
+<script src="js/solve/proof-sim.js"></script>
 <script src="js/solve/read.js"></script>
 <script src="js/solve/read-circle.js"></script>
 <script src="js/solve/read-similarity.js"></script>

@@ -1030,7 +1030,8 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Geometric mean theorem":"பெருக்கல் சராசரித் தேற்றம்",
 "30°-60°-90° theorem":"30°-60°-90° தேற்றம்",
 "45°-45°-90° theorem":"45°-45°-90° தேற்றம்",
-"Diagonals² = sides²":"மூலைவிட்டம்² = பக்கங்கள்²"};
+"Diagonals² = sides²":"மூலைவிட்டம்² = பக்கங்கள்²",
+"Change the numbers or letters":"எண்கள் அல்லது எழுத்துகளை மாற்றுங்கள்"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

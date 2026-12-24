@@ -40,7 +40,18 @@ const PRESETS = {
     ["thm-bpt-converse", "State and prove the converse of basic proportionality theorem."],
     ["thm-bisector", "State and prove the theorem of angle bisector of a triangle."],
     ["thm-parallel-lines", "State and prove the property of three parallel lines and their transversals."],
-    ["thm-areas", "State and prove the theorem of areas of similar triangles."]
+    ["thm-areas", "State and prove the theorem of areas of similar triangles."],
+    ["proof-altitudes", "In ΔPQR, seg PS ⊥ side QR and seg QT ⊥ side PR. Prove that ΔRSP ~ ΔRTQ."],
+    ["proof-diagonals-times", "In trapezium PQRS, side PQ ∥ side SR, AR = 5AP, AS = 5AQ then prove that SR = 5PQ."],
+    ["proof-parallelogram-line", "□ABCD is a parallelogram, point E is on side BC. Line DE intersects ray AB in point T. Prove that DE × BE = CE × TE."],
+    ["proof-crossing", "Seg AC and seg BD intersect each other in point P and AP/CP = BP/DP. Prove that ΔABP ~ ΔCDP."],
+    ["proof-common-angle", "In ΔABC point D on side BC is such that ∠BAC = ∠ADC. Prove that CA² = CB × CD."],
+    ["proof-equal-angles", "In ΔABC, A-P-B, A-Q-C, ∠APQ = 60° and ∠ABC = 60°. Prove that AP/PB = AQ/QC."],
+    ["proof-inner-point", "X is any point in the interior of ΔDEF. Point X is joined to the vertices. Seg PQ ∥ seg DE, seg QR ∥ seg EF. Prove that seg PR ∥ seg DF."],
+    ["proof-isosceles-bisectors", "In ΔABC, ray BD bisects ∠ABC and ray CE bisects ∠ACB. If seg AB ≅ seg AC then prove that ED ∥ BC."],
+    ["proof-median-bisectors", "In ΔPQR, seg PM is a median. The bisectors of ∠PMQ and ∠PMR intersect side PQ and side PR in points X and Y respectively. Prove that XY ∥ QR."],
+    ["proof-diagonals-ratio", "In □ABCD, seg AD ∥ seg BC. Diagonal AC and diagonal BD intersect each other in point P. Then show that AP/PD = PC/BP."],
+    ["proof-square", "□DEFG is a square and ∠BAC = 90°. Prove that (i) ΔAGF ~ ΔDBG (ii) ΔAGF ~ ΔEFC (iii) ΔDBG ~ ΔEFC (iv) DE² = BD × EC."]
   ],
   pythagoras: [
     ["pyth-side", "In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR."],

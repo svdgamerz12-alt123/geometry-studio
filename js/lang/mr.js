@@ -1030,7 +1030,8 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Geometric mean theorem":"भूमितीमध्याचे प्रमेय",
 "30°-60°-90° theorem":"30°-60°-90° प्रमेय",
 "45°-45°-90° theorem":"45°-45°-90° प्रमेय",
-"Diagonals² = sides²":"कर्ण² = बाजू²"};
+"Diagonals² = sides²":"कर्ण² = बाजू²",
+"Change the numbers or letters":"संख्या किंवा अक्षरे बदला"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "978f54fe1a7a";
+const VERSION = "10b28e651698";
 const FILES = {
  "fit.css": "2d5b8fe81c968780",
  "fonts.css": "c09c42f1e8510f85",
@@ -31,21 +31,21 @@ const FILES = {
  "glass.css": "1decf03951d459c7",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "15995d1c5b21c4cb",
- "js/app.js": "db33ff9924b3e538",
+ "index.html": "be2072a996638c0a",
+ "js/app.js": "06587e0487c52dda",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
  "js/figure.js": "e9959c8993cf31a4",
  "js/geometry.js": "05be4c2154d60381",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "cf44189f8eab9060",
- "js/lang/gu.js": "dfeae4f2907b0f13",
- "js/lang/hi.js": "ae5d388b58f4fcbf",
- "js/lang/kn.js": "7ed36216cf4e7eda",
- "js/lang/mr.js": "ef779fddde55f4f5",
- "js/lang/ta.js": "a05ad3e09fbc253d",
- "js/lang/te.js": "07ca4ea4d736974e",
+ "js/lang/bn.js": "61835153de3f236c",
+ "js/lang/gu.js": "1692b42c8687aeb9",
+ "js/lang/hi.js": "7eef8b65796fa664",
+ "js/lang/kn.js": "078d497d3640336e",
+ "js/lang/mr.js": "fa8e0ad0c177a5b9",
+ "js/lang/ta.js": "227da80ac2db85bc",
+ "js/lang/te.js": "2962fe9b77cb6fa8",
  "js/menu.js": "f224286a438958bd",
  "js/photo.js": "a569218fe45be732",
  "js/player.js": "8106a224a9caa24e",
@@ -54,14 +54,15 @@ const FILES = {
  "js/solve/circle.js": "4e9348ef2a414817",
  "js/solve/coordinate.js": "bd322d892bb6b0fd",
  "js/solve/core.js": "67be572fb739f39e",
- "js/solve/presets.js": "505c5109e436d30a",
+ "js/solve/presets.js": "7e0dbc8e5681f274",
+ "js/solve/proof-sim.js": "b00452614ac77a47",
  "js/solve/proof.js": "29782ad9447a1218",
  "js/solve/pythagoras.js": "386686a313d134a7",
  "js/solve/ratio.js": "a4fa322f24288504",
- "js/solve/read-area.js": "14925f678d15d642",
+ "js/solve/read-area.js": "0a0ef4aabf16d560",
  "js/solve/read-circle.js": "a4bd85adbeb15229",
  "js/solve/read-coordinate.js": "4c57c466038c3ff2",
- "js/solve/read-proof.js": "28801c2ed6f41e38",
+ "js/solve/read-proof.js": "e563d370e0ba3934",
  "js/solve/read-pythagoras.js": "42dd449d87145296",
  "js/solve/read-ratio.js": "ced72791669e636b",
  "js/solve/read-similarity.js": "60f71472003acb71",
@@ -75,7 +76,7 @@ const FILES = {
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
  "premium.css": "be5edbc0c321fcae",
- "solve.css": "e182d66da4471d24",
+ "solve.css": "0922013e433b10f8",
  "style.css": "37a32674f91c996f"
 };
 /* stamp:end */

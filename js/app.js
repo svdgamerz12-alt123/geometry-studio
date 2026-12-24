@@ -134,14 +134,11 @@ const player = window.Player($("cv"), {
 
 /* ---------- question form ---------- */
 function listTypes() {
-  const keep = typeSel.value;
-  /* in the solver the proofs of a chapter have their own heading, after its problems */
-  const groupOf = t => solving() ? I.t(S.CHAPTERS[t.chapter]) + (isProof(t.id, "") ? " · " + T`Theorems and proofs` : "") : t.group;
+  const keep = typeSel.value, groupOf = t => solving() ? S.CHAPTERS[t.chapter] : t.group;
   const types = lib().TYPES.filter(t => !t.hidden); // some problems come only from a photo's diagram
-  if (solving()) { const chapters = Object.keys(S.CHAPTERS); types.sort((x, y) => chapters.indexOf(x.chapter) - chapters.indexOf(y.chapter) || isProof(x.id, "") - isProof(y.id, "")); }
   typeSel.replaceChildren(...[...new Set(types.map(groupOf))].map(group => {
     const og = document.createElement("optgroup"); og.label = I.t(group);
-    for (const t of types.filter(t => groupOf(t) === group)) og.append(new Option((/^thm-bpt/.test(t.id) ? shortName(t.id, "") + " · " : "") + I.t(t.name), t.id));
+    for (const t of types.filter(t => groupOf(t) === group)) og.append(new Option(I.t(t.name), t.id));
     return og;
   }));
   if (keep) typeSel.value = keep;
@@ -152,17 +149,13 @@ function listTypes() {
 let ready = null; /* the ready problem on the screen */
 /* a theorem, or a question that asks for a proof */
 function isProof(id, text) { return /^(thm|proof)-/.test(id) || /\bprove\b/i.test(text); }
-/* the names students know the proofs by, shown on the tiles and found by the search */
-function shortName(id, text) {
+/* the names students know the theorems by, shown on their tiles and found by the search */
+function shortName(id) {
   const names = { "thm-bpt": () => T`BPT`, "thm-bpt-converse": () => T`Converse of BPT`, "thm-bisector": () => T`Angle bisector theorem`,
     "thm-parallel-lines": () => T`Intercept theorem`, "thm-areas": () => T`Areas of similar triangles`, "thm-pythagoras": () => T`Pythagoras theorem`,
     "thm-converse": () => T`Converse of Pythagoras`, "thm-apollonius": () => T`Apollonius theorem`, "thm-similar": () => T`Similarity in right triangles`,
-    "thm-geomean": () => T`Geometric mean theorem`, "thm-30": () => T`30°-60°-90° theorem`, "thm-45": () => T`45°-45°-90° theorem`, "thm-equilateral": () => "3 AB² = 4 AD²",
-    "proof-parallelogram": () => T`Diagonals² = sides²` };
-  if (names[id]) return names[id]();
-  /* a proof question is known by what it asks to prove */
-  const m = /\bprove(?:\s+that)?\s+(.+?)(?:\.(?!\d)|$)/i.exec(text);
-  return m ? m[1] : "";
+    "thm-geomean": () => T`Geometric mean theorem`, "thm-30": () => T`30°-60°-90° theorem`, "thm-45": () => T`45°-45°-90° theorem`, "thm-equilateral": () => "3 AB² = 4 AD²" };
+  return names[id] ? names[id]() : "";
 }
 /* other words a student may type in the search box */
 const ALSO = { "thm-bpt": "basic proportionality thales", "thm-bpt-converse": "bpt basic proportionality thales", "thm-30": "30 60 90", "thm-45": "45 45 90", "thm-parallel-lines": "three parallel lines transversals" };
@@ -181,21 +174,12 @@ function listReady() {
   $("find").setAttribute("aria-label", $("find").placeholder);
   /* a search looks through both kinds */
   const shown = words.length
-    ? all.filter(p => { const hay = [p.name, S.byId(p.id).name, p.text, p.proof ? shortName(p.id, p.text) : "", ALSO[p.id] || ""].join(" ").toLowerCase().replace(/²/g, "2"); return words.every(w => hay.includes(w)); })
+    ? all.filter(p => { const hay = [p.name, S.byId(p.id).name, p.text, shortName(p.id), ALSO[p.id] || ""].join(" ").toLowerCase().replace(/²/g, "2"); return words.every(w => hay.includes(w)); })
     : all.filter(p => p.proof === proofs);
   $("none").hidden = shown.length > 0;
-  /* proofs and search results are listed downwards, so that every name can be seen; problems sit in rows */
-  list.classList.toggle("as-list", words.length > 0 || proofs);
-  const groups = new Map();
-  for (const p of shown) {
-    const theorem = /^thm-/.test(p.id);
-    const head = I.t(S.CHAPTERS[p.chapter]) + (words.length || !proofs ? "" : " · " + (theorem ? T`Theorems` : T`Proof questions`));
-    if (!groups.has(head)) groups.set(head, []);
-    groups.get(head).push(p);
-  }
-  /* in the list of proofs the theorems of a chapter come first */
-  const order = [...groups].map(([head, items], i) => ({ head, items, i, at: Object.keys(S.CHAPTERS).indexOf(items[0].chapter), late: /^thm-/.test(items[0].id) ? 0 : 1 }));
-  order.sort((x, y) => x.at - y.at || x.late - y.late || x.i - y.i);
+  /* one row to a lesson, as they come in the textbook; in a row the named theorems come first */
+  const order = Object.keys(S.CHAPTERS).map(chapter => ({ head: I.t(S.CHAPTERS[chapter]),
+    items: shown.filter(p => p.chapter === chapter).sort((x, y) => /^thm-/.test(y.id) - /^thm-/.test(x.id)) })).filter(g => g.items.length);
   list.replaceChildren(...order.flatMap(({ head, items }) => {
     const h = document.createElement("h3"); h.textContent = head;
     const row = document.createElement("div"); row.className = "ready-row";
@@ -203,7 +187,7 @@ function listReady() {
       const b = document.createElement("button"), title = document.createElement("b"), q = document.createElement("span");
       b.type = "button"; b.setAttribute("aria-pressed", text === ready);
       title.textContent = name; q.textContent = text; q.lang = "en";
-      const short = isProof(id, text) ? shortName(id, text) : "";
+      const short = shortName(id);
       if (short) { const tag = document.createElement("em"); tag.textContent = short; b.append(tag); }
       b.append(title, q); b.onclick = () => solveReady(text);
       return b;
@@ -229,7 +213,7 @@ function solveReady(text) {
   const own = Object.values(window.SolvePresets).flat().find(p => p[1] === text);
   const got = SR.read(text, own && own[2]);
   if (got.status !== "ok") { error.textContent = got.message || ""; return; }
-  hush(); markReady(text); choose(got.id, got.values);
+  hush(); markReady(text); choose(got.id, got.values); openTweak(false);
   if (solve({ id: got.id, values: got.values, asked: text })) { show.toggle(); toFigure(); }
 }
 function renderFields(values) {
@@ -247,7 +231,7 @@ function renderFields(values) {
       /* a number that may be negative keeps the full keyboard, which has the minus sign */
       else { input.type = "number"; input.step = f.type === "whole" ? "1" : "any"; if (!f.signed) input.inputMode = "decimal"; }
     }
-    input.id = "f_" + f.k; input.value = values[f.k]; box.append(input); fields.append(box);
+    input.id = "f_" + f.k; input.setAttribute("form", "form"); input.value = values[f.k]; box.append(input); fields.append(box);
   }
   relabel();
 }
@@ -323,6 +307,19 @@ const show = window.Show($("solved"), {
   setSpeed: v => { settings.speed = v; apply(); },
   setStyle: v => { settings.anim = v; apply(); }
 });
+/* The solver has one list of problems to pick from. The numbers and letters of the problem on the screen
+   are changed there, under its question; a construction keeps them in its form. */
+$("solved").querySelector(".sv-q").after($("tweak"));
+function openTweak(on) {
+  $("tweakBody").hidden = !on; $("tweakBtn").setAttribute("aria-expanded", on);
+}
+function placeEditor() {
+  (solving() ? $("tweakBody") : $("form")).append(fields, error, $("go"));
+  typeSel.closest("label").hidden = solving();
+  $("tweak").hidden = !solving();
+  openTweak(false);
+}
+$("tweakBtn").onclick = () => openTweak($("tweakBody").hidden);
 /* work a problem and put it on the screen; keep = the same problem again in another language */
 function solve(job, keep) {
   const out = S.run(job.id, job.values);
@@ -340,7 +337,7 @@ typeSel.onchange = () => { choose(typeSel.value); markReady(null); error.textCon
 fields.addEventListener("input", () => { relabel(); markReady(null); });
 $("form").addEventListener("submit", e => {
   e.preventDefault();
-  if (draw({ play: true })) toFigure();
+  if (draw({ play: true })) { openTweak(false); toFigure(); }
 });
 const toFigure = () => (solving() ? document.querySelector(".sv-card") : viewer).scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -809,6 +806,7 @@ function modeScreen() {
   $("modeCon").setAttribute("aria-selected", !solving()); $("modeSol").setAttribute("aria-selected", solving());
   $("solved").hidden = !solving();
   $("toProofs").hidden = !solving();
+  placeEditor();
   modeWords();
 }
 /* the problem or figure last seen in this part, or a first example */

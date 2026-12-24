@@ -157,12 +157,13 @@ body.sv-locked{overflow:hidden}
 #kinds button[aria-selected="true"]{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 #find{width:100%;margin:0 0 8px}
 #none{margin:4px 0}
-#readyList.as-list{max-height:min(62vh,34rem);overflow-y:auto}
-#readyList.as-list .ready-row{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:2px}
-#readyList.as-list .ready-row>button{flex:none}
-#readyList.as-list button span{-webkit-line-clamp:2}
 #toProofs{width:100%;margin-top:8px}
 #readyList button em{display:inline-block;max-width:100%;margin:0 0 5px;padding:2px 9px;border-radius:99px;border:1px solid var(--gold);color:var(--gold);font:700 13px/1.45 var(--body);overflow-wrap:anywhere}
 #readyList button span{margin-top:2px}
 #kinds button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #readyList button em{align-self:flex-start}
+/* the numbers of the problem on the screen */
+#tweak{margin:0 0 12px}
+#tweakBtn{width:100%;font-weight:600}
+#tweakBtn[aria-expanded="true"]{border-color:var(--gold);color:var(--gold)}
+#tweakBody{margin-top:8px;padding:2px 12px 12px;border:1px solid var(--rule);border-radius:14px;background:var(--panel)}

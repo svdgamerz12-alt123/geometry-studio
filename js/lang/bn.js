@@ -1030,7 +1030,8 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Geometric mean theorem":"গুণোত্তর মধ্যক উপপাদ্য",
 "30°-60°-90° theorem":"30°-60°-90° উপপাদ্য",
 "45°-45°-90° theorem":"45°-45°-90° উপপাদ্য",
-"Diagonals² = sides²":"কর্ণ² = বাহু²"};
+"Diagonals² = sides²":"কর্ণ² = বাহু²",
+"Change the numbers or letters":"সংখ্যা বা অক্ষর বদলান"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

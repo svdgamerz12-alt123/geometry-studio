@@ -112,6 +112,7 @@ function twoHeights(q) {
   }
   const [one, two] = falls, U = one.from, V_ = two.from, W = [...tri].find(c => c !== U && c !== V_);
   if (U === V_ || !sameSet(one.on, V_ + W) || !sameSet(two.on, U + W)) return unclear();
+  if (q.has(/\bprove|show\s+that/i) && !q.has(/\bfind\b|calculate|determine/i)) return null;
   perpendiculars(q); betweens(q);
   takeFigureNumber(q);
   const S_ = one.foot, Tn = two.foot;

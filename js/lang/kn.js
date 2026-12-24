@@ -1030,7 +1030,8 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Geometric mean theorem":"ಗುಣೋತ್ತರ ಮಾಧ್ಯ ಪ್ರಮೇಯ",
 "30°-60°-90° theorem":"30°-60°-90° ಪ್ರಮೇಯ",
 "45°-45°-90° theorem":"45°-45°-90° ಪ್ರಮೇಯ",
-"Diagonals² = sides²":"ಕರ್ಣಗಳು² = ಬಾಹುಗಳು²"};
+"Diagonals² = sides²":"ಕರ್ಣಗಳು² = ಬಾಹುಗಳು²",
+"Change the numbers or letters":"ಸಂಖ್ಯೆಗಳು ಅಥವಾ ಅಕ್ಷರಗಳನ್ನು ಬದಲಿಸಿ"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

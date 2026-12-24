@@ -1030,7 +1030,8 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Geometric mean theorem":"గుణమధ్యమ సిద్ధాంతం",
 "30°-60°-90° theorem":"30°-60°-90° సిద్ధాంతం",
 "45°-45°-90° theorem":"45°-45°-90° సిద్ధాంతం",
-"Diagonals² = sides²":"కర్ణాలు² = భుజాలు²"};
+"Diagonals² = sides²":"కర్ణాలు² = భుజాలు²",
+"Change the numbers or letters":"సంఖ్యలు లేదా అక్షరాలను మార్చండి"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

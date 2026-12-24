@@ -1,7 +1,7 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "area", "ratio", "read-circle", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "area", "ratio", "read-circle", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
 const ok = [
   /* the theorems of similarity, and the same asked with letters */
   ["State and prove basic proportionality theorem.","AP/PB = AQ/QC"],
@@ -286,10 +286,44 @@ const ok = [
   ["ΔABC ~ ΔPQR, AD and PS are altitudes and AD : PS = 4:9, find A(ΔABC) : A(ΔPQR).", "16 : 81"],
   ["ΔABC ~ ΔPQR, the medians from B and Q are 4 and 6. Find the ratio of their areas.", "4 : 9"],
   ["If the perimeters of two similar triangles are 12 cm and 18 cm, find the ratio of their areas.", "4 : 9"],
-  ["The corresponding altitudes of two similar triangles are 3 cm and 5 cm. Find the ratio of their areas.", "9 : 25"]
+  ["The corresponding altitudes of two similar triangles are 3 cm and 5 cm. Find the ratio of their areas.", "9 : 25"],
+  ["In ΔPQR, seg PS ⊥ side QR and seg QT ⊥ side PR. Prove that ΔRSP ~ ΔRTQ.", "ΔRSP ~ ΔRTQ"],
+  ["In trapezium PQRS, side PQ ∥ side SR, AR = 5AP, AS = 5AQ then prove that SR = 5PQ.", "SR = 5PQ"],
+  ["In trapezium ABCD, side AB ∥ side DC. Diagonals AC and BD intersect at O. If OC = 3 OA and OD = 3 OB then prove that DC = 3 AB.", "DC = 3AB"],
+  ["□ABCD is a parallelogram, point E is on side BC. Line DE intersects ray AB in point T. Prove that DE × BE = CE × TE.", "DE × BE = CE × TE"],
+  ["Seg AC and seg BD intersect each other in point P and AP/CP = BP/DP. Prove that ΔABP ~ ΔCDP.", "ΔABP ~ ΔCDP"],
+  ["In ΔABC point D on side BC is such that ∠BAC = ∠ADC. Prove that CA² = CB × CD.", "CA² = CB × CD"],
+  ["In ΔPQR, point S is on side QR such that ∠QPR = ∠PSR. Prove that RP² = RQ × RS.", "RP² = RQ × RS"],
+  ["In ΔABC, A-P-B, A-Q-C, ∠APQ = 60° and ∠ABC = 60°. Prove that AP/PB = AQ/QC.", "AP/PB = AQ/QC"],
+  ["In ΔABC, ∠APQ = ∠ABC. Prove that AP/PB = AQ/QC.", "AP/PB = AQ/QC"],
+  ["X is any point in the interior of ΔDEF. Point X is joined to the vertices. Seg PQ ∥ seg DE, seg QR ∥ seg EF. Prove that seg PR ∥ seg DF.", "seg PR ∥ seg DF"],
+  ["In ΔABC, ray BD bisects ∠ABC and ray CE bisects ∠ACB. If seg AB ≅ seg AC then prove that ED ∥ BC.", "seg ED ∥ seg BC"],
+  ["In ΔPQR, seg PM is a median. The bisectors of ∠PMQ and ∠PMR intersect side PQ and side PR in points X and Y respectively. Prove that XY ∥ QR.", "seg XY ∥ seg QR"],
+  ["In □ABCD, seg AD ∥ seg BC. Diagonal AC and diagonal BD intersect each other in point P. Then show that AP/PD = PC/BP.", "AP/PD = PC/BP"],
+  ["□DEFG is a square and ∠BAC = 90°. Prove that (i) ΔAGF ~ ΔDBG (ii) ΔAGF ~ ΔEFC (iii) ΔDBG ~ ΔEFC (iv) DE² = BD × EC.", "DE² = BD × EC"]
 ];
 /* these must NOT be solved */
 const no = [
+  "In ΔABC, AP ⊥ BC, BQ ⊥ AC then prove that ΔCPA ~ ΔCBQ.",
+  "In ΔABC, AP ⊥ BC, BQ ⊥ AC, B-Q-C then prove that ΔCPA ~ ΔCQB.",
+  "In ΔABC, AP ⊥ BC, BQ ⊥ AC and AB = AC then prove that ΔCPA ~ ΔCQB and AP = BQ.",
+  "In trapezium PQRS, side PQ ∥ side SR, AR = 5AP, AS = 5AQ then prove that SR = 4PQ.",
+  "In trapezium PQRS, side PQ ∥ side SR, AR = 5AP, AS = 6AQ then prove that SR = 5PQ.",
+  "In trapezium PQRS, side PQ ∥ side SR, diagonals PR and QS meet at B, AR = 5AP, AS = 5AQ then prove that SR = 5PQ.",
+  "□ABCD is a parallelogram. Point E is on side BC. Line DE intersects ray AB in point T. Prove that DE × CE = BE × TE.",
+  "Seg AC and seg BD intersect each other in point P and AP/CP = BP/DP. Prove that ΔABP ~ ΔDCP.",
+  "In ΔABC point D on side BC such that ∠BAC = ∠ADC. Prove that CA² = CB × BD.",
+  "In ΔABC, ∠BAC = 90°, point D on side BC such that ∠BAC = ∠ADC. Prove that CA² = CB × CD.",
+  "In ΔABC, ∠APQ = ∠ABC. Prove that AP/PB = QC/AQ.",
+  "In ΔABC, P is on AB, Q is on AC and ∠APQ = ∠ACB. Prove that AP/PC = AQ/QB.",
+  "In ΔABC, ∠APQ = ∠ACB. Prove that AP/PB = AQ/QC.",
+  "In ΔDEF, seg PQ ∥ seg DE and seg QR ∥ seg EF. Prove that PR ∥ DE.",
+  "In ΔDEF, seg PQ ∥ seg DE, seg QR ∥ seg EF. P, Q, R are points on XE, XD, XF. Prove that seg PR ∥ seg DF.",
+  "In ΔABC, ray BD bisects ∠ABC and ray CE bisects ∠ACB. Then prove that ED ∥ BC.",
+  "In ΔPQR, seg PM is a median. Prove that XY ∥ QR.",
+  "In □ABCD, seg AD ∥ seg BC. Diagonal AC and diagonal BD intersect each other in point P. Then show that AP/PD = BP/PC.",
+  "□DEFG is a square and ∠BAC = 90°. Prove that DE² = BD × BC.",
+  "□DEFG is a rectangle and ∠BAC = 90°. Prove that DE² = BD × EC.",
   "In ΔABC, seg DE ∥ side BC. Prove that AD/DB = EC/AE.",
   "In ΔABC, seg DE ∥ side BC. Prove that AB/AD = AC/AE.",
   "In ΔABC, seg AD bisects ∠BAC. Prove that BD/DC = AC/AB.",

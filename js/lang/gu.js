@@ -1030,7 +1030,8 @@ const table = {"over half":"અડધાથી વધુ",
 "Geometric mean theorem":"ગુણોત્તર મધ્યક પ્રમેય",
 "30°-60°-90° theorem":"30°-60°-90° પ્રમેય",
 "45°-45°-90° theorem":"45°-45°-90° પ્રમેય",
-"Diagonals² = sides²":"વિકર્ણ² = બાજુ²"};
+"Diagonals² = sides²":"વિકર્ણ² = બાજુ²",
+"Change the numbers or letters":"સંખ્યાઓ અથવા અક્ષરો બદલો"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);
