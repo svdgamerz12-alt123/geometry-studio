@@ -13,6 +13,12 @@ button{font:500 14px var(--body);background:var(--btn);color:var(--ink);border:1
 button:disabled{opacity:.6;cursor:default}
 input,select{width:100%;min-width:0;font:500 16px var(--body);background:var(--stage);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:9px 10px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* a tap leaves no blue box behind; keyboard users still get the gold outline above */
+html{-webkit-tap-highlight-color:transparent}
+button,select,label{touch-action:manipulation}
+button,label.check{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:active:not(:disabled){transform:scale(.97)}
+#poster:active:not(:disabled){transform:translateX(-50%) scale(.97)}
 #settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-bottom:14px;width:calc(100% - 28px)}
 #settings p{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
 #voiceNote{color:var(--warn)!important}

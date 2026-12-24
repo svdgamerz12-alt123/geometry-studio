@@ -595,7 +595,9 @@ const table = {"over half":"பாதிக்கு மேல்",
 "The question lets you choose the radius, so {0} cm is used.":"ஆரத்தை நீங்களே தேர்ந்தெடுக்கலாம் என்பதால் {0} செ.மீ எடுக்கப்பட்டது.",
 "Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} செ.மீ என்பது ஆரமா, விட்டமா? அதை எழுதுங்கள், எடுத்துக்காட்டு: ஆரம் {1} செ.மீ.",
 "This photo has {0} questions. Tap the one you want.":"இந்தப் புகைப்படத்தில் {0} கேள்விகள் உள்ளன. வேண்டிய கேள்வியைத் தட்டவும்.",
-"This was read from a photo. Check the numbers against your book before drawing.":"இது புகைப்படத்திலிருந்து படிக்கப்பட்டது. வரைவதற்கு முன் எண்களைப் புத்தகத்துடன் சரிபார்க்கவும்."};
+"This was read from a photo. Check the numbers against your book before drawing.":"இது புகைப்படத்திலிருந்து படிக்கப்பட்டது. வரைவதற்கு முன் எண்களைப் புத்தகத்துடன் சரிபார்க்கவும்.",
+"One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"புகைப்படத்தில் உள்ள ஒரு சொல்லைப் படிக்க முடியவில்லை: “{0}”. பெட்டியில் அதைத் திருத்தி, \"வினாவைப் படி\" அழுத்தவும்.",
+"I read this photo two ways. Tap the one that matches your book.":"இந்தப் புகைப்படம் இரண்டு விதமாகப் படிக்கப்பட்டது. உங்கள் புத்தகத்துடன் ஒத்துப்போவதைத் தட்டவும்."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

@@ -1,5 +1,5 @@
 /* Keeps a copy of the app so it also opens without internet. Always tries the network first. */
-const CACHE = "geometry-studio-v7";
+const CACHE = "geometry-studio-v8";
 const FILES = ["./", "index.html", "style.css", "premium.css", "manifest.webmanifest", "js/i18n.js", "js/lang/hi.js", "js/lang/mr.js", "js/lang/gu.js", "js/lang/bn.js", "js/lang/ta.js", "js/lang/te.js", "js/lang/kn.js", "js/geometry.js", "js/constructions.js", "js/reader.js", "js/clean.js", "js/photo.js", "js/player.js", "js/voice.js", "js/app.js", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

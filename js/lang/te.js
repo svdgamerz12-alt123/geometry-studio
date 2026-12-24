@@ -595,7 +595,9 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "The question lets you choose the radius, so {0} cm is used.":"వ్యాసార్థాన్ని మీరే ఎంచుకోవచ్చు, కాబట్టి {0} సెం.మీ తీసుకున్నాం.",
 "Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} సెం.మీ వ్యాసార్థమా, వ్యాసమా? అది రాయండి, ఉదాహరణకు: వ్యాసార్థం {1} సెం.మీ.",
 "This photo has {0} questions. Tap the one you want.":"ఈ ఫోటోలో {0} ప్రశ్నలు ఉన్నాయి. కావలసిన ప్రశ్నపై ట్యాప్ చేయండి.",
-"This was read from a photo. Check the numbers against your book before drawing.":"ఇది ఫోటో నుండి చదవబడింది. గీయడానికి ముందు సంఖ్యలను పుస్తకంతో సరిచూసుకోండి."};
+"This was read from a photo. Check the numbers against your book before drawing.":"ఇది ఫోటో నుండి చదవబడింది. గీయడానికి ముందు సంఖ్యలను పుస్తకంతో సరిచూసుకోండి.",
+"One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"ఫోటోలోని ఒక పదాన్ని చదవలేకపోయాం: “{0}”. దాన్ని పెట్టెలో సరిచేసి, \"ప్రశ్న చదవండి\" నొక్కండి.",
+"I read this photo two ways. Tap the one that matches your book.":"ఈ ఫోటోను రెండు విధాలుగా చదివాం. మీ పుస్తకంతో సరిపోయేదానిపై ట్యాప్ చేయండి."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

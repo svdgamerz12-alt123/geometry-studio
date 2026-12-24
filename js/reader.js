@@ -109,6 +109,7 @@ const SLIPS = [[/\blen(?:ght|gh|tgh)\b/gi, "length"], [/\brad(?:uis|ious|s)\b/gi
   [/\bequilat(?:ral|erial)\b/gi, "equilateral"], [/\b(?:cirumcircle|circumcircel)\b/gi, "circumcircle"], [/\binc(?:irle|ircel)\b/gi, "incircle"], [/\bchrod(?=s?\b)/gi, "chord"], [/\bdis(?:tace|atance)\b/gi, "distance"]];
 function tidy(raw, notes) {
   let s = String(raw || "").normalize("NFC")
+    .replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "") // unseen joiners, common in pasted and photographed Indian text
     .replace(/[०-९০-৯੦-੯૦-૯௦-௯౦-౯೦-೯൦-൯]/g, ch => String(ch.charCodeAt(0) - ZEROS.find(z => ch.charCodeAt(0) >= z && ch.charCodeAt(0) <= z + 9)))
     .replace(/[△∆▲]/g, "Δ").replace(/[∼∽]/g, "~").replace(/[−–—]/g, "-").replace(/[：﹕∶]/g, ":").replace(/(\d)\s*·\s*(\d)/g, "$1.$2");
   /* question numbers and marks are not part of the question */

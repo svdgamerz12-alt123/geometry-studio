@@ -94,6 +94,8 @@
 [data-skin="premium"] button{border-radius:14px;font-weight:600;transition:transform .12s ease,filter .2s ease,border-color .2s ease,box-shadow .2s ease}
 @media (hover:hover){[data-skin="premium"] button:hover:not(:disabled){border-color:var(--rule2);filter:brightness(1.07)}}
 [data-skin="premium"] button:active:not(:disabled){transform:scale(.975)}
+[data-skin="premium"] button{position:relative;overflow:hidden} /* holds the touch ripple */
+[data-skin="premium"] #ttl{display:inline-block}
 [data-skin="premium"] :is(#solve,#drawIt,#go){background:var(--gold-grad);border:0;color:#241703;font-weight:700;box-shadow:0 16px 30px -16px rgba(240,170,50,.95),0 1px 0 rgba(255,255,255,.55) inset}
 [data-skin="premium"] :is(input,select,textarea){background-color:var(--field);border-radius:14px;transition:border-color .2s ease,box-shadow .2s ease}
 [data-skin="premium"] :is(input,select,textarea):focus-visible{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,60,.25)}
@@ -102,9 +104,11 @@
 
 /* the question panel */
 [data-skin="premium"] .panel{background:var(--panel);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
-[data-skin="premium"] .tabs{gap:4px;padding:4px;border-radius:999px;background:var(--field);border:1px solid var(--rule)}
-[data-skin="premium"] .tabs button{border-radius:999px}
-[data-skin="premium"] .tabs button[aria-selected="true"]{background:var(--brand-grad);color:var(--on-brand);box-shadow:0 10px 24px -12px rgba(112,125,255,.95)}
+[data-skin="premium"] .tabs{position:relative;gap:4px;padding:4px;border-radius:999px;background:var(--field);border:1px solid var(--rule)}
+[data-skin="premium"] .tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:999px;background:var(--brand-grad);box-shadow:0 10px 24px -12px rgba(112,125,255,.95)}
+[data-skin="premium"] .tabs[data-on="presets"]::before{transform:translateX(calc(100% + 4px))}
+[data-skin="premium"] .tabs button{border-radius:999px;z-index:1}
+[data-skin="premium"] .tabs button[aria-selected="true"]{background:none;color:var(--on-brand)}
 [data-skin="premium"] .pair{gap:10px;margin-top:10px}
 [data-skin="premium"] :is(#solve,#photoBtn,#drawIt,#go){min-height:50px}
 [data-skin="premium"] #reply{border:1px solid var(--rule);border-radius:18px;background:var(--field);padding:14px}
@@ -116,8 +120,8 @@
 /* settings */
 [data-skin="premium"] #settings{gap:12px;padding:18px;border-radius:22px;box-shadow:var(--shadow)}
 [data-skin="premium"] .check{flex-direction:row-reverse;justify-content:space-between;gap:14px}
-[data-skin="premium"] .check input{-webkit-appearance:none;appearance:none;width:48px;height:28px;padding:0;border:0;border-radius:99px;cursor:pointer;background:radial-gradient(circle at 14px 50%,#fff 0 10px,transparent 10.8px),var(--rule2)}
-[data-skin="premium"] .check input:checked{background:radial-gradient(circle at 34px 50%,#fff 0 10px,transparent 10.8px),var(--gold-grad)}
+[data-skin="premium"] .check input{-webkit-appearance:none;appearance:none;width:48px;height:28px;padding:0;border:0;border-radius:99px;cursor:pointer;background:radial-gradient(circle,#fff 0 10px,transparent 10.8px) left center/28px 28px no-repeat,var(--rule2)}
+[data-skin="premium"] .check input:checked{background:radial-gradient(circle,#fff 0 10px,transparent 10.8px) right center/28px 28px no-repeat,var(--gold-grad)}
 [data-skin="premium"] .check input:focus-visible{outline:2px solid var(--gold);outline-offset:2px;box-shadow:none}
 
 /* the question and the board */
@@ -187,8 +191,52 @@
   [data-skin="premium"] .show>*{animation-delay:.13s}
   [data-skin="premium"] #reply{animation:rise .35s ease backwards}
   [data-skin="premium"] #poster{animation:halo 2.4s ease-out infinite}
+  /* the compass in the logo draws its arc */
+  [data-skin="premium"] .logo path:last-child{stroke-dasharray:1;animation:arc 1.1s ease .45s backwards}
+  /* choosing: the pill slides, the chosen panel rises, switches glide */
+  [data-skin="premium"] .tabs::before{transition:transform .4s cubic-bezier(.3,1.25,.45,1)}
+  [data-skin="premium"] .tabs button{transition:color .25s ease,transform .12s ease}
+  [data-skin="premium"] :is(#ask,#form){animation:swap .35s ease backwards}
+  [data-skin="premium"] #settings{animation:drop .3s cubic-bezier(.2,.7,.2,1) backwards}
+  [data-skin="premium"] #openSettings::before{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+  [data-skin="premium"] #openSettings[aria-expanded="true"]::before{transform:rotate(90deg)}
+  [data-skin="premium"] .check input{transition:background-position .25s cubic-bezier(.3,1.3,.5,1)}
+  /* touching: a ripple from the finger, a bigger slider knob */
+  [data-skin="premium"] button.ripple::after{content:"";position:absolute;left:var(--rx);top:var(--ry);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:0;pointer-events:none;animation:ripple .65s ease-out}
+  [data-skin="premium"] .ctl input[type="range"]::-webkit-slider-thumb{transition:transform .15s ease}
+  [data-skin="premium"] .ctl input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.3)}
+  @media (hover:hover){
+    [data-skin="premium"] :is(#solve,#drawIt,#go):hover:not(:disabled){transform:translateY(-2px)}
+    [data-skin="premium"] :is(#solve,#drawIt,#go):active:not(:disabled){transform:scale(.975)}
+  }
+  /* arriving: new steps, labels and cards */
+  [data-skin="premium"] .swap{animation:swap .4s ease backwards}
+  [data-skin="premium"] #txt.swap{animation:fade .5s ease}
+  [data-skin="premium"] #badge.swap{animation:pop .45s cubic-bezier(.25,1.5,.45,1)}
+  [data-skin="premium"] #reply.swap{animation:swap .35s ease backwards}
+  [data-skin="premium"] #viewer.full{animation:fade .3s ease}
+  [data-skin="premium"] #picks>button{animation:rise .4s ease backwards}
+  [data-skin="premium"] #picks>:nth-child(2){animation-delay:.06s}
+  [data-skin="premium"] #picks>:nth-child(3){animation-delay:.12s}
+  [data-skin="premium"] #picks>:nth-child(n+4){animation-delay:.18s}
+  [data-skin="premium"] #ocr.busy{background:linear-gradient(90deg,var(--gold) 35%,var(--ink) 50%,var(--gold) 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.3s linear infinite}
+  [data-skin="premium"] #drawIt{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) 240% 0/55% 100% no-repeat,var(--gold-grad);animation:shine 3.4s ease-in-out .6s infinite}
+}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    /* the written steps rise one by one as they are scrolled to */
+    [data-skin="premium"] #written li{animation:rise linear backwards;animation-timeline:view();animation-range:entry 5% entry 90%}
+  }
 }
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes swap{from{opacity:0;transform:translateY(7px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@keyframes arc{from{stroke-dashoffset:1}}
+@keyframes ripple{from{opacity:.22;transform:scale(1)}to{opacity:0;transform:scale(48)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes shine{0%,50%{background-position:240% 0,0 0}92%,100%{background-position:-140% 0,0 0}}
 @keyframes halo{0%{box-shadow:0 0 0 0 rgba(246,196,86,.6)}70%,100%{box-shadow:0 0 0 15px rgba(246,196,86,0)}}
 @media print{
   [data-skin="premium"] body::before{display:none}

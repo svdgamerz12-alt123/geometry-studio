@@ -186,26 +186,17 @@ function compose(data, fractions, dots) {
   return lines.map(l => l.words.map(w => w.text).join(" ")).filter(t => t.trim());
 }
 
-/* file → { text, questions } with text "" if nothing readable. langs: the language codes the student uses. */
-async function read(file, langs, progress) {
-  /* English first: letters, numbers and signs come out best that way */
-  const want = [...new Set(["eng", ...[].concat(langs).map(l => CODES[l]).filter(Boolean)])];
-  let shown = 0, stage = 0, stages = 1;
-  report = m => {
-    const share = m.status === "recognizing text" ? 0.4 + 0.6 * (stage + m.progress) / stages : 0.4 * m.progress;
-    if (share > shown) { shown = share; progress(Math.min(1, share)); }
-  };
-  const photo = await picture(file);
-  const ready = await engine(want);
-  const { image, parts, dots } = prepare(photo);
-  stages = 1 + parts.length * 2;
-  const data = await words(ready, image, "3");
-  const fractions = [], latin = want.length === 1 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" : "";
+/* one reading of the picture: cleaned first, or exactly as it was taken */
+async function look(worker, photo, cleaned, latin, step) {
+  const { image, parts, dots } = cleaned ? prepare(photo) : { image: photo, parts: [], dots: [] };
+  step(0, 1 + parts.length * 2);
+  const data = await words(worker, image, cleaned ? "3" : "6");
+  const fractions = [];
   /* one half of a fraction is looked at twice, the second time larger and with more room around it.
      A figure is taken only if both looks agree (or one is very sure): otherwise the fraction is left
      out, so the app asks for the ratio instead of drawing a wrong one. */
   const half = async c => {
-    const read = async (image, mode) => { const d = await words(ready, image, mode, latin); return { text: d.confidence < 20 ? "" : d.text.replace(/\s+/g, ""), sure: d.confidence }; };
+    const read = async (image, mode) => { const d = await words(worker, image, mode, latin); return { text: d.confidence < 20 ? "" : d.text.replace(/\s+/g, ""), sure: d.confidence }; };
     const big = canvas(c.width * 2 + 40, c.height * 2 + 40), x = pen(big);
     x.fillStyle = "#fff"; x.fillRect(0, 0, big.width, big.height); x.drawImage(c, 20, 20, c.width * 2, c.height * 2);
     const one = await read(c, "7"), two = await read(big, "8");
@@ -213,10 +204,11 @@ async function read(file, langs, progress) {
     const only = one.text ? one : two;
     return only.sure >= (/\d/.test(only.text) ? 85 : 60) ? only.text : "";
   };
+  let done = 0;
   for (const p of parts) {
-    stage++;
+    step(++done, 1 + parts.length * 2);
     const top = await half(p.top);
-    stage++;
+    step(++done, 1 + parts.length * 2);
     const under = await half(p.under);
     /* a figure read as the letter that looks like it */
     const figure = (t, other) => /^\d+$/.test(other) && /^[SOIl]$/.test(t) ? { S: "5", O: "0", I: "1", l: "1" }[t] : t;
@@ -224,9 +216,50 @@ async function read(file, langs, progress) {
   }
   const lines = compose(data, fractions, dots), text = tidy(lines.join("\n"));
   const readable = data.confidence >= 35 && text.length >= 8;
-  return { text: readable ? text : "", questions: readable ? questions(lines) : [] };
+  return { text: readable ? text : "", questions: readable ? questions(lines) : [], confidence: data.confidence };
 }
 
-const api = { read, tidy, questions, prepare, picture };
+/* In an Indian-language question a stray little English "word" (वृत्त can come out as "ga") is a word
+   that was not read. It is reported, because without it part of the question could be left out. */
+const PLAIN = /^(?:cm|mm|km|seg|ray|arc|sin|cos|tan|cot|sec|and|or|the|of|at|to|on|in|an|is|be|so|it)$/;
+function unread(text) {
+  const s = String(text || ""), indic = (s.match(/[\u0900-\u0D7F]/g) || []).length;
+  if (indic <= (s.match(/[A-Za-z]/g) || []).length) return [];
+  return (s.match(/(?<![A-Za-z0-9])(?:[a-z]{2,3}|\d[a-z]{1,2})(?![A-Za-z0-9])/g) || []).filter(w => !PLAIN.test(w));
+}
+
+/* file → { text, questions, choices } with text "" if nothing readable. langs: the language codes the
+   student uses. judge: words → the figure they ask for, or "" if they cannot be understood. */
+async function read(file, langs, progress, judge = () => "") {
+  /* English first: letters, numbers and signs come out best that way */
+  const want = [...new Set(["eng", ...[].concat(langs).map(l => CODES[l]).filter(Boolean)])];
+  const looks = want.length > 1 ? 2 : 1;
+  let shown = 0, turn = 0, stage = 0, stages = 1;
+  report = m => {
+    const share = m.status === "recognizing text" ? 0.4 + 0.6 * (turn + (stage + m.progress) / stages) / looks : 0.4 * m.progress;
+    if (share > shown) { shown = share; progress(Math.min(1, share)); }
+  };
+  const photo = await picture(file);
+  const ready = await engine(want);
+  const latin = want.length === 1 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" : "";
+  const step = (n, of) => { stage = n; stages = of; };
+  const cleaned = await look(ready, photo, true, latin, step);
+  if (looks === 1) return cleaned;
+  /* For an Indian language the picture is also read as it was taken: the cleaning can spoil small marks. */
+  turn = 1; step(0, 1);
+  const taken = await look(ready, photo, false, latin, step);
+  const both = [cleaned, taken];
+  if (cleaned.questions.length || taken.questions.length) {
+    const score = r => r.questions.filter(judge).length * 100 + r.questions.length;
+    return score(taken) > score(cleaned) ? taken : cleaned;
+  }
+  const understood = both.filter(r => judge(r.text));
+  if (!understood.length) return cleaned.text ? cleaned : taken;
+  /* two readings that ask for different figures: the student says which one is in the book */
+  if (new Set(understood.map(r => judge(r.text))).size > 1) return Object.assign({}, understood[0], { choices: understood.map(r => r.text) });
+  return understood[0];
+}
+
+const api = { read, tidy, questions, unread, prepare, picture, look };
 if (node) module.exports = api; else g.Photo = api;
 })(this);

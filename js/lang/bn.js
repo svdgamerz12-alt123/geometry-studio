@@ -595,7 +595,9 @@ const table = {"over half":"অর্ধেকের বেশি",
 "The question lets you choose the radius, so {0} cm is used.":"প্রশ্নে ব্যাসার্ধ তোমাকে বেছে নিতে বলা হয়েছে, তাই {0} সেমি নেওয়া হলো।",
 "Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} সেমি ব্যাসার্ধ, নাকি ব্যাস? সেটা লেখো, যেমন: ব্যাসার্ধ {1} সেমি।",
 "This photo has {0} questions. Tap the one you want.":"এই ছবিতে {0}টি প্রশ্ন আছে। যে প্রশ্নটি চান সেটিতে ট্যাপ করুন।",
-"This was read from a photo. Check the numbers against your book before drawing.":"এটি ছবি থেকে পড়া হয়েছে। আঁকার আগে সংখ্যাগুলি বইয়ের সঙ্গে মিলিয়ে নিন।"};
+"This was read from a photo. Check the numbers against your book before drawing.":"এটি ছবি থেকে পড়া হয়েছে। আঁকার আগে সংখ্যাগুলি বইয়ের সঙ্গে মিলিয়ে নিন।",
+"One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"ছবির একটি শব্দ পড়া যায়নি: “{0}”। বাক্সে সেটি ঠিক করো, তারপর \"প্রশ্ন পড়ো\" চাপো।",
+"I read this photo two ways. Tap the one that matches your book.":"এই ছবিটি দুইভাবে পড়া হয়েছে। যেটি তোমার বইয়ের সঙ্গে মেলে সেটিতে ট্যাপ করো।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

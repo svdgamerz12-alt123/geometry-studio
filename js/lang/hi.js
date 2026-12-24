@@ -595,7 +595,9 @@ const table = {"over half":"आधे से अधिक",
 "The question lets you choose the radius, so {0} cm is used.":"प्रश्न में त्रिज्या आपको चुननी है, इसलिए {0} सेमी ली गई है।",
 "Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} सेमी त्रिज्या है या व्यास? इसे साफ़ लिखें, जैसे: त्रिज्या {1} सेमी।",
 "This photo has {0} questions. Tap the one you want.":"इस फ़ोटो में {0} प्रश्न हैं। जो प्रश्न चाहिए, उस पर टैप करें।",
-"This was read from a photo. Check the numbers against your book before drawing.":"यह फ़ोटो से पढ़ा गया है। रचना बनाने से पहले संख्याएँ अपनी किताब से मिला लें।"};
+"This was read from a photo. Check the numbers against your book before drawing.":"यह फ़ोटो से पढ़ा गया है। रचना बनाने से पहले संख्याएँ अपनी किताब से मिला लें।",
+"One word in the photo could not be read: “{0}”. Correct it in the box, then tap \"Read the question\".":"फ़ोटो का एक शब्द पढ़ा नहीं जा सका: “{0}”। उसे बॉक्स में सुधारें, फिर \"प्रश्न पढ़ें\" दबाएँ।",
+"I read this photo two ways. Tap the one that matches your book.":"यह फ़ोटो दो तरह से पढ़ी गई है। जो आपकी किताब से मिलता हो, उस पर टैप करें।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

@@ -30,6 +30,17 @@ function label(el, text) {
   el.replaceChildren(emo, words);
 }
 
+/* replay an entrance on something whose words have just changed (only the premium look draws it) */
+function again(...els) { for (const el of els) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); } }
+/* a ripple where a button is touched */
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest("button");
+  if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect();
+  b.style.setProperty("--rx", e.clientX - r.left + "px"); b.style.setProperty("--ry", e.clientY - r.top + "px");
+  b.classList.remove("ripple"); void b.offsetWidth; b.classList.add("ripple");
+}, { passive: true });
+
 /* ---------- step wording ---------- */
 const written = () => scene.steps.slice(0, scene.done);
 function heading(i) {
@@ -56,10 +67,11 @@ const player = window.Player($("cv"), {
     } else if (info.step !== shown) {
       shown = info.step; $("num").textContent = heading(info.step);
       $("ttl").textContent = s.title; $("txt").textContent = s.text; $("txt").parentElement.scrollTop = 0;
+      again($("num"), $("ttl"), $("txt"));
     }
     const badge = $("badge");
     badge.hidden = !note;
-    if (note && badge.textContent !== note.text) { badge.textContent = note.text; badge.dataset.kind = note.kind; }
+    if (note && badge.textContent !== note.text) { badge.textContent = note.text; badge.dataset.kind = note.kind; again(badge); }
     if (info.playing && info.step !== spoken) speakStep(info.step);
     const over = !info.playing && info.started && info.t >= info.END - 0.03;
     playB.textContent = info.playing ? T`Pause` : over ? T`Replay` : T`Play`;
@@ -128,7 +140,7 @@ function draw(opt = {}) {
   hush();
   scene = out.scene; applied = { id: type.id, values }; shown = -2;
   revoice();
-  $("question").textContent = out.text;
+  if ($("question").textContent !== out.text) { $("question").textContent = out.text; again($("question")); }
   $("written").replaceChildren(...written().map(s => item(s.text)));
   $("why").replaceChildren(...scene.why.map(item)); $("whyBox").hidden = !scene.why.length;
   $("checks").replaceChildren(...scene.checks.map(c => {
@@ -157,7 +169,11 @@ let answer = null, fromPhoto = null; // the words the last photo gave
 const HEADS = { ok: () => T`✓ I understood this question`, wrong: () => T`✗ This question is wrong`, ask: () => T`I am not sure about this question`, limit: () => T`The app cannot draw this clearly`, unsupported: () => T`This kind of question is not supported yet` };
 /* the reader must never leave the button doing nothing */
 function understand() {
-  try { return window.Reader.read(qtext.value); }
+  try {
+    const got = window.Reader.read(qtext.value);
+    const odd = qtext.value === fromPhoto && got.status === "ok" ? window.Photo.unread(qtext.value) : [];
+    return odd.length ? { status: "ask", message: T`One word in the photo could not be read: “${odd[0]}”. Correct it in the box, then tap "Read the question".` } : got;
+  }
   catch (e) { return { status: "ask", message: T`I could not tell which construction this is. Check the wording, or pick it under Presets.` }; }
 }
 function showReply(quiet) {
@@ -174,6 +190,7 @@ function showReply(quiet) {
   $("replyNotes").replaceChildren(...notes.map(item));
   $("drawIt").hidden = answer.status !== "ok";
   if (quiet) return;
+  again(reply);
   if (answer.status !== "ok") { hush(); stale(true); }
   reply.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if (answer.status === "wrong" && settings.voice) say(aloud(() => HEADS.wrong().replace("✗", "") + ". " + understand().message));
@@ -201,6 +218,11 @@ function offer(list) {
   picks.hidden = !list.length;
 }
 $("photoBtn").onclick = () => $("photo").click();
+/* what figure the words from a photo ask for, "" if they cannot be understood */
+function figureOf(text) {
+  try { const r = window.Reader.read(text); return r.status === "ok" && !window.Photo.unread(text).length ? JSON.stringify([r.type, r.values]) : ""; }
+  catch (e) { return ""; }
+}
 $("photo").onchange = async e => {
   const file = e.target.files[0], note = $("ocr"), shot = $("shot");
   e.target.value = "";
@@ -208,15 +230,15 @@ $("photo").onchange = async e => {
   hush(); reply.hidden = true; answer = null; offer([]);
   if (shot.src) URL.revokeObjectURL(shot.src);
   shot.src = URL.createObjectURL(file); shot.hidden = false;
-  note.hidden = false; note.textContent = T`Reading the photo…`;
+  note.hidden = false; note.textContent = T`Reading the photo…`; note.classList.add("busy");
   $("photoBtn").disabled = $("solve").disabled = true;
   try {
-    const { text: found, questions } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; });
+    const { text: found, questions, choices } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
     if (!found) note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
-    else if (questions.length > 1) {
+    else if (questions.length > 1 || choices) {
       qtext.value = ""; fromPhoto = null; store.set("gs-ask", "");
-      offer(questions);
-      note.textContent = T`This photo has ${questions.length} questions. Tap the one you want.`;
+      offer(choices || questions);
+      note.textContent = choices ? T`I read this photo two ways. Tap the one that matches your book.` : T`This photo has ${questions.length} questions. Tap the one you want.`;
       note.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } else {
       qtext.value = fromPhoto = found; store.set("gs-ask", found);
@@ -226,13 +248,14 @@ $("photo").onchange = async e => {
   } catch (err) {
     note.textContent = T`The photo reader could not start. It needs the internet the first time. You can type the question instead.`;
   }
-  $("photoBtn").disabled = $("solve").disabled = false;
+  $("photoBtn").disabled = $("solve").disabled = false; note.classList.remove("busy");
 };
 function setTab(tab) {
   settings.tab = tab;
   for (const [button, panel, name] of [["tabAsk", "ask", "ask"], ["tabPre", "form", "presets"]]) {
     $(button).setAttribute("aria-selected", tab === name); $(panel).hidden = tab !== name;
   }
+  $("tabAsk").parentElement.dataset.on = tab;
   store.set("gs-settings", settings);
 }
 $("tabAsk").onclick = () => setTab("ask");
