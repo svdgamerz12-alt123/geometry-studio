@@ -71,5 +71,13 @@ for (const q of no) {
   if (r.status === "ok") { bad++; console.log("SHOULD BE REFUSED:", q, "\n   ", r.id, K.run(r.id, r.values).lesson.answers.join(" | ")); }
   else if (process.env.SHOW) console.log("refused:", r.status, "|", r.message, "|", q.slice(0, 50));
 }
+/* every ready problem on the Presets tab is one of the verified questions above, and is its own kind */
+const PRESETS = require("../js/solve/presets.js");
+const ready = Object.values(PRESETS).flat();
+for (const [id, q] of ready) {
+  const r = R.read(q);
+  if (r.status !== "ok" || r.id !== id || !ok.some(c => c[0] === q)) { bad++; console.log("FAIL ready problem:", id, r.status, r.id, q); }
+}
+for (const t of K.TYPES) if (!ready.some(([id]) => id === t.id)) { bad++; console.log("FAIL no ready problem for", t.id); }
 console.log(ok.length, "to solve,", no.length, "to refuse,", bad, "problems");
 process.exit(bad ? 1 : 0);

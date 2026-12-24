@@ -78,7 +78,13 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <p class="hint" data-t>The app checks every number. Read what it understood before drawing.</p>
     </div>
     <form id="form" novalidate role="tabpanel">
-      <label class="field wide" for="type"><span data-t>Kind of question</span><select id="type"></select></label>
+      <div id="ready" hidden>
+        <p class="ready-head" data-t>Ready problems</p>
+        <p class="ready-tip" data-t>Tap a problem to solve it.</p>
+        <div id="readyList"></div>
+        <p class="ready-head own" data-t>Or type your own numbers</p>
+      </div>
+      <label class="field wide" for="type"><span id="typeLabel">Kind of question</span><select id="type"></select></label>
       <div id="fields"></div>
       <p id="error" role="alert"></p>
       <button id="go" type="submit">Draw it step by step</button>
@@ -148,6 +154,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/solve/read.js"></script>
 <script src="js/solve/read-circle.js"></script>
 <script src="js/solve/show.js"></script>
+<script src="js/solve/presets.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

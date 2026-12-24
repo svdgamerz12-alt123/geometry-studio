@@ -1,6 +1,6 @@
 /* Keeps a copy of the app so it also opens without internet. Always tries the network first. */
-const CACHE = "geometry-studio-v14";
-const FILES = ["./", "index.html", "style.css", "premium.css", "solve.css", "manifest.webmanifest", "js/i18n.js", "js/lang/hi.js", "js/lang/mr.js", "js/lang/gu.js", "js/lang/bn.js", "js/lang/ta.js", "js/lang/te.js", "js/lang/kn.js", "js/geometry.js", "js/constructions.js", "js/steps.js", "js/reader.js", "js/clean.js", "js/photo.js", "js/player.js", "js/voice.js", "js/solve/core.js", "js/solve/circle.js", "js/solve/read.js", "js/solve/read-circle.js", "js/solve/show.js", "js/app.js", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "geometry-studio-v15";
+const FILES = ["./", "index.html", "style.css", "premium.css", "solve.css", "manifest.webmanifest", "js/i18n.js", "js/lang/hi.js", "js/lang/mr.js", "js/lang/gu.js", "js/lang/bn.js", "js/lang/ta.js", "js/lang/te.js", "js/lang/kn.js", "js/geometry.js", "js/constructions.js", "js/steps.js", "js/reader.js", "js/clean.js", "js/photo.js", "js/player.js", "js/voice.js", "js/solve/core.js", "js/solve/circle.js", "js/solve/read.js", "js/solve/read-circle.js", "js/solve/show.js", "js/solve/presets.js", "js/app.js", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

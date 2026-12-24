@@ -121,6 +121,35 @@ function listTypes() {
   }));
   if (keep) typeSel.value = keep;
   if (typeSel.selectedIndex < 0) typeSel.selectedIndex = 0;
+  listReady();
+}
+/* each part of the app has its own presets: figures to construct there, ready problems in the solver */
+let ready = null; /* the ready problem on the screen */
+function listReady() {
+  $("ready").hidden = !solving();
+  if (!solving()) return;
+  const list = $("readyList"), top = list.scrollTop;
+  list.replaceChildren(...Object.entries(window.SolvePresets).flatMap(([chapter, items]) => {
+    const head = document.createElement("h3"); head.textContent = I.t(S.CHAPTERS[chapter]);
+    return [head, ...items.map(([id, text]) => {
+      const b = document.createElement("button"), name = document.createElement("b"), q = document.createElement("span");
+      b.type = "button"; b.setAttribute("aria-pressed", text === ready);
+      name.textContent = I.t(S.byId(id).name); q.textContent = text; q.lang = "en";
+      b.append(name, q); b.onclick = () => solveReady(text);
+      return b;
+    })];
+  }));
+  list.scrollTop = top;
+}
+function markReady(text) {
+  ready = text;
+  for (const b of $("readyList").querySelectorAll("button")) b.setAttribute("aria-pressed", b.querySelector("span").textContent === text);
+}
+function solveReady(text) {
+  const got = SR.read(text);
+  if (got.status !== "ok") { error.textContent = got.message || ""; return; }
+  hush(); markReady(text); choose(got.id, got.values);
+  if (solve({ id: got.id, values: got.values, asked: text })) { show.toggle(); toFigure(); }
 }
 function renderFields(values) {
   fields.textContent = "";
@@ -224,8 +253,8 @@ function solve(job, keep) {
   store.set("gs-solve", job);
   return true;
 }
-typeSel.onchange = () => { choose(typeSel.value); error.textContent = ""; draw(); };
-fields.addEventListener("input", relabel);
+typeSel.onchange = () => { choose(typeSel.value); markReady(null); error.textContent = ""; draw(); };
+fields.addEventListener("input", () => { relabel(); markReady(null); });
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   if (draw({ play: true })) toFigure();
@@ -396,6 +425,7 @@ function goWords() {
   label($("drawIt"), answer && answer.status === "switch" ? (solving() ? T`Open Construction` : T`Open the Problem solver`) : go);
 }
 function modeWords() {
+  $("typeLabel").textContent = solving() ? T`Kind of problem` : T`Kind of question`;
   $("tagline").textContent = solving() ? T`Ask a maths question and see it solved step by step.` : T`Ask a construction question and watch it built.`;
   goWords();
 }

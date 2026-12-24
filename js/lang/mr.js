@@ -934,7 +934,29 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Take any point {0} in the interior of ∠{1}.":"∠{1} च्या आंतरभागात कोणताही बिंदू {0} घ्या.",
 "Take any point {0} on the smaller circle and draw radius {1}{2}.":"लहान वर्तुळावर कोणताही बिंदू {0} घ्या आणि त्रिज्या {1}{2} काढा.",
 "Construct the perpendicular to ray {0}{1} at {2}, intersecting the bigger circle at {3} and {4}. Seg {5}{6} is the required chord.":"किरण {0}{1} ला {2} मधून लंब काढा, जो मोठ्या वर्तुळाला {3} आणि {4} मध्ये छेदतो. रेख {5}{6} ही हवी असलेली जीवा आहे.",
-"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"जीवा लहान वर्तुळाला स्पर्श करते, म्हणून ती त्रिज्येला लंब आहे आणि तिथेच दुभागली जाते:"};
+"The chord touches the smaller circle, so it is perpendicular to the radius and is bisected there:":"जीवा लहान वर्तुळाला स्पर्श करते, म्हणून ती त्रिज्येला लंब आहे आणि तिथेच दुभागली जाते:",
+"Kind of problem":"प्रश्नाचा प्रकार",
+"Ready problems":"तयार प्रश्न",
+"Tap a problem to solve it.":"सोडवण्यासाठी प्रश्नावर टॅप करा.",
+"Or type your own numbers":"किंवा स्वतःच्या संख्या लिहा",
+"Tangent length from an outside point":"बाह्य बिंदूपासून स्पर्शिका खंडाची लांबी",
+"Distance between touching circles":"स्पर्श करणाऱ्या वर्तुळांच्या केंद्रांमधील अंतर",
+"Radii of three touching circles":"एकमेकांना स्पर्श करणाऱ्या तीन वर्तुळांच्या त्रिज्या",
+"Chord, radius and distance from the centre":"जीवा, त्रिज्या आणि केंद्रापासून अंतर",
+"Measures of arcs and inscribed angles":"कंस आणि अंतर्लिखित कोनांची मापे",
+"Angles of a cyclic quadrilateral":"चक्रीय चौकोनाचे कोन",
+"Find x in a cyclic quadrilateral":"चक्रीय चौकोनात x काढा",
+"Tangent–chord angle theorem":"स्पर्शिका–जीवा कोनाचे प्रमेय",
+"Intersecting chords: find a length":"छेदणाऱ्या जीवा: लांबी काढा",
+"Two secants: find a length":"दोन वृत्तछेदिका: लांबी काढा",
+"Tangent and secant: find a length":"स्पर्शिका आणि वृत्तछेदिका: लांबी काढा",
+"Angle from two intercepted arcs":"अंतर्खंडित दोन कंसांवरून कोन",
+"Similarity":"समरूपता",
+"Pythagoras theorem":"पायथागोरसचे प्रमेय",
+"Circle":"वर्तुळ",
+"Coordinate geometry":"निर्देशक भूमिती",
+"Trigonometry":"त्रिकोणमिती",
+"Mensuration":"महत्त्वमापन"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

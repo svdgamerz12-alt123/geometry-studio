@@ -13,7 +13,7 @@ const cm = x => T`${x} cm`;
 
 /* ---------- tangents from an outside point ---------- */
 def({
-  id: "tan-point", chapter, name: T`Tangents from an outside point`,
+  id: "tan-point", chapter, name: T`Tangent length from an outside point`,
   fields: [
     S("given", T`What is given`, "rd", [["rd", T`Radius and distance from the centre`], ["rt", T`Radius and tangent length`], ["dt", T`Distance and tangent length`]]),
     F("r", T`Radius (cm)`, 6, { show: v => v.given !== "dt" }),
@@ -145,7 +145,7 @@ def({
 
 /* ---------- touching circles ---------- */
 def({
-  id: "touching", chapter, name: T`Two touching circles`,
+  id: "touching", chapter, name: T`Distance between touching circles`,
   fields: [
     S("kind", T`The circles touch`, "ext", [["ext", T`Externally`], ["int", T`Internally`]]),
     S("find", T`Find`, "d", [["d", T`The distance between the centres`], ["r2", T`The other radius`]]),
@@ -207,7 +207,7 @@ def({
 
 /* ---------- three circles touching one another ---------- */
 def({
-  id: "three-touching", chapter, name: T`Three circles touching one another`,
+  id: "three-touching", chapter, name: T`Radii of three touching circles`,
   fields: [
     S("find", T`Find`, "radii", [["radii", T`The radii, from the sides of the triangle`], ["sides", T`The sides of the triangle, from the radii`]]),
     F("ab", T`Length {n0}{n1} (cm)`, 7, { show: v => v.find === "radii" }), F("bc", T`Length {n1}{n2} (cm)`, 9, { show: v => v.find === "radii" }), F("ca", T`Length {n2}{n0} (cm)`, 8, { show: v => v.find === "radii" }),
@@ -255,7 +255,7 @@ def({
 
 /* ---------- a chord and its distance from the centre ---------- */
 def({
-  id: "chord-distance", chapter, name: T`Chord and its distance from the centre`,
+  id: "chord-distance", chapter, name: T`Chord, radius and distance from the centre`,
   fields: [
     S("find", T`Find`, "chord", [["chord", T`The length of the chord`], ["dist", T`The distance of the chord from the centre`], ["radius", T`The radius`]]),
     F("r", T`Radius (cm)`, 5, { show: v => v.find !== "radius" }), F("h", T`Distance of the chord from the centre (cm)`, 3, { show: v => v.find !== "dist" }),
@@ -312,7 +312,7 @@ def({
 
 /* ---------- arcs, central angles and inscribed angles ---------- */
 def({
-  id: "arc-angle", chapter, name: T`Arcs, central angle and inscribed angle`,
+  id: "arc-angle", chapter, name: T`Measures of arcs and inscribed angles`,
   fields: [
     S("given", T`What is given`, "central", [["central", T`The angle at the centre`], ["inscribed", T`The inscribed angle`], ["major", T`The measure of the major arc`], ["minor", T`The measure of the minor arc`]]),
     F("x", T`Its measure in degrees`, 100, { max: 360 }),
@@ -396,7 +396,7 @@ def({
 });
 const expr = (a, b) => (near(a, 1) ? "x" : near(a, -1) ? "−x" : num(a) + "x") + (near(b, 0) ? "" : b < 0 ? " − " + num(-b) : " + " + num(b));
 def({
-  id: "cyclic-x", chapter, name: T`Cyclic quadrilateral with angles in x`,
+  id: "cyclic-x", chapter, name: T`Find x in a cyclic quadrilateral`,
   fields: [
     Nm("names", T`Name of the quadrilateral`, "MRPN"),
     S("pair", T`The two angles are at`, "1", [["0", T`1st and 3rd letters`], ["1", T`2nd and 4th letters`]]),
@@ -431,7 +431,7 @@ def({
 
 /* ---------- the angle between a tangent and a chord ---------- */
 def({
-  id: "tan-chord", chapter, name: T`Angle between a tangent and a chord`,
+  id: "tan-chord", chapter, name: T`Tangent–chord angle theorem`,
   fields: [
     S("given", T`What is given`, "angle", [["angle", T`The angle between tangent and chord`], ["arc", T`The measure of the arc inside that angle`]]),
     F("x", T`Its measure in degrees`, 58, { max: 360 }),
@@ -474,7 +474,7 @@ function solveProduct(v, keys, find) {
   return { all, partner, others };
 }
 def({
-  id: "chords", chapter, name: T`Two chords crossing inside a circle`,
+  id: "chords", chapter, name: T`Intersecting chords: find a length`,
   fields: [
     S("find", T`Find`, "pd", [["pa", "{p}{a}"], ["pb", "{p}{b}"], ["pc", "{p}{c}"], ["pd", "{p}{d}"]]),
     F("pa", T`Length {p}{a} (cm)`, 6, { show: v => v.find !== "pa" }), F("pb", T`Length {p}{b} (cm)`, 4, { show: v => v.find !== "pb" }),
@@ -514,7 +514,7 @@ def({
   }
 });
 def({
-  id: "secants", chapter, name: T`Two secants from an outside point`,
+  id: "secants", chapter, name: T`Two secants: find a length`,
   fields: [
     S("find", T`Find`, "pd", [["pa", "{p}{a}"], ["pb", "{p}{b}"], ["pc", "{p}{c}"], ["pd", "{p}{d}"]]),
     F("pa", T`Length {p}{a} (cm)`, 4, { show: v => v.find !== "pa" }), F("pb", T`Length {p}{b} (cm)`, 12, { show: v => v.find !== "pb" }),
@@ -549,7 +549,7 @@ def({
   }
 });
 def({
-  id: "tan-secant", chapter, name: T`A tangent and a secant from an outside point`,
+  id: "tan-secant", chapter, name: T`Tangent and secant: find a length`,
   fields: [
     S("find", T`Find`, "pt", [["pt", "{p}{t}"], ["pa", "{p}{a}"], ["pb", "{p}{b}"]]),
     F("pt", T`Length {p}{t} (cm)`, 6, { show: v => v.find !== "pt" }), F("pa", T`Length {p}{a} (cm)`, 4, { show: v => v.find !== "pa" }), F("pb", T`Length {p}{b} (cm)`, 9, { show: v => v.find !== "pb" }),
@@ -591,7 +591,7 @@ def({
 
 /* ---------- the angle made by two chords or two secants ---------- */
 def({
-  id: "angle-arcs", chapter, name: T`Angle made by two chords or secants`,
+  id: "angle-arcs", chapter, name: T`Angle from two intercepted arcs`,
   fields: [
     S("where", T`The lines cross`, "in", [["in", T`Inside the circle`], ["out", T`Outside the circle`]]),
     S("find", T`Find`, "angle", [["angle", T`The angle between them`], ["arc", T`The second arc`]]),
