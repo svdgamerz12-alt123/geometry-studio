@@ -9,6 +9,23 @@ const PRESETS = {
       [{ no: null, points: { A: [0, 0], B: [52, 484], C: [514, 319], D: [334, 207], E: [276, 404] }, lines: [["A", "D", "C"], ["B", "E", "C"], ["A", "B"], ["D", "E"]], lengths: [], angles: [["B", "A", "C", 75], ["D", "E", "C", 75]], right: [] }]],
     ["similar-sides", "In ΔPQR and ΔLMN, PQ = 6, QR = 8, PR = 10, LM = 3, MN = 4 and LN = 5. Are the two triangles similar? By which test?"]
   ],
+  pythagoras: [
+    ["pyth-side", "In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR."],
+    ["pyth-side", "A ladder 10 m long is placed against a wall. It reaches a window 8 m above the ground. Find the distance of its foot from the wall."],
+    ["pyth-check", "In ΔPQR, PQ = √8, QR = √5 and PR = √3. Is ΔPQR a right angled triangle? If yes, which angle is of 90°?"],
+    ["pyth-check", "Is (7, 24, 25) a Pythagorean triplet?"],
+    ["angle-30", "In ΔRST, ∠S = 90°, ∠T = 30° and RT = 12 cm. Find RS and ST."],
+    ["angle-45", "In ΔABC, ∠B = 90°, ∠A = 45° and AC = 5√2 cm. Find AB and BC."],
+    ["geo-mean", "In ΔMNP, ∠MNP = 90°, seg NQ ⊥ seg MP, MQ = 9 and QP = 4. Find NQ."],
+    ["geo-mean", "In ΔDFE, ∠DFE = 90°, FG ⊥ ED, GD = 8 and FG = 12. Find EG, FD and EF."],
+    ["apollonius", "In ΔPQR, point S is the midpoint of side QR. If PQ = 11, PR = 17 and PS = 13, find QR."],
+    ["apollonius", "In ΔABC, seg AP is a median. If BC = 18 and AB² + AC² = 260, find AP."],
+    ["diagonal", "Find the diagonal of a rectangle whose length is 35 cm and breadth is 12 cm."],
+    ["diagonal", "Find the side and perimeter of a square whose diagonal is 10 cm."],
+    ["rhombus", "The diagonals of a rhombus are 16 cm and 30 cm. Find its side and perimeter."],
+    ["equilateral", "Find the side and perimeter of an equilateral triangle whose altitude is √3 cm."],
+    ["street", "A ladder 5.8 m long is placed in a street and its top reaches a window 4 m high on one side. It is turned to the other side of the street, with its foot at the same place, and reaches a window 4.2 m high. Find the width of the street."]
+  ],
   circle: [
     ["tan-point", "From a point P, tangents PA and PB are drawn to a circle with centre O and radius 6 cm. OP = 12 cm. Find PA, ∠APB and the area enclosed by PA, PB and arc AB."],
     ["tan-point", "Seg PA is a tangent segment from P to a circle with centre O. If OA = 7 cm and PA = 24 cm, find OP."],

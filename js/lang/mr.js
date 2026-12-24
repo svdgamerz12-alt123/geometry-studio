@@ -978,7 +978,32 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Similar triangles in a figure":"आकृतीतील समरूप त्रिकोण",
 "Are two triangles similar? (by their sides)":"दोन त्रिकोण समरूप आहेत का? (बाजूंवरून)",
 "Check {0}: the number read does not fit the way it is drawn.":"{0} तपासा: वाचलेली संख्या आकृती काढलेल्या पद्धतीशी जुळत नाही.",
-"The number at {0} was not read surely. Type it in the Angles box.":"{0} येथील संख्या खात्रीने वाचता आली नाही. ती कोनांच्या चौकटीत लिहा."};
+"The number at {0} was not read surely. Type it in the Angles box.":"{0} येथील संख्या खात्रीने वाचता आली नाही. ती कोनांच्या चौकटीत लिहा.",
+"Find a side of a right angled triangle":"काटकोन त्रिकोणाची एक बाजू काढा",
+"Check for a right angle or a triplet":"काटकोन किंवा त्रिकूट तपासा",
+"30°-60°-90° triangle":"30°-60°-90° त्रिकोण",
+"45°-45°-90° triangle":"45°-45°-90° त्रिकोण",
+"Altitude on the hypotenuse (geometric mean)":"कर्णावरील शिरोलंब (भूमितीमध्य)",
+"Median of a triangle (Apollonius theorem)":"त्रिकोणाची मध्यगा (अपोलोनियसचे प्रमेय)",
+"Diagonal of a rectangle or a square":"आयत किंवा चौरसाचा कर्ण",
+"Sides and diagonals of a rhombus":"समभुज चौकोनाच्या बाजू आणि कर्ण",
+"Altitude of an equilateral triangle":"समभुज त्रिकोणाचा शिरोलंब",
+"Ladder turned across a street (width of the street)":"रस्त्याच्या दुसऱ्या बाजूला वळवलेली शिडी (रस्त्याची रुंदी)",
+"I cannot tell surely what this question asks me to find. Check the wording, or use Presets.":"प्रश्नात काय काढायचे आहे ते मला खात्रीने समजले नाही. शब्दरचना तपासा, किंवा तयार प्रश्न (Presets) वापरा.",
+"The question does not give enough to find what it asks, or I could not read all of it.":"विचारलेले काढण्यासाठी प्रश्नात पुरेशी माहिती नाही, किंवा मला ती पूर्ण वाचता आली नाही.",
+"This question gives more lengths than this kind of question needs, so I have not solved it.":"या प्रकारच्या प्रश्नाला लागतात त्यापेक्षा जास्त लांबी या प्रश्नात दिल्या आहेत, म्हणून मी तो सोडवला नाही.",
+"I cannot find all the parts this question asks for yet, so I have not solved it.":"या प्रश्नात विचारलेले सर्व भाग मला अजून काढता येत नाहीत, म्हणून मी तो सोडवला नाही.",
+"The question gives two different values for the same thing.":"प्रश्नात एकाच गोष्टीच्या दोन वेगवेगळ्या किमती दिल्या आहेत.",
+"Name the altitude and the hypotenuse, for example \"seg BD ⊥ hypotenuse AC\".":"शिरोलंब आणि कर्ण यांची नावे लिहा, उदा. \"seg BD ⊥ hypotenuse AC\".",
+"Name the triangle and its median, for example \"In ΔABC, AM is a median\".":"त्रिकोण आणि त्याच्या मध्यगेचे नाव लिहा, उदा. \"In ΔABC, AM is a median\".",
+"The angles of this triangle do not add up to 180°. Check the question.":"या त्रिकोणाच्या कोनांची बेरीज 180° होत नाही. प्रश्न तपासा.",
+"Name the triangle, for example \"In ΔABC, ∠B = 90°\".":"त्रिकोणाचे नाव लिहा, उदा. \"In ΔABC, ∠B = 90°\".",
+"Say which angle of the triangle is the right angle, for example \"∠B = 90°\".":"त्रिकोणाचा कोणता कोन काटकोन आहे ते लिहा, उदा. \"∠B = 90°\".",
+"✓ Used for this question":"✓ या प्रश्नासाठी वापरली",
+"This question uses figure {0}":"या प्रश्नासाठी आकृती {0} घेतली आहे",
+"This question uses this diagram":"या प्रश्नासाठी ही आकृती घेतली आहे",
+"No diagram is used for this question. It is solved from the words.":"या प्रश्नासाठी कोणतीही आकृती घेतलेली नाही. तो शब्दांवरूनच सोडवला आहे.",
+"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"तिन्ही बाजू {0} येथे काटकोन करत नाहीत: {1}² ची किंमत {2} असायला हवी, पण ती {3} आहे."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

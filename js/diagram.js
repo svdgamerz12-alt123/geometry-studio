@@ -156,6 +156,6 @@ function show(host, figures, changed) {
 /* the figures as the solver takes them */
 const forSolver = figures => figures.map(f => Object.assign({ no: f.no }, Figure.plain(f)));
 
-const api = { show, forSolver, readLines, readSides, readAngles, rename, lineText, sideText, angleText };
+const api = { show, sketch, forSolver, readLines, readSides, readAngles, rename, lineText, sideText, angleText };
 if (node) module.exports = api; else g.Diagram = api;
 })(this);

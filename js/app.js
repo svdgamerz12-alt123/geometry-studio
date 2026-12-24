@@ -275,6 +275,23 @@ function showDiagram() {
     store.set("gs-figures", diagrams);
     if (qtext.value.trim()) showReply(true);
   });
+  markFigure();
+}
+/* the diagram the question on the screen was answered from: drawn with the answer, and marked in the list */
+function markFigure() {
+  const i = solving() && answer && !reply.hidden ? answer.figure : undefined, f = i === undefined ? null : diagrams[i];
+  [...$("diagram").querySelectorAll(".dg-card")].forEach((card, k) => {
+    card.classList.toggle("used", !!f && k === i);
+    let tag = card.querySelector(".dg-used");
+    if (f && k === i) {
+      if (!tag) { tag = document.createElement("p"); tag.className = "dg-used"; card.prepend(tag); }
+      tag.textContent = T`✓ Used for this question`;
+    } else if (tag) tag.remove();
+  });
+  const box = $("replyFig");
+  box.hidden = !f;
+  box.querySelector("figcaption").textContent = !f ? "" : f.no ? T`This question uses figure ${f.no}` : T`This question uses this diagram`;
+  box.querySelector("div").replaceChildren(...(f ? [window.Diagram.sketch(f)] : []));
 }
 function keepDiagrams(list) { diagrams = list || []; store.set("gs-figures", diagrams); showDiagram(); }
 const HEADS = { ok: () => T`✓ I understood this question`, wrong: () => T`✗ This question is wrong`, ask: () => T`I am not sure about this question`, limit: () => solving() ? T`This cannot be solved here yet` : T`The app cannot draw this clearly`, unsupported: () => T`This kind of question is not supported yet`, switch: () => solving() ? T`This is a construction question` : T`This is a question to solve` };
@@ -310,7 +327,7 @@ function understand() {
   catch (e) { return { status: "ask", message: solving() ? T`I could not read this question surely. Check the wording, or pick its kind under Presets.` : T`I could not tell which construction this is. Check the wording, or pick it under Presets.` }; }
 }
 function showReply(quiet) {
-  if (!qtext.value.trim()) { reply.hidden = true; answer = null; return; }
+  if (!qtext.value.trim()) { reply.hidden = true; answer = null; markFigure(); return; }
   answer = understand();
   reply.hidden = false; reply.dataset.kind = answer.status;
   $("replyHead").textContent = HEADS[answer.status]();
@@ -322,7 +339,9 @@ function showReply(quiet) {
     : solving() ? T`This was read from a photo. Check the numbers against your book before solving.` : T`This was read from a photo. Check the numbers against your book before drawing.`);
   const odd = diagrams.flatMap(f => window.Figure.odd(f));
   if (solving() && odd.length && /similar/i.test(qtext.value)) notes.unshift(T`Check ${odd.join(", ")}: the number read does not fit the way it is drawn.`);
+  if (solving() && diagrams.length && answer.status === "ok" && answer.figure === undefined) notes.push(T`No diagram is used for this question. It is solved from the words.`);
   $("replyNotes").replaceChildren(...notes.map(item));
+  markFigure();
   $("drawIt").hidden = answer.status !== "ok" && answer.status !== "switch";
   goWords();
   if (quiet) return;
@@ -332,7 +351,7 @@ function showReply(quiet) {
   if (answer.status === "wrong" && settings.voice) say(aloud(() => HEADS.wrong().replace("✗", "") + ". " + understand().message));
 }
 $("solve").onclick = () => { hush(); showReply(); };
-qtext.addEventListener("input", () => { reply.hidden = true; answer = null; store.set(askKey(), qtext.value); if (!qtext.value.trim() && diagrams.length) keepDiagrams([]); });
+qtext.addEventListener("input", () => { reply.hidden = true; answer = null; markFigure(); store.set(askKey(), qtext.value); if (!qtext.value.trim() && diagrams.length) keepDiagrams([]); });
 $("drawIt").onclick = () => {
   if (answer && answer.status === "switch") {
     /* the same question, taken to the other part of the app */

@@ -1,8 +1,55 @@
-/* Circle questions as they are written in books and exams. Each must give exactly these answers,
+/* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-require("../js/solve/circle.js"); require("../js/solve/similarity.js"); require("../js/solve/read-circle.js"); require("../js/solve/read-similarity.js");
+for (const f of ["circle", "similarity", "pythagoras", "read-circle", "read-similarity", "read-pythagoras"]) require(`../js/solve/${f}.js`);
 const ok = [
+  /* Pythagoras theorem */
+  ["Is (7, 24, 25) a Pythagorean triplet?", "Yes, (7, 24, 25) is a Pythagorean triplet."],
+  ["Identify, with reason, whether (4, 9, 12) is a Pythagorean triplet.", "No, (4, 9, 12) is not a Pythagorean triplet."],
+  ["In figure 2.17, ∠MNP = 90°, seg NQ ⊥ seg MP, MQ = 9, QP = 4, find NQ.", "NQ = 6 units"],
+  ["In figure 2.18, ∠QPR = 90°, seg PM ⊥ seg QR and Q-M-R, PM = 10, QM = 8, find QR.", "MR = 12.5 units | QR = 20.5 units"],
+  ["Find the side and perimeter of a square whose diagonal is 10 cm.", "AB = 5√2 cm ≈ 7.05 cm | Perimeter = 20√2 cm ≈ 28.2 cm"],
+  ["In figure 2.21, ∠DFE = 90°, FG ⊥ ED, If GD = 8, FG = 12, find (1) EG (2) FD and (3) EF", "GE = 18 units | DF = 4√13 ≈ 14.42 units | FE = 6√13 ≈ 21.63 units"],
+  ["Find the diagonal of a rectangle whose length is 35 cm and breadth is 12 cm.", "AC = 37 cm"],
+  ["Walls of two buildings on either side of a street are parallel to each other. A ladder 5.8 m long is placed on the street such that its top just reaches the window of a building at the height of 4 m. On turning the ladder over to the other side of the street, its top touches the window of the other building at a height 4.2 m. Find the width of the street.", "Width of the street = 8.2 m"],
+  ["In ΔPQR, point S is the midpoint of side QR. If PQ = 11, PR = 17, PS = 13, find QR.", "QR = 12 units"],
+  ["In ΔABC, AB = 10, AC = 7, BC = 9, then find the length of the median drawn from point C to side AB.", "CM = 2√10 ≈ 6.32 units"],
+  ["In ΔABC, point M is the midpoint of side BC. If AB² + AC² = 290 cm², AM = 8 cm, find BC.", "BC = 18 cm"],
+  ["In ΔABC, seg AP is a median. If BC = 18, AB² + AC² = 260, find AP.", "AP = 7 units"],
+  ["Altitude on the hypotenuse of a right angled triangle divides it in two parts of lengths 4 cm and 9 cm. Find the length of the altitude.", "BD = 6 cm"],
+  ["Height and base of a right angled triangle are 24 cm and 18 cm find the length of its hypotenuse.", "AC = 30 cm"],
+  ["Find perimeter of a square if its diagonal is 10√2 cm.", "AB = 10 cm | Perimeter = 40 cm"],
+  ["Do sides 7 cm, 24 cm, 25 cm form a right angled triangle? Give reason.", "Yes, it is a right angled triangle, with ∠B = 90°."],
+  ["Find the length of a diagonal of a rectangle having sides 11 cm and 60 cm.", "AC = 61 cm"],
+  ["Find the length of the hypotenuse of a right angled triangle if remaining sides are 9 cm and 12 cm.", "AC = 15 cm"],
+  ["In ΔPQR, PQ = √8, QR = √5, PR = √3. Is ΔPQR a right angled triangle? If yes, which angle is of 90°?", "Yes, it is a right angled triangle, with ∠R = 90°."],
+  ["In ΔRST, ∠S = 90°, ∠T = 30°, RT = 12 cm then find RS and ST.", "TS = 6√3 cm ≈ 10.38 cm | SR = 6 cm"],
+  ["Find the side and perimeter of an equilateral triangle whose altitude is √3 cm.", "Side = 2 cm | Perimeter = 6 cm"],
+  ["Find the height of an equilateral triangle having side 8 cm.", "AD = 4√3 cm ≈ 6.92 cm"],
+  ["In ΔPQR, ∠Q = 90°, PQ = 5, QR = 12, find PR.", "PR = 13 units"],
+  ["In ΔABC, ∠B = 90°, ∠A = ∠C = 45°, AC = 5√2, find AB and BC.", "AB = BC = 5 units"],
+  ["In ΔLMN, ∠L = 60°, ∠M = 90°, LN = 20 cm. Find LM and MN.", "NM = 10√3 cm ≈ 17.3 cm | ML = 10 cm"],
+  ["A man walks 7 km towards east and then 24 km towards north. How far is he from the starting point?", "AC = 25 km"],
+  ["A ladder 10 m long is placed against a wall. It reaches a window 8 m above the ground. Find the distance of its foot from the wall.", "BC = 6 m"],
+  ["A ladder 25 m long reaches a window 24 m high on one side of a wall. How far is the foot of the ladder from the wall?", "BC = 7 m"],
+  ["The diagonals of a rhombus are 16 cm and 30 cm. Find its side and perimeter.", "Side = 17 cm | Perimeter = 68 cm"],
+  ["One of the diagonals of a rhombus is 12 cm and its side is 10 cm. Find the other diagonal and the area.", "BD = 16 cm | Area = 96 cm²"],
+  ["In ΔABC, ∠ABC = 90°, AB = 6 cm and AC = 10 cm. Find BC.", "BC = 8 cm"],
+  ["In right angled triangle ΔXYZ, ∠Y = 90°. XY = 9, YZ = 40. Find the hypotenuse.", "XZ = 41 units"],
+  ["The length of the hypotenuse of a right angled triangle is 13 cm and one side is 5 cm. Find the other side.", "BC = 12 cm"],
+  ["In ΔPQR, seg PM is a median, PM = 9 and PQ² + PR² = 290. Find QR.", "QR = 16 units"],
+  ["Find the altitude of an equilateral triangle of side 10 cm.", "AD = 5√3 cm ≈ 8.65 cm"],
+  ["In ΔABC, AB = 6 cm, BC = 8 cm, ∠B = 90°. Find AC.", "AC = 10 cm"],
+  ["In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR.", "PR = 13 units"],
+  ["In ΔPQR, PQ = √8, QR = √5 and PR = √3. Is ΔPQR a right angled triangle? If yes, which angle is of 90°?", "Yes, it is a right angled triangle, with ∠R = 90°."],
+  ["In ΔRST, ∠S = 90°, ∠T = 30° and RT = 12 cm. Find RS and ST.", "TS = 6√3 cm ≈ 10.38 cm | SR = 6 cm"],
+  ["In ΔABC, ∠B = 90°, ∠A = 45° and AC = 5√2 cm. Find AB and BC.", "AB = BC = 5 cm"],
+  ["In ΔMNP, ∠MNP = 90°, seg NQ ⊥ seg MP, MQ = 9 and QP = 4. Find NQ.", "NQ = 6 units"],
+  ["In ΔDFE, ∠DFE = 90°, FG ⊥ ED, GD = 8 and FG = 12. Find EG, FD and EF.", "GE = 18 units | DF = 4√13 ≈ 14.42 units | FE = 6√13 ≈ 21.63 units"],
+  ["In ΔPQR, point S is the midpoint of side QR. If PQ = 11, PR = 17 and PS = 13, find QR.", "QR = 12 units"],
+  ["In ΔABC, seg AP is a median. If BC = 18 and AB² + AC² = 260, find AP.", "AP = 7 units"],
+  ["A ladder 5.8 m long is placed in a street and its top reaches a window 4 m high on one side. It is turned to the other side of the street, with its foot at the same place, and reaches a window 4.2 m high. Find the width of the street.", "Width of the street = 8.2 m"],
+  /* Circle */
   ["From a point P, tangents PA and PB are drawn to a circle with centre O and radius 6 cm. OP = 12 cm. Find PA, ∠APB and the area enclosed by PA, PB and arc AB.", "PA = 6√3 ≈ 10.38 cm | ∠APB = 60° | Area = 24.6 cm²"],
   ["A circle has a radius of 5 cm. Find the length of the tangent segment drawn to it from a point 13 cm away from the centre.", "PA = 12 cm"],
   ["Q.1) Find the length of the tangent from a point at a distance of 10 cm from the centre of a circle of radius 6 cm.", "PA = 8 cm"],
@@ -41,6 +88,29 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "In figure 2.22, M is the midpoint of QR. ∠PRQ = 90°. Prove that PQ² = 4PM² – 3PR².",
+  "In ΔABC, AB = 6√3 cm, AC = 12 cm, BC = 6 cm. Find measure of ∠A.",
+  "Find the diagonal of a rectangle whose area is 192 sq. cm and length is 16 cm.",
+  "Find the height of an equilateral triangle having side 2a.",
+  "A side of an isosceles right angled triangle is x. Find its hypotenuse.",
+  "ΔABC is an equilateral triangle. Point P is on base BC such that PC = 1/3 BC, if AB = 6 cm find AP.",
+  "Pranali and Prasad started walking to the East and to the North respectively, from the same point and at the same speed. After 2 hours distance between them was 15√2 km. Find their speed per hour.",
+  "Sum of the squares of adjacent sides of a parallelogram is 130 cm² and length of one of its diagonals is 14 cm. Find the length of the other diagonal.",
+  "In an isosceles triangle, length of the congruent sides is 13 cm and its base is 10 cm. Find the distance between the vertex opposite the base and the centroid.",
+  "In a right angled triangle, if sum of the squares of the sides making right angle is 169 then what is the length of the hypotenuse?",
+  "Out of the following which is the Pythagorean triplet? (A) (1,5,10) (B) (3,4,5) (C) (2,2,2) (D) (5,5,2)",
+  "In ΔABC, AB = 6 cm, BC = 8 cm. Find AC.",
+  "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find the area of the triangle.",
+  "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find AC and ∠A.",
+  "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find AC and the median BM.",
+  "In ΔABC, ∠B = 90°, AB = 10 cm, AC = 6 cm. Find BC.",
+  "A man walks 10 m south and then 24 m west. How far is he from the starting point?",
+  "A ladder 10 m long makes an angle of 60° with the ground. Find the height it reaches.",
+  "Find the side of a rhombus whose diagonals are 16 cm and 30 cm and one angle is 60°.",
+  "In ΔPQR, ∠Q = 90°, PQ = 5, QR = 12, PR = 14. Find PR.",
+  "In ΔMNP, ∠N = 90°, seg NQ ⊥ seg MP, MQ = 9, find NQ.",
+  "A ladder 5.8 m long is placed in a street and reaches a window at a height of 4 m. It is turned to the other side of the street. Find the width of the street.",
+  "In ΔABC, AB = 5, AC = 6, AM is a median. Find BC.",
   "A circle has a radius of 5 cm. Find the length of the tangent segment drawn to it from a point 13 m away from the centre.",
   "Construct a circle of radius 3 cm and draw a tangent to it from a point 7 cm from the centre.",
   "Prove that tangent segments drawn from an external point to a circle are congruent.",
@@ -55,7 +125,6 @@ const no = [
   "A chord of length 12 cm is in a circle of radius 5 cm. Find its distance from the centre.",
   "□ABCD is cyclic. ∠A = 75°. Find ∠B.",
   "Two chords AB and CD of length 8 cm and 6 cm are on the same side of the centre of a circle of radius 5 cm. Find the distance between them.",
-  "In ΔABC, AB = 6 cm, BC = 8 cm, ∠B = 90°. Find AC.",
   "From point P, tangents PA and PB are drawn to a circle of radius 6 cm with OP = 12 cm. Find ∠AOB.",
   "PA and PB are tangents. If ∠APB = 80°, find ∠AOB."
 ];
@@ -105,6 +174,11 @@ for (const [q, figures, want] of SIMILAR_CASES()) {
   const r = R.read(q, figures);
   const got = r.status === "ok" ? K.run(r.id, r.values) : null, text = got ? (got.lesson ? got.lesson.answers.join(" | ") : got.error) : r.status;
   if (want === null ? got && got.lesson : !want.split(";").every(w => text.includes(w.trim()))) { bad++; console.log("SIMILARITY:", q, "\n   got", text, "\n   want", want); }
+  /* the diagram it says it used is the one the question names, for the screen to show */
+  if (r.status === "ok" && r.id === "similar-figure") {
+    const named = figures.findIndex(f => /1\.5[56]/.test(q) && q.includes(f.no)), expect = named < 0 ? 0 : named;
+    if (r.figure !== expect) { bad++; console.log("SIMILARITY figure:", q, "took", r.figure, "want", expect); }
+  }
 }
 for (const t of K.TYPES) if (!ready.some(([id]) => id === t.id)) { bad++; console.log("FAIL no ready problem for", t.id); }
 console.log(ok.length, "to solve,", no.length, "to refuse,", bad, "problems");

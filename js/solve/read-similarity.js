@@ -42,6 +42,7 @@ function similar(q) {
   let fig = no !== null ? figures.find(f => f.no === no) : null;
   if (!fig && figures.length === 1 && (no === null || figures[0].no === null)) fig = figures[0];
   if (!fig) return unsure(no !== null ? T`I could not find figure ${no} in the photo. Take the photo again with the whole figure and its number.` : T`The photo has more than one figure and the question does not say which one. Type "in figure" and its number.`);
+  q.shown = figures.indexOf(fig);
   const has = n => [...n].every(c => c in fig.points);
   const out = { points: fig.points, lines: fig.lines, lengths: fig.lengths.slice(), angles: fig.angles.slice(), right: fig.right.slice(), parallel };
   /* what the words say is added: the solver stops if it disagrees with the picture */

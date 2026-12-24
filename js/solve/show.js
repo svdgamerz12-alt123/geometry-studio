@@ -64,41 +64,52 @@ function boxOf(els, seen, moved) {
   }
   return x0 > x1 ? [-100, -100, 100, 100] : [x0, y0, x1, y1];
 }
-/* the view for a box in a stage of W × H pixels, leaving room for the names round the edge */
-function fit(b, W, H) {
-  const padX = Math.min(52, W * 0.13), padY = Math.min(34, H * 0.12);
+/* a point standing on the side ab, between its ends */
+const between = (p, a, b) => { const d = sub(b, a), L = d[0] * d[0] + d[1] * d[1] || 1, k = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / L; return k > 0.08 && k < 0.92 && Math.abs((p[0] - a[0]) * d[1] - (p[1] - a[1]) * d[0]) / Math.sqrt(L) < 0.02 * Math.sqrt(L); };
+/* the view for a box in a stage of W × H pixels, leaving room for the names round the edge
+   (and more of it when a measuring line has to stand outside a side) */
+function fit(b, W, H, roomy) {
+  const padX = Math.min(52, W * 0.13) + (roomy ? 14 : 0), padY = Math.min(34, H * 0.12) + (roomy ? 20 : 0);
   const foot = 16; // the key to the lines sits along the bottom
   const upp = Math.max((b[2] - b[0]) / (W - 2 * padX), (b[3] - b[1]) / (H - 2 * padY - foot), 0.05);
   const w = W * upp, h = H * upp;
   return [(b[0] + b[2]) / 2 - w / 2, (b[1] + b[3]) / 2 - h / 2 + foot / 2 * upp, w, h];
 }
+const roomy = (els, seen) => els.some(l => l.k === "len" && seen.has(l.id) && els.some(q => q.k === "pt" && seen.has(q.id) && between(q.p, l.a, l.b)));
 
 /* ---------- where the words on the figure go ---------- */
+/* how far a point is from the piece of line ab */
+const apart = (p, a, b) => { const d = sub(b, a), k = clamp(((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1] || 1)); return dist(p, add(a, mul(d, k))); };
 /* everything is measured in screen pixels round the point the words belong to */
 function labels(els, seen, moved, view, W) {
-  const upp = view[2] / W, out = {}, taken = [], dots = [], strokes = [];
+  const upp = view[2] / W, out = {}, taken = [], dots = [], strokes = [], lines = [];
   const px = p => { const q = XY(p); return [(q[0] - view[0]) / upp, (q[1] - view[1]) / upp]; };
   const shift = (p, e) => moved[e.id] ? add(p, moved[e.id]) : p;
+  const trace = (a, b) => { const n = Math.max(2, Math.ceil(dist(a, b) / 7)); for (let i = 0; i <= n; i++) strokes.push(lerp(a, b, i / n)); };
   for (const e of els) {
     if (!seen.has(e.id)) continue;
     if (e.k === "pt") dots.push(px(e.p));
-    if (e.k === "seg") { const a = px(e.a), b = px(e.b); for (let i = 0; i <= 24; i++) strokes.push(lerp(a, b, i / 24)); }
+    if (e.k === "seg") { const a = px(e.a), b = px(e.b); lines.push([a, b]); trace(a, b); }
+    if (e.k === "tick") { const a = px(e.a), b = px(e.b), m = mid(a, b), u = unit(sub(b, a)), n = [-u[1] * 8, u[0] * 8]; trace(sub(m, n), add(m, n)); }
     if (e.k === "circle" || e.k === "arc") for (const p of arcPoints(e.at, e.r, e.a0 || 0, e.a1 === undefined ? 360 : e.a1, 72)) strokes.push(px(p));
   }
-  const H = view[3] / upp;
+  const H = view[3] / upp, button = [W - 48, 0, W, 48]; // the full-screen button's corner
   const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-  function place(id, text, fs, spots) {
+  function place(id, text, fs, spots, also) {
     const w = String(text).length * fs * 0.6 + 4, h = fs * 1.15;
     let best = null, low = Infinity;
     spots.forEach(([x, y], i) => {
-      const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-      let cost = i * 6;
-      for (const t of taken) cost += overlap(box, t);
+      const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2], near = [box[0] - 4, box[1] - 2, box[2] + 4, box[3] + 2];
+      let cost = i * 4 + (also ? also([x, y]) : 0);
+      for (const t of taken) cost += overlap(near, t) + 3 * overlap(box, t); // words on words are worse than any detour
       for (const d of dots) if (d[0] > box[0] - 4 && d[0] < box[2] + 4 && d[1] > box[1] - 4 && d[1] < box[3] + 4) cost += 300;
-      for (const s of strokes) if (s[0] > box[0] && s[0] < box[2] && s[1] > box[1] && s[1] < box[3]) cost += 14;
+      for (const s of strokes) if (s[0] > box[0] && s[0] < box[2] && s[1] > box[1] && s[1] < box[3]) cost += 20;
       cost += 40 * (Math.max(0, -box[0]) + Math.max(0, -box[1]) + Math.max(0, box[2] - W) + Math.max(0, box[3] - H));
+      if (overlap(box, button)) cost += 2000;
       if (cost < low) { low = cost; best = [x, y]; }
     });
+    /* never off the edge of the stage */
+    best = [Math.max(w / 2 + 1, Math.min(W - w / 2 - 1, best[0])), Math.max(h / 2 + 1, Math.min(H - h / 2 - 1, best[1]))];
     taken.push([best[0] - w / 2, best[1] - h / 2, best[0] + w / 2, best[1] + h / 2]);
     out[id] = [view[0] + best[0] * upp, view[1] + best[1] * upp]; // in svg units
   }
@@ -126,21 +137,50 @@ function labels(els, seen, moved, view, W) {
   for (const e of vis("ang")) {
     const v = px(e.v), a = unit(sub(px(e.a), v)), b = unit(sub(px(e.b), v)), m = unit(add(a, b));
     const dir = dirOf(m[0] || m[1] ? m : [-a[1], a[0]]), r = (e.radius || 0.3) * S / upp, spots = [];
-    for (const [extra, turn] of [[13, 0], [20, 0], [15, 18], [15, -18], [30, 0], [38, 0]]) spots.push(polar(v, r + extra + String(e.text).length * 2, dir + turn));
+    for (const [extra, turn] of [[13, 0], [20, 0], [15, 18], [15, -18], [30, 0], [38, 0], [30, 30], [30, -30], [52, 0], [52, 20], [52, -20]]) spots.push(polar(v, r + extra + String(e.text).length * 2, dir + turn));
     place(e.id, e.text, 12.5, spots);
   }
-  for (const e of vis("len")) {
+  /* the words of a square on a side: inside it if they fit, else just beyond it */
+  for (const e of vis("square")) {
+    if (!e.text) continue;
+    const [a, b, c] = squareOf(e).map(px), centre = mid(a, c), m = mid(a, b), n = unit(sub(centre, m)), u = unit(sub(b, a));
+    const side = dist(a, b), w = String(e.text).length * 12.5 * 0.6 + 4;
+    const beyond = add(m, mul(n, side + Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * 9 + 5));
+    const outside = [beyond, add(beyond, mul(u, w * 0.6)), sub(beyond, mul(u, w * 0.6))];
+    const inside = [centre, add(centre, mul(n, side * 0.22)), sub(centre, mul(n, side * 0.22))];
+    place(e.id, e.text, 12.5, side > w + 2 ? [...inside, ...outside] : [...outside, ...inside]);
+  }
+  /* lengths of parts first, then a length that runs over a point on its side */
+  const whole = e => dots.some(p => between(p, px(shift(e.a, e)), px(shift(e.b, e))));
+  for (const e of vis("len").sort((x, y) => whole(x) - whole(y))) {
     const a = px(shift(e.a, e)), b = px(shift(e.b, e)), u = unit(sub(b, a));
     let n = [u[1], -u[0]]; // on screen y points down, so this is the figure's anticlockwise normal
     if (e.away) { const away = px(e.away), m = mid(a, b); if ((away[0] - m[0]) * n[0] + (away[1] - m[1]) * n[1] > 0) n = mul(n, -1); } else if (e.side < 0) n = mul(n, -1);
-    const w = String(e.text).length * 13 * 0.6, d = (Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * 8 + 6) * (e.off || 1), spots = [];
-    for (const [along, far, flip] of [[0.5, 1, 1], [0.66, 1, 1], [0.34, 1, 1], [0.5, 1, -1], [0.5, 1.7, 1], [0.8, 1, 1], [0.66, 1, -1], [0.34, 1, -1], [0.5, 2.5, 1]]) spots.push(add(lerp(a, b, along), mul(n, d * far * flip)));
-    place(e.id, e.text, 13, spots);
+    const w = String(e.text).length * 13 * 0.6, d = (Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * 8 + 6) * (e.off || 1);
+    const off = p => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1];
+    /* the whole of an outer side that has a point on it gets a measuring line, so that it is not read as one of the parts */
+    if (whole(e) && !moved[e.id] && !vis("circle").length && !vis("arc").length) {
+      if (!dots.every(p => off(p) < 1.5) && dots.every(p => off(p) > -1.5)) n = mul(n, -1);
+      if (dots.every(p => off(p) < 1.5)) {
+        const clear = g => [0.04, 0.2, 0.35, 0.5, 0.65, 0.8, 0.96].every(k => { const q = add(lerp(a, b, k), mul(n, g)); return !taken.some(t => q[0] > t[0] - 3 && q[0] < t[2] + 3 && q[1] > t[1] - 3 && q[1] < t[3] + 3); });
+        const gap = [28, 36, 46, 58].find(clear) || 36, a2 = add(a, mul(n, gap)), b2 = add(b, mul(n, gap));
+        const past = Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * 8 + 3;
+        out[e.id + ":dim"] = [a2, b2].map(q => [view[0] + q[0] * upp, view[1] + q[1] * upp]);
+        place(e.id, e.text, 13, [0.5, 0.35, 0.65].map(k => add(lerp(a2, b2, k), mul(n, past))));
+        trace(a2, b2);
+        continue;
+      }
+    }
+    const spots = [];
+    for (const [along, far, flip] of [[0.5, 1, 1], [0.66, 1, 1], [0.34, 1, 1], [0.5, 1, -1], [0.75, 1, 1], [0.25, 1, 1], [0.5, 1.7, 1], [0.8, 1, 1], [0.66, 1, -1], [0.34, 1, -1], [0.75, 1, -1], [0.25, 1, -1], [0.5, 2.5, 1], [0.5, 2.5, -1], [1.3, 1.5, 1], [-0.3, 1.5, 1], [0.5, 4, 1]]) spots.push(add(lerp(a, b, along), mul(n, d * far * flip)));
+    /* words nearer to another line than to their own would be read as that line's */
+    const others = lines.filter(([c, f]) => apart(c, a, b) > 2 || apart(f, a, b) > 2);
+    place(e.id, e.text, 13, spots, p => others.some(([c, f]) => apart(p, c, f) < apart(p, a, b) + 2) ? 45 : 0);
   }
   for (const e of vis("txt")) {
     if (!e.text) continue;
     const p = px(shift(e.p, e)), spots = [p];
-    for (const [x, y] of [[0, -18], [0, 18], [-30, 0], [30, 0], [0, -34], [0, 34]]) spots.push([p[0] + x, p[1] + y]);
+    for (const [x, y] of [[0, -18], [0, 18], [-30, 0], [30, 0], [0, -34], [0, 34], [-44, -16], [44, -16], [-44, 16], [44, 16], [0, -52], [0, 52]]) spots.push([p[0] + x, p[1] + y]);
     place(e.id, e.text, 13, spots);
   }
   return out;
@@ -153,7 +193,7 @@ function draw(o) {
   const isHot = e => hot.has(e.id);
   const prog = (e, delay = 0, len = 0.9) => full && fresh.has(e.id) ? clamp((t - delay) / len) : 1;
   const move = e => { const m = moved[e.id]; if (!m) return ""; const k = o.moving.has(e.id) ? ease((t - 0.5) / 1.4) : 1; return ` transform="translate(${n2(m[0] * S * k)} ${n2(-m[1] * S * k)})"`; };
-  const W = x => n2(x * upp);
+  const W = x => n2(x * upp), pt2 = q => `${n2(q[0])} ${n2(q[1])}`;
   const stroke = (d, color, w, opacity = 1, extra = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${W(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${n2(opacity)}"${extra}/>`;
   const dashed = () => ` stroke-dasharray="${W(7)} ${W(6)}"`;
   const lineOf = (e, d, base) => {
@@ -185,7 +225,7 @@ function draw(o) {
       const [a, b, c, d] = squareOf(e), k = ease(prog(e, 0.2, 1.1));
       const c2 = lerp(b, c, k), d2 = lerp(a, d, k);
       s = `<path d="M${pt(a)}L${pt(b)}L${pt(c2)}L${pt(d2)}Z" fill="${colour(e)}" fill-opacity="${lit ? 0.26 : 0.14}" stroke="${colour(e)}" stroke-width="${W(1.6)}"/>`;
-      layers[4].push(word(XY(mid(a, c2)), e.text, colour(e), 12.5, clamp(k * 2 - 1), e.id));
+      layers[4].push(word(at[e.id] || XY(mid(a, c2)), e.text, colour(e), 12.5, clamp(k * 2 - 1), e.id));
     } else if (e.k === "seg") {
       const k = ease(prog(e, 0.15));
       s = lineOf(e, `M${pt(e.a)}L${pt(lerp(e.a, e.b, k))}`, e.dash ? 2 : 2.4);
@@ -243,7 +283,12 @@ function draw(o) {
     } else if (e.k === "len" || e.k === "txt") {
       layer = 4;
       const color = !full && lit ? C.hot : e.c ? colour(e) : C.ink;
-      s = word(at[e.id], e.text, color, full && lit ? 15 : 13, ease(prog(e, 0.5, 0.7)), e.id);
+      const k = ease(prog(e, 0.5, 0.7)), dim = at[e.id + ":dim"];
+      s = word(at[e.id], e.text, color, full && lit ? 15 : 13, k, e.id);
+      if (dim && k > 0) {
+        const [p1, p2] = dim, u = unit(sub(p2, p1)), end = q => `M${n2(q[0] - u[1] * 5 * upp)} ${n2(q[1] + u[0] * 5 * upp)}L${n2(q[0] + u[1] * 5 * upp)} ${n2(q[1] - u[0] * 5 * upp)}`;
+        layers[2].push(stroke(`M${pt2(p1)}L${pt2(p2)}${end(p1)}${end(p2)}`, color, 1.3, 0.75 * k));
+      }
     }
     if (s) layers[layer].push(move(e) && e.k !== "len" && e.k !== "txt" ? `<g${move(e)}>${s}</g>` : s);
   }
@@ -291,8 +336,8 @@ function Show(root, o) {
     const [W, H] = size();
     const union = new Set(), shift = {};
     for (const a of p.at) { for (const id of a.seen) union.add(id); Object.assign(shift, a.moved); }
-    const still = fit(boxOf(p.els, union, {}), W, H);
-    views = p.at.map(a => style === "full" ? fit(boxOf(p.els, a.seen, a.moved), W, H) : still);
+    const still = fit(boxOf(p.els, union, {}), W, H, roomy(p.els, union));
+    views = p.at.map(a => style === "full" ? fit(boxOf(p.els, a.seen, a.moved), W, H, roomy(p.els, a.seen)) : still);
     places = p.at.map((a, i) => labels(p.els, a.seen, a.moved, views[i], W));
   }
   function render() {
@@ -307,7 +352,8 @@ function Show(root, o) {
     const moving = new Set(Object.keys(a.moved).filter(id => !before || !before.moved[id]));
     svg.innerHTML = draw({ els: p.els, seen: a.seen, moved: a.moved, moving, fresh, hot: new Set(started ? b.hot || [] : []), style, t: tt, upp: view[2] / W, at: places[n], flip: started && a.seen.size ? b.flip : null });
     lines(tt);
-    $("seek").value = started ? n + Math.min(0.98, t / reading(n)) : 0;
+    const over = n === lesson.beats.length - 1 && !playing && t >= animation() + 2.9; // finished: the thumb goes to the end
+    $("seek").value = !started ? 0 : n + (over ? 1 : Math.min(0.98, t / reading(n)));
     $("seek").style.setProperty("--p", (100 * +$("seek").value / lesson.beats.length).toFixed(2) + "%");
   }
   const tag = b => TAGS[b.kind || "step"]();
@@ -458,6 +504,7 @@ function Show(root, o) {
     lesson = next_; voiced = voiced_ || next_; chapter = chapter_ || chapter;
     if (!keep || n >= lesson.beats.length) { n = 0; t = 0; started = false; }
     single = false; shown = -1;
+    $("seek").max = lesson.beats.length; // one unit of the timeline is one line
     p = plan(lesson, style);
     $("q").replaceChildren(...lesson.question.map(q => { const el = document.createElement("p"); el.textContent = q; return el; }));
     $("legend").innerHTML = (lesson.els.some(e => e.c === "helper") ? `<span><i></i>${esc(T`in the question`)}</span><span class="h"><i></i>${esc(T`helper line we add`)}</span>` : "") + (lesson.notToScale ? `<span>${esc(T`Figure not to scale`)}</span>` : "");
@@ -484,8 +531,9 @@ function Show(root, o) {
   $("voice").onclick = () => o.setVoice(!o.voiceOn());
   $("seek").oninput = e => {
     if (!lesson) return;
+    const v = +e.target.value; // read it first: pausing draws the old position back onto the slider
     pause();
-    const v = +e.target.value;
+    e.target.value = v;
     n = Math.min(lesson.beats.length - 1, Math.floor(v)); t = (v - n) * reading(n); started = true;
     controls(); render();
   };

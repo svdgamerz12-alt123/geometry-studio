@@ -1,0 +1,463 @@
+/* Reading rules for the Pythagoras theorem chapter. Each rule returns null when the question is not
+   its kind, { id, values, notes } when every part is understood, or a status when it must not guess. */
+(function (g) {
+"use strict";
+const node = typeof module === "object" && module.exports;
+const R = node ? require("./read.js") : g.SolveReader, T = (node ? require("../i18n.js") : g.I18N).T;
+const { unsure, spare, numbers, value, V, UNIT: U } = R;
+const unclear = () => unsure(T`I cannot tell surely what this question asks me to find. Check the wording, or use Presets.`);
+const missing = () => unsure(T`The question does not give enough to find what it asks, or I could not read all of it.`);
+const tooMany = () => unsure(T`This question gives more lengths than this kind of question needs, so I have not solved it.`);
+const beyond = () => ({ status: "unsupported", message: T`I cannot find all the parts this question asks for yet, so I have not solved it.` });
+
+const SEG = /(?<![A-Za-z])([A-Z]{2})(?![A-Za-z])/;
+const TRI = /Δ\s*([A-Z]{3})(?![A-Za-z])/;
+const two = `(${V})${U}\\s*(?:and|,|&)\\s*(${V})${U}`;
+const HYPOTENUSE = "hypotenuse\\s*(?:of\\s+(?:a\\s+|the\\s+)?right[\\s-]*(?:angled\\s+)?(?:triangle|Δ)\\s*(?:[A-Z]{3}\\s*)?)?(?:is|=|of)\\s*V";
+/* "in figure 2.17" names the picture, it is not a number of the question */
+const figureName = q => q.take(/\bfig(?:ure)?\.?\s*\d+(?:\.\d+)?/i, () => {});
+/* a length written with a letter, "2a" or "5x", is algebra, which these rules do not do */
+const symbolic = q => q.has(/\d\s*[abxy](?![A-Za-z])/);
+const is = (s, a, b) => s === a + b || s === b + a;
+const same = (x, y) => [...x].sort().join("") === [...y].sort().join("");
+/* keep one value per quantity */
+function put(q, box, key, v) {
+  if (!v) return;
+  if (box[key] && Math.abs(box[key].x - v.x) > 1e-9) q.odd = T`The question gives two different values for the same thing.`;
+  box[key] = v;
+}
+/* what is asked, sorted into the listed kinds; null when something else is asked too */
+function asks(q, list) {
+  const w = q.want(list);
+  return w.clean ? w.found.filter(f => f.key !== "noise") : null;
+}
+const extraOf = keys => keys.has("per") && keys.has("area") ? "both" : keys.has("per") ? "per" : keys.has("area") ? "area" : "none";
+const lettersOf = (q, shape) => {
+  const m = q.match(/□\s*([A-Z]{4})(?![A-Za-z])/) || q.match(new RegExp(`(?:${shape})\\s+([A-Z]{4})(?![A-Za-z])`, "i"));
+  return m && new Set(m[1]).size === 4 ? m[1] : "ABCD";
+};
+
+/* ---------- ladders ---------- */
+const LADDER = ["ladder\\s+(?:is\\s+)?V\\s+(?:long|in\\s+length)", "V\\s+long\\s+ladder", "(?:length\\s+of\\s+(?:the\\s+|a\\s+)?ladder|ladder\\s+of\\s+length)\\s*(?:is|=|of)?\\s*V", "ladder\\s+(?:of|measuring)\\s+V"];
+const HEIGHT = `(?:height\\s+(?:of\\s+)?)(${V})${U}(?:\\s+(?:from|above)\\s+(?:the\\s+)?ground)?|(${V})${U}\\s+(?:high|above\\s+(?:the\\s+)?ground|from\\s+(?:the\\s+)?ground)`;
+
+function street(q) {
+  if (!q.has(/ladder/i) || !q.has(/other\s+side|both\s+(?:the\s+)?sides|opposite\s+side/i)) return null;
+  const len = q.stated(...LADDER), hs = [];
+  q.take(new RegExp(HEIGHT, "i"), m => { hs.push(value(m[1] || m[2])); });
+  if (!len || hs.length !== 2) return missing();
+  const w = asks(q, [["width", /width(?:\s+of\s+(?:the\s+)?street)?/i], ["noise", /street/i]]);
+  if (!w || (!w.length && !q.has(/how\s+wide/i))) return unclear();
+  return { id: "street", values: numbers({ len, h1: hs[0], h2: hs[1] }) };
+}
+
+function ladder(q) {
+  if (!q.has(/ladder/i)) return null;
+  if (q.has(/street|slid|slips|shift|\bmove[sd]?\b|∠|\bangles?\b|°/i) || symbolic(q)) return beyond();
+  const box = {};
+  put(q, box, "ac", q.stated(...LADDER));
+  const WALL = "(?:(?:foot|base)\\s+of\\s+(?:the\\s+)?)?wall";
+  put(q, box, "bc", q.stated(
+    `V\\s+(?:away\\s+)?from\\s+(?:the\\s+|a\\s+)?${WALL}`,
+    `distance\\s+(?:of\\s+(?:its|the)\\s+foot\\s+)?(?:of\\s+the\\s+ladder\\s+)?from\\s+(?:the\\s+|a\\s+)?${WALL}\\s+(?:is|=)\\s*V`));
+  const hs = [];
+  q.take(new RegExp(HEIGHT, "i"), m => { hs.push(value(m[1] || m[2])); });
+  for (const h of hs) put(q, box, "ab", h);
+  const w = asks(q, [
+    ["ab", /height(?:\s+(?:up\s*to|upto)\s+which\s+(?:it|the\s+ladder)\s+(?:reaches|will\s+reach))?(?:\s+of\s+(?:the\s+)?(?:window|top))?(?:\s+(?:from|above)\s+(?:the\s+)?ground)?/i],
+    ["bc", /(?:distance\s+(?:of|between)\s+)?(?:its\s+|the\s+)?(?:foot|base)(?:\s+of\s+(?:the\s+)?ladder)?(?:\s+(?:from|and)\s+(?:the\s+)?(?:(?:foot|base)\s+of\s+(?:the\s+)?)?wall)?/i],
+    ["bc", /distance\s+from\s+(?:the\s+)?wall/i],
+    ["ac", /(?:length\s+of\s+)?(?:the\s+)?ladder/i],
+    ["noise", /\b(?:wall|window|how)\b/i]]);
+  if (!w) return unclear();
+  const keys = new Set(w.map(f => f.key));
+  if (q.has(/how\s+high/i)) keys.add("ab");
+  if (q.has(/how\s+far/i) && q.has(/foot|base/i)) keys.add("bc");
+  if (keys.size !== 1) return unclear();
+  const find = [...keys][0], known = Object.keys(box);
+  if (box[find]) return unclear();
+  if (known.length !== 2) return known.length < 2 ? missing() : tooMany();
+  return { id: "pyth-side", values: Object.assign(numbers(box), { story: "ladder", find }) };
+}
+
+/* ---------- walking east and north ---------- */
+function walk(q) {
+  if (!q.has(/\b(?:east|west|north|south)/i) || !q.has(/\b(?:walk(?:s|ed|ing)?|go(?:es)?|went|travel(?:s|led|ed)?|dr(?:ive|ives|ove)|moves?|moved|cycle[sd]?|r(?:ide|ides|ode)|start(?:s|ed)?)\b/i)) return null;
+  if (q.has(/speed|per\s+hour|\bhours?\b|minutes?|seconds?|\bwest|\bsouth|∠|°/i)) return beyond();
+  const legs = {}, D = "(east|north)(?:wards?)?";
+  const leg = (d, v) => { d = d.toLowerCase(); if (legs[d]) q.odd = T`The question gives two different values for the same thing.`; legs[d] = value(v); };
+  q.take(new RegExp(`(${V})${U}\\s+(?:due\\s+|(?:to(?:wards?)?|in)\\s+(?:the\\s+)?)?${D}(?:\\s+direction)?(?![A-Za-z])`, "i"), m => leg(m[2], m[1]));
+  q.take(new RegExp(`(?:due\\s+|towards?\\s+(?:the\\s+)?|to\\s+the\\s+)${D}(?:\\s+direction)?\\s+(?:for\\s+|by\\s+|a\\s+distance\\s+of\\s+)?(${V})${U}`, "i"), m => leg(m[1], m[2]));
+  const START = "(?:the\\s+|his\\s+|her\\s+)?(?:starting|initial|original)\\s+(?:point|position|place)";
+  const far = q.stated(`V\\s+(?:away\\s+)?from\\s+${START}`, `distance\\s+from\\s+${START}\\s+is\\s*V`);
+  if (!q.has(/east/i) || !q.has(/north/i)) return beyond();
+  const w = asks(q, [
+    ["far", new RegExp(`(?:shortest\\s+)?(?:distance\\s+)?(?:(?:is|of)\\s+)?(?:(?:he|she|him|her|the\\s+man)\\s+)?from\\s+${START}`, "i")],
+    ["leg", /(?:(?:distance\s+)?did\s+(?:he|she)\s+(?:walk|go|travel)|distance\s+(?:he|she)\s+(?:walked|went|travelled))\s*(?:towards?\s+|to\s+)?(?:the\s+)?(east|north)/i],
+    ["noise", /\b(?:his|her|shortest|distance|how|he|she)\b/i]]);
+  if (!w || new Set(w.map(f => f.key)).size !== 1) return unclear();
+  const box = {};
+  if (legs.east) box.bc = legs.east;
+  if (legs.north) box.ab = legs.north;
+  if (far) box.ac = far;
+  const find = w[0].key === "far" ? "ac" : w[0].g[0].toLowerCase() === "east" ? "bc" : "ab";
+  if (box[find]) return unclear();
+  if (Object.keys(box).length !== 2) return missing();
+  return { id: "pyth-side", values: Object.assign(numbers(box), { story: "walk", find }) };
+}
+
+/* ---------- rhombus ---------- */
+function rhombus(q) {
+  if (!q.has(/rhombus/i)) return null;
+  if (q.has(/∠|\bangles?\b|°/i) || symbolic(q)) return beyond();
+  let names = lettersOf(q, "rhombus");
+  const [A, B, C, D] = names, box = {};
+  q.take(new RegExp(`diagonals(?:\\s+of\\s+(?:a\\s+|the\\s+)?rhombus(?:\\s+[A-Z]{4})?)?\\s*(?:are\\s+|measure\\s+|of\\s+lengths?\\s+|=\\s*)?${two}`, "i"), m => { put(q, box, "p", value(m[1])); put(q, box, "q", value(m[2])); });
+  put(q, box, "s", q.stated("(?<![A-Za-z])side\\s*(?:of\\s+(?:the\\s+|a\\s+)?rhombus\\s*(?:[A-Z]{4}\\s*)?)?(?:is|=|of)?\\s*V", "rhombus\\s*(?:[A-Z]{4}\\s*)?(?:of|with|having)\\s+side\\s*V"));
+  put(q, box, "per", q.stated("perimeter\\s*(?:of\\s+(?:the\\s+|a\\s+|its\\s+)?rhombus\\s*(?:[A-Z]{4}\\s*)?)?(?:is|=|of)?\\s*V"));
+  put(q, box, "p", q.stated("(?:one\\s+(?:of\\s+(?:its\\s+|the\\s+)?)?)?diagonals?(?:\\s+of\\s+(?:a\\s+|the\\s+)?rhombus(?:\\s+[A-Z]{4})?)?\\s*(?:is|=|of(?:\\s+length)?|measures)\\s*V"));
+  for (const [x, y] of [[A, B], [B, C], [C, D], [D, A]]) put(q, box, "s", q.seg(x, y));
+  const ac = q.seg(A, C), bd = q.seg(B, D);
+  put(q, box, "p", ac);
+  if (bd) {
+    if (box.p) put(q, box, "q", bd);
+    else { put(q, box, "p", bd); names = B + C + D + A; }
+  }
+  const w = asks(q, [["diag", /(?:length\s+of\s+)?(?:the\s+|its\s+)?(?:other\s+|second\s+)?diagonal(?:\s+[A-Z]{2}\b)?/i], ["side", /(?:length\s+of\s+)?(?:the\s+|its\s+|each\s+|a\s+)?side/i], ["per", /perimeter/i], ["area", /area/i], ["seg", SEG], ["noise", /(?:of\s+)?(?:a\s+|the\s+)?rhombus(?:\s+[A-Z]{4}\b)?|□\s*[A-Z]{4}|\b(?:whose|with|having)\b/i]]);
+  if (!w || !w.length) return unclear();
+  const keys = new Set(w.map(f => f.key !== "seg" ? f.key : [[A, B], [B, C], [C, D], [D, A]].some(([x, y]) => is(f.g[0], x, y)) ? "side" : is(f.g[0], A, C) || is(f.g[0], B, D) ? "diag" : "?"));
+  if (keys.has("?")) return beyond();
+  const extra = extraOf(keys);
+  if (box.p && box.q) {
+    if (box.s || box.per) return tooMany();
+    if (keys.has("diag")) return unclear();
+    return { id: "rhombus", values: Object.assign(numbers({ p: box.p, q: box.q }), { find: "side", extra, abcd: names }) };
+  }
+  if (!box.p || !(box.s || box.per)) return missing();
+  if (box.s && box.per) return tooMany();
+  if (!keys.has("diag") && !keys.has("area")) return unclear();
+  const from = box.s ? "side" : "per";
+  return { id: "rhombus", values: Object.assign(numbers({ p: box.p, s: box.s, per: box.per }), { find: "diag", from, extra, abcd: names }) };
+}
+
+/* ---------- diagonal of a rectangle or a square ---------- */
+function diagonal(q) {
+  if (!q.has(/\b(?:rectangle|rectangular|square\b(?!\s*(?:of|root)))/i) || !q.has(/diagonal/i) || q.has(/rhombus|parallelogram|trapezium/i)) return null;
+  if (q.has(/∠|\bangles?\b|°/i) || symbolic(q)) return beyond();
+  const square = !q.has(/rectang/i);
+  if (!square && q.has(/\bsquare\s+(?:[A-Z]{4}|of\s+side)/)) return beyond();
+  let names = lettersOf(q, "rectangle|square");
+  const [A, B, C, D] = names, box = {};
+  put(q, box, "d", q.stated("diagonal\\s*(?:of\\s+(?:the\\s+|a\\s+|its\\s+)?(?:rectangle|square)\\s*(?:[A-Z]{4}\\s*)?)?(?:is|=|of(?:\\s+length)?|measures|measuring)?\\s*V"));
+  put(q, box, "d", q.seg(A, C)); put(q, box, "d", q.seg(B, D));
+  if (square) {
+    put(q, box, "a", q.stated("(?<![A-Za-z])side\\s*(?:of\\s+(?:the\\s+|a\\s+)?square\\s*(?:[A-Z]{4}\\s*)?)?(?:is|=|of)?\\s*V", "square\\s*(?:[A-Z]{4}\\s*)?(?:of|with|having)\\s+side\\s*V"));
+    for (const [x, y] of [[A, B], [B, C], [C, D], [D, A]]) put(q, box, "a", q.seg(x, y));
+  } else {
+    const pair = (m) => { put(q, box, "l", value(m[1])); put(q, box, "b", value(m[2])); };
+    q.take(new RegExp(`length\\s+and\\s+(?:the\\s+)?(?:breadth|width)[^0-9√.]{0,40}?${two}`, "i"), pair);
+    q.take(new RegExp(`(?:adjacent\\s+)?sides(?:\\s+of\\s+lengths?)?\\s*(?:are\\s+|=\\s*|of\\s+)?${two}`, "i"), pair);
+    put(q, box, "l", q.stated("length\\s*(?:of\\s+(?:the\\s+|a\\s+)?rectangle\\s*(?:[A-Z]{4}\\s*)?)?(?:is|=|of)\\s*V", "one\\s+side\\s*(?:is|=|of)?\\s*V"));
+    put(q, box, "b", q.stated("(?:breadth|width)\\s*(?:is|=|of)?\\s*V"));
+    put(q, box, "l", q.seg(B, C)); put(q, box, "l", q.seg(D, A));
+    put(q, box, "b", q.seg(A, B)); put(q, box, "b", q.seg(C, D));
+  }
+  const w = asks(q, [
+    ["diag", /(?:length\s+of\s+)?(?:a\s+|the\s+|its\s+|each\s+)?diagonal(?:\s+(?!of)[A-Z]{2}\b)?/i],
+    ["per", /perimeter/i], ["area", /area/i],
+    ["b", /(?:its\s+|the\s+)?(?:breadth|width)/i],
+    ["side", /(?:length\s+of\s+)?(?:its\s+|the\s+|each\s+|a\s+)?(?:other\s+)?side/i],
+    ["noise", /(?:of\s+)?(?:a\s+|the\s+)?(?:rectangle|square)(?:\s+[A-Z]{4}\b)?|□\s*[A-Z]{4}|\b(?:whose|with|having|if|diagonal)\b/i],
+    ["seg", SEG]]);
+  if (!w || !w.length) return unclear();
+  const sides = [[A, B], [B, C], [C, D], [D, A]];
+  const keys = new Set(w.map(f => f.key !== "seg" ? f.key : sides.some(([x, y]) => is(f.g[0], x, y)) ? (square ? "side" : is(f.g[0], A, B) || is(f.g[0], C, D) ? "b" : "l") : is(f.g[0], A, C) || is(f.g[0], B, D) ? "diag" : "?"));
+  if (keys.has("?")) return beyond();
+  const extra = extraOf(keys), wantsSide = ["side", "b", "l"].some(k => keys.has(k));
+  if (square) {
+    if (box.a && box.d) return tooMany();
+    if (!box.a && !box.d) return missing();
+    if (box.a ? wantsSide : keys.has("diag")) return unclear();
+    return { id: "diagonal", values: Object.assign(numbers(box), { shape: "square", find: box.a ? "diag" : "side", extra, abcd: names }) };
+  }
+  if (box.l && box.b) {
+    if (box.d) return tooMany();
+    if (wantsSide) return unclear();
+    return { id: "diagonal", values: Object.assign(numbers(box), { shape: "rect", find: "diag", extra, abcd: names }) };
+  }
+  if (!box.d || !(box.l || box.b)) return missing();
+  if (keys.has("diag") || (keys.has("b") && box.b)) return unclear();
+  /* the solver takes the known side as BC: turn the letters round if it is AB */
+  if (box.b) { names = C + B + A + D; box.l = box.b; delete box.b; }
+  return { id: "diagonal", values: Object.assign(numbers(box), { shape: "rect", find: "side", extra, abcd: names }) };
+}
+
+/* ---------- equilateral triangle ---------- */
+function equilateral(q) {
+  if (!q.has(/equilateral/i) || !q.has(/altitude|height/i)) return null;
+  if (q.has(/median|centroid|circle|point|∠|\bangles?\b|°/i) || symbolic(q)) return beyond();
+  const tri = q.match(TRI), names = tri ? tri[1] : "ABC";
+  if (new Set(names).size !== 3) return unclear();
+  const [A, B, C] = names, D = spare([names], "D")[0], box = {};
+  const WHAT = "(?:equilateral\\s+)?(?:triangle|Δ\\s*[A-Z]{3})";
+  put(q, box, "h", q.stated(`(?:altitude|height)\\s*(?:[A-Z]{2}\\s*)?(?:of\\s+(?:the\\s+|an\\s+)?${WHAT}\\s*)?(?:is|=|of)\\s*V`));
+  put(q, box, "a", q.stated(`(?<![A-Za-z])side\\s*(?:of\\s+(?:the\\s+|an\\s+)?${WHAT}\\s*)?(?:is|=|of)?\\s*V`, `${WHAT}\\s*(?:of|with|having)\\s+(?:a\\s+|each\\s+)?side\\s*V`));
+  for (const [x, y] of [[A, B], [B, C], [C, A]]) put(q, box, "a", q.seg(x, y));
+  put(q, box, "h", q.seg(A, D));
+  const w = asks(q, [
+    ["alt", /(?:length\s+of\s+)?(?:its\s+|the\s+|an\s+|each\s+)?(?:altitude|height)(?:\s+[A-Z]{2}\b)?/i],
+    ["side", /(?:length\s+of\s+)?(?:its\s+|the\s+|a\s+|each\s+)?side/i], ["per", /perimeter/i], ["area", /area/i],
+    ["noise", /(?:of\s+)?(?:an\s+|the\s+)?equilateral(?:\s+(?:triangle|Δ))?(?:\s*[A-Z]{3}\b)?|Δ\s*[A-Z]{3}|\b(?:whose|with|having|triangle)\b/i], ["seg", SEG]]);
+  if (!w || !w.length) return unclear();
+  const keys = new Set(w.map(f => f.key !== "seg" ? f.key : is(f.g[0], A, D) ? "alt" : [[A, B], [B, C], [C, A]].some(([x, y]) => is(f.g[0], x, y)) ? "side" : "?"));
+  if (keys.has("?")) return beyond();
+  if (box.a && box.h) return tooMany();
+  if (!box.a && !box.h) return missing();
+  if (box.a ? keys.has("side") : keys.has("alt")) return unclear();
+  return { id: "equilateral", values: Object.assign(numbers(box), { find: box.a ? "alt" : "side", extra: extraOf(keys), abc: names, d: D }) };
+}
+
+/* the corner with the right angle, from "∠ABC = 90°", "∠B = 90°" or "right angled at B" */
+function rightCorner(q) {
+  const at = q.match(/right[\s-]*angle(?:d)?\s+at\s+(?:the\s+)?(?:vertex\s+|point\s+)?([A-Z])(?![A-Za-z])/i);
+  let corner = at ? at[1] : null, ends = null;
+  for (const a of q.angles) {
+    if (a.expr || a.x !== 90) continue;
+    const c = a.name.length === 3 ? a.name[1] : a.name.length === 1 ? a.name : null;
+    if (!c || (corner && corner !== c)) return { bad: true };
+    corner = c; a.ok = true;
+    if (a.name.length === 3) ends = a.name[0] + a.name[2];
+  }
+  return { corner, ends };
+}
+
+/* ---------- the altitude on the hypotenuse ---------- */
+function altitude(q) {
+  if (!q.has(/⊥|⟂|perpendicular|altitude/i) || !q.has(/hypotenuse|right|∠\s*[A-Z]{1,3}\s*=\s*90/i)) return null;
+  if (q.has(/equilateral|median|circle|tangent|chord|rhombus|rectangle|square|ladder|isosceles/i)) return null;
+  if (symbolic(q) || q.angles.some(a => a.expr || a.x !== 90)) return beyond();
+  const r = rightCorner(q);
+  if (r.bad) return unclear();
+  const tri = q.match(TRI);
+  const perp = q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s*(?:⊥|⟂|(?:is\s+)?(?:drawn\s+)?perpendicular\s+(?:to|on)|is\s+(?:the\s+|an\s+)?altitude\s+(?:to|on|drawn\s+to))\s*(?:the\s+)?(?:hypotenuse\s+|base\s+)?([A-Z])([A-Z])(?![A-Za-z])/);
+  let B = r.corner, A = null, C = null, D = null;
+  if (perp) {
+    let down = perp[1] + perp[2], on = perp[3] + perp[4];
+    if (B && !down.includes(B)) [down, on] = [on, down];
+    if (!B) B = down[0];
+    if (!down.includes(B) || on.includes(B)) return unclear();
+    D = down[0] === B ? down[1] : down[0];
+    [A, C] = on;
+    if (r.ends && !same(r.ends, on)) return unclear();
+  } else if (B || tri || q.has(/[A-Z]{2}\s*(?:⊥|⟂)|perpendicular\s+[A-Z]{2}/)) {
+    return unsure(T`Name the altitude and the hypotenuse, for example "seg BD ⊥ hypotenuse AC".`);
+  }
+  [A, B, C, D] = [A, B, C, D].every(Boolean) ? [A, B, C, D] : ["A", "B", "C", "D"];
+  if (new Set([A, B, C, D]).size !== 4 || (tri && !same(tri[1], A + B + C))) return unclear();
+  const box = {};
+  q.take(new RegExp(`(?:parts|segments)(?:\\s+of)?(?:\\s+lengths?)?\\s*${two}`, "i"), m => { put(q, box, "ad", value(m[1])); put(q, box, "dc", value(m[2])); });
+  put(q, box, "bd", q.stated("altitude\\s*(?:[A-Z]{2}\\s*)?(?:is|=|of)\\s*V"));
+  put(q, box, "ad", q.seg(A, D)); put(q, box, "dc", q.seg(D, C)); put(q, box, "bd", q.seg(B, D));
+  const w = asks(q, [
+    ["bd", /(?:length\s+of\s+)?(?:the\s+)?altitude(?:\s+(?!on|to)[A-Z]{2}\b)?(?:\s+(?:on|to)\s+(?:the\s+)?hypotenuse)?/i],
+    ["ac", /(?:length\s+of\s+)?(?:the\s+)?hypotenuse(?:\s+[A-Z]{2}\b)?/i],
+    ["noise", /Δ\s*[A-Z]{3}/i], ["seg", SEG]]);
+  if (!w || !w.length) return unclear();
+  const nameOf = s => is(s, B, D) ? "bd" : is(s, A, D) ? "ad" : is(s, D, C) ? "dc" : is(s, A, C) ? "ac" : is(s, A, B) ? "ab" : is(s, B, C) ? "bc" : "?";
+  const keys = new Set(w.map(f => f.key !== "seg" ? f.key : nameOf(f.g[0])));
+  if (keys.has("?") || [...keys].some(k => box[k])) return beyond();
+  const names = { a: A, b: B, c: C, d: D };
+  const extra = () => {
+    const legs = keys.has("ab") || keys.has("bc"), whole = keys.has("ac");
+    return legs && whole ? "all" : legs ? "legs" : whole ? "whole" : "none";
+  };
+  if (box.ad && box.dc) {
+    if (box.bd) return tooMany();
+    if (keys.has("ad") || keys.has("dc")) return unclear();
+    return { id: "geo-mean", values: Object.assign(numbers({ p: box.ad, q: box.dc }), names, { given: "parts", extra: extra() }) };
+  }
+  if (!box.bd || !(box.ad || box.dc)) return missing();
+  /* the solver takes the known part as AD: the ends of the hypotenuse swap if it is DC */
+  if (box.dc) { names.a = C; names.c = A; }
+  return { id: "geo-mean", values: Object.assign(numbers({ p: box.ad || box.dc, h: box.bd }), names, { given: "alt", extra: extra() }) };
+}
+
+/* ---------- the median and Apollonius theorem ---------- */
+function median(q) {
+  if (!q.has(/median|mid[\s-]?point/i) || !q.has(/Δ|triangle/i)) return null;
+  if (q.has(/∠|\bangles?\b|°|circle|tangent|parallel|centroid|rectangle|rhombus|⊥|perpendicular|altitude|equilateral/i)) return null;
+  if (symbolic(q)) return beyond();
+  const tri = q.match(TRI);
+  const mm = q.match(/(?<![A-Za-z])([A-Z])\s+is\s+(?:the\s+|a\s+)?mid[\s-]?point\s+of\s+(?:the\s+)?(?:base\s+)?([A-Z])([A-Z])(?![A-Za-z])/i) || q.match(/mid[\s-]?point\s+([A-Z])\s+of\s+(?:the\s+)?(?:base\s+)?([A-Z])([A-Z])(?![A-Za-z])/i);
+  const med = q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+(?:a\s+|the\s+|its\s+)?median/i) || q.match(/median\s+([A-Z])([A-Z])(?![A-Za-z])/i);
+  const from = q.match(/median\s+(?:drawn\s+)?from\s+(?:the\s+)?(?:point\s+|vertex\s+)?([A-Z])\s+(?:to|on)\s+(?:the\s+)?([A-Z])([A-Z])(?![A-Za-z])/i);
+  const rest = x => tri && tri[1].includes(x) ? [...tri[1]].filter(c => c !== x) : null;
+  let A, B, C, M;
+  if (mm) {
+    [M, B, C] = mm.slice(1);
+    A = med && med[2] === M ? med[1] : tri ? [...tri[1]].find(c => c !== B && c !== C) : null;
+  } else if (from) {
+    [A, B, C] = from.slice(1);
+    M = med && med[1] === A ? med[2] : spare([A, B, C], "M")[0];
+  } else if (med) {
+    [A, M] = med.slice(1);
+    [B, C] = rest(A) || [];
+  }
+  if (!A || !B || !C || !M || new Set([A, B, C, M]).size !== 4 || (tri && !same(tri[1], A + B + C))) return unsure(T`Name the triangle and its median, for example "In ΔABC, AM is a median".`);
+  const box = {};
+  q.take(new RegExp(`([A-Z]{2})\\^2\\s*\\+\\s*([A-Z]{2})\\^2\\s*(?:=|is)\\s*(${V})(?:\\s*(?:sq\\.?\\s*)?(?:cm|mm|m)(?:\\^2)?)?`), m => {
+    if (![[m[1], m[2]], [m[2], m[1]]].some(([x, y]) => is(x, A, B) && is(y, A, C))) return false;
+    put(q, box, "s", value(m[3]));
+  });
+  put(q, box, "am", q.stated("median\\s*(?:[A-Z]{2}\\s*)?(?:is|=|of(?:\\s+length)?)\\s*V"));
+  put(q, box, "ab", q.seg(A, B)); put(q, box, "ac", q.seg(A, C)); put(q, box, "bc", q.seg(B, C)); put(q, box, "am", q.seg(A, M));
+  const w = asks(q, [
+    ["am", /(?:length\s+of\s+)?(?:the\s+)?median(?:\s+(?!drawn|from)[A-Z]{2}\b)?(?:\s+(?:drawn\s+)?from\s+(?:point\s+|vertex\s+)?[A-Z]\s+(?:to|on)\s+[A-Z]{2}\b)?/i],
+    ["noise", /Δ\s*[A-Z]{3}/i], ["seg", SEG]]);
+  if (!w || !w.length) return unclear();
+  const nameOf = s => is(s, A, M) ? "am" : is(s, B, C) ? "bc" : is(s, A, C) ? "ac" : is(s, A, B) ? "ab" : "?";
+  const keys = new Set(w.map(f => f.key !== "seg" ? f.key : nameOf(f.g[0])));
+  if (keys.size !== 1 || keys.has("?")) return beyond();
+  const lost = [...keys][0], known = Object.keys(box);
+  if (box[lost]) return unclear();
+  const names = { a: A, b: B, c: C, m: M };
+  const out = (find, map) => ({ id: "apollonius", values: Object.assign(numbers(map), names, { find }) });
+  if (box.s) {
+    if (known.length === 2 && box.bc && lost === "am") return out("amsum", { s: box.s, bc: box.bc });
+    if (known.length === 2 && box.am && lost === "bc") return out("bcsum", { s: box.s, am: box.am });
+    return missing();
+  }
+  if (known.length !== 3) return known.length < 3 ? missing() : tooMany();
+  if (lost === "am") return out("am", box);
+  if (lost === "bc") return out("bc", box);
+  if (lost === "ac") return out("side", box);
+  /* the side asked for is AB: the second and third corners change places */
+  names.b = C; names.c = B;
+  return out("side", { ab: box.ac, bc: box.bc, am: box.am });
+}
+
+/* ---------- is it right angled / a triplet ---------- */
+function check(q) {
+  const triplet = q.has(/triplet/i);
+  if (!triplet && !q.has(/(?:\b(?:is|are|does|do|will|whether|can)\b[^.?]{0,80}|\bform\s+(?:a\s+|the\s+)?(?:sides\s+of\s+a\s+)?)right[\s-]*(?:angled\s+)?(?:triangle|Δ)|which\s+angle\s+is/i)) return null;
+  if (q.angles.length || q.has(/which\s+of|circle|ladder|median/i)) return null;
+  if (symbolic(q)) return beyond();
+  q.take(/which\s+angle[^.?0-9]{0,30}90\s*°?/i, () => {});
+  const triples = [], grab = m => { triples.push(m.slice(1, 4).map(value)); };
+  q.take(new RegExp(`\\(\\s*(${V})\\s*,\\s*(${V})\\s*,\\s*(${V})\\s*\\)`), grab);
+  q.take(new RegExp(`(?:sides?\\s*(?:of\\s+(?:a\\s+triangle\\s+)?(?:lengths?\\s+)?)?(?:are\\s+)?|lengths?\\s+)(${V})${U}\\s*,\\s*(${V})${U}\\s*(?:,|and|&)\\s*(${V})${U}`, "i"), grab);
+  const tri = q.match(TRI), names = tri && new Set(tri[1]).size === 3 ? tri[1] : "ABC";
+  const [A, B, C] = names;
+  if (!triples.length) {
+    const sides = [q.seg(A, B), q.seg(B, C), q.seg(C, A)];
+    if (sides.every(Boolean)) triples.push(sides);
+  }
+  if (triples.length !== 1) return triples.length ? beyond() : missing();
+  if (q.targets && !/angle|reason|right|triplet/i.test(q.targets)) return beyond();
+  const [x, y, z] = triples[0];
+  return { id: "pyth-check", values: Object.assign(numbers({ x, y, z }), { mode: triplet ? "triplet" : "triangle", abc: names }) };
+}
+
+/* ---------- 30°-60°-90° and 45°-45°-90° ---------- */
+function special(q) {
+  const deg = q.angles.map(a => a.x);
+  if (!deg.some(x => x === 30 || x === 45 || x === 60)) return null;
+  if (q.angles.some(a => a.expr || ![30, 45, 60, 90].includes(a.x))) return null;
+  if (q.has(/circle|tangent|chord|arc\b|cyclic|quadrilateral|rhombus|rectangle|square|parallel|median|bisector|ladder|⊥|perpendicular|altitude|area|perimeter/i)) return null;
+  if (symbolic(q)) return beyond();
+  const tri = q.match(TRI);
+  if (!tri || new Set(tri[1]).size !== 3) return missing();
+  const names = tri[1], at = {};
+  for (const a of q.angles) {
+    const c = a.name.length === 1 && names.includes(a.name) ? a.name : a.name.length === 3 && same(a.name, names) ? a.name[1] : null;
+    if (!c || (at[c] && at[c] !== a.x)) return unclear();
+    at[c] = a.x; a.ok = true;
+  }
+  const free = [...names].filter(c => !at[c]), sum = Object.values(at).reduce((s, x) => s + x, 0);
+  if (free.length > 1) return missing();
+  if (free.length) at[free[0]] = 180 - sum;
+  const got = [...names].map(c => at[c]).sort((a, b) => a - b).join();
+  if (got !== "30,60,90" && got !== "45,45,90") return unsure(T`The angles of this triangle do not add up to 180°. Check the question.`);
+  const corner = x => [...names].find(c => at[c] === x);
+  const B = corner(90), box = {};
+  const sides = [[names[0], names[1]], [names[1], names[2]], [names[2], names[0]]];
+  const given = sides.map(([x, y]) => ({ x, y, v: q.seg(x, y) })).filter(s => s.v);
+  const hypotenuse = q.stated("hypotenuse\\s*(?:is|=|of)?\\s*V");
+  const others = [...names].filter(c => c !== B);
+  if (hypotenuse) given.push({ x: others[0], y: others[1], v: hypotenuse });
+  if (given.length !== 1) return given.length ? tooMany() : missing();
+  const side = given[0];
+  const w = asks(q, [
+    ["rest", /(?:the\s+)?(?:remaining|other)\s+(?:two\s+)?sides?/i],
+    ["noise", /Δ\s*[A-Z]{3}/i], ["seg", SEG]]);
+  if (!w || !w.length) return unclear();
+  for (const f of w) if (f.key === "seg" && (!sides.some(([x, y]) => is(f.g[0], x, y)) || is(f.g[0], side.x, side.y))) return beyond();
+  box.x = side.v;
+  if (got === "30,60,90") {
+    const A = corner(30), C = corner(60);
+    const which = is(side.x + side.y, A, C) ? "hyp" : is(side.x + side.y, B, C) ? "short" : "long";
+    return { id: "angle-30", values: Object.assign(numbers(box), { given: which, abc: A + B + C }) };
+  }
+  let [A, C] = others;
+  const leg = side.x === B || side.y === B;
+  if (leg && (side.x === C || side.y === C)) [A, C] = [C, A];
+  return { id: "angle-45", values: Object.assign(numbers(box), { given: leg ? "leg" : "hyp", abc: A + B + C }) };
+}
+
+/* ---------- a side of a right angled triangle ---------- */
+function side(q) {
+  if (q.has(/circle|tangent|chord|arc\b|cyclic|⌒|rhombus|rectang|square\b(?!\s*(?:of|root))|equilateral|median|mid[\s-]?point|altitude|⊥|perpendicular(?!\s+sides)|trapezium|parallelogram|quadrilateral|isosceles|area|perimeter|similar/i)) return null;
+  if (q.angles.some(a => a.expr || a.x !== 90)) return null;
+  const r = rightCorner(q);
+  if (r.bad) return unclear();
+  if (!r.corner && !q.has(/right[\s-]*(?:angled?\s+)?(?:triangle|Δ|angle)|right[\s-]*angled|hypotenuse/i)) return null;
+  if (symbolic(q)) return beyond();
+  const tri = q.match(TRI), box = {};
+  const w = () => asks(q, [
+    ["hyp", /(?:length\s+of\s+)?(?:the\s+|its\s+)?hypotenuse(?:\s+[A-Z]{2}\b)?/i],
+    ["other", /(?:length\s+of\s+)?(?:the\s+|its\s+)?(?:other|third|remaining)\s+(?:side|leg)/i],
+    ["base", /(?:length\s+of\s+)?(?:the\s+|its\s+)?base/i], ["height", /(?:the\s+|its\s+)?height/i],
+    ["noise", /(?:of\s+)?(?:a\s+|the\s+|this\s+)?(?:given\s+)?right[\s-]*(?:angled\s+)?(?:triangle|Δ)(?:\s*[A-Z]{3}\b)?|Δ\s*[A-Z]{3}/i], ["seg", SEG]]);
+  if (r.corner) {
+    const B = r.corner;
+    const ends = r.ends || (tri && tri[1].includes(B) ? tri[1].replace(B, "") : null);
+    if (!ends || ends.length !== 2 || new Set(ends + B).size !== 3 || (tri && !same(tri[1], ends + B))) return unsure(T`Name the triangle, for example "In ΔABC, ∠B = 90°".`);
+    const [A, C] = ends;
+    put(q, box, "ab", q.seg(A, B)); put(q, box, "bc", q.seg(B, C)); put(q, box, "ac", q.seg(A, C));
+    put(q, box, "ac", q.stated(HYPOTENUSE));
+    const got = w();
+    if (!got || !got.length) return unclear();
+    const keys = new Set(got.map(f => f.key === "seg" ? is(f.g[0], A, B) ? "ab" : is(f.g[0], B, C) ? "bc" : is(f.g[0], A, C) ? "ac" : "?" : f.key === "hyp" ? "ac" : f.key === "other" ? ["ab", "bc", "ac"].find(k => !box[k]) : "?"));
+    if (keys.size !== 1 || keys.has("?")) return beyond();
+    const find = [...keys][0];
+    /* all three sides given, and they cannot make that right angle: say the question is wrong, and why */
+    if (Object.keys(box).length === 3) {
+      const must = box.ab.x ** 2 + box.bc.x ** 2, has = box.ac.x ** 2, two = v => Math.round(v * 100) / 100;
+      if (Math.abs(must - has) > 0.01 * has) return { status: "wrong", message: T`The three sides do not fit a right angle at ${B}: ${A + C}² should be ${two(must)}, but it is ${two(has)}.` };
+    }
+    if (box[find]) return unclear();
+    if (Object.keys(box).length !== 2) return missing();
+    return { id: "pyth-side", values: Object.assign(numbers(box), { story: "plain", find, abc: A + B + C }) };
+  }
+  if (tri || q.lengths.length) return unsure(T`Say which angle of the triangle is the right angle, for example "∠B = 90°".`);
+  q.take(new RegExp(`(?:sides?\\s+(?:containing|making|forming|of)\\s+(?:the\\s+)?right\\s+angle|(?:other|remaining|perpendicular)\\s+(?:two\\s+)?sides|height\\s+and\\s+(?:the\\s+)?base|base\\s+and\\s+(?:the\\s+)?height|\\blegs)[^0-9√.]{0,45}?${two}`, "i"), m => { put(q, box, "ab", value(m[1])); put(q, box, "bc", value(m[2])); });
+  put(q, box, "ac", q.stated(HYPOTENUSE));
+  if (!(box.ab && box.bc)) {
+    put(q, box, "bc", q.stated("(?<![A-Za-z])base\\s*(?:is|=|of)\\s*V"));
+    put(q, box, "ab", q.stated("(?<![A-Za-z])height\\s*(?:is|=|of)\\s*V"));
+    const one = q.stated("(?:one\\s+(?:of\\s+(?:the|its)\\s+)?(?:sides?|legs?)|(?:the\\s+)?other\\s+side)\\s*(?:is|=|of)\\s*V");
+    if (one) put(q, box, box.ab ? "bc" : "ab", one);
+  }
+  const got = w();
+  if (!got || !got.length) return unclear();
+  const keys = new Set(got.map(f => f.key === "hyp" ? "ac" : f.key === "base" ? "bc" : f.key === "height" ? "ab" : f.key === "other" ? ["ab", "bc", "ac"].find(k => !box[k]) : "?"));
+  if (keys.size !== 1 || keys.has("?")) return beyond();
+  const find = [...keys][0];
+  if (box[find]) return unclear();
+  if (Object.keys(box).length !== 2) return missing();
+  return { id: "pyth-side", values: Object.assign(numbers(box), { story: "plain", find }) };
+}
+
+R.RULES.push(...[street, ladder, walk, rhombus, diagonal, equilateral, altitude, median, check, special, side]
+  .map(rule => q => { figureName(q); return rule(q); }));
+})(this);

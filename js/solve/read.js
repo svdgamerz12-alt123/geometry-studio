@@ -16,13 +16,14 @@ function normalize(text) {
     .replace(/[⌢◠]/g, "⌒")
     .replace(/(^|\n)\s*(?:Q(?:ue(?:stion)?)?\s*\.?\s*(?:no\.?\s*)?\d+\s*[.):]?|\(\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*\)|(?:\d{1,2}|[ivx]{1,4})\s*[.)](?=\s+\D))\s*/gi, "$1")
     .replace(/(\s|:)\(\s*(?:\d|[ivx]{1,4}|[a-h])\s*\)(?=\s*(?:[A-Za-z∠⌒Δ□]))/g, "$1")
-    .replace(/\bangle\s+(?=[A-Z]{1,3}\b)/gi, "∠").replace(/\btriangle\s+(?=[A-Z]{3}\b)/gi, "Δ")
+    /* the words may be written either way, but a name is only ever capital letters ("angle is" is not a name) */
+    .replace(/\b(?:[Aa]ngle|ANGLE)\s+(?=[A-Z]{1,3}\b)/g, "∠").replace(/\b(?:[Tt]riangle|TRIANGLE)\s+(?=[A-Z]{3}\b)/g, "Δ")
     .replace(/\b(?:cyclic\s+)?quadrilateral\s+(?=[A-Z]{4}\b)/g, m => /cyclic/i.test(m) ? "cyclic □" : "quadrilateral □")
     .replace(/(?:\bm\s*\(\s*|\bmeasure\s+of\s+(?:the\s+)?(?:minor\s+|major\s+)?)arc\s*([A-Z]{2,3})\b\s*\)?/gi, "⌒$1")
     .replace(/\bm\s*\(\s*⌒\s*([A-Z]{2,3})\s*\)/g, "⌒$1").replace(/\b(?:minor\s+|major\s+)?arc\s+([A-Z]{2,3})\b/g, "⌒$1").replace(/⌒\s+/g, "⌒")
     .replace(/\bd\s*\(\s*([A-Z])\s*,\s*([A-Z])\s*\)/g, "$1$2")
     .replace(/\b(?:l|m)\s*\(\s*(?:seg(?:ment)?\.?\s*)?([A-Z]{2})\s*\)/g, "$1")
-    .replace(/\b(?:seg(?:ment)?\.?|side|line segment)\s+(?=[A-Z]{2}\b)/g, "")
+    .replace(/\b(?:[Ss]eg(?:ment)?\.?|[Ss]ide|[Ll]ine [Ss]egment|SEG|SIDE)\s+(?=[A-Z]{2}\b)/g, "")
     .replace(/\bsqrt\s*\(?\s*(\d+)\s*\)?|\broot\s*(?=\d)(\d+)/gi, (m, a, b) => "√" + (a || b))
     .replace(/(\d)\s*(?:degrees?\b|deg\b)/gi, "$1°")
     .replace(/\bcent(?:er)\b/gi, "centre").replace(/(\d),(\d{3})\b/g, "$1$2")
@@ -168,15 +169,17 @@ function read(text, figures) {
   let out = null;
   for (const rule of RULES) if ((out = rule(q))) break;
   if (!out) return { status: "unsupported", message: T`I cannot solve this one surely yet. Check the wording, or choose the kind of question under Presets.` };
-  if (out.status) return out;
-  if (q.odd) return unsure(q.odd);
+  /* q.shown says which of the photo's diagrams the rule took, so that the screen can show it */
+  const done = r => q.shown === undefined ? r : Object.assign({}, r, { figure: q.shown });
+  if (out.status) return done(out);
+  if (q.odd) return done(unsure(q.odd));
   const idle = [...q.lengths, ...q.angles, ...q.arcs].find(f => !f.ok);
-  if (idle) return unsure(T`I could not tell how ${idle.name} is used here, so I have not solved it. Check the wording, or use Presets.`);
+  if (idle) return done(unsure(T`I could not tell how ${idle.name} is used here, so I have not solved it. Check the wording, or use Presets.`));
   const extra = q.left();
-  if (extra !== null) return unsure(T`I could not tell what the number ${extra} means here, so I have not solved it. Check the wording, or use Presets.`);
+  if (extra !== null) return done(unsure(T`I could not tell what the number ${extra} means here, so I have not solved it. Check the wording, or use Presets.`));
   const values = Object.assign(K.defaults(K.byId(out.id)), { u: q.units }, out.values), got = K.run(out.id, values);
-  if (got.error) return { status: got.wrong ? "wrong" : "limit", message: got.error };
-  return { status: "ok", id: out.id, values, question: got.lesson.question.map(l => /[.?!।]$/.test(l) ? l : l + ".").join(" "), notes: K.relabel([...(out.notes || []), ...q.notes], values.u) };
+  if (got.error) return done({ status: got.wrong ? "wrong" : "limit", message: got.error });
+  return done({ status: "ok", id: out.id, values, question: got.lesson.question.map(l => /[.?!।]$/.test(l) ? l : l + ".").join(" "), notes: K.relabel([...(out.notes || []), ...q.notes], values.u) });
 }
 
 const api = { read, RULES, normalize, Q, unsure, spare, numbers, value, V, UNIT };
