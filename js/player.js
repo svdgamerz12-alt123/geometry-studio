@@ -186,16 +186,19 @@ g.Player = function (cv, hooks) {
   const x = cv.getContext("2d");
   const still = g.matchMedia && g.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let scene = null, els = [], steps = [], arcs = [], cams = [], centre = V(0, 0), END = 0, posterT = 0;
-  let W = 0, H = 0, cam = { x: 0, y: 0, s: 40 }, COL = THEMES.dark, big = 1;
+  let W = 0, H = 0, head = 0, foot = 0, aside = 0, cam = { x: 0, y: 0, s: 40 }, COL = THEMES.dark, big = 1;
   let t = 0, playing = false, started = false, stopAt = null, speed = 1, last = null;
 
   const mono = (n = 12.5, w = 500) => `${w} ${n * big}px "IBM Plex Mono",monospace`;
   const letter = () => `600 ${16 * big}px "IBM Plex Sans",sans-serif`;
   /* leave room for the big Play button while it is showing */
   const reserve = () => started || H < 300 ? 0 : 54;
-  const S = p => V(W / 2 + (p.x - cam.x) * cam.s, (H - reserve()) / 2 - (p.y - cam.y) * cam.s);
+  /* full screen keeps strips at the top and bottom for the title and the subtitles: the figure stays between them */
+  const clear = () => H - head - foot;
+  const across = () => W - aside; // a panel may stand on the right
+  const S = p => V(across() / 2 + (p.x - cam.x) * cam.s, head + (clear() - reserve()) / 2 - (p.y - cam.y) * cam.s);
   const stepAt = time => { let i = 0; while (i + 1 < steps.length && steps[i + 1].t <= time) i++; return i; };
-  const fit = c => Math.max(1, Math.min((W - 76 * big) / c.w, (H - reserve() - Math.min(84 * big, H * 0.2)) / c.h, 130));
+  const fit = c => Math.max(1, Math.min((across() - 76 * big) / c.w, (clear() - reserve() - Math.min(84 * big, clear() * 0.2)) / c.h, 130));
 
   function prepare() {
     els = scene.els; steps = scene.steps; arcs = els.filter(e => e.k === "arc");
@@ -207,9 +210,16 @@ g.Player = function (cv, hooks) {
     centre = pts.length ? V(pts.reduce((s, p) => s + p.x, 0) / pts.length, pts.reduce((s, p) => s + p.y, 0) / pts.length) : V(all.cx, all.cy);
     const gw = Math.max(all.w, 1), gh = Math.max(all.h, 1);
     placeLabels(els, centre); nameTags(els); placeTags(els, 0.13 * Math.max(gw, gh)); placeAngles(els);
+    frames();
+  }
+  /* what each step's camera looks at. Close in on the step's own work; but beside glass panels
+     take in everything drawn so far, so that no part of the figure is pushed under them */
+  function frames() {
+    const all = bbox(els.filter(e => e.step <= scene.done).flatMap(pointsOf));
+    const gw = Math.max(all.w, 1), gh = Math.max(all.h, 1), whole = head || foot || aside;
     cams = [];
     steps.forEach((s, i) => {
-      const set = els.filter(e => s.focus === "all" ? e.step <= i : e.step === i);
+      const set = els.filter(e => whole || s.focus === "all" ? e.step <= i : e.step === i);
       const points = set.flatMap(pointsOf);
       for (const e of set) if (e.k === "pro" && e.step === i) for (const q of [0.5, 1]) points.push(polar(e.v, 0.24 * Math.max(gw, gh), e.a0 + e.sign * Math.PI * q));
       const b = bbox(points);
@@ -247,7 +257,7 @@ g.Player = function (cv, hooks) {
   }
   function text(str, px, py, color, a, font) {
     x.globalAlpha = a; x.font = font; x.textAlign = "center"; x.textBaseline = "middle";
-    const hw = x.measureText(str).width / 2 + 4; px = clamp(px, hw, Math.max(hw, W - hw)); py = clamp(py, 9, H - 9);
+    const hw = x.measureText(str).width / 2 + 4; px = clamp(px, hw, Math.max(hw, across() - hw)); py = clamp(py, head + 9, H - foot - 9);
     x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = COL.paper; x.strokeText(str, px, py); x.fillStyle = color; x.fillText(str, px, py);
   }
   const seen = q => q.x > -2 && q.x < W + 2 && q.y > -2 && q.y < H + 2;
@@ -259,7 +269,7 @@ g.Player = function (cv, hooks) {
   }
   function grid() {
     let gap = 1; while (gap * cam.s < 18) gap *= 2;
-    const x0 = cam.x - W / 2 / cam.s, x1 = cam.x + W / 2 / cam.s, y0 = cam.y - H / cam.s, y1 = cam.y + H / cam.s;
+    const x0 = cam.x - W / 2 / cam.s, x1 = cam.x + W / cam.s, y0 = cam.y - H / cam.s, y1 = cam.y + H / cam.s;
     if (COL.dots) {
       x.fillStyle = COL.build; x.globalAlpha = 0.3;
       for (let i = Math.ceil(x0 / gap) * gap; i <= x1; i += gap) for (let j = Math.ceil(y0 / gap) * gap; j <= y1; j += gap) { const a = S(V(i, j)); x.fillRect(a.x - 1, a.y - 1, 2, 2); }
@@ -385,8 +395,8 @@ g.Player = function (cv, hooks) {
   /* laid out for the smaller of the two sizes a finished figure is shown at (with the Play button showing) */
   function layout() {
     if (!W || !H || !scene) return;
-    const room = H - (H < 300 ? 0 : 54), width = (str, kind) => { x.font = kind === "name" ? letter() : mono(); return x.measureText(str).width; };
-    const view = c => ({ s: Math.max(1, Math.min((W - 76 * big) / c.w, (room - Math.min(84 * big, H * 0.2)) / c.h, 130)), x: c.cx, y: c.cy, W, H: room });
+    const room = clear() - (H < 300 ? 0 : 54), width = (str, kind) => { x.font = kind === "name" ? letter() : mono(); return x.measureText(str).width; };
+    const view = c => ({ s: Math.max(1, Math.min((across() - 76 * big) / c.w, (room - Math.min(84 * big, clear() * 0.2)) / c.h, 130)), x: c.cx, y: c.cy, W: across(), H: room });
     const done = Math.min(scene.done, steps.length - 1), last = steps.length - 1;
     if (!cams[done]) return;
     settle(els, view(cams[done]), big, centre, done, width);
@@ -420,7 +430,7 @@ g.Player = function (cv, hooks) {
     for (const e of els) if (e.k === "pro") protractor(e, t);
     compass(compassState(t));
     const note = started && steps[stepAt(t)].note;
-    if (note && note.kind === "bonus") text(g.I18N.t("BONUS · NOT IN THE QUESTION"), W / 2, H - 16, COL.violet, 1, mono(13, 600));
+    if (note && note.kind === "bonus") text(g.I18N.t("BONUS · NOT IN THE QUESTION"), across() / 2, H - foot - 16, COL.violet, 1, mono(13, 600));
     x.globalAlpha = 1;
   }
 
@@ -466,6 +476,12 @@ g.Player = function (cv, hooks) {
     back() { if (!started) { begin(); go(0); } else go(stepAt(t) - 1); },
     seek(v) { started = true; playing = false; stopAt = null; t = clamp(v, 0, END); render(); },
     setSpeed(v) { speed = v; },
+    setInsets(a, b, c = 0) {
+      if (a === head && b === foot && c === aside) return;
+      head = a; foot = b; aside = c;
+      if (scene) frames();
+      layout(); draw();
+    },
     setLook(theme, scale) { COL = THEMES[theme] || THEMES.dark; big = scale; layout(); draw(); },
     info
   };

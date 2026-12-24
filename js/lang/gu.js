@@ -1005,7 +1005,13 @@ const table = {"over half":"અડધાથી વધુ",
 "No diagram is used for this question. It is solved from the words.":"આ પ્રશ્ન માટે કોઈ આકૃતિ લીધી નથી. તે શબ્દો પરથી જ ઉકેલ્યો છે.",
 "The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"ત્રણેય બાજુઓ {0} પાસે કાટખૂણો બનાવતી નથી: {1}² ની કિંમત {2} હોવી જોઈએ, પણ તે {3} છે.",
 "Show all":"બધું બતાવો",
-"Swipe view":"સરકાવીને જુઓ"};
+"Swipe view":"સરકાવીને જુઓ",
+"Full screen":"પૂર્ણ સ્ક્રીન",
+"Glass subtitles":"કાચ જેવા સબટાઇટલ",
+"Separate panels":"અલગ પેનલ",
+"A new version is ready.":"નવું સંસ્કરણ તૈયાર છે.",
+"Update":"અપડેટ કરો",
+"Glass panel on the side":"બાજુમાં કાચ જેવી પેનલ"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

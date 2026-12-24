@@ -1005,7 +1005,13 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "No diagram is used for this question. It is solved from the words.":"या प्रश्नासाठी कोणतीही आकृती घेतलेली नाही. तो शब्दांवरूनच सोडवला आहे.",
 "The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"तिन्ही बाजू {0} येथे काटकोन करत नाहीत: {1}² ची किंमत {2} असायला हवी, पण ती {3} आहे.",
 "Show all":"सर्व दाखवा",
-"Swipe view":"सरकवून पहा"};
+"Swipe view":"सरकवून पहा",
+"Full screen":"पूर्ण स्क्रीन",
+"Glass subtitles":"काचेसारखे उपशीर्षक",
+"Separate panels":"वेगळे पॅनल",
+"A new version is ready.":"नवी आवृत्ती तयार आहे.",
+"Update":"अपडेट करा",
+"Glass panel on the side":"बाजूला काचेसारखे पॅनल"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

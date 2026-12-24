@@ -1005,7 +1005,13 @@ const table = {"over half":"आधे से अधिक",
 "No diagram is used for this question. It is solved from the words.":"इस प्रश्न में कोई आकृति नहीं ली गई। इसे शब्दों से ही हल किया गया है।",
 "The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"तीनों भुजाएँ {0} पर समकोण नहीं बनातीं: {1}² का मान {2} होना चाहिए, पर यह {3} है।",
 "Show all":"सभी दिखाएँ",
-"Swipe view":"खिसकाकर देखें"};
+"Swipe view":"खिसकाकर देखें",
+"Full screen":"पूरी स्क्रीन",
+"Glass subtitles":"काँच जैसे उपशीर्षक",
+"Separate panels":"अलग-अलग पैनल",
+"A new version is ready.":"नया संस्करण तैयार है।",
+"Update":"अपडेट करें",
+"Glass panel on the side":"बगल में काँच जैसा पैनल"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

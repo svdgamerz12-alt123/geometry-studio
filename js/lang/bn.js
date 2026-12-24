@@ -1005,7 +1005,13 @@ const table = {"over half":"অর্ধেকের বেশি",
 "No diagram is used for this question. It is solved from the words.":"এই প্রশ্নে কোনো চিত্র নেওয়া হয়নি। শুধু কথাগুলো থেকেই সমাধান করা হয়েছে।",
 "The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"তিনটি বাহু {0} বিন্দুতে সমকোণ তৈরি করে না: {1}² এর মান {2} হওয়া উচিত, কিন্তু তা {3}।",
 "Show all":"সব দেখাও",
-"Swipe view":"সরিয়ে দেখো"};
+"Swipe view":"সরিয়ে দেখো",
+"Full screen":"পূর্ণ পর্দা",
+"Glass subtitles":"কাচের মতো সাবটাইটেল",
+"Separate panels":"আলাদা প্যানেল",
+"A new version is ready.":"নতুন সংস্করণ তৈরি।",
+"Update":"আপডেট করুন",
+"Glass panel on the side":"পাশে কাচের মতো প্যানেল"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

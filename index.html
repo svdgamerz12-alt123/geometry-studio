@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="premium.css">
 <link rel="stylesheet" href="solve.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="glass.css">
 <script>/* the chosen look is put on before the first paint */
 try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = document.documentElement; d.dataset.skin = s.skin === "classic" ? "classic" : "premium"; if (s.theme === "paper" || (s.theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) d.dataset.look = "paper"; } catch (e) { /* storage is optional */ }</script>
 </head>
@@ -43,6 +45,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
   <label class="field"><span data-t>Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
   <label class="field"><span data-t>Look</span><select id="theme"><option value="dark" data-t>Dark board</option><option value="paper" data-t>White paper</option><option value="auto" data-t>Match my device</option></select></label>
   <label class="field"><span data-t>Letters and lines</span><select id="size"><option value="1" data-t>Normal</option><option value="1.25" data-t>Large</option><option value="1.55" data-t>Extra large (projector)</option></select></label>
+  <label class="field"><span data-t>Full screen</span><select id="fullStyle"><option value="glass" data-t>Glass subtitles</option><option value="side" data-t>Glass panel on the side</option><option value="panels" data-t>Separate panels</option></select></label>
   <label class="field"><span data-t>Solving animation</span><select id="solveAnim"><option value="full" data-t>Full (cinematic)</option><option value="reduced" data-t>Reduced (simple)</option></select></label>
   <p id="voiceNote" hidden></p>
   <button id="install" type="button" hidden data-t>Install on this device</button>
@@ -113,7 +116,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
           <canvas id="cv" role="img" aria-label="Animated geometry construction. The written steps below describe it."></canvas>
           <button id="poster" type="button"><span class="emo">▶ </span><span data-t>Play the construction</span></button>
         </div>
-        <div class="sub" aria-live="polite"><p id="txt"></p><div id="calc" hidden></div></div>
+        <div class="sub" aria-live="polite"><p id="txt"></p><div id="calc" class="calcs" hidden></div></div>
       </div>
       <div class="ctl">
         <button id="back" type="button" data-t>Back</button>
@@ -169,6 +172,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/solve/read-proof.js"></script>
 <script src="js/solve/show.js"></script>
 <script src="js/solve/presets.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

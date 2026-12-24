@@ -329,8 +329,10 @@ function Show(root, o) {
   <div class="sv-card">
     <div class="sv-bar"><span class="sv-tag"></span><span class="sv-count"></span><b class="sv-title"></b><p class="sv-done" role="status" hidden></p></div>
     <div class="sv-stage"><svg role="img"></svg><div class="sv-legend"></div><button class="sv-full" type="button"></button></div>
+    <div class="sv-subs">
     <div class="sv-mid"><button class="sv-poster" type="button"></button><div class="sv-board" aria-live="polite"></div></div>
     <p class="sv-caption"></p>
+    </div>
     <nav class="sv-ctl">
       <div class="sv-row"><button class="sv-back" type="button"></button><button class="sv-play" type="button"></button><button class="sv-next" type="button"></button><button class="sv-voice" type="button"></button></div>
       <div class="sv-row2"><input class="sv-seek" type="range" min="0" step="0.02" value="0"><select class="sv-speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></div>
@@ -374,6 +376,7 @@ function Show(root, o) {
     lines(tt);
     /* the last line is the answer: say so, as a finished construction does */
     const done = $("done"), solvedNow = started && n === lesson.beats.length - 1;
+    card.classList.toggle("done", solvedNow);
     if (done.hidden === solvedNow) { done.hidden = !solvedNow; done.textContent = solvedNow ? lesson.banner : ""; }
     const over = n === lesson.beats.length - 1 && !playing && t >= animation() + 2.9; // finished: the thumb goes to the end
     $("seek").value = !started ? 0 : n + (over ? 1 : Math.min(0.98, t / reading(n)));
@@ -535,20 +538,55 @@ function Show(root, o) {
     $("legend").innerHTML = (lesson.els.some(e => e.c === "helper") ? `<span><i></i>${esc(T`in the question`)}</span><span class="h"><i></i>${esc(T`helper line we add`)}</span>` : "") + (lesson.notToScale ? `<span>${esc(T`Figure not to scale`)}</span>` : "");
     svg.setAttribute("aria-label", lesson.question.join(" "));
     labelsOfPage(); written(); controls();
-    lay(); render();
+    clearRoom(); lay(); render();
   }
   function setStyle(s) {
     style = s === "reduced" ? "reduced" : "full";
     card.dataset.style = style;
     for (const b of root.querySelectorAll(".sv-styles button")) b.setAttribute("aria-pressed", b.dataset.s === style);
-    if (lesson) { p = plan(lesson, style); shown = -1; $("flyers").textContent = ""; lay(); render(); }
+    if (lesson) { p = plan(lesson, style); shown = -1; $("flyers").textContent = ""; clearRoom(); lay(); render(); }
+  }
+  /* full screen with glass subtitles: keep strips for the title and the words, so nothing covers the figure */
+  function clearRoom() {
+    /* glass subtitles, a glass side panel (a wide screen only) or, with neither class, separate panels */
+    const panes = card.classList.contains("full") ? o.panes() : "";
+    card.classList.toggle("glass", !!panes);
+    card.classList.toggle("side", panes.endsWith("side"));
+    if (panes !== "glass" || !lesson || root.hidden) return; // the side panel needs no measuring
+    const stage = root.querySelector(".sv-stage"), bar = root.querySelector(".sv-bar"), ctl = root.querySelector(".sv-ctl");
+    const tall = stage.clientHeight, under = Math.ceil(stage.getBoundingClientRect().bottom - ctl.getBoundingClientRect().top);
+    let words = Math.min(300, Math.round(tall * 0.34)); // the running list of the reduced animation
+    if (style === "full") {
+      /* sized for the longest line, so the figure keeps still from line to line */
+      const probe = document.createElement("div"); probe.className = "sv-subs probe";
+      card.append(probe);
+      let most = 116; // the button shown before it starts
+      const hide = root.classList.contains("nosubs");
+      lesson.beats.forEach((b, i) => {
+        probe.innerHTML = `<div class="sv-board">${lineHTML(b, i, true)}</div>${!hide && b.kind !== "answer" && b.w ? `<p class="sv-caption">${esc(b.w)}</p>` : ""}`;
+        most = Math.max(most, probe.offsetHeight);
+      });
+      probe.remove();
+      words = Math.min(most, Math.round(tall * 0.36)); // a very long line scrolls in its own box
+    }
+    card.style.setProperty("--under", under + "px");
+    card.style.setProperty("--subs", words + "px");
+    card.style.setProperty("--over", (bar.offsetTop + (matchMedia("(min-width:700px)").matches ? 58 : 92)) + "px");
   }
   function setFull(on) {
+    const was = card.classList.contains("full");
     card.classList.toggle("full", on);
     document.body.classList.toggle("sv-locked", on);
     labelsOfPage(); shown = -1;
-    if (lesson) { lay(); render(); }
+    clearRoom();
+    if (lesson) { render(); clearRoom(); lay(); shown = -1; render(); }
+    if (was === on) return;
+    try {
+      if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {});
+      else if (!on && document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
+    } catch (e) { /* the overlay still works */ }
   }
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && card.classList.contains("full")) setFull(false); });
 
   $("play").onclick = $("poster").onclick = toggle;
   $("next").onclick = next;
@@ -571,7 +609,7 @@ function Show(root, o) {
     setTimeout(() => { $("copy").textContent = T`Copy solution`; }, 2000);
   };
   let resize = 0;
-  addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => { if (lesson && !root.hidden) { lay(); render(); } }, 120); });
+  addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => { if (lesson && !root.hidden) { clearRoom(); lay(); render(); } }, 120); });
   addEventListener("scroll", () => { if (!playing) $("flyers").textContent = ""; }, { passive: true });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && card.classList.contains("full")) setFull(false); });
   if (document.fonts) document.fonts.ready.then(() => { if (lesson && !root.hidden) render(); });
@@ -585,7 +623,8 @@ function Show(root, o) {
       voiceButton(); $("speed").value = String(o.speed());
       if (restart && playing) go(n, single);
     },
-    relay() { if (lesson) { lay(); render(); } },
+    /* a setting that changes the room on the screen */
+    relay() { if (!lesson) return; shown = -1; render(); clearRoom(); lay(); shown = -1; render(); },
     close() { pause(); setFull(false); },
     info: () => ({ n, t, started, playing }),
     /* for checking: show line i, finished */

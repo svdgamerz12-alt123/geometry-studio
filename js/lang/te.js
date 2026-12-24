@@ -1005,7 +1005,13 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "No diagram is used for this question. It is solved from the words.":"ఈ ప్రశ్నకు ఏ పటమూ తీసుకోలేదు. మాటల నుంచే సాధించాను.",
 "The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"మూడు భుజాలు {0} వద్ద లంబకోణం ఏర్పరచవు: {1}² విలువ {2} ఉండాలి, కానీ అది {3}.",
 "Show all":"అన్నీ చూపించు",
-"Swipe view":"జరిపి చూడండి"};
+"Swipe view":"జరిపి చూడండి",
+"Full screen":"పూర్తి తెర",
+"Glass subtitles":"గాజు ఉపశీర్షికలు",
+"Separate panels":"విడి ప్యానెళ్లు",
+"A new version is ready.":"కొత్త వెర్షన్ సిద్ధంగా ఉంది.",
+"Update":"అప్‌డేట్ చేయి",
+"Glass panel on the side":"పక్కన గాజు ప్యానెల్"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

@@ -10,7 +10,7 @@ const store = {
 };
 const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
 /* kept in this browser only: one person's choices never change anyone else's copy of the app */
-const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", allSteps: false }, store.get("gs-settings"));
+const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", allSteps: false }, store.get("gs-settings"));
 I.set(settings.lang || deviceLang());
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 let solved = null; // the problem on the solver's screen
@@ -116,6 +116,7 @@ const player = window.Player($("cv"), {
     markStep(info.started ? info.step : -1);
     const badge = $("badge");
     badge.hidden = !note;
+    viewer.classList.toggle("done", !!note && note.kind === "done");
     if (note && badge.textContent !== note.text) { badge.textContent = note.text; badge.dataset.kind = note.kind; again(badge); }
     if (info.playing && info.step !== spoken) speakStep(info.step);
     const over = !info.playing && info.started && info.t >= info.END - 0.03;
@@ -238,6 +239,7 @@ function draw(opt = {}) {
     const li = item(`${c.label}: ${c.actual.toFixed(4)}${c.unit} ✓`); li.title = T`Required ${c.expected.toFixed(4) + c.unit}`; return li;
   }));
   $("count").textContent = T`All ${scene.checks.length} measurements match.`;
+  clearRoom();
   player.load(scene, opt);
   store.set("gs-question", applied);
   return true;
@@ -256,6 +258,7 @@ const show = window.Show($("solved"), {
   voiceOn: () => settings.voice && Voice.supported,
   canSpeak: () => Voice.supported && Voice.hasVoice(),
   speed: () => +settings.speed,
+  panes: () => settings.full === "panels" ? "" : settings.full === "side" && wide() ? "glass side" : "glass",
   setVoice: on => setVoice(on),
   setSpeed: v => { settings.speed = v; apply(); },
   setStyle: v => { settings.anim = v; apply(); }
@@ -552,12 +555,14 @@ function apply() {
   $("voiceNote").hidden = speaks;
   $("voiceNote").textContent = !Voice.supported ? T`This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.` : T`This device has no voice for this language. Add it in your phone's text-to-speech settings.`;
   for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
-  for (const [id, key] of [["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"], ["solveAnim", "anim"]]) $(id).value = String(settings[key]);
+  for (const [id, key] of [["fullStyle", "full"], ["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"], ["solveAnim", "anim"]]) $(id).value = String(settings[key]);
   $("solved").classList.toggle("nosubs", !settings.subs);
   document.body.classList.toggle("allsteps", !!settings.allSteps);
   for (const b of document.querySelectorAll(".view-steps")) b.textContent = settings.allSteps ? T`Swipe view` : T`Show all`;
   if (styled !== settings.anim) show.setStyle(styled = settings.anim);
   show.refresh();
+  if (viewer.classList.contains("full")) clearRoom();
+  if (solving() && document.body.classList.contains("sv-locked")) show.relay();
   $("skin").value = premium ? "premium" : "classic";
   store.set("gs-settings", settings);
 }
@@ -571,6 +576,7 @@ function setVoice(on) {
 $("voice").onclick = () => setVoice(!settings.voice);
 $("voiceOn").onchange = e => setVoice(e.target.checked);
 $("solveAnim").onchange = e => { settings.anim = e.target.value; apply(); };
+$("fullStyle").onchange = e => { settings.full = e.target.value; apply(); };
 $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
 for (const id of ["voiceRate", "theme", "size", "speed", "skin"]) $(id).onchange = e => { settings[id] = id === "theme" || id === "skin" ? e.target.value : +e.target.value; apply(); };
 $("pace").onchange = e => { settings.speed = +e.target.value; apply(); };
@@ -587,10 +593,45 @@ $("openSettings").onclick = () => {
   $("openSettings").setAttribute("aria-expanded", !panel.hidden);
   if (!panel.hidden) listVoices();
 };
+/* a screen wide enough for a panel at the side; a phone held upright keeps the words at the bottom */
+const wide = () => innerWidth >= 600 && innerWidth > innerHeight * 1.1;
+/* full screen with glass subtitles: keep a strip for the title and one for the words, so nothing covers the figure.
+   The words' strip is sized for the longest step, so the figure keeps still from step to step. */
+function clearRoom() {
+  const on = viewer.classList.contains("full") && settings.full !== "panels", side = on && settings.full === "side" && wide();
+  viewer.classList.toggle("glass", on);
+  viewer.classList.toggle("side", side);
+  if (!on || !scene) { player.setInsets(0, 0); return; }
+  if (side) { // the panel's place is set by the style sheet; the figure keeps to the left of it
+    player.setInsets(0, 0, Math.ceil(viewer.getBoundingClientRect().right - viewer.querySelector(".ctl").getBoundingClientRect().left) + 8);
+    return;
+  }
+  const stage = viewer.querySelector(".stage"), top = viewer.querySelector(".top"), ctl = viewer.querySelector(".ctl");
+  const under = Math.ceil(stage.getBoundingClientRect().bottom - ctl.getBoundingClientRect().top);
+  let words = 0;
+  if (settings.subs) {
+    const probe = document.createElement("div"); probe.className = "sub probe";
+    stage.append(probe);
+    for (const s of scene.steps) {
+      const p = document.createElement("p"), sums = document.createElement("div");
+      p.textContent = s.text; sums.className = "calcs"; sums.append(...working(s));
+      probe.replaceChildren(p, ...(s.calc ? [sums] : []));
+      words = Math.max(words, probe.offsetHeight);
+    }
+    probe.remove();
+    words = Math.min(words, Math.round(stage.clientHeight * 0.3)); // a very long step scrolls in its own box
+  }
+  viewer.style.setProperty("--under", under + "px");
+  viewer.style.setProperty("--subs", words + "px");
+  player.setInsets(top.offsetTop + top.offsetHeight + 4, under + words + 16);
+}
+new ResizeObserver(() => { if (viewer.classList.contains("full")) clearRoom(); }).observe(viewer);
+
 /* full screen: a page overlay everywhere, plus the browser's real full screen where it exists */
 function setFull(on) {
   viewer.classList.toggle("full", on);
   fullLabel(on);
+  clearRoom();
   try {
     if (on && viewer.requestFullscreen) viewer.requestFullscreen().catch(() => {});
     else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});

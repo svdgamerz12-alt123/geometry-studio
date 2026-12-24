@@ -1005,7 +1005,13 @@ const table = {"over half":"பாதிக்கு மேல்",
 "No diagram is used for this question. It is solved from the words.":"இந்த வினாவுக்கு எந்தப் படமும் எடுக்கப்படவில்லை. சொற்களிலிருந்தே தீர்க்கப்பட்டது.",
 "The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"மூன்று பக்கங்களும் {0} இல் செங்கோணம் அமைக்கவில்லை: {1}² இன் மதிப்பு {2} ஆக இருக்க வேண்டும், ஆனால் அது {3}.",
 "Show all":"அனைத்தையும் காட்டு",
-"Swipe view":"நகர்த்திப் பார்க்க"};
+"Swipe view":"நகர்த்திப் பார்க்க",
+"Full screen":"முழுத் திரை",
+"Glass subtitles":"கண்ணாடி வசனங்கள்",
+"Separate panels":"தனித்தனிப் பலகங்கள்",
+"A new version is ready.":"புதிய பதிப்பு தயார்.",
+"Update":"புதுப்பி",
+"Glass panel on the side":"பக்கத்தில் கண்ணாடிப் பலகம்"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);
