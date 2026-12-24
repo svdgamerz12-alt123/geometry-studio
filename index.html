@@ -18,13 +18,9 @@
 try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = document.documentElement; d.dataset.skin = s.skin === "classic" ? "classic" : "premium"; if (s.theme === "paper" || (s.theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) d.dataset.look = "paper"; } catch (e) { /* storage is optional */ }</script>
 </head>
 <body>
-<nav id="modes" role="tablist">
-  <button id="modeCon" type="button" role="tab" aria-selected="true"><span class="emo">📐 </span><span data-t>Construction</span></button>
-  <button id="modeSol" type="button" role="tab" aria-selected="false"><span class="emo">🧮 </span><span data-t>Problem solver</span></button>
-</nav>
 <header>
   <div class="brand">
-    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="1.9"/><path d="M11.1 6.4 5.6 20M12.9 6.4 18.4 20"/><path d="M5 14.2c4.3 3.2 9.7 3.2 14 0" stroke="#ffe7ab" pathLength="1"/></svg></span>
+    <span class="logo" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="46" height="46"></span>
     <div>
       <h1>Geometry Studio</h1>
       <p id="tagline">Ask a construction question and watch it built.</p>
@@ -52,6 +48,11 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
   <button id="install" type="button" hidden data-t>Install on this device</button>
   <p class="hint" data-t>Your choices are remembered on this device.</p>
 </div>
+
+<nav id="modes" role="tablist">
+  <button id="modeCon" type="button" role="tab" aria-selected="true"><span class="emo">📐 </span><span data-t>Construction</span></button>
+  <button id="modeSol" type="button" role="tab" aria-selected="false"><span class="emo">🧮 </span><span data-t>Problem solver</span></button>
+</nav>
 
 <main>
   <div class="panel">

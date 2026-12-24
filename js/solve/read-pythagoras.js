@@ -83,7 +83,8 @@ function ladder(q) {
 /* ---------- walking east and north ---------- */
 function walk(q) {
   if (!q.has(/\b(?:east|west|north|south)/i) || !q.has(/\b(?:walk(?:s|ed|ing)?|go(?:es)?|went|travel(?:s|led|ed)?|dr(?:ive|ives|ove)|moves?|moved|cycle[sd]?|r(?:ide|ides|ode)|start(?:s|ed)?)\b/i)) return null;
-  if (q.has(/speed|per\s+hour|\bhours?\b|minutes?|seconds?|\bwest|\bsouth|∠|°/i)) return beyond();
+  if (q.has(/minutes?|seconds?|\bwest|\bsouth|∠|°/i)) return beyond();
+  if (q.has(/speed|per\s+hour|\bhours?\b|km\s*\/\s*h/i)) return walkSpeed(q);
   const legs = {}, D = "(east|north)(?:wards?)?";
   const leg = (d, v) => { d = d.toLowerCase(); if (legs[d]) q.odd = T`The question gives two different values for the same thing.`; legs[d] = value(v); };
   q.take(new RegExp(`(${V})${U}\\s+(?:due\\s+|(?:to(?:wards?)?|in)\\s+(?:the\\s+)?)?${D}(?:\\s+direction)?(?![A-Za-z])`, "i"), m => leg(m[2], m[1]));
@@ -104,6 +105,148 @@ function walk(q) {
   if (box[find]) return unclear();
   if (Object.keys(box).length !== 2) return missing();
   return { id: "pyth-side", values: Object.assign(numbers(box), { story: "walk", find }) };
+}
+
+/* the same two walkers, timed: find their speed, or how far apart they are */
+function walkSpeed(q) {
+  if (!q.has(/east/i) || !q.has(/north/i)) return beyond();
+  const times = [];
+  q.take(/(?<![\d./])(\d+(?:\.\d+)?)\s*(?:hours?\b|hrs?\b\.?)/i, m => { times.push(+m[1]); });
+  if (times.length !== 1) return beyond();
+  const t = times[0], SPEED = `(${V})\\s*(?:km\\s*(?:\\/|per)\\s*h(?:ou)?r?\\b\\.?|kmph\\b)`, going = {};
+  const RATE = `(?:at|with)\\s+(?:(?:a|the|an)\\s+)?(?:(?:uniform\\s+|average\\s+)?speed\\s+(?:of\\s+)?)?${SPEED}`;
+  const go = (d, v) => { d = d.toLowerCase(); if (going[d]) q.odd = T`The question gives two different values for the same thing.`; going[d] = value(v); };
+  q.take(new RegExp(`(east|north)(?:wards?)?(?:\\s+direction)?\\s+${RATE}`, "i"), m => go(m[1], m[2]));
+  q.take(new RegExp(`${RATE}\\s+(?:towards?\\s+|to\\s+|in\\s+|due\\s+)?(?:the\\s+)?(east|north)`, "i"), m => go(m[2], m[1]));
+  /* "speeds of 8 km/hr and 15 km/hr respectively" go with the directions in the order these are named */
+  q.take(new RegExp(`${SPEED}\\s*(?:and|,)\\s*${SPEED}`, "i"), m => {
+    if (!q.has(/respectively/i)) return false;
+    const [one, two] = q.raw.search(/east/i) < q.raw.search(/north/i) ? ["east", "north"] : ["north", "east"];
+    go(one, m[1]); go(two, m[2]);
+  });
+  const speeds = Object.keys(going).length;
+  const apart = q.stated(`distance\\s+between\\s+(?:them|the\\s+[a-z]{2,8})(?:\\s+(?:was|is|will\\s+be|becomes|became))?\\s*V`, `(?:they\\s+are|are\\s+they)\\s+V\\s+apart`);
+  const w = asks(q, [
+    ["speed", /(?:their\s+|the\s+|his\s+|her\s+)?speed(?:\s+of\s+(?:each(?:\s+(?:of\s+them|one|person|man|boy|girl|friend|car|cyclist|walker))?|them|the\s+two))?(?:\s+(?:in\s+)?(?:km\s*(?:\/|per)\s*h(?:ou)?r|per\s+hour))?/i],
+    ["far", /(?:shortest\s+)?distance\s+between\s+(?:them|the\s+two)(?:\s+after\s+(?:these\s+|those\s+)?(?:hours?)?)?/i],
+    ["noise", /\b(?:per\s+hour|after|how|far\s+apart|apart|they)\b/i]]);
+  const keys = new Set((w || []).map(f => f.key).filter(k => k !== "noise"));
+  if (q.has(/how\s+far\s+apart/i)) keys.add("far");
+  if (keys.size !== 1) return unclear();
+  if (keys.has("speed")) {
+    if (!q.has(/(?:same|equal)\s+(?:uniform\s+)?speeds?/i) || speeds || !apart) return beyond();
+    return { id: "pyth-walk", values: Object.assign(numbers({ d: apart }), { find: "speed", t }) };
+  }
+  if (speeds !== 2 || apart) return beyond();
+  return { id: "pyth-walk", values: Object.assign(numbers({ v1: going.east, v2: going.north }), { find: "distance", t }) };
+}
+
+/* ---------- diagonals of a parallelogram ---------- */
+function parallelogram(q) {
+  const SQUARES = /(?<![A-Za-z])([A-Z])([A-Z])\s*\^\s*2\s*\+\s*([A-Z])([A-Z])\s*\^\s*2\s*=/;
+  if (!q.has(/parallelogram|▱/i) || !(q.has(SQUARES) || (q.has(/diagonals?/i) && q.has(/sum\s+of\s+(?:the\s+)?squares|adjacent\s+sides/i)))) return null;
+  if (q.has(/∠|\bangles?\b|°|area|perimeter|circle|mid[\s-]?point/i) || symbolic(q)) return beyond();
+  const names = lettersOf(q, "parallelogram"), [A, B, C, D] = names, box = {};
+  const SQ = "(?:\\s*(?:sq\\.?\\s*(?:units?|cm|m)\\b\\.?|(?:cm|m)\\s*\\^\\s*2|(?:cm|m)\\s+sq(?:uare)?\\b\\.?))?";
+  q.take(new RegExp(`sum\\s+of\\s+(?:the\\s+)?squares\\s+of\\s+(?:its\\s+|the\\s+|two\\s+|any\\s+two\\s+)?adjacent\\s+sides(?:\\s+of\\s+(?:a\\s+|the\\s+)?parallelogram(?:\\s+[A-Z]{4})?)?\\s*(?:is|=)\\s*(${V})${SQ}`, "i"), m => { put(q, box, "s", value(m[1])); });
+  q.take(new RegExp(`adjacent\\s+sides(?:\\s+of\\s+(?:a\\s+|the\\s+)?parallelogram(?:\\s+[A-Z]{4})?)?\\s*(?:are|measure|=|of\\s+lengths?)\\s*${two}`, "i"), m => { put(q, box, "p", value(m[1])); put(q, box, "q", value(m[2])); });
+  let wrongPair = false;
+  q.take(new RegExp(`${SQUARES.source}\\s*(${V})(?:\\s*(?:cm|m)\\s*\\^\\s*2)?`), m => {
+    const [a, b] = [m[1] + m[2], m[3] + m[4]], sides = [[A, B], [B, C], [C, D], [D, A]];
+    /* two sides that meet at a corner: one of each pair of opposite sides */
+    const at = x => sides.findIndex(([u, v]) => is(x, u, v));
+    if (at(a) < 0 || at(b) < 0 || (at(a) + at(b)) % 2 !== 1) wrongPair = true;
+    else put(q, box, "s", value(m[5]));
+  });
+  if (wrongPair) return unclear();
+  put(q, box, "p", q.seg(A, B)); put(q, box, "q", q.seg(A, D));
+  put(q, box, "p", q.seg(C, D)); put(q, box, "q", q.seg(B, C));
+  put(q, box, "e", q.stated("(?:one\\s+of\\s+(?:its\\s+|the\\s+)?diagonals|one\\s+(?:of\\s+(?:its\\s+|the\\s+)?)?diagonal|(?<!other\\s)(?:a|the)\\s+diagonal)(?:\\s+of\\s+(?:a\\s+|the\\s+)?parallelogram(?:\\s+[A-Z]{4})?)?\\s*(?:is|=|of\\s+length|measures)\\s*V"));
+  const ac = q.seg(A, C), bd = q.seg(B, D);
+  const which = bd && !ac && !box.e ? "bd" : "ac";
+  if (which === "bd") put(q, box, "e", bd);
+  else { put(q, box, "e", ac); if (bd) return tooMany(); }
+  const w = asks(q, [["diag", /(?:length\s+of\s+)?(?:the\s+|its\s+)?(?:other|second)\s+diagonal(?:\s+[A-Z]{2}\b)?/i], ["seg", SEG], ["noise", /(?:of\s+)?(?:a\s+|the\s+)?parallelogram(?:\s+[A-Z]{4}\b)?|□\s*[A-Z]{4}/i]]);
+  if (!w || !w.length) return unclear();
+  const other = which === "ac" ? [B, D] : [A, C];
+  if (w.some(f => f.key === "seg" && !is(f.g[0], other[0], other[1]))) return beyond();
+  if (!box.e || (!box.s && !(box.p && box.q))) return missing();
+  if (box.s && (box.p || box.q)) return tooMany();
+  const [o] = spare([names], "O");
+  return { id: "parallelogram", values: Object.assign(numbers(box.s ? { s: box.s, e: box.e } : { p: box.p, q: box.q, e: box.e }), { given: box.s ? "squares" : "sides", which, a: A, b: B, c: C, d: D, o }) };
+}
+
+/* ---------- a point on a side of an equilateral triangle ---------- */
+function equiPoint(q) {
+  if (!q.has(/equilateral/i)) return null;
+  const on = q.match(/(?:[Pp]oint\s+)([A-Z])(?![A-Za-z])\s*,?\s*(?:is\s+|lies\s+)?(?:taken\s+)?on\s+(?:the\s+)?(?:base\s+|side\s+)?(?:seg\s+)?([A-Z])([A-Z])(?![A-Za-z])/)
+    || q.match(/(?<![A-Za-z])([A-Z])\s+is\s+(?:a\s+|the\s+)?point\s+on\s+(?:the\s+)?(?:base\s+|side\s+)?(?:seg\s+)?([A-Z])([A-Z])(?![A-Za-z])/);
+  if (!on) return null;
+  if (q.has(/median|altitude|centroid|circle|∠|\bangles?\b|°|area|perimeter|parallel|produced/i) || symbolic(q)) return beyond();
+  const [, P, Y, Z] = on, tri = q.match(TRI), names = tri ? tri[1] : [...new Set("ABC")].join("");
+  if (new Set(names).size !== 3 || Y === Z || !names.includes(Y) || !names.includes(Z) || names.includes(P)) return unclear();
+  const A = [...names].find(c => c !== Y && c !== Z), box = {};
+  put(q, box, "a", q.stated("(?<![A-Za-z])side\\s*(?:of\\s+(?:the\\s+|an\\s+)?(?:equilateral\\s+)?(?:triangle|Δ\\s*[A-Z]{3})\\s*)?(?:is|=|of)?\\s*V", "(?:triangle|Δ\\s*[A-Z]{3})\\s*(?:of|with|having)\\s+(?:a\\s+|each\\s+)?side\\s*V"));
+  for (const [x, y] of [[A, Y], [Y, Z], [Z, A]]) put(q, box, "a", q.seg(x, y));
+  /* "PC = 1/3 BC", "BP is one third of BC", or the length of PC */
+  const WORDS = { "one half": [1, 2], half: [1, 2], "one third": [1, 3], "one fourth": [1, 4], "one quarter": [1, 4], "two thirds": [2, 3] };
+  const parts = [], whole = `(?:${Y}${Z}|${Z}${Y})`;
+  q.take(new RegExp(`(?<![A-Za-z])([A-Z]{2})\\s*(?:=|is)\\s*\\(?\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*\\)?\\s*(?:of\\s+|x\\s+)?${whole}(?![A-Za-z])`), m => { parts.push([m[1], +m[2], +m[3]]); });
+  q.take(new RegExp(`(?<![A-Za-z])([A-Z]{2})\\s*(?:=|is)\\s*(one[\\s-]half|half|one[\\s-]third|one[\\s-]fourth|one[\\s-]quarter|two[\\s-]thirds)\\s+(?:of\\s+)?${whole}(?![A-Za-z])`), m => { const f = WORDS[m[2].toLowerCase().replace("-", " ")]; parts.push([m[1], f[0], f[1]]); });
+  const lengths = [q.seg(P, Y), q.seg(P, Z)];
+  const w = asks(q, [["seg", SEG], ["noise", /(?:of\s+)?(?:an\s+|the\s+)?equilateral(?:\s+(?:triangle|Δ))?(?:\s*[A-Z]{3}\b)?|Δ\s*[A-Z]{3}/i]]);
+  if (!w || !w.length || w.some(f => f.key === "seg" && !is(f.g[0], A, P))) return beyond();
+  if (!box.a || parts.length + lengths.filter(Boolean).length !== 1) return box.a && !parts.length && !lengths.some(Boolean) ? missing() : box.a ? tooMany() : missing();
+  const given = parts.length ? parts[0][0] : lengths[0] ? P + Y : P + Z;
+  const end = is(given, P, Y) ? Y : is(given, P, Z) ? Z : null;
+  if (!end) return beyond();
+  const other = end === Y ? Z : Y, values = { a1: A, b: other, c: end, p: P, d: spare([names + P], "D")[0], from: "c" };
+  if (parts.length) Object.assign(values, numbers({ a: box.a }), { how: "part", m: parts[0][1], n: parts[0][2] });
+  else Object.assign(values, numbers({ a: box.a, x: lengths.find(Boolean) }), { how: "length" });
+  return { id: "equi-point", values };
+}
+
+/* ---------- the centroid of an isosceles triangle ---------- */
+function isoCentroid(q) {
+  if (!q.has(/isosceles/i) || !q.has(/centroid/i)) return null;
+  if (q.has(/∠|\bangles?\b|°|circle|area|perimeter/i) || symbolic(q)) return beyond();
+  const tri = q.match(TRI), named = tri ? tri[1] : "ABC";
+  if (new Set(named).size !== 3) return unclear();
+  const box = {}, lengths = {};
+  const TRIANGLE = "(?:\\s+of\\s+(?:an\\s+|the\\s+)?(?:isosceles\\s+)?(?:triangle|Δ\\s*[A-Z]{3}))?";
+  put(q, box, "s", q.stated(`(?:length\\s+of\\s+)?(?:each\\s+of\\s+)?(?:the\\s+|its\\s+)?(?:two\\s+)?(?:congruent|equal)\\s+sides?${TRIANGLE}\\s*(?:is|are|=|measures?)?\\s*(?:each\\s+)?V`));
+  put(q, box, "w", q.stated(`(?<![A-Za-z])base${TRIANGLE}\\s*(?:is|=|of|measures)\\s*V`));
+  const [X, Y, Z] = named;
+  for (const [x, y] of [[X, Y], [Y, Z], [Z, X]]) { const l = q.seg(x, y); if (l) lengths[x + y] = l; }
+  const both = q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s*=\s*([A-Z])([A-Z])\s*=\s*\d/);
+  if (both) {
+    const key = (a, b) => [[X, Y], [Y, Z], [Z, X]].map(([x, y]) => x + y).find(n => is(n, a, b));
+    const one = key(both[1], both[2]), other = key(both[3], both[4]);
+    if (!one || !other || one === other || !lengths[other] || lengths[one]) return unclear();
+    lengths[one] = lengths[other];
+  }
+  let A = X, B = Y, C = Z;
+  const sides = Object.entries(lengths);
+  if (sides.length) {
+    if (sides.length !== 3 || box.s || box.w) return tooMany();
+    const odd = sides.find(([, l]) => sides.filter(([, m]) => Math.abs(m.x - l.x) < 1e-9).length === 1);
+    if (!odd) return beyond();
+    [B, C] = odd[0];
+    A = [...named].find(c => c !== B && c !== C);
+    box.w = odd[1]; box.s = sides.find(([n]) => n !== odd[0])[1];
+  }
+  if (!box.s || !box.w) return missing();
+  const at = q.match(/(?<![A-Za-z])([A-Z])\s+(?:is\s+)?(?:the\s+|its\s+)?centroid|centroid\s+(?:is\s+)?([A-Z])(?![A-Za-z])/);
+  const [D] = spare([named], "D"), G = at ? at[1] || at[2] : spare([named + D], "G")[0];
+  const TOP = "(?:(?:the\\s+)?(?:vertex|corner)\\s+opposite\\s+(?:to\\s+)?(?:the\\s+)?base|(?:the\\s+)?opposite\\s+(?:vertex|corner))", CEN = "(?:the\\s+)?centroid(?:\\s+[A-Z](?![A-Za-z]))?";
+  const w = asks(q, [
+    ["ag", new RegExp(`(?:the\\s+)?distance\\s+(?:between\\s+${TOP}\\s+and\\s+${CEN}|between\\s+${CEN}\\s+and\\s+${TOP}|(?:of\\s+)?${CEN}\\s+from\\s+${TOP}|(?:of\\s+)?${TOP}\\s+from\\s+${CEN}|from\\s+${TOP}\\s+to\\s+${CEN})`, "i")],
+    ["gd", new RegExp(`(?:the\\s+)?distance\\s+(?:of\\s+${CEN}\\s+from|between\\s+${CEN}\\s+and|between\\s+(?:the\\s+)?base\\s+and\\s+(?=${CEN}))\\s*(?:the\\s+)?(?:base)?(?:\\s+[A-Z]{2}\\b)?`, "i")],
+    ["seg", SEG], ["noise", /Δ\s*[A-Z]{3}|\btriangle\b/i]]);
+  if (!w || !w.length) return unclear();
+  const keys = new Set(w.filter(f => f.key !== "noise").map(f => f.key !== "seg" ? f.key : is(f.g[0], A, G) ? "ag" : is(f.g[0], G, D) ? "gd" : "?"));
+  if (keys.size !== 1 || keys.has("?")) return beyond();
+  return { id: "iso-centroid", values: Object.assign(numbers(box), { find: [...keys][0], a: A, b: B, c: C, d: D, g: G }) };
 }
 
 /* ---------- rhombus ---------- */
@@ -458,6 +601,6 @@ function side(q) {
   return { id: "pyth-side", values: Object.assign(numbers(box), { story: "plain", find }) };
 }
 
-R.RULES.push(...[street, ladder, walk, rhombus, diagonal, equilateral, altitude, median, check, special, side]
+R.RULES.push(...[parallelogram, equiPoint, isoCentroid, street, ladder, walk, rhombus, diagonal, equilateral, altitude, median, check, special, side]
   .map(rule => q => { figureName(q); return rule(q); }));
 })(this);

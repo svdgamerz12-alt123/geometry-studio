@@ -419,7 +419,8 @@ $("photo").onchange = async e => {
       qtext.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
     /* nothing is left out without saying so */
-    if (found && left && left.length) {
+    /* junk read off the margin (all capitals, stray marks) is not a line of a question */
+    if (found && left && left.length && (left[0].match(/\p{Ll}{3,}|[\u0900-\u0D7F]{3,}/gu) || []).length > 1) {
       const words = left[0].replace(/^.*?(?=[\p{L}\p{M}]{3,})/u, ""); // the half-read marks before the first word are not shown
       note.append(" " + T`Left out a line cut off at the edge of the photo: “${words.length > 50 ? words.slice(0, 50) + "…" : words}”. If it belongs to your question, take the photo again.`);
     }

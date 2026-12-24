@@ -690,6 +690,212 @@ def({
   }
 });
 
+/* ---------- two people walking east and north ---------- */
+def({
+  id: "pyth-walk", chapter, name: T`Two walkers going east and north (speed)`,
+  fields: [
+    S("find", T`Find`, "speed", [["speed", T`Speed of each (same speed)`], ["distance", T`The distance between them`]]),
+    F("t", T`Time (hours)`, 2),
+    F("d", T`Distance between them (km)`, 10, { show: v => v.find === "speed" }),
+    F("v1", T`Speed towards east (km/h)`, 8, { show: v => v.find === "distance" }),
+    F("v2", T`Speed towards north (km/h)`, 15, { show: v => v.find === "distance" })
+  ],
+  build(L, v) {
+    const bySpeed = v.find === "speed", t = v.t, tText = val(v, "t"), x = bySpeed ? v.d / Math.SQRT2 / t : null;
+    const east = bySpeed ? x * t : v.v1 * t, north = bySpeed ? x * t : v.v2 * t, far = bySpeed ? v.d : Math.hypot(east, north);
+    const k = 5 / Math.max(east, north), o = [0, 0], a = [east * k, 0], b = [0, north * k];
+    L.poly("tri", [o, a, b], { c: "blue" });
+    L.seg("OA", o, a); L.seg("OB", o, b); L.seg("AB", a, b, { c: "mint" });
+    L.right("rO", o, a, b);
+    L.pt("O", o); L.pt("A", a); L.pt("B", b);
+    L.txt("E", [a[0], -0.55], T`East`, { c: "faint" }); L.txt("N", [-0.75, b[1]], T`North`, { c: "faint" });
+    L.chips = [T`Pythagoras theorem`];
+    if (bySpeed) {
+      const n = v.d * v.d / 2, r = root(n, "km"), walked = r.value, speed = walked / t;
+      L.len("lAB", a, b, `${val(v, "d")} km`, { c: "gold", away: o });
+      L.len("lOA", o, a, `${tText}x km`, { c: "mint", away: b }); L.len("lOB", o, b, `${tText}x km`, { c: "mint", away: a });
+      L.question = [T`Two people start from the same point at the same speed, one towards east and the other towards north.`, T`After ${tText} hours the distance between them is ${val(v, "d")} km.`, T`Find their speed per hour.`];
+      L.beat({ kind: "given", title: T`Read the question`, m: [T`Let the speed of each be x km per hour`, `OA = OB = x × ${tText} = ${tText}x km`, `AB = ${val(v, "d")} km`], w: T`In the same time, with the same speed, both cover the same distance. East and north are at right angles.`, hot: ["rO"] });
+      L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${"OAB"}`, m: `AB² = OA² + OB²`, r: T`Pythagoras theorem`, w: T`The angle at O is 90°, so AB is the hypotenuse.`, hot: ["AB", "OA", "OB"] });
+      L.beat({ title: T`Put in the lengths`, m: [`${sq2(val(v, "d"))} = OA² + OA²`, `${n4(v.d * v.d)} = 2 × OA²`, `OA² = ${n4(n)}`], w: T`The two sides are equal, so their squares are equal.`, hot: ["AB"] });
+      L.beat({ title: T`Take the square root`, m: r.lines.map((l, i) => i ? l : `OA = ${l}`), w: T`A length is positive, so we take the positive square root.`, hot: ["OA"] });
+      L.beat({ title: T`Find the speed`, key: true, m: [`x = OA ÷ ${tText}`, `x = ${num(walked)} ÷ ${tText} ${exact2(speed) ? "=" : "≈"} ${num(speed)} km/h`], w: T`Speed is the distance divided by the time.`, hot: ["OA", "OB"] });
+      L.answers.push(T`Speed of each = ${num(speed)} km per hour`);
+      L.check("distance", Math.hypot(speed * t, speed * t), v.d, r.s.exact || r.book === undefined ? 1e-2 : 1e-2);
+    } else {
+      const n = east * east + north * north, r = root(n, "km");
+      L.len("lOA", o, a, `${n4(east)} km`, { c: "gold", away: b }); L.len("lOB", o, b, `${n4(north)} km`, { c: "gold", away: a });
+      L.len("lx", a, b, "?", { c: "mint", away: o });
+      L.len("found", a, b, `${r.s.exact ? num(r.value) : num(far)} km`, { c: "mint", away: o, hidden: true });
+      L.question = [T`Two people start from the same point, one towards east at ${val(v, "v1")} km per hour and the other towards north at ${val(v, "v2")} km per hour.`, T`Find the distance between them after ${tText} hours.`];
+      L.beat({ kind: "given", title: T`Distance covered by each`, m: [`OA = ${val(v, "v1")} × ${tText} = ${n4(east)} km`, `OB = ${val(v, "v2")} × ${tText} = ${n4(north)} km`], w: T`Distance is speed multiplied by time. East and north are at right angles.`, hot: ["OA", "OB"] });
+      L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${"OAB"}`, m: [`AB² = OA² + OB²`, `AB² = ${n4(east * east)} + ${n4(north * north)} = ${n4(n)}`], r: T`Pythagoras theorem`, w: T`The angle at O is 90°, so AB is the hypotenuse.`, hot: ["AB"] });
+      L.beat({ title: T`Take the square root`, key: true, m: r.lines.map((l, i) => i ? l : `AB = ${l}`), w: T`A length is positive, so we take the positive square root.`, on: ["found"], off: ["lx"], hot: ["found"] });
+      L.answers.push(`AB = ${r.short}`);
+      L.check("distance", Math.hypot(east, north), far);
+    }
+    answerBeat(L, ["AB"]);
+    L.check("right angle", angleAt(o, a, b), 90);
+  }
+});
+
+/* ---------- diagonals of a parallelogram, by Apollonius ---------- */
+def({
+  id: "parallelogram", chapter, name: T`Diagonals of a parallelogram`,
+  fields: [
+    S("given", T`Given`, "squares", [["squares", T`Sum of squares of adjacent sides`], ["sides", T`Two adjacent sides`]]),
+    F("s", T`{a}{b}² + {a}{d}²`, 130, { show: v => v.given === "squares", max: 1000000 }),
+    F("p", T`Side {a}{b}`, 7, { show: v => v.given === "sides" }),
+    F("q", T`Side {a}{d}`, 9, { show: v => v.given === "sides" }),
+    S("which", T`The diagonal given is`, "ac", [["ac", "{a}{c}"], ["bd", "{b}{d}"]]),
+    F("e", T`Length of that diagonal`, 14),
+    Nm("a", T`First corner`, "A"), Nm("b", T`Second corner`, "B"), Nm("c", T`Third corner`, "C"), Nm("d", T`Fourth corner`, "D"), Nm("o", T`Where the diagonals meet`, "O")
+  ],
+  build(L, v) {
+    const A = v.a, B = v.b, C = v.c, D = v.d, O = v.o, AB = A + B, AD = A + D, AC = A + C, BD = B + D, AO = A + O, BO = B + O;
+    const bySides = v.given === "sides", s = bySides ? v.p * v.p + v.q * v.q : v.s, half = v.e / 2, rest = s / 2 - half * half;
+    const none = () => L.wrong(T`No parallelogram can have these measurements.`);
+    if (!(rest > 1e-9)) none();
+    if (bySides && !(v.e < v.p + v.q - 1e-9 && v.e > Math.abs(v.p - v.q) + 1e-9)) none();
+    /* the diagonals share the equation, so either of them can be the known one */
+    const first = v.which !== "bd", unknown = Math.sqrt(rest), other = 2 * unknown, r = root(rest), whole = multiple(2, rest);
+    const ao = first ? half : unknown, bo = first ? unknown : half;
+    const K = first ? AC : BD, U = first ? BD : AC, KO = first ? AO : BO, UO = first ? BO : AO;
+    /* the angle between the diagonals is fixed by the sides; with only the sum any angle will do */
+    const cosine = bySides ? clamp((v.q * v.q - v.p * v.p) / (4 * ao * bo), -1, 1) : Math.cos(68 * Math.PI / 180);
+    const k = 3.4 / Math.max(ao, bo), sine = Math.sqrt(1 - cosine * cosine);
+    const pa = [-ao * k, 0], pc = [ao * k, 0], pb = [-bo * k * cosine, bo * k * sine], pd = [-pb[0], -pb[1]], po = [0, 0];
+    L.notToScale = !bySides;
+    L.poly("quad", [pa, pb, pc, pd], { c: "blue" });
+    L.seg("AB", pa, pb); L.seg("BC", pb, pc); L.seg("CD", pc, pd); L.seg("DA", pd, pa);
+    L.seg("AC", pa, pc, { c: first ? "gold" : "mint" }); L.seg("BD", pb, pd, { c: first ? "mint" : "gold" });
+    L.tick("t1", pa, po, 1); L.tick("t2", po, pc, 1); L.tick("t3", pb, po, 2); L.tick("t4", po, pd, 2);
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); L.pt(D, pd); L.pt(O, po);
+    /* each diagonal is labelled beside one of its halves, clear of the crossing */
+    const onAC = (id, text, o) => L.len(id, first === (id === "le") ? pa : po, first === (id === "le") ? po : pc, text, Object.assign({ away: pb }, o));
+    const onBD = (id, text, o) => L.len(id, first === (id === "le") ? pb : po, first === (id === "le") ? po : pd, text, Object.assign({ away: first === (id === "le") ? pc : pa }, o));
+    const known = first ? onAC : onBD, sought = first ? onBD : onAC;
+    known("le", `${K} = ${val(v, "e")} cm`, { c: "gold" });
+    sought("lx", `${U} = ?`, { c: "mint" });
+    sought("found", `${U} = ${whole.text} cm`, { c: "mint", hidden: true });
+    if (bySides) { L.len("lp", pa, pb, cm(val(v, "p")), { c: "gold", away: po }); L.len("lq", pd, pa, cm(val(v, "q")), { c: "gold", away: po }); }
+    const given = bySides ? [`${AB} = ${val(v, "p")} cm`, `${AD} = ${val(v, "q")} cm`] : [`${AB}² + ${AD}² = ${val(v, "s")}`];
+    L.question = [T`□${A + B + C + D} is a parallelogram.`, ...given.map(x => x + "."), T`Diagonal ${K} = ${val(v, "e")} cm.`, T`Find diagonal ${U}.`];
+    L.chips = [T`Apollonius theorem`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [...given, `${K} = ${val(v, "e")} cm`], w: T`Let the diagonals meet at ${O}. The diagonals of a parallelogram bisect each other.`, hot: ["AC", "BD"] });
+    const h = form(surdOf(v, "e"), 2), halves = [`${KO} = ½ ${K} = ${h.text} cm`, `${UO} = ½ ${U}`];
+    L.beat({ title: T`The diagonals bisect each other`, m: first ? halves : halves.reverse(), r: T`property of a parallelogram`, w: T`So ${O} is the midpoint of both diagonals.`, hot: ["t1", "t2", "t3", "t4"] });
+    L.beat({ kind: "theorem", title: T`In Δ${A + B + D}, seg ${AO} is a median`, m: `${AB}² + ${AD}² = 2${AO}² + 2${BO}²`, r: T`Apollonius theorem`, w: T`${O} is the midpoint of ${BD}, so ${AO} is a median of this triangle.`, hot: ["AB", "DA", "AC", "BD"] });
+    const put = first ? `2 × ${sq2(h.text)} + 2${UO}²` : `2${UO}² + 2 × ${sq2(h.text)}`;
+    L.beat({ title: T`Put in the values`, m: [`${n4(s)} = ${put}`, `2${UO}² = ${n4(s)} − ${n4(2 * half * half)} = ${n4(2 * rest)}`, `${UO}² = ${n4(rest)}`, ...r.lines.map((l, i) => i ? l : `${UO} = ${l}`)], w: T`Put in what is known and keep the unknown square alone.`, hot: [first ? "BD" : "AC"] });
+    L.beat({ title: T`Find ${U}`, key: true, m: [`${U} = 2 × ${UO}`, ...steps(U, whole)], w: T`The whole diagonal is twice the half.`, on: ["found"], off: ["lx"], hot: ["found", first ? "BD" : "AC"] });
+    L.answers.push(full(U, whole));
+    answerBeat(L, ["found"]);
+    const d2 = (p, q) => dist(p, q) ** 2;
+    L.check("Apollonius", d2(pa, pb) + d2(pa, pd), s * k * k);
+    L.check("diagonal", (first ? dist(pb, pd) : dist(pa, pc)) / k, other);
+  }
+});
+
+/* ---------- a point on the base of an equilateral triangle ---------- */
+def({
+  id: "equi-point", chapter, name: T`Point on a side of an equilateral triangle`,
+  fields: [
+    F("a", T`Side (cm)`, 6),
+    S("how", T`Point given by`, "part", [["part", T`A fraction of the side`], ["length", T`A length`]]),
+    F("m", T`Numerator`, 1, { show: v => v.how === "part", type: "whole" }),
+    F("n", T`Denominator`, 3, { show: v => v.how === "part", type: "whole" }),
+    F("x", T`Length (cm)`, 2, { show: v => v.how === "length" }),
+    S("from", T`Measured from`, "c", [["c", T`The corner {c}`], ["b", T`The corner {b}`]]),
+    Nm("a1", T`Top corner`, "A"), Nm("b", T`Second corner`, "B"), Nm("c", T`Third corner`, "C"), Nm("p", T`Point on the side`, "P"), Nm("d", T`Midpoint of the side`, "D")
+  ],
+  build(L, v) {
+    const A = v.a1, B = v.b, C = v.c, P = v.p, D = v.d, BC = B + C, AP = A + P, AD = A + D, DP = D + P;
+    const E = v.from === "c" ? C : B, PE = P + E, DE = D + E, a = v.a, aText = val(v, "a");
+    const len = v.how === "part" ? a * v.m / v.n : v.x;
+    if (!(len > 0 && len < a - 1e-9)) L.wrong(T`The point must lie inside the side, so this length must be less than the side.`);
+    const gap = a / 2 - len, ad2 = 3 * a * a / 4, n = ad2 + gap * gap, r = root(n);
+    const W = 6, H = W * Math.sqrt(3) / 2, pa = [W / 2, H], pb = [0, 0], pc = [W, 0], pd = [W / 2, 0];
+    const px = v.from === "c" ? W - len * W / a : len * W / a, pp = [px, 0], onD = Math.abs(gap) < 1e-9;
+    L.poly("tri", [pa, pb, pc], { c: "blue" });
+    L.seg("AB", pa, pb); L.seg("BC", pb, pc); L.seg("AC", pa, pc);
+    L.seg("AP", pa, pp, { c: "mint" });
+    if (!onD) L.seg("AD", pa, pd, { c: "helper", hidden: true });
+    L.right("rD", pd, pa, v.from === "c" ? pb : pc, { hidden: true });
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); L.pt(P, pp);
+    if (!onD) L.pt(D, pd, { hidden: true });
+    L.len("ls", pa, pb, cm(aText), { c: "gold", away: pc });
+    const beside = extra => Object.assign({ c: "mint", away: onD ? pb : pd }, extra);
+    L.len("lx", pa, pp, `${AP} = ?`, beside());
+    const short = r.s.exact ? num(r.value) : Number.isInteger(r.s.rest) && r.s.rest < 1e4 ? r.s.text : num(r.value);
+    L.len("found", pa, pp, String(short).length > 5 ? cm(short) : `${AP} = ${cm(short)}`, beside({ hidden: true }));
+    const partText = v.how === "part" ? `${v.m}/${v.n} ${BC}` : `${val(v, "x")} cm`, peText = cm(n4(len));
+    L.question = [T`Δ${A + B + C} is an equilateral triangle with side ${aText} cm.`, T`Point ${P} is on side ${BC} such that ${PE} = ${partText}.`, T`Find ${AP}.`];
+    L.chips = [T`30°-60°-90° theorem`, T`Pythagoras theorem`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [`${A + B} = ${BC} = ${A + C} = ${aText} cm`, v.how === "part" ? `${PE} = ${v.m}/${v.n} × ${aText} = ${n4(len)} cm` : `${PE} = ${peText}`], w: T`All three sides are equal and every angle is 60°.`, hot: ["AB", "BC", "AC"] });
+    if (!onD) L.beat({ kind: "helper", title: T`Draw seg ${AD} ⊥ seg ${BC}`, m: [`${AD} ⊥ ${BC}`, `${B + D} = ${D + C} = ${n4(a / 2)} cm`], w: T`In an equilateral triangle the altitude also halves the side.`, on: ["AD", "rD", "p" + D], hot: ["AD"] });
+    const alt = form(times(surdOf(v, "a"), 3), 2);
+    L.beat({ kind: "theorem", title: T`Find the altitude`, m: [`${onD ? AP : AD} = (√3/2) × ${aText}`, ...steps(onD ? AP : AD, alt)], r: T`30°-60°-90° theorem`, w: T`The altitude faces the angle of 60°.`, hot: [onD ? "AP" : "AD"] });
+    if (!onD) {
+      L.beat({ title: T`Find ${DP}`, m: [len < a / 2 ? `${DP} = ${DE} − ${PE} = ${n4(a / 2)} − ${n4(len)}` : `${DP} = ${PE} − ${DE} = ${n4(len)} − ${n4(a / 2)}`, `${DP} = ${n4(Math.abs(gap))} cm`], w: T`${D} and ${P} are both on ${BC}.`, hot: ["BC"] });
+      L.beat({ title: T`Use Pythagoras theorem in Δ${A + D + P}`, key: true, m: [`${AP}² = ${AD}² + ${DP}²`, `${AP}² = ${sq2(alt.text)} + ${sq2(n4(Math.abs(gap)))}`, `${AP}² = ${n4(ad2)} + ${n4(gap * gap)} = ${n4(n)}`, ...r.lines.map((l, i) => i ? l : `${AP} = ${l}`)], r: T`Pythagoras theorem`, w: T`The angle at ${D} is 90°, so ${AP} is the hypotenuse.`, on: ["found"], off: ["lx"], hot: ["found", "AP"] });
+    } else {
+      const last = L.beats[L.beats.length - 1]; last.on = ["found"]; last.off = ["lx"]; last.key = true;
+    }
+    L.answers.push(`${AP} = ${r.short}`);
+    answerBeat(L, ["found"]);
+    L.check("length", dist(pa, pp) * a / W, Math.sqrt(n));
+    L.check("side", dist(pa, pb) * a / W, a);
+  }
+});
+
+/* ---------- the centroid of an isosceles triangle ---------- */
+def({
+  id: "iso-centroid", chapter, name: T`Centroid of an isosceles triangle`,
+  fields: [
+    F("s", T`Each of the two equal sides (cm)`, 13), F("w", T`Base (cm)`, 10),
+    S("find", T`Find`, "ag", [["ag", T`Distance of the centroid from the top corner`], ["gd", T`Distance of the centroid from the base`], ["ad", T`Height on the base`]]),
+    Nm("a", T`Top corner`, "A"), Nm("b", T`Second corner`, "B"), Nm("c", T`Third corner`, "C"), Nm("d", T`Midpoint of the base`, "D"), Nm("g", T`Centroid`, "G")
+  ],
+  build(L, v) {
+    const A = v.a, B = v.b, C = v.c, D = v.d, G = v.g, AB = A + B, AC = A + C, BC = B + C, AD = A + D, BD = B + D, AG = A + G, GD = G + D;
+    const half = v.w / 2, n = v.s * v.s - half * half;
+    if (!(n > 1e-9)) L.wrong(T`The two equal sides together must be longer than the base.`);
+    const h = Math.sqrt(n), r = root(n);
+    const k = 6 / Math.max(v.w, h), pa = [0, h * k], pb = [-half * k, 0], pc = [half * k, 0], pd = [0, 0], pg = [0, h * k / 3];
+    L.poly("tri", [pa, pb, pc], { c: "blue" });
+    L.seg("AB", pa, pb); L.seg("BC", pb, pc); L.seg("AC", pa, pc); L.seg("AD", pa, pd, { c: v.find === "ad" ? "mint" : "helper", hidden: true });
+    L.right("rD", pd, pa, pc, { hidden: true });
+    L.tick("t1", pa, pb, 1); L.tick("t2", pa, pc, 1); L.tick("t3", pb, pd, 2, { hidden: true }); L.tick("t4", pd, pc, 2, { hidden: true });
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); L.pt(D, pd, { hidden: true }); L.pt(G, pg, { hidden: true });
+    L.len("ls", pa, pb, cm(val(v, "s")), { c: "gold", away: pc });
+    L.len("lw", pb, pc, `${BC} = ${val(v, "w")} cm`, { c: "gold", away: pa });
+    /* the answer as an exact number: a third or two thirds of the height */
+    const times3 = m => r.s.exact ? form([m * r.value, 1], 3) : Number.isInteger(r.s.rest) ? form([m * r.s.k, r.s.rest], 3) : form([m * h / 3, 1]);
+    const want = v.find === "ag" ? times3(2) : v.find === "gd" ? times3(1) : null;
+    L.question = [T`In Δ${A + B + C}, ${AB} = ${AC} = ${val(v, "s")} cm and ${BC} = ${val(v, "w")} cm.`, v.find === "ad" ? T`Find the height on ${BC}.` : T`${G} is the centroid of the triangle.`, ...(v.find === "ag" ? [T`Find ${AG}.`] : v.find === "gd" ? [T`Find the distance of ${G} from ${BC}.`] : [])];
+    L.chips = [T`Pythagoras theorem`, ...(want ? [T`Centroid divides a median in 2 : 1`] : [])];
+    L.beat({ kind: "given", title: T`Read the question`, m: [`${AB} = ${AC} = ${val(v, "s")} cm`, `${BC} = ${val(v, "w")} cm`], w: T`Two sides are equal, so the triangle is isosceles.`, hot: ["AB", "AC", "BC"] });
+    L.beat({ kind: "helper", title: T`Draw seg ${AD} ⊥ seg ${BC}`, m: [`${BD} = ${D + C} = ½ × ${val(v, "w")} = ${n4(half)} cm`, T`so seg ${AD} is also a median`], w: T`In an isosceles triangle the height on the base halves the base.`, on: ["AD", "rD", "t3", "t4", "p" + D], hot: ["AD", "rD", "t3", "t4"] });
+    L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${A + D + B}`, key: !want, m: [`${AB}² = ${AD}² + ${BD}²`, `${sq2(val(v, "s"))} = ${AD}² + ${sq2(n4(half))}`, `${AD}² = ${n4(v.s * v.s)} − ${n4(half * half)} = ${n4(n)}`, ...r.lines.map((l, i) => i ? l : `${AD} = ${l}`)], r: T`Pythagoras theorem`, w: T`The angle at ${D} is 90°, so ${AB} is the hypotenuse.`, hot: ["AB", "AD"] });
+    if (want) {
+      const at = v.find === "ag" ? [pa, pg] : [pg, pd], name = v.find === "ag" ? AG : GD, part = v.find === "ag" ? "2/3" : "1/3";
+      L.len("found", at[0], at[1], cm(want.text), { c: "mint", side: 1, hidden: true });
+      L.beat({ title: T`Where is the centroid?`, m: [T`${G} lies on the median ${AD}`, `${AG} : ${GD} = 2 : 1`], r: T`property of the centroid`, w: T`The centroid divides every median in the ratio 2 : 1 from the corner.`, on: ["p" + G], hot: ["p" + G] });
+      L.beat({ title: T`Find ${name}`, key: true, m: [`${name} = ${part} × ${AD} = ${part} × ${r.s.exact ? num(r.value) : r.s.text}`, ...steps(name, want)], w: v.find === "ag" ? T`The part from the corner is two thirds of the median.` : T`The part next to the base is one third of the median.`, on: ["found"], hot: ["found"] });
+      L.answers.push(full(name, want));
+      L.check("centroid", dist(at[0], at[1]) / k, want.x);
+    } else {
+      L.len("found", pa, pd, cm(r.s.exact ? num(r.value) : r.s.text), { c: "mint", side: 1, hidden: true });
+      const last = L.beats[L.beats.length - 1]; last.on = ["found"];
+      L.answers.push(`${AD} = ${r.short}`);
+    }
+    answerBeat(L, ["found"]);
+    L.check("equal sides", dist(pa, pc) / k, v.s);
+    L.check("right angle", angleAt(pd, pa, pc), 90);
+  }
+});
+
 /* ---------- a ladder turned across a street ---------- */
 def({
   id: "street", chapter, name: T`Ladder turned across a street (width of the street)`,

@@ -22,6 +22,10 @@ const PRESETS = {
     ["apollonius", "In ΔABC, seg AP is a median. If BC = 18 and AB² + AC² = 260, find AP."],
     ["diagonal", "Find the diagonal of a rectangle whose length is 35 cm and breadth is 12 cm."],
     ["diagonal", "Find the side and perimeter of a square whose diagonal is 10 cm."],
+    ["pyth-walk", "Pranali and Prasad started walking to the East and to the North respectively, from the same point and at the same speed. After 2 hours distance between them was 15√2 km. Find their speed per hour."],
+    ["parallelogram", "Sum of the squares of adjacent sides of a parallelogram is 130 sq.cm and length of one of its diagonals is 14 cm. Find the length of the other diagonal."],
+    ["equi-point", "ΔABC is an equilateral triangle. Point P is on base BC such that PC = 1/3 BC. If AB = 6 cm, find AP."],
+    ["iso-centroid", "In an isosceles triangle, length of the congruent sides is 13 cm and its base is 10 cm. Find the distance between the vertex opposite the base and the centroid."],
     ["rhombus", "The diagonals of a rhombus are 16 cm and 30 cm. Find its side and perimeter."],
     ["equilateral", "Find the side and perimeter of an equilateral triangle whose altitude is √3 cm."],
     ["street", "A ladder 5.8 m long is placed in a street and its top reaches a window 4 m high on one side. It is turned to the other side of the street, with its foot at the same place, and reaches a window 4.2 m high. Find the width of the street."]

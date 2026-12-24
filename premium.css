@@ -1,6 +1,9 @@
 /* The premium look. Everything here applies only while <html data-skin="premium">;
    the classic look is style.css on its own, chosen under Settings > Design. */
-.logo{display:none}
+.logo{flex:none;width:46px;height:46px;border-radius:29%;overflow:hidden;background:#0b111f;box-shadow:0 0 0 1px rgba(160,175,230,.3),0 12px 26px -14px rgba(0,0,0,.85)}
+.logo img{display:block;width:100%;height:100%;transform:scale(1.16)}
+@media (max-width:520px){header p{display:none}header h1{font-size:clamp(17px,5vw,23px);white-space:nowrap}.logo{width:40px;height:40px}}
+@media (max-width:380px){.logo{width:34px;height:34px}header h1{font-size:17.5px}.brand{gap:8px}header #lang{max-width:84px}}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand>div{min-width:0}
 
@@ -64,9 +67,7 @@
 /* page */
 [data-skin="premium"] body{font-family:var(--body);-webkit-font-smoothing:antialiased}
 [data-skin="premium"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--glow)}
-[data-skin="premium"] header{padding-top:18px;padding-bottom:16px}
-[data-skin="premium"] .logo{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:var(--brand-grad);box-shadow:0 14px 30px -12px rgba(112,125,255,.95),0 1px 0 rgba(255,255,255,.4) inset}
-[data-skin="premium"] .logo svg{width:29px;height:29px}
+[data-skin="premium"] header{padding-top:18px;padding-bottom:8px}
 [data-skin="premium"] h1{font-size:clamp(21px,5.6vw,33px);line-height:1.12;letter-spacing:-.012em;padding-bottom:1px;background:linear-gradient(96deg,var(--ink) 38%,var(--title-end) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 [data-skin="premium"] header p{margin-top:3px;line-height:1.4}
 [data-skin="premium"] #lang{height:46px;background-color:var(--panel);font-weight:600}
@@ -76,15 +77,13 @@
   [data-skin="premium"] header p{display:none}
   [data-skin="premium"] #lang{max-width:96px}
   [data-skin="premium"] .brand{gap:9px}
-  [data-skin="premium"] .logo{width:40px;height:40px;border-radius:13px}
-  [data-skin="premium"] .logo svg{width:25px;height:25px}
+  [data-skin="premium"] .logo{width:40px;height:40px}
   [data-skin="premium"] h1{font-size:clamp(18px,5vw,23px)}
   [data-skin="premium"] .hbtns{gap:6px}
 }
 @media (max-width:380px){
   [data-skin="premium"] .brand{gap:8px}
-  [data-skin="premium"] .logo{width:34px;height:34px;border-radius:11px}
-  [data-skin="premium"] .logo svg{width:22px;height:22px}
+  [data-skin="premium"] .logo{width:34px;height:34px}
   [data-skin="premium"] h1{font-size:17.5px}
   [data-skin="premium"] #lang{max-width:84px;font-size:13px;padding:8px 2px}
   [data-skin="premium"] #openSettings{min-width:42px;padding:8px}
@@ -192,8 +191,6 @@
   [data-skin="premium"] .show>*{animation-delay:.13s}
   [data-skin="premium"] #reply{animation:rise .35s ease backwards}
   [data-skin="premium"] #poster{animation:halo 2.4s ease-out infinite}
-  /* the compass in the logo draws its arc */
-  [data-skin="premium"] .logo path:last-child{stroke-dasharray:1;animation:arc 1.1s ease .45s backwards}
   /* choosing: the pill slides, the chosen panel rises, switches glide */
   [data-skin="premium"] .tabs::before{transition:transform .4s cubic-bezier(.3,1.25,.45,1)}
   [data-skin="premium"] .tabs button{transition:color .25s ease,transform .12s ease}
@@ -234,7 +231,6 @@
 @keyframes fade{from{opacity:0}}
 @keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}
 @keyframes pop{from{opacity:0;transform:scale(.8)}}
-@keyframes arc{from{stroke-dashoffset:1}}
 @keyframes ripple{from{opacity:.22;transform:scale(1)}to{opacity:0;transform:scale(48)}}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes shine{0%,50%{background-position:240% 0,0 0}92%,100%{background-position:-140% 0,0 0}}

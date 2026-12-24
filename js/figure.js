@@ -353,6 +353,31 @@ async function read(flat, ocr, found) {
   return { figures, used: taken, labels, H };
 }
 
+/* A long line on a bent page comes out as overlapping pieces that are nearly parallel: they are one. */
+function straight(pts, through) {
+  const out = through.map(l => l.slice());
+  const way = l => { const a = pts[l[0]], b = pts[l[l.length - 1]], d = hyp(b.x - a.x, b.y - a.y) || 1; return [(b.x - a.x) / d, (b.y - a.y) / d]; };
+  for (let again = true; again;) {
+    again = false;
+    for (let i = 0; i < out.length && !again; i++) for (let j = i + 1; j < out.length && !again; j++) {
+      const a = out[i], b = out[j], u = way(a), v = way(b);
+      if (Math.abs(u[0] * v[1] - u[1] * v[0]) > 0.09) continue;
+      const shared = a.filter(p => b.includes(p));
+      if (!shared.length) continue;
+      const t = p => (pts[p].x - pts[a[0]].x) * u[0] + (pts[p].y - pts[a[0]].y) * u[1];
+      if (shared.length < 2) {
+        /* through one point only: they must carry straight on, not set out side by side */
+        const sides = l => l.filter(p => p !== shared[0]).map(p => Math.sign(t(p) - t(shared[0])));
+        if (sides(a).some(x => sides(b).includes(x))) continue;
+      }
+      out[i] = [...new Set([...a, ...b])].sort((p, q) => t(p) - t(q));
+      out.splice(j, 1);
+      again = true;
+    }
+  }
+  return out;
+}
+
 /* the figure in words: points, the lines through them, lengths and angles */
 function describe(set, flat, labels, H) {
   const points = {}, unnamed = {}, through = [], lengths = [], angles = [], right = [], doubts = [];
@@ -360,6 +385,7 @@ function describe(set, flat, labels, H) {
   for (const d of set.parts) {
     const name = new Array(d.pts.length).fill(null);
     const pairs = [];
+    let joined = straight(d.pts, d.through);
     for (const l of d.labels) if (l.kind === "point") d.pts.forEach((p, i) => { const far = hyp(p.x - l.x, p.y - l.y); if (far <= 2.6 * H) pairs.push([far, l, i]); });
     const done = new Set();
     const full = [];
@@ -371,8 +397,11 @@ function describe(set, flat, labels, H) {
     }
     for (const l of d.labels) if (l.kind === "point" && !done.has(l)) doubts.push({ kind: "stray", text: l.text });
     for (const l of d.labels) if (l.kind === "unknown") doubts.push({ kind: "stray", text: l.text });
+    /* where a piece of a line merely stops part of the way along it, there is no point */
+    const times = i => joined.filter(l => l.includes(i)).length;
+    joined = joined.map(line => line.filter((i, k) => name[i] || k === 0 || k === line.length - 1 || d.pts[i].n > 0 || times(i) > 1));
     /* a corner without a letter is kept as ?1, ?2 … so the student can give it its letter */
-    for (const line of d.through) full.push(line.map(i => {
+    for (const line of joined) full.push(line.map(i => {
       if (name[i]) return name[i];
       let as = d.pts[i].as;
       if (!as) { as = d.pts[i].as = "?" + (Object.keys(unnamed).length + 1); unnamed[as] = [d.pts[i].x - box.x0, box.y1 - d.pts[i].y]; }
@@ -383,7 +412,7 @@ function describe(set, flat, labels, H) {
     for (const l of d.labels) {
       if (l.kind !== "length") continue;
       let best = null;
-      for (const line of d.through) {
+      for (const line of joined) {
         /* a side whose end letter was missed still takes its own number, not another side's */
         const named = line.filter((i, k) => name[i] || k === 0 || k === line.length - 1);
         for (let k = 0; k + 1 < named.length; k++) {
@@ -401,7 +430,7 @@ function describe(set, flat, labels, H) {
     /* the ways out of each point */
     const rays = i => {
       const out = [];
-      for (const line of d.through) {
+      for (const line of joined) {
         const at = line.indexOf(i);
         if (at < 0) continue;
         for (const side of [-1, 1]) {

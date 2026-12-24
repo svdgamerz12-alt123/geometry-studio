@@ -191,6 +191,7 @@ function run(id, values) {
   }
   if (L.checks.some(c => !c.ok)) return { error: T`The accuracy check failed for these values, so no answer is shown.`, lesson: L };
   if (!L.answers.length || !L.beats.length) return { error: T`This question cannot be solved with these values.` };
+  L.banner = T`✓ PROBLEM SOLVED`; L.closing = T`Your problem is solved`;
   return { lesson: L, chapter: type.chapter };
 }
 const defaults = type => Object.fromEntries(type.fields.map(f => [f.k, f.def]));

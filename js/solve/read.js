@@ -13,8 +13,8 @@ const SUP = { "²": "^2", "³": "^3" };
 function normalize(text) {
   return String(text || "").normalize("NFC").replace(/[\u00a0\u2000-\u200b]/g, " ")
     .replace(/[−–—]/g, "-").replace(/[º˚]/g, "°").replace(/[∆▲△]/g, "Δ").replace(/[☐▢◻]/g, "□").replace(/×/g, "x").replace(/[’‘]/g, "'")
-    .replace(/[⌢◠]/g, "⌒")
-    .replace(/(^|\n)\s*(?:Q(?:ue(?:stion)?)?\s*\.?\s*(?:no\.?\s*)?\d+\s*[.):]?|\(\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*\)|(?:\d{1,2}|[ivx]{1,4})\s*[.)](?=\s+\D))\s*/gi, "$1")
+    .replace(/[⌢◠]/g, "⌒").replace(/[½⅓¼⅔¾]/g, c => ({ "½": " 1/2 ", "⅓": " 1/3 ", "¼": " 1/4 ", "⅔": " 2/3 ", "¾": " 3/4 " })[c]).replace(/∥|\|\|/g, " parallel to ")
+    .replace(/(^|\n)\s*(?:Q(?:ue(?:stion)?)?\s*\.?\s*(?:no\.?\s*)?\d+\s*[.):]?|\(\s*(?:\d{1,2}|[ivx]{1,4}|[a-h])\s*\)|(?:\d{1,2}(?:\s?[*★☆✱✳⋆]{1,2})?|[*★☆✱✳⋆]{1,2}|[ivx]{1,4})\s*[.)](?=\s+\D))\s*/gi, "$1")
     .replace(/(\s|:)\(\s*(?:\d|[ivx]{1,4}|[a-h])\s*\)(?=\s*(?:[A-Za-z∠⌒Δ□]))/g, "$1")
     /* the words may be written either way, but a name is only ever capital letters ("angle is" is not a name) */
     .replace(/\b(?:[Aa]ngle|ANGLE)\s+(?=[A-Z]{1,3}\b)/g, "∠").replace(/\b(?:[Tt]riangle|TRIANGLE)\s+(?=[A-Z]{3}\b)/g, "Δ")
@@ -26,7 +26,7 @@ function normalize(text) {
     .replace(/\b(?:[Ss]eg(?:ment)?\.?|[Ss]ide|[Ll]ine [Ss]egment|SEG|SIDE)\s+(?=[A-Z]{2}\b)/g, "")
     .replace(/\bsqrt\s*\(?\s*(\d+)\s*\)?|\broot\s*(?=\d)(\d+)/gi, (m, a, b) => "√" + (a || b))
     .replace(/(\d)\s*(?:degrees?\b|deg\b)/gi, "$1°")
-    .replace(/\bcent(?:er)\b/gi, "centre").replace(/(\d),(\d{3})\b/g, "$1$2")
+    .replace(/\bcent(?:er)\b/gi, "centre").replace(/(?<!\(\s*-?\s*\d*)(\d),(\d{3})\b/g, "$1$2")
     .replace(/[²³]/g, c => SUP[c]).replace(/[ \t]+/g, " ");
 }
 /* a number, possibly with a square root: 6, 2.5, 6√3, √2 */
@@ -82,7 +82,7 @@ class Q {
       this.angles.push({ name: m[1], a: a === "" ? 1 : a === "-" ? -1 : +a, b: m[3] ? (m[3] === "-" ? -1 : 1) * +m[4] : 0, expr: true, at: m.index });
     });
     this.take(new RegExp(`∠\\s*([A-Z]{1,3})\\s*(?:=|is|measures)\\s*(${V})\\s*°?`), m => put(this.angles, m[1], m[2], m.index));
-    this.take(new RegExp(`(?<![A-Za-z∠⌒Δ□])([A-Z]{2})\\s*(?:=|is(?:\\s+equal\\s+to)?|measures|of\\s+length)\\s*(${V})${UNIT}`), m => put(this.lengths, m[1], m[2], m.index));
+    this.take(new RegExp(`(?<![A-Za-z∠⌒Δ□])([A-Z]{2})\\s*(?:=|is(?:\\s+equal\\s+to)?|measures|of\\s+length)\\s*(${V})(?!\\d|\\.\\d|\\s*/)${UNIT}`), m => put(this.lengths, m[1], m[2], m.index));
   }
   /* what the question asks to find: the givens already understood are left out */
   get targets() {
@@ -163,11 +163,14 @@ function read(text, figures) {
   if (BUILD.test(text) && !/\b(?:find|calculate|prove|determine)\b/i.test(text)) return { status: "construction", message: T`This looks like a construction question. Switch to Construction to have it drawn.` };
   const q = new Q(text);
   q.figures = figures || [];
-  if (/\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s)) return { status: "unsupported", message: T`Proofs are not covered yet. The solver works out questions that ask you to find a value.` };
+  /* "show that" is taken only by the rules that can check the statement by working it out */
+  const proof = /\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s);
+  const unproved = { status: "unsupported", message: T`Proofs are not covered yet. The solver works out questions that ask you to find a value.` };
   if (q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (q.odd) return unsure(q.odd);
   let out = null;
-  for (const rule of RULES) if ((out = rule(q))) break;
+  for (const rule of RULES) if ((!proof || rule.proofs) && (out = rule(q))) break;
+  if (!out && proof) return unproved;
   if (!out) return { status: "unsupported", message: T`I cannot solve this one surely yet. Check the wording, or choose the kind of question under Presets.` };
   /* q.shown says which of the photo's diagrams the rule took, so that the screen can show it */
   const done = r => q.shown === undefined ? r : Object.assign({}, r, { figure: q.shown });

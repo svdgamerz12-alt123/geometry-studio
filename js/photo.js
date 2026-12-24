@@ -29,6 +29,17 @@ function tidy(text) {
     /* "~" between two triangles read as "=" or a dash */
     .replace(/((?:Δ|∆|△|(?<![A-Za-z])A)\s?[A-Z]{3})\s*[=\-–—]\s*(?=(?:Δ|∆|△|A)\s?[A-Z]{3}(?![A-Za-z]))/g, "$1 ~ ")
     .replace(/(\d)\s*em\b/g, "$1 cm")
+    /* Δ read as the letter A: "In A ABC", "7. A PQR is" */
+    .replace(/\b(In|in|of) A ?(?=[A-Z]{3}(?![A-Za-z]))/g, "$1 Δ").replace(/(^|[\d*★]\.\s*)A (?=[A-Z]{3}(?![A-Za-z]))/g, "$1Δ ")
+    /* "=" in front of a fraction of a side read as a dash, or passed over */
+    .replace(/(such that\s+[A-Z])\s?([A-Z])\s*[=—–\-~_]{0,2}\s*(?=\d{1,2}\/\d{1,2}\s*[A-Z]{2}(?![A-Za-z]))/g, "$1$2 = ")
+    /* small words and marks that a phone photo of a textbook spoils */
+    .replace(/\bsu ch\b/g, "such").replace(/\b1s\b/g, "is").replace(/\bis(?=\d)/g, "is ").replace(/(√\d+)\s*[xX×]\s*[qa]\b/g, "$1 × a")
+    .replace(/(?<=\s)(?:[«»|]|[—–\-_]+\s?[a-z]?\s?[—–\-_]+[!|]?)(?=\s|$)/g, "")
+    /* "perpendicular to" between two segments read as a letter L */
+    .replace(/(\b(?:seg|ray|line|side)\s*[A-Z]{1,2})\s+(?:_\s?L|L|\|_|1_)\s+(?=(?:seg|ray|line|side)\b)/g, "$1 ⊥ ")
+    /* the little 2 of a square read as a question mark, inside a formula */
+    .replace(/([A-Z]{2})\?(?=\s*[+=)])/g, "$1²").replace(/(=[^.?=]{0,12}[A-Z]{2})\?/g, "$1²")
     /* "tangent to the circle" read as "tangent 10 the circle", and "side 5 cm" as "side S5 cm" */
     .replace(/\b10(?=\s+(?:the|this)\s+circle\b)/g, "to")
     .replace(/(\bsides?(?:\s+of)?\s+)S(?=\d)/g, "$1").replace(/(\bsides?(?:\s+of)?\s+)S(?=\s?cm\b)/g, "$15")
@@ -46,18 +57,19 @@ function tidy(text) {
     .replace(/[ \t]*\n[ \t]*/g, " ").replace(/\s{2,}/g, " ").trim();
 }
 
-/* a page often holds several questions: each begins with its number */
-const NUMBER = /^\s*(?:[|:._*•'"-]+\s*)?(?:(?:Q|Que?s?|प्र)\.?\s*)?(?:\(\s*(?:\d{1,2}|[ivxIVX]{1,4}|[a-hA-H])\s*\)|(?:\d{1,2}|[ivx]{1,4})\s*[.)](?!\d)|[a-h]\)(?!\w))/;
+/* a page often holds several questions: each begins with its number, which may carry a star */
+const NUMBER = /^\s*(?:[|:._*•'"-]+\s*)?(?:(?:Q|Que?s?|प्र)\.?\s*)?(?:\d{1,2}\s*,\s*(?=\d{1,2}\s*\)))?(?:\(\s*(?:\d{1,2}|[ivxIVX]{1,4}|[a-hA-H])\s*\)|(?:\d{1,2}(?:\s?[*★☆✱✳⋆]{1,2})?|[*★☆✱✳⋆]{1,2}|[ivx]{1,4})\s*[.)](?!\d)|[a-h]\)(?!\w))/;
 /* the number in front of a single question is not part of it, nor is a stray mark before the number */
-const LEAD = /^[^\p{L}\p{N}(\[{∠Δ∆△]{0,3}\s*(?:(?:Q|Que?s?|प्र)\.?\s*\d{1,2}\s*[.):-]?\s*)?(?:[(\[{]\s*(?:\d{1,2}|[ivxIVXl|!]{1,4}|[a-hA-H])\s*[)\]}]\s*|(?:\d{1,2}|[ivx]{1,4})\s*[.)](?!\d)\s*)?/u;
+const LEAD = /^[^\p{L}\p{N}(\[{∠Δ∆△]{0,3}\s*(?:(?:Q|Que?s?|प्र)\.?\s*\d{1,2}\s*[.):-]?\s*)?(?:\d{1,2}\s*,\s*(?=\d{1,2}\s*\)))?(?:[(\[{]\s*(?:\d{1,2}|[ivxIVXl|!]{1,4}|[a-hA-H])\s*[)\]}]\s*|(?:\d{1,2}(?:\s?[*★☆✱✳⋆]{1,2})?|[*★☆✱✳⋆]{1,2}|[ivx]{1,4})\s*[.)](?!\d)\s*)?/u;
 const unnumber = text => String(text || "").replace(LEAD, "");
 
 /* A photo often catches part of the question above or below. A line cut off by the edge of the
    picture that does not run on from the question is left out, and the student is told. */
 const ENDS = /[.?!।]["'”’)\]]*$/, UNIT = /\b(?:c\.?m|m\.?m)\.$/i;
 const OPENS = /^["'“‘(]*(?:[A-Z][a-z]|[A-Z]\s+[a-z]|[\u0900-\u0D7F])/;
+const middle = list => list.slice().sort((a, b) => a - b)[list.length >> 1];
 function trim(lines) {
-  const left = [], middle = list => list.slice().sort((a, b) => a - b)[list.length >> 1];
+  const left = [];
   const ends = l => ENDS.test(l.text.trim()) && !UNIT.test(l.text.trim());
   const margin = middle(lines.map(l => l.x0)), high = middle(lines.map(l => l.y1 - l.y0));
   while (lines.length > 1) {
@@ -74,16 +86,69 @@ function trim(lines) {
   return left;
 }
 
-function questions(lines) {
+/* the words that ask a question, and the words that only carry one on */
+const ASKS = /\b(?:find|prove|show|what|calculate|determine|verify|which|how)\b|\?|काढ|सिद्ध|साबित|ज्ञात|निकाल|शोध|શોધ|સાબિત|নির্ণয়|প্রমাণ|காண்|நிரூபி|కనుగొన|నిరూపి|ಕಂಡುಹಿಡಿ|ಸಾಧಿಸ/i;
+const BEGINS = /^(?!(?:Also|Hence|Then|Now|And|So|Further|Thus|Give|Justify|Draw|Write|Hint|Note|Solution|Ans)\b)(?:[A-Z]|[Δ∆△□])/;
+/* a number that was misread ("11*." as "JI."), standing out to the left of the writing */
+const ODD_NUMBER = /^(?:[\p{Lu}\d|!\[\]()]{1,3}[*★]{0,2}[.)]|\d{1,2}[*★]{0,2})$/u;
+
+/* The lines of the picture, shared out between its questions. A line is a new question when it starts
+   with a number; when a misread number hangs out to its left; or, on a numbered page, when its number
+   was not read at all but it stands apart from a finished question and asks something of its own. */
+function questions(input) {
+  const lines = input.map(l => typeof l === "string" ? { text: l } : l);
+  const placed = lines.length > 1 && lines.every(l => l.y0 !== undefined && l.x0 !== undefined);
+  const high = placed ? middle(lines.map(l => l.y1 - l.y0)) : 0;
+  const steps = placed ? lines.slice(1).map((l, i) => l.y0 - lines[i].y0).filter(d => d > 0.5 * high && d < 3 * high) : [];
+  const pitch = steps.length ? middle(steps) : 1.4 * high;
+  const ends = l => ENDS.test(l.text.trim());
   const blocks = [];
-  for (const line of lines) {
-    const starts = NUMBER.test(line);
-    if (starts || !blocks.length) blocks.push({ numbered: starts, lines: [] });
+  lines.forEach((line, i) => {
+    let starts = NUMBER.test(line.text), hung = false;
+    if (!starts && placed && i && ends(lines[i - 1]) && ODD_NUMBER.test(line.text.trim().split(/\s+/)[0])) {
+      const near = lines.slice(Math.max(0, i - 5), i + 6).filter(l => l !== line && !NUMBER.test(l.text)).map(l => l.x0);
+      starts = hung = near.length > 1 && line.x0 < middle(near) - 0.9 * high;
+    }
+    if (starts || !blocks.length) blocks.push({ numbered: starts, hung, lines: [] });
     blocks[blocks.length - 1].lines.push(line);
+  });
+  const asks = list => ASKS.test(list.map(l => l.text).join(" "));
+  /* without any number read, only words that plainly open a fresh question will do */
+  const counted = blocks.some(b => b.numbered), opening = counted ? BEGINS : /^(?:From|In|If|A|An|Sum|Prove|[Δ∆△□])(?![A-Za-z])/;
+  if (placed) for (let n = 0; n < blocks.length; n++) {
+    const block = blocks[n];
+    if (counted && !block.numbered) continue;
+    for (let i = 1; i < block.lines.length; i++) {
+      const line = block.lines[i], before = block.lines[i - 1];
+      if (line.y0 - before.y0 > 1.35 * pitch && ends(before) && opening.test(line.text.trim()) && asks(block.lines.slice(0, i)) && asks(block.lines.slice(i))) {
+        blocks.splice(n + 1, 0, { numbered: true, lost: true, lines: block.lines.splice(i) });
+        block.numbered = true;
+        break;
+      }
+    }
   }
+  const found = blocks.filter(b => b.numbered);
+  /* a number that was misread or lost is filled in when its neighbours leave no doubt about it */
+  const number = b => b.hung || b.lost ? null : (/^\D{0,6}?(\d{1,2})/.exec(b.lines[0].text) || [])[1];
+  for (let i = 0; i < found.length; i++) {
+    if (number(found[i])) continue;
+    let a = i - 1, z = i;
+    while (z < found.length && !number(found[z])) z++;
+    const from = a >= 0 ? +number(found[a]) || found[a].give : 0, to = z < found.length ? +number(found[z]) : 0;
+    if (from && to && to - from === z - a) for (let k = i; k < z; k++) found[k].give = from + k - a;
+    else if (from && to && found[a].give) found[i].give = from + 1;
+    i = z - 1;
+  }
+  const worded = b => {
+    const text = b.lines.map(l => l.text);
+    if (b.hung) text[0] = text[0].trim().replace(/^\S+\s*/, "");
+    text[0] = text[0].replace(/^(\D{0,3}\d{1,2})\s*,(?=\s*\d{1,2}\s*\))/, "$1."); // "24, 10)" is "24. 10)"
+    if (b.give) text[0] = b.give + ". " + text[0];
+    return tidy(text.join("\n"));
+  };
   /* a number alone on its line, or a heading above the first number, is not a question */
-  const found = blocks.filter(b => b.numbered).map(b => tidy(b.lines.join("\n"))).filter(t => t.replace(/[^\p{L}]/gu, "").length >= 12);
-  return found.length > 1 ? found : [];
+  const out = found.map(worded).filter(t => t.replace(/[^\p{L}]/gu, "").length >= 12);
+  return out.length > 1 ? out : [];
 }
 
 let script = null, worker = null, loaded = "", report = () => {}, english = null;
@@ -149,6 +214,29 @@ function painted({ data, w, h }, k = 1) {
   const out = canvas(w * k, h * k), y = pen(out);
   y.drawImage(c, 0, 0, out.width, out.height);
   return out;
+}
+/* paints out a strip of the facing page caught at the side of the picture, in the colour of the paper */
+function unside(c) {
+  const flat = Clean.flatten(grey(c)), sides = Clean.strip(Clean.analyse(flat), flat.w, flat.h);
+  if (!sides) return false;
+  const x = pen(c), img = x.getImageData(0, 0, c.width, c.height), rgba = img.data, w = c.width, h = c.height;
+  const cos = Math.cos(sides.tilt), sin = Math.sin(sides.tilt);
+  for (const [gap, left] of [[sides.left, true], [sides.right, false]]) {
+    if (gap === null) continue;
+    let paper = [255, 255, 255];
+    for (let y = 0; y < h; y++) {
+      const at = Math.max(0, Math.min(w - 1, Math.round(w / 2 + (gap - w / 2 - (y - h / 2) * sin) / cos)));
+      if (y % 40 === 0) {
+        const seen = [[], [], []];
+        for (let yy = y; yy < Math.min(h, y + 40); yy += 3) for (let xx = Math.max(0, at - 9); xx <= Math.min(w - 1, at + 9); xx += 3)
+          for (let k = 0; k < 3; k++) seen[k].push(rgba[(yy * w + xx) * 4 + k]);
+        paper = seen.map(middle);
+      }
+      for (let xx = left ? 0 : at; xx < (left ? at : w); xx++) for (let k = 0; k < 3; k++) rgba[(y * w + xx) * 4 + k] = paper[k];
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return true;
 }
 /* turns the picture so the lines of writing are level */
 function level(flat, angle) {
@@ -237,6 +325,32 @@ function compose(data, fractions, dots, cut, signs) {
     if (!beside) continue;
     beside.words.unshift(...n.words); beside.x0 = n.x0;
     lines.splice(lines.indexOf(n), 1);
+  }
+  /* The engine can break one printed line in two (a bent page lifts its far end). The parts are put
+     back together: their words never stand over one another, as the words of two lines do. */
+  const tall = l => l.y1 - l.y0;
+  const near = (a, b) => {
+    const high = Math.max(tall(a), tall(b)), full = l => l.words.filter(w => w.bbox && w.bbox.y1 - w.bbox.y0 >= 0.4 * high);
+    let best = null;
+    for (const p of full(a)) for (const q of full(b)) {
+      const gap = Math.max(q.bbox.x0 - p.bbox.x1, p.bbox.x0 - q.bbox.x1);
+      if (!best || gap < best.gap) best = { gap, over: (Math.min(p.bbox.y1, q.bbox.y1) - Math.max(p.bbox.y0, q.bbox.y0)) / Math.min(p.bbox.y1 - p.bbox.y0, q.bbox.y1 - q.bbox.y0) };
+    }
+    const stacked = full(a).some(p => full(b).some(q => Math.min(p.bbox.x1, q.bbox.x1) - Math.max(p.bbox.x0, q.bbox.x0) > 0.3 * Math.min(p.bbox.x1 - p.bbox.x0, q.bbox.x1 - q.bbox.x0)));
+    return !stacked && best && best.over > 0.3 && best.gap < 8 * high;
+  };
+  for (let again = true; again;) {
+    again = false;
+    search: for (let i = 0; i < lines.length; i++) for (let j = lines.length - 1; j > i; j--) {
+      if (!near(lines[i], lines[j])) continue;
+      /* the longer part keeps its place in the reading order; the short one joins it */
+      const [keep, part] = lines[j].words.length > lines[i].words.length ? [lines[j], lines[i]] : [lines[i], lines[j]];
+      keep.words = keep.words.concat(part.words).filter(w => !/^[.·'`,]+$/.test(w.text)).sort((p, q) => p.x - q.x);
+      keep.x0 = Math.min(keep.x0, part.x0); keep.x1 = Math.max(keep.x1, part.x1);
+      lines.splice(lines.indexOf(part), 1);
+      again = true;
+      break search;
+    }
   }
   for (const f of fractions) {
     let best = null, gap = Infinity;
@@ -352,7 +466,7 @@ async function look(worker, photo, cleaned, latin, step, marks, grow) {
   const lines = compose(data, fractions, dots, cut, signs), left = trim(lines).map(tidy), strings = lines.map(l => l.text);
   const text = unnumber(tidy(strings.join("\n")));
   const readable = data.confidence >= 35 && text.length >= 8;
-  return { text: readable ? text : "", questions: readable ? questions(strings) : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks };
+  return { text: readable ? text : "", questions: readable ? questions(lines) : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks };
 }
 
 /* In an Indian-language question a stray little English "word" (वृत्त can come out as "ga") is a word
@@ -375,6 +489,8 @@ async function read(file, langs, progress, judge = () => "") {
     if (share > shown) { shown = share; progress(Math.min(1, share)); }
   };
   const taken = await picture(file);
+  let aside = false;
+  try { aside = unside(taken); } catch (e) { console.warn("side strip not removed", e); }
   const ready = await engine(want);
   const latin = want.length === 1 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" : "";
   const step = (n, of) => { stage = n; stages = of; };
@@ -383,7 +499,7 @@ async function read(file, langs, progress, judge = () => "") {
   try { ({ figures, photo } = await diagrams(() => lettersReader(ready, want), taken)); } catch (e) { console.warn("diagram not read", e); }
   const understands = judge;
   judge = text => understands(text, figures);
-  const done = got => Object.assign(got, { figures });
+  const done = got => Object.assign(got, { figures, aside });
   const both = [await look(ready, photo, true, latin, step)];
   /* For an Indian language the picture is also read as it was taken: the cleaning can spoil small marks. */
   if (looks === 2) { turn = 1; step(0, 1); both.push(await look(ready, photo, false, latin, step, both[0].marks)); }

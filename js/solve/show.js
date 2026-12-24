@@ -48,7 +48,7 @@ function extent(e) {
     case "region": return [...e.pts, e.arc.from, e.arc.to];
     case "square": return squareOf(e);
     case "txt": return [e.p];
-    case "axes": return [[e.x0, e.y0], [e.x1, e.y1]];
+    case "axes": return [[e.x0 * e.sx, e.y0 * e.sy], [e.x1 * e.sx, e.y1 * e.sy]];
     default: return [];
   }
 }
@@ -307,7 +307,7 @@ function Show(root, o) {
   root.innerHTML = `
   <div class="sv-q"></div>
   <div class="sv-card">
-    <div class="sv-bar"><span class="sv-tag"></span><span class="sv-count"></span><b class="sv-title"></b></div>
+    <div class="sv-bar"><span class="sv-tag"></span><span class="sv-count"></span><b class="sv-title"></b><p class="sv-done" role="status" hidden></p></div>
     <div class="sv-stage"><svg role="img"></svg><div class="sv-legend"></div><button class="sv-full" type="button"></button></div>
     <div class="sv-mid"><button class="sv-poster" type="button"></button><div class="sv-board" aria-live="polite"></div></div>
     <p class="sv-caption"></p>
@@ -324,7 +324,7 @@ function Show(root, o) {
   const words_ = s => s.split(/\s+/).length;
   const spoken = i => {
     const b = voiced.beats[i];
-    return [b.w, ...[].concat(b.m), b.r].filter(Boolean).map(x => /[.?:।]$/.test(x) ? x : x + ".").join(" ");
+    return [b.w, ...[].concat(b.m), b.r, i === voiced.beats.length - 1 && voiced.closing].filter(Boolean).map(x => /[.?:।]$/.test(x) ? x : x + ".").join(" ");
   };
   const reading = i => Math.max(2.6, words_(spoken(i)) * 0.33);
   const animation = () => style === "full" ? 2 : 0.7;
@@ -352,6 +352,9 @@ function Show(root, o) {
     const moving = new Set(Object.keys(a.moved).filter(id => !before || !before.moved[id]));
     svg.innerHTML = draw({ els: p.els, seen: a.seen, moved: a.moved, moving, fresh, hot: new Set(started ? b.hot || [] : []), style, t: tt, upp: view[2] / W, at: places[n], flip: started && a.seen.size ? b.flip : null });
     lines(tt);
+    /* the last line is the answer: say so, as a finished construction does */
+    const done = $("done"), solvedNow = started && n === lesson.beats.length - 1;
+    if (done.hidden === solvedNow) { done.hidden = !solvedNow; done.textContent = solvedNow ? lesson.banner : ""; }
     const over = n === lesson.beats.length - 1 && !playing && t >= animation() + 2.9; // finished: the thumb goes to the end
     $("seek").value = !started ? 0 : n + (over ? 1 : Math.min(0.98, t / reading(n)));
     $("seek").style.setProperty("--p", (100 * +$("seek").value / lesson.beats.length).toFixed(2) + "%");

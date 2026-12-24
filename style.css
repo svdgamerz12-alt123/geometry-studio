@@ -5,7 +5,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
 header,main,#settings{max-width:1180px;margin:0 auto}
 header,main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;padding-bottom:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;padding-bottom:6px}
 h1{font:600 clamp(23px,6vw,32px)/1.2 var(--disp);margin:0}
 header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 header button{white-space:nowrap}

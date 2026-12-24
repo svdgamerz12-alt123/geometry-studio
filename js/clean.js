@@ -275,6 +275,46 @@ function analyse(flat) {
   return { list, labels, H, parts: kept, keep, cut, tilt: tilt([...keep], H) };
 }
 
+/* A photo of one page often takes in a strip of the facing page: writing that the edge of the picture
+   cuts through, with a clear blank column between it and the rest. Gives the middle of that column
+   (as it lies with the picture levelled) for the left side and for the right, or null. */
+function strip(found, w, h) {
+  const { keep, H, tilt } = found, cos = Math.cos(tilt), sin = Math.sin(tilt);
+  const blots = [...keep].map(b => {
+    const y = (b.y0 + b.y1) / 2, x = ((b.x0 + b.x1) / 2 - w / 2) * cos + (y - h / 2) * sin + w / 2;
+    return { x0: x - (b.x1 - b.x0) / 2, x1: x + (b.x1 - b.x0) / 2, y, left: b.x0 <= 2, right: b.x1 >= w - 3 };
+  });
+  if (blots.length < 12) return null;
+  const lo = Math.min(...blots.map(b => b.x0)), hi = Math.max(...blots.map(b => b.x1)), span = hi - lo, blank = [];
+  let end = lo;
+  for (const b of blots.slice().sort((a, b) => a.x0 - b.x0)) {
+    if (b.x0 - end >= 1.2 * H) blank.push([end, b.x0]);
+    end = Math.max(end, b.x1);
+  }
+  /* blots at about the same height make one line of the strip */
+  const rows = list => {
+    const out = [];
+    for (const b of list.slice().sort((a, c) => a.y - c.y)) {
+      const row = out[out.length - 1];
+      if (row && b.y - row.y < 0.8 * H) { row.y = b.y; row.x0 = Math.min(row.x0, b.x0); row.x1 = Math.max(row.x1, b.x1); }
+      else out.push({ y: b.y, x0: b.x0, x1: b.x1 });
+    }
+    return out;
+  };
+  const side = (near, outer, cut) => {
+    for (const gap of blank.filter(near).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))) {
+      const group = blots.filter(b => outer(b, gap));
+      /* the edge cuts through two lines of it at least, it holds words and not only question numbers,
+         and it is the smaller part of the picture */
+      if (group.length * 3 < blots.length && rows(group.filter(cut)).length >= 2 && rows(group).some(r => r.x1 - r.x0 >= 4 * H)) return (gap[0] + gap[1]) / 2;
+    }
+    return null;
+  };
+  const left = side(g => g[1] - lo < 0.3 * span, (b, g) => b.x1 <= g[0] + 1, b => b.left);
+  const right = side(g => hi - g[0] < 0.3 * span, (b, g) => b.x0 >= g[1] - 1, b => b.right);
+  return left === null && right === null ? null : { left, right, tilt };
+}
+
 /* the places just above the foot of the line between two letters: a decimal point blurred to pale
    grey is too light to count as ink, but it must not be rubbed out */
 function gaps(chosen, H) {
@@ -396,6 +436,6 @@ function radicals({ w, h }, list, labels, H) {
   return found;
 }
 
-const api = { flatten, analyse, only, gaps, points, box, fractions, grain, radicals };
+const api = { flatten, analyse, strip, only, gaps, points, box, fractions, grain, radicals };
 if (node) module.exports = api; else g.Clean = api;
 })(this);

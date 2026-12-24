@@ -22,6 +22,9 @@ body[data-mode="solve"] .show>:not(#solved):not(#nofig){display:none}
 .sv-tag[data-k="answer"]{background:#5ae6bb;color:#05241a}
 .sv-count{grid-column:2;grid-row:1;align-self:center;font:500 12px var(--mono);color:var(--c-mute)}
 .sv-title{grid-column:1/-1;font-size:15.5px;line-height:1.35;min-height:1.35em}
+.sv-done{grid-column:1/-1;margin:5px 0 0;padding:7px 14px;border-radius:999px;font:700 calc(13px * var(--big))/1.3 var(--body);text-align:center;color:#10131c;background:linear-gradient(135deg,#a6f8dd,#3fd6a9)}
+.sv-done[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){[data-skin="premium"] .sv-done{animation:pop .45s cubic-bezier(.25,1.5,.45,1)}}
 .sv-stage{position:relative;height:clamp(230px,40vh,500px);background:var(--c-bg)}
 .sv-card[data-style="full"] .sv-stage{background-image:radial-gradient(rgba(147,173,255,.17) 1px,transparent 1.4px);background-size:26px 26px}
 .sv-card[data-style="reduced"] .sv-stage{background:#fff}
