@@ -498,6 +498,8 @@ function check(q) {
   const triples = [], grab = m => { triples.push(m.slice(1, 4).map(value)); };
   q.take(new RegExp(`\\(\\s*(${V})\\s*,\\s*(${V})\\s*,\\s*(${V})\\s*\\)`), grab);
   q.take(new RegExp(`(?:sides?\\s*(?:of\\s+(?:a\\s+triangle\\s+)?(?:lengths?\\s+)?)?(?:are\\s+)?|lengths?\\s+)(${V})${U}\\s*,\\s*(${V})${U}\\s*(?:,|and|&)\\s*(${V})${U}`, "i"), grab);
+  /* "Do 7, 24 and 25 form a Pythagorean triplet?" */
+  if (!triples.length && triplet) q.take(new RegExp(`(?<![A-Za-z√\\d.])(${V})${U}\\s*,\\s*(${V})${U}\\s*(?:,|and|&)\\s*(${V})${U}`, "i"), grab);
   const tri = q.match(TRI), names = tri && new Set(tri[1]).size === 3 ? tri[1] : "ABC";
   const [A, B, C] = names;
   if (!triples.length) {

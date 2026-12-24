@@ -399,5 +399,16 @@ function parallelArea(q) {
   return { id: "parallel-area", values: Object.assign(numbers({ small: area }), { m: parts[0], n: parts[1], f: F, d: D, e: E, p: P, q: Q_, find: "quad" }) };
 }
 
+/* the other way round: the ratio of the areas is given and the ratio of the sides is asked */
+function sidesFromAreas(q) {
+  const given = /ratio\s+of\s+(?:the\s+)?areas\s+of\s+(?:two\s+)?similar\s+triangles\s+is\s+(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)(?!\.?\d)/i;
+  const m = given.exec(q.s);
+  if (!m || q.lengths.length || q.angles.length || q.has(/Δ|altitude|median|perimeter|height/i)) return null;
+  const rest = q.s.slice(m.index + m[0].length);
+  if (!/^[\s.,;]*(?:then\s+)?(?:find|what\s+is|calculate|determine)\s+(?:out\s+)?(?:the\s+)?ratio\s+of\s+(?:their\s+|the\s+)?(?:corresponding\s+)?sides\s*[.?]?\s*$/i.test(rest) || q.s.slice(0, m.index).trim()) return null;
+  q.used.push([0, q.s.length]);
+  return { id: "area-find", values: Object.assign(numbers({ a1: value(m[1]), a2: value(m[2]) }), { find: "sides", one: "ABC", two: "PQR", ratioOnly: "yes", shape: "any", pair: "01" }) };
+}
+R.RULES.unshift(sidesFromAreas);
 R.RULES.push(basesAndHeights, equalPart, parallelArea, betweenParallels, ratioChain, commonBase, splitBase, similarAreas, twoHeights);
 })(this);

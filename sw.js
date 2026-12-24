@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "d8ef14fe11ba";
+const VERSION = "a71ad61079ba";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -60,12 +60,12 @@ const FILES = {
  "js/solve/proof.js": "29782ad9447a1218",
  "js/solve/pythagoras.js": "386686a313d134a7",
  "js/solve/ratio.js": "a4fa322f24288504",
- "js/solve/read-area.js": "0a0ef4aabf16d560",
+ "js/solve/read-area.js": "53181f66488c6c94",
  "js/solve/read-circle.js": "3766e8ef6723f4c7",
  "js/solve/read-circle2.js": "8527f0468ef168d0",
  "js/solve/read-coordinate.js": "4c57c466038c3ff2",
  "js/solve/read-proof.js": "9e9b19a30532b6ea",
- "js/solve/read-pythagoras.js": "42dd449d87145296",
+ "js/solve/read-pythagoras.js": "bdaeb503ab83bf63",
  "js/solve/read-ratio.js": "ced72791669e636b",
  "js/solve/read-similarity.js": "60f71472003acb71",
  "js/solve/read-trig.js": "16c5c4abefe73133",
@@ -83,7 +83,7 @@ const FILES = {
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
  "premium.css": "be5edbc0c321fcae",
- "solve.css": "af7ca026055231d2",
+ "solve.css": "711967e9f839e75b",
  "style.css": "8a9d5fdb22e9b2d9"
 };
 /* stamp:end */

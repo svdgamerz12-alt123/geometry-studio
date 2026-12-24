@@ -65,6 +65,20 @@ body[data-mode="solve"] .show>:not(#solved):not(#nofig){display:none}
 .sv-card.full{position:fixed;inset:0;z-index:50;border:0;border-radius:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 .sv-card.full .sv-stage{flex:1;height:auto;min-height:200px}
 .sv-card.full .sv-board{max-height:30vh;overflow-y:auto}
+/* separate panels on a phone held sideways: slimmer strips, so the buttons stay on the screen */
+@media (orientation:landscape) and (max-height:560px){
+  .sv-card.full:not(.glass) .sv-bar{display:flex;align-items:center;gap:8px;padding:4px 10px}
+  .sv-card.full:not(.glass) .sv-title{flex:1;min-width:0;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  .sv-card.full:not(.glass) .sv-count{white-space:nowrap}
+  .sv-card.full:not(.glass) .sv-done{margin:0;padding:3px 12px;white-space:nowrap}
+  .sv-card.full:not(.glass) .sv-stage{min-height:0}
+  .sv-card.full:not(.glass) .sv-board{flex:none;height:auto;min-height:0;max-height:24vh;padding:4px 12px}
+  .sv-card.full:not(.glass) .sv-caption{min-height:0;padding-bottom:2px}
+  .sv-card.full:not(.glass) .sv-ctl{display:flex;align-items:center;gap:8px;padding:4px 8px}
+  .sv-card.full:not(.glass) .sv-row{flex:none;grid-template-columns:repeat(4,auto)}
+  .sv-card.full:not(.glass) .sv-row button{min-height:38px;padding:4px 12px}
+  .sv-card.full:not(.glass) .sv-row2{flex:1;margin:0;min-width:0}
+}
 body.sv-locked{overflow:hidden}
 .sv-flyers{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .sv-flyers b{position:absolute;font:600 17px var(--mono);color:#f6cf6f;text-shadow:0 0 12px rgba(246,207,111,.9)}

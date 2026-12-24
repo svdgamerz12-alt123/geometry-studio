@@ -3,6 +3,8 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "area", "ratio", "trig", "trig-heights", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-trig"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["Do 7, 24 and 25 form a Pythagorean triplet?", "triplet"],
+  ["Ratio of areas of two similar triangles is 16 : 25. Find the ratio of their corresponding sides.", "4/5"],
   ["A ladder 10 m long makes an angle of 60° with the ground. Find the height it reaches.", "5√3 m ≈ 8.65 m"],
   /* trigonometry */
   ["Prove that sin²θ + cos²θ = 1", "sin²θ + cos²θ = 1"],
