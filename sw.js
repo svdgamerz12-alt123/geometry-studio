@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "a4405c3fc792";
+const VERSION = "e78798fbef3d";
 const FILES = {
  "fonts.css": "c09c42f1e8510f85",
  "fonts/fraunces-latin-opsz-normal.woff2": "460720442a1e802a",
@@ -30,8 +30,8 @@ const FILES = {
  "glass.css": "5d36c5c6d8aea263",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "6a31bc6113d09c6d",
- "js/app.js": "668557958964ae5a",
+ "index.html": "2dca1788750e580e",
+ "js/app.js": "7cf80ffcc2f8c503",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
@@ -68,7 +68,7 @@ const FILES = {
  "js/voice.js": "ff05853e16f0af55",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
- "premium.css": "80e96fc806d79228",
+ "premium.css": "be5edbc0c321fcae",
  "solve.css": "45c8885b9ae58044",
  "style.css": "a693560a6437f544"
 };

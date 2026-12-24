@@ -483,7 +483,6 @@ function goWords() {
 }
 function modeWords() {
   $("typeLabel").textContent = solving() ? T`Kind of problem` : T`Kind of question`;
-  $("tagline").textContent = solving() ? T`Ask a maths question and see it solved step by step.` : T`Ask a construction question and watch it built.`;
   goWords();
 }
 function fullLabel(on) {
