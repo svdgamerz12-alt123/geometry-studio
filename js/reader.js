@@ -31,6 +31,9 @@ const K = {
   right: words(["right[\\s-]?angled?", "समकोण", "काटकोन", "કાટ(?:કોણ|ખૂણ)\\S*", "সমকোণ\\S*", "செங்கோண\\S*", "లంబకోణ\\S*", "ಲಂಬಕೋನ\\S*"]),
   side: words(["\\bsides?\\b", "\\blength\\b", "भुजा\\S*", "बाजू\\S*", "લંબાઈ", "બાજુ\\S*", "বাহু\\S*", "பக்க\\S*", "భుజ\\S*", "ಬಾಹು\\S*", "लंबाई", "लम्बाई", "लांबी", "দৈর্ঘ্য", "நீள\\S*", "పొడవు", "ಉದ್ದ"]),
   bisect: words(["bisect\\w*", "समद्विभा\\S*", "दुभा\\S*", "દ્વિભા\\S*", "દુભા\\S*", "সমদ্বিখণ্ড\\S*", "இரு\\s?சம\\S*", "సమద్విఖండ\\S*", "ಅರ್ಧಿಸ\\S*", "ದ್ವಿಭಾಗ\\S*", "ಅರ್ಧಕ"]),
+  halves: words(["(?:in|into)\\s+(?:two|2)\\s+(?:equal|congruent)\\s+(?:parts?|angles?|halves|segments?)", "(?:in|into)\\s+(?:(?:two|2)\\s+)?(?:equal\\s+)?halves", "\\bhalv(?:e|ing)\\b",
+    "(?:दो|2)\\s+(?:बराबर|समान)\\s+(?:भाग|हिस्स|कोण)\\S*", "(?:दोन|2)\\s+(?:समान|सारख्या|सारखे)\\s+(?:भाग|कोन)\\S*", "(?:બે|2)\\s+(?:સરખા|સમાન)\\s+(?:ભાગ|ખૂણા)\\S*", "(?:দুইটি|দুটি|দুই|2)\\s+সমান\\s+(?:ভাগ|অংশ)\\S*",
+    "(?:இரண்டு|இரு|2)\\s+சம\\s?(?:பாக|பகுதி|கூறு)\\S*", "(?:రెండు|2)\\s+సమాన\\s+భాగ\\S*", "(?:ಎರಡು|2)\\s+ಸಮ\\s?ಭಾಗ\\S*"]),
   divide: words(["divid\\w*", "विभाजित", "विभाजन", "बा[ँं]ट\\S*", "विभाग\\S*", "भागा\\S*", "વિભા\\S*", "ભાગ\\S*", "বিভক্ত", "ভাগ\\S*", "பிரி\\S*", "విభజ\\S*", "ವಿಭಾಗ\\S*", "ವಿಭಜಿ\\S*"]),
   onCircle: words(["on\\s+the\\s+circle", "on\\s+it\\b", "वृत्त\\s+पर\\s+स्थित", "वर्तुळावरील", "વર્તુળ\\s+પરના?", "বৃত্তের\\s+উপরিস্থিত", "வட்டத்தின்\\s+மீதுள்ள", "వృత్తంపై\\s?ఉన్న", "ವೃತ್ತದ\\s+ಮೇಲಿನ"]),
   inside: words(["inside\\s+the\\s+circle", "वृत्त\\s+के\\s+(?:अंदर|भीतर)", "वर्तुळाच्या\\s+आत", "વર્તુળની\\s+અંદર", "বৃত্তের\\s+(?:ভিতরে|ভেতরে)", "வட்டத்தின்\\s+உள்ளே", "వృత్తం\\s?లోపల", "ವೃತ್ತದ\\s+ಒಳಗ\\S*"]),
@@ -72,7 +75,7 @@ const MORE = {
   diameterEnds: words(["(?:ends?|extremit(?:y|ies)|end[\\s-]?points?)\\s+of\\s+(?:a\\s+|the\\s+|its\\s+|any\\s+|one\\s+)?diameter(?:\\s+[A-Z]{2})?", "diametrically\\s+opposite",
     "व्यास\\s+के\\s+(?:दोनों\\s+)?(?:सिरों|अंत\\s?बिंदु\\S*)", "व्यासाच्या\\s+(?:दोन्ही\\s+)?(?:टोक\\S*|अंत्यबिंदू\\S*)", "વ્યાસના\\s+(?:બંને\\s+)?(?:છેડા\\S*|અંત્યબિંદુ\\S*)", "ব্যাসের\\s+(?:দুই\\s+)?প্রান্ত\\S*",
     "விட்டத்தின்\\s+(?:இரு\\s+)?முனை\\S*", "వ్యాసం?\\s+(?:యొక్క\\s+)?(?:రెండు\\s+)?చివర\\S*", "ವ್ಯಾಸದ\\s+(?:ಎರಡೂ\\s+)?ತುದಿ\\S*"]),
-  twoPoints: words(["(?:two|2)\\s+(?:external\\s+|outside\\s+)?points", "from\\s+(?:the\\s+)?points?\\s+[A-Z]\\s*(?:and|&)\\s*(?:from\\s+)?(?:point\\s+)?[A-Z](?![A-Za-z])", "दो\\s+(?:बाहरी\\s+|बाह्य\\s+)?बिंदु\\S*", "दोन\\s+बिंदू\\S*", "બે\\s+બિંદુ\\S*", "দুটি\\s+বিন্দু\\S*", "இரு\\s+புள்ளி\\S*", "రెండు\\s+బిందువు\\S*", "ಎರಡು\\s+ಬಿಂದು\\S*"]),
+  twoPoints: words(["(?:two|2)\\s+(?:external\\s+|outside\\s+)?points", "\\bpoint\\s+[A-Z]\\s*(?:and|&)\\s*(?:the\\s+|a\\s+)?point\\s+[A-Z](?![A-Za-z])", "from\\s+(?:the\\s+)?points?\\s+[A-Z]\\s*(?:and|&)\\s*(?:from\\s+)?(?:point\\s+)?[A-Z](?![A-Za-z])", "दो\\s+(?:बाहरी\\s+|बाह्य\\s+)?बिंदु\\S*", "दोन\\s+बिंदू\\S*", "બે\\s+બિંદુ\\S*", "দুটি\\s+বিন্দু\\S*", "இரு\\s+புள்ளி\\S*", "రెండు\\s+బిందువు\\S*", "ಎರಡು\\s+ಬಿಂದು\\S*"]),
   /* a value given by comparison: "twice the radius", "1 cm more than AB" */
   relative: words(["\\btwice\\b", "\\bthrice\\b", "\\bdoubled?\\b", "\\btripled?\\b", "(?<!more than )\\bhalf\\b", "\\bhalved\\b", "\\bone[\\s-]?(?:third|fourth|quarter)\\b", "\\btwo[\\s-]?thirds?\\b", "\\bthree[\\s-]?(?:fourths?|quarters?)\\b",
     "(?<![\\d\\s])\\s+times\\b", "\\band\\s+(?:a|one)\\s+(?:half|quarter)\\b", "साढ़े", "साढे", "साडे", "(?<![\\p{L}\\p{M}])(?:सवा|पौने|पावणे|डेढ़|डेढ|ढाई|दीड|अडीच)(?![\\p{L}\\p{M}])", "સાડા", "(?<![\\p{L}\\p{M}])(?:દોઢ|અઢી|સવા|પોણા)(?![\\p{L}\\p{M}])", "(?<![\\p{L}\\p{M}])(?:সাড়ে|দেড়|আড়াই|সওয়া|পৌনে)(?![\\p{L}\\p{M}])", "\\d\\s*న్నర", "\\d\\s*(?:ரை|ವರೆ)(?![\\p{L}\\p{M}])", "(?:more|less|longer|shorter|greater|smaller|bigger)\\s+than(?!\\s+half)",
@@ -100,6 +103,10 @@ const NUM = "(\\d+(?:\\.\\d+)?)";
 /* ---------- tidy the text ---------- */
 const ZEROS = [0x0966, 0x09E6, 0x0A66, 0x0AE6, 0x0BE6, 0x0C66, 0x0CE6, 0x0D66];
 const CM = /(?:centi-?met(?:re|er)s?|c\.?m\.?s?(?![a-z])|से\.?\s?मी\.?|सें\.?\s?मी\.?|सेंटीमीटर|सेण्टीमीटर|સે\.?\s?મી\.?|સેન્ટિમીટર|সে\.?\s?মি\.?|সেন্টিমিটার|செ\.?\s?மீ\.?|சென்டிமீட்டர்|సెం\.?\s?మీ\.?|సెంటీమీటర్\S*|ಸೆಂ\.?\s?ಮೀ\.?|ಸೆಂಟಿಮೀಟರ್)/gi;
+/* the slips of printed question papers */
+const SLIPS = [[/\blen(?:ght|gh|tgh)\b/gi, "length"], [/\brad(?:uis|ious)\b/gi, "radius"], [/\b(?:daimeter|diamter)\b/gi, "diameter"], [/\btang(?:ant|net|et)(?=s?\b)/gi, "tangent"],
+  [/\bbisecter\b/gi, "bisector"], [/\bperpendic(?:ualr|uler|ulr)\b/gi, "perpendicular"], [/\bcircel\b/gi, "circle"], [/\bt(?:ringle|raingle|riange)(?=s?\b)/gi, "triangle"],
+  [/\bequilat(?:ral|erial)\b/gi, "equilateral"], [/\b(?:cirumcircle|circumcircel)\b/gi, "circumcircle"], [/\binc(?:irle|ircel)\b/gi, "incircle"], [/\bchrod(?=s?\b)/gi, "chord"], [/\bdis(?:tace|atance)\b/gi, "distance"]];
 function tidy(raw, notes) {
   let s = String(raw || "").normalize("NFC")
     .replace(/[०-९০-৯੦-੯૦-૯௦-௯౦-౯೦-೯൦-൯]/g, ch => String(ch.charCodeAt(0) - ZEROS.find(z => ch.charCodeAt(0) >= z && ch.charCodeAt(0) <= z + 9)))
@@ -119,6 +126,11 @@ function tidy(raw, notes) {
   s = s.replace(/<\s*(?=[A-Z]{1,3}\s*=)/g, "∠").replace(/\bm\s*∠/g, "∠");
   s = s.replace(/(?:[Tt]riangles?|त्रिभुजों|त्रिभुज|त्रिकोण|ત્રિકોણ|ত্রিভুজ|முக்கோணம்|முக்கோண|త్రిభుజం|త్రిభుజ|ತ್ರಿಭುಜ)\s*(?=[A-Z]{3}(?![A-Za-z]))/g, "Δ");
   s = s.replace(/(?<![\p{L}\p{M}])(?:(?:m\s*)?[Aa]ngle|कोण|कोन|ખૂણો|কোণ|கோணம்|கோணம|కోణం|ಕೋನ)\s*(?=[A-Z]{1,3}(?![A-Za-z]))/gu, "∠");
+  for (const [slip, word] of SLIPS) s = s.replace(slip, m => m[0] === m[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word);
+  /* d(O, P) is the distance OP, l(AB) the length AB, m(arc AB) the measure of the arc */
+  s = s.replace(/(?<![A-Za-z])d\s*\(\s*([A-Z])\s*,\s*([A-Z])\s*\)/g, "$1$2")
+    .replace(/(?<![A-Za-z\d])[lℓI1]\s*\(\s*(?:[Ss]eg(?:ment)?\.?\s*)?([A-Z]{2})\s*\)/g, "$1")
+    .replace(/(?<![A-Za-z])m\s*\(\s*((?:arc\s*|∠\s*)[A-Z]{1,3})\s*\)/g, "$1");
   /* a photo reader often sees Δ as the letter A */
   if (!/quadrilateral|चतुर्भुज|चौकोन|rectangle|square/i.test(s)) s = s.replace(/(?<![A-Za-z])A\s?(?=[A-Z]{3}(?![A-Za-z′’']))/g, "Δ");
   /* primed letters get ordinary letters */
@@ -177,6 +189,7 @@ function facts(s, notes) {
     put(f.seg, key(m[1]), m[1], +m[3]);
   });
   each(/(?<![\d.])[12]\s*(?=tangents?|स्पर्श|સ્પર્શ|স্পর্শ)/g, () => true);
+  each(K.halves, () => true);
 
   /* bare ratios and fractions such as 3 : 5 or 3/4 */
   each(new RegExp("(?<![\\d.])" + NUM + "\\s*([:/])\\s*" + NUM + "(?!\\d|\\.\\d)", "g"), m => { if (f.frac) return false; f.frac = { x: +m[1], y: +m[3], sign: m[2], at: m.index, end: m.index + m[0].length }; });
@@ -357,6 +370,8 @@ function similar(f, s, names, notes) {
   const owns = n => [...f.seg.keys()].filter(k => [...k].every(c => n.includes(c))).length + [...f.ang.keys()].filter(v => n.includes(v)).length;
   let ratio = null; // new side ÷ given side, as [new, given]
   if (second && owns(second) > owns(first)) [first, second] = [second, first];
+  const equal = has(s, K.equilateral), said = equal && s.match(/equilateral\s*(?:Δ|triangle\s*)\s*([A-Z]{3})/i);
+  if (said && said[1] === second) [first, second] = [second, first];
   if (second) {
     for (const r of f.ratios) {
       const at = (seg, n) => [...seg].every(c => n.includes(c)) ? [...seg].map(c => n.indexOf(c)).sort().join("") : null;
@@ -381,6 +396,14 @@ function similar(f, s, names, notes) {
   if (!first) return ask(T`Name the given triangle.`);
   const mine = { ...f, seg: new Map([...f.seg].filter(([k]) => [...k].every(c => first.includes(c)))), ang: new Map([...f.ang].filter(([v]) => first.includes(v))) };
   if (mine.seg.size !== f.seg.size || mine.ang.size !== f.ang.size) return ask(T`Values are given for both triangles. Give the sides of one triangle and the ratio.`);
+  if (equal) { // "equilateral ΔABC with side 5 cm": the one length is all three sides
+    const sides = [...mine.seg.values()].map(e => e.value).concat(f.kw.sideList || []);
+    if (!sides.length) return ask(T`The length of the side is missing.`);
+    if (sides.some(q => Math.abs(q - sides[0]) > 1e-9)) return wrong(T`An equilateral triangle has all sides equal, but the question gives different lengths.`);
+    const [x, y, z] = first;
+    for (const seg of [x + y, y + z, z + x]) mine.seg.set(key(seg), { name: seg, value: sides[0] });
+    delete f.kw.sideList;
+  }
   const t = triangleData(mine, first, notes);
   if (t.stop) return t.stop;
   const v = t.values;
@@ -452,6 +475,16 @@ function division(f, s, seg, notes) {
   return done("divide", point ? { a: length, m, n, name, point } : { a: length, m, n, name }, notes);
 }
 
+/* "take any point P on it. Draw a tangent from point P": the point is on the circle, not outside it */
+function fromOnCircle(s) {
+  if (/external|outside|बाहरी|बाह्य|बाहेरील|बाहर/i.test(s)) return false;
+  const on = "(?:on\\s+(?:the\\s+circle|this\\s+circle|it\\b))";
+  const from = [...s.matchAll(/from\s+(?:a\s+|the\s+)?point(?![a-z])\s*([A-Z](?![A-Za-z]))?/gi)];
+  return from.length > 0 && from.every(([, x]) => x
+    ? new RegExp("(?<![A-Za-z])" + x + "(?![A-Za-z])[^.?!]{0,16}?" + on + "|" + on + "[^.?!]{0,8}?(?<![A-Za-z])" + x + "(?![A-Za-z])").test(s)
+    : new RegExp("point\\s+" + on, "i").test(s));
+}
+
 function tangents(f, s, notes) {
   const centreAt = s.match(/(?:[Cc]ent(?:re|er)|कें?न?्?द्र|કેન્દ્ર|কেন্দ্র|மையம்|కేంద్రం|ಕೇಂದ್ರ)[^A-Z0-9.]{0,10}?(?<![A-Za-z])([A-Z])(?![A-Za-z])/)
     || s.match(/(?<![A-Za-z])([A-Z])\s*(?:केंद्र|केन्द्र|કેન્દ્ર|কেন্দ্র|மைய|కేంద్ర|ಕೇಂದ್ರ)/);
@@ -473,7 +506,7 @@ function tangents(f, s, notes) {
   }
   const without = has(s, K.without) && has(s, K.centre);
   if (r === undefined) {
-    if (!has(s, K.any) && !has(s, Q.suitable)) return ask(T`The radius of the circle is missing.`);
+    if (!has(s, K.any) && !has(s, Q.suitable)) return noRadius(s);
     r = f.kw.chord ? Math.max(3.2, Math.round(f.kw.chord * 7) / 10) : 3.2; notes.push(T`The question says any circle, so radius ${r} cm is used.`);
   }
   if (!(r > 0)) return wrong(T`A length must be more than zero.`);
@@ -510,7 +543,9 @@ function tangents(f, s, notes) {
   }
   /* the two points named together: "at A and B" */
   const pair = s.match(/(?:(?:\b(?:at|on|from)\s+(?:the\s+)?(?:points?\s+)?)|points\s+)([A-Z])\s*(?:and|&)\s*(?:at\s+)?(?:the\s+)?(?:point\s+)?([A-Z])(?![A-Za-z])|(?<![A-Za-z])([A-Z])\s*(?:और|तथा|एवं|व|आणि|અને|এবং|ও|மற்றும்|మరియు|ಮತ್ತು)\s*([A-Z])(?![A-Za-z])|(?<![A-Za-z])([A-Z])\s*,\s*([A-Z])(?![A-Za-z])(?=\s*(?:पर|वर|येथे|પર|তে|-?இல்|వద్ద|ನಲ್ಲಿ))/);
-  const pairName = pair ? (pair[1] || pair[3] || pair[5]) + (pair[2] || pair[4] || pair[6]) : null;
+  /* "the tangent ... passing through point X and point Y": one at each */
+  const through = pair ? null : s.match(/[Tt]angents?\b[^.?!]{0,60}?\bthrough\s+(?:the\s+)?(?:points?\s+)?([A-Z])\s*(?:and|&)\s*(?:through\s+)?(?:the\s+)?(?:point\s+)?([A-Z])(?![A-Za-z])/);
+  const pairName = pair ? (pair[1] || pair[3] || pair[5]) + (pair[2] || pair[4] || pair[6]) : through ? through[1] + through[2] : null;
   /* tangents from two outside points on a line through the centre */
   const fromCentre = [...f.seg.values()].filter(e => e.name.includes(centre || "O") && e.value > r + 1e-9);
   if (f.kw.chord === undefined && f.kw.arc === undefined && (fromCentre.length === 2 || (has(s, MORE.twoPoints) && f.kw.distance !== undefined && !f.seg.size))) {
@@ -569,7 +604,7 @@ function tangents(f, s, notes) {
   if (dist === undefined && has(s, K.equalTo)) { dist = 2 * r; notes.push(T`The distance equals the diameter: ${2 * r} cm.`); }
   if (f.seg.size) return ask(T`I could not tell what ${[...f.seg.values()][0].name} is in this question.`);
 
-  const bothEnds = !!pair || /both\s+ends|ends\s+of|दोनों\s+सिरों|दोन्ही\s+टोक/.test(s);
+  const bothEnds = !!pair || !!through || /both\s+ends|ends\s+of|दोनों\s+सिरों|दोन्ही\s+टोक/.test(s);
   if (hasChord && dist === undefined) {
     const letters = chordName || pairName || "PQ";
     if (bothEnds || !without) {
@@ -613,7 +648,7 @@ function tangents(f, s, notes) {
   }
   /* a tangent at a point on the circle */
   if (has(s, K.inside)) return wrong(T`No tangent can be drawn at a point inside a circle.`);
-  if (/from\s+(?:a\s+|the\s+)?(?:external\s+|outside\s+)?point|बाहरी\s+बिंदु|बाह्य\s+बिंदू|बाहेरील\s+बिंदू|बाहर\s+के?\s*बिंदु/i.test(s)) return ask(T`How far is the point from the centre? That distance is missing.`);
+  if (/from\s+(?:a\s+|the\s+)?(?:external\s+|outside\s+)?point|बाहरी\s+बिंदु|बाह्य\s+बिंदू|बाहेरील\s+बिंदू|बाहर\s+के?\s*बिंदु/i.test(s) && !fromOnCircle(s)) return ask(T`How far is the point from the centre? That distance is missing.`);
   centre = centre || "O";
   if (without) {
     const p = points[0] || (chordName ? chordName[0] : pick(centre, "P"));
@@ -818,7 +853,7 @@ function circlePointLine(f, s, notes) {
 function squareAround(f, s, notes) {
   let r = f.kw.radius !== undefined ? f.kw.radius : f.kw.diameter !== undefined ? f.kw.diameter / 2 : undefined;
   if (r === undefined) {
-    if (!has(s, K.any) && !has(s, Q.suitable)) return ask(T`The radius of the circle is missing.`);
+    if (!has(s, K.any) && !has(s, Q.suitable)) return noRadius(s);
     r = 3; notes.push(T`The question says any circle, so radius ${r} cm is used.`);
   }
   const four = (s.match(/(?<![A-Za-z])[A-Z]{4}(?![A-Za-z])/) || [])[0], name = four && new Set(four).size === 4 ? four : "PQRS";
@@ -844,16 +879,22 @@ function diameterCircle(f, s, notes) {
 /* a perpendicular at a point of a segment */
 function perpAtPoint(f, s, notes) {
   const segs = [...f.seg.values()];
-  for (const [whole, part] of [segs, [segs[1], segs[0]]]) {
-    const shared = [...part.name].filter(c => whole.name.includes(c)), p = [...part.name].find(c => !whole.name.includes(c));
-    if (shared.length !== 1 || !p) continue;
-    const at = sentences(f.work).filter(x => has(x, Q.upright)).flatMap(alone);
-    if (at.length && !at.includes(p)) return no(T`The app cannot draw this part yet: ${found(s, Q.upright)}.`);
-    if (part.value > whole.value - 1e-9) return wrong(T`The point must be inside the segment: its distance from one end must be less than the length of the segment.`);
-    f.seg.clear();
-    return done("perp-at-point", { a: whole.value, x: shared[0] === whole.name[0] ? part.value : Math.round((whole.value - part.value) * 1000) / 1000, name: whole.name, point: p }, notes);
+  /* which length is the whole segment and which runs to the point: "AP = 3.5 cm" may be written first */
+  const ways = [segs, [segs[1], segs[0]]].map(([whole, part]) => ({ whole, part, shared: [...part.name].filter(c => whole.name.includes(c)), p: [...part.name].find(c => !whole.name.includes(c)) }))
+    .filter(w => w.shared.length === 1 && w.p);
+  if (!ways.length) return ask(T`I could not tell what ${segs[1].name} is in this question.`);
+  const at = sentences(f.work).filter(x => has(x, Q.upright)).flatMap(alone);
+  const way = at.length ? ways.find(w => at.includes(w.p)) : ways.find(w => w.part.value < w.whole.value) || ways[0];
+  if (!way) return no(T`The app cannot draw this part yet: ${found(s, Q.upright)}.`);
+  const { whole, part, shared, p } = way;
+  if (part.value > whole.value - 1e-9) return wrong(T`The point must be inside the segment: its distance from one end must be less than the length of the segment.`);
+  if (f.collinear) { // "A-P-B": P lies between the ends
+    const [u, mid, v] = f.collinear;
+    if (mid !== p || key(u + v) !== key(whole.name)) return ask(T`I could not tell what ${f.collinear.join("-")} is in this question.`);
+    f.collinear = null;
   }
-  return ask(T`I could not tell what ${segs[1].name} is in this question.`);
+  f.seg.clear();
+  return done("perp-at-point", { a: whole.value, x: shared[0] === whole.name[0] ? part.value : Math.round((whole.value - part.value) * 1000) / 1000, name: whole.name, point: p }, notes);
 }
 
 /* ---------- nothing in the question may be left out ---------- */
@@ -918,13 +959,13 @@ function finish(result, f, s, notes) {
     if ((id === "tangent-centre" || id === "tangent-nocentre") && has(s, MORE.moreTangents)) return cannot(MORE.moreTangents);
     if (has(other, MORE.perp) && id !== "tangent-angle") return cannot(MORE.perp);
   }
-  if (plain && (has(s, K.perpBis) || has(other, K.bisect))) return mixed();
+  if (plain && (has(s, K.perpBis) || has(other, K.bisect) || halved(f, s))) return mixed();
   if (plain && id !== "tri-rhs" && has(other, MORE.perp)) return cannot(MORE.perp);
   if (ofTriangle || id === "tri-rhs") { // a perpendicular dropped from a corner is a further request
     const from = s.match(/perpendicular\s+(?:line\s+|segment\s+)?from\s+(?:the\s+)?(?:point\s+|vertex\s+)?([A-Z])(?![A-Za-z])/i);
     if (from && result.values.name.includes(from[1])) return cannot(MORE.perp);
   }
-  if (id === "circumcircle" && has(other, K.bisect)) return mixed();
+  if (id === "circumcircle" && (has(other, K.bisect) || halved(f, s))) return mixed();
   if (id === "incircle" && has(s, K.perpBis)) return mixed();
   if (oneLength && (/∠/.test(s) || has(other, MORE.perp))) return mixed();
   if (id === "angle-bisector" && has(s, K.perpBis)) return mixed();
@@ -993,13 +1034,52 @@ function unplaced(result, s) {
 const UNREAD = /[√π⅓⅔⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒]|\d\s*(?:inch(?:es)?\b|feet\b|foot\b|ft\b|(?:deci|kilo)?-?met(?:re|er)s?\b|इंच|मीटर|मी\.|ઇંચ|મીટર|ইঞ্চি|মিটার|அங்குல\S*|மீட்டர்|అంగుళ\S*|మీటర్\S*|ಇಂಚ\S*|ಮೀಟರ್)/i;
 const METRES = /\d\s*m(?![A-Za-z])(?!\s*[:=])/;
 
+/* "radius greater than 1.8 cm and less than 3 cm": the words for a lower and an upper bound */
+const N = "(\\d+(?:\\.\\d+)?)", AFTER = list => N + "\\s*cm\\s*(?:" + list.join("|") + ")";
+const LOW = "(?:(?:greater|more|bigger|larger)\\s+than\\s+" + N + "(?:\\s*cm)?|" + AFTER(["से\\s+(?:अधिक|ज्यादा|ज़्यादा|बड़ी|बड़ा|बड़े)", "(?:पेक्षा|हून)\\s+(?:जास्त|अधिक|मोठ\\S*)", "(?:કરતાં|થી)\\s+(?:વધુ|વધારે|મોટ\\S*)", "(?:-?এর|র)?\\s*(?:চেয়ে|থেকে)\\s+(?:বেশি|বড়\\S*)", "(?:ஐ\\s*|-?ஐ\\s*)?விட\\s+(?:அதிக\\S*|பெரி\\S*)", "(?:కంటే|కన్నా)\\s+(?:ఎక్కువ\\S*|పెద్ద\\S*)", "(?:ಗಿಂತ|ಕ್ಕಿಂತ)\\s+(?:ಹೆಚ್ಚ\\S*|ದೊಡ್ಡ\\S*)"]) + ")";
+const HIGH = "(?:(?:less|smaller)\\s+than\\s+" + N + "(?:\\s*cm)?|" + AFTER(["से\\s+(?:कम|छोट\\S*)", "(?:पेक्षा|हून)\\s+(?:कमी|लहान\\S*)", "(?:કરતાં|થી)\\s+(?:ઓછ\\S*|નાન\\S*)", "(?:-?এর|র)?\\s*(?:চেয়ে|থেকে)\\s+(?:কম|ছোট\\S*)", "(?:ஐ\\s*|-?ஐ\\s*)?விட\\s+(?:குறை\\S*|சிறி\\S*)", "(?:కంటే|కన్నా)\\s+(?:తక్కువ\\S*|చిన్న\\S*)", "(?:ಗಿಂತ|ಕ್ಕಿಂತ)\\s+(?:ಕಡಿಮೆ\\S*|ಚಿಕ್ಕ\\S*|ಸಣ್ಣ\\S*)"]) + ")";
+const LINK = "[^\\d.?!।]{0,16}?";
+function radiusRange(s) {
+  const word = "(?:" + K.radius.source + ")" + LINK;
+  const tries = [["(" + word + ")(" + LOW + "(?:" + LINK + HIGH + ")?)", false], ["(" + word + ")(" + HIGH + "(?:" + LINK + LOW + ")?)", true],
+    ["(" + word + ")((?:in\\s*)?between\\s+" + N + "(?:\\s*cm)?\\s+and\\s+" + N + "(?:\\s*cm)?)", null]];
+  for (const [pattern, highFirst] of tries) {
+    const m = new RegExp(pattern, "iu").exec(s);
+    if (!m) continue;
+    let lo, hi;
+    if (highFirst === null) { lo = +m[3]; hi = +m[4]; } else {
+      const a = m[3] !== undefined ? +m[3] : m[4] !== undefined ? +m[4] : undefined, b = m[5] !== undefined ? +m[5] : m[6] !== undefined ? +m[6] : undefined;
+      [lo, hi] = highFirst ? [b, a] : [a, b];
+    }
+    return { lo, hi, rest: (s.slice(0, m.index) + m[1].trimEnd() + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ") };
+  }
+  return null;
+}
+/* a comfortable radius inside the range, sized to the chord when one is given */
+function radiusWithin({ lo, hi }, chord) {
+  const low = lo === undefined ? 0 : lo, high = hi === undefined ? Infinity : hi, margin = Math.min(0.2, (high - low) / 4);
+  const aim = chord ? chord / 1.4 : lo !== undefined && hi !== undefined ? (lo + hi) / 2 : lo !== undefined ? lo + 1 : Math.max(hi - 1, hi / 2);
+  const r = Math.min(Math.max(aim, low + margin), high - margin), round = Math.round(r * 10) / 10;
+  return round > low && round < high ? round : Math.round(r * 1000) / 1000;
+}
+
 function read(raw) {
-  const notes = [], s = tidy(raw, notes);
+  const notes = [];
+  let s = tidy(raw, notes);
   if (!s) return ask(T`Type or photograph a question first.`);
   if (s.length > 900) return ask(T`This is long. Keep only the one question you want.`);
   const odd = s.match(UNREAD) || s.match(METRES);
   if (odd) return ask(T`The app cannot work with "${odd[0].replace(/^\d\s*/, "")}". Write each length as a number in cm or mm, for example 2.5 cm.`);
+  const range = radiusRange(s);
+  if (range) s = range.rest;
   const f = facts(s, notes);
+  if (range) {
+    if (range.lo !== undefined && range.hi !== undefined && !(range.lo < range.hi)) return wrong(T`No radius fits the range in the question.`);
+    if (f.kw.radius !== undefined || f.kw.diameter !== undefined) return ask(T`I could not tell what the number ${range.lo !== undefined ? range.lo : range.hi} means here. Please check the question.`);
+    const chord = f.kw.chord !== undefined ? f.kw.chord : has(s, K.chord) && f.seg.size === 1 ? [...f.seg.values()][0].value : undefined;
+    f.kw.radius = radiusWithin(range, chord);
+    notes.push(T`The question lets you choose the radius, so ${f.kw.radius} cm is used.`);
+  }
   if (f.clash) return wrong(T`The question gives two different values for ${f.clash}.`);
   if (/(?<![\d.])-\s?\d+(?:\.\d+)?\s*cm/.test(s) && !/[A-Z]\s*-\s*\d/.test(s)) return wrong(T`A length cannot be negative.`);
   const result = route(f, s, notes);
@@ -1040,6 +1120,15 @@ function readTriangle(f, s, names, notes) {
   }
   const t = triangleData(f, name, notes);
   return t.stop ? { stop: t.stop, name } : { name, values: t.values };
+}
+
+/* "into two equal parts" with no ratio is a bisection */
+const halved = (f, s) => !f.ratios.length && !f.frac && has(s, K.halves);
+
+/* "a circle of 4.2 cm" says neither radius nor diameter */
+function noRadius(s) {
+  const bare = s.match(/circle\s+of\s+(\d+(?:\.\d+)?)\s*cm/i);
+  return ask(bare ? T`Is ${bare[1]} cm the radius or the diameter? Write it, for example, radius ${bare[1]} cm.` : T`The radius of the circle is missing.`);
 }
 
 /* which construction the question is about */
@@ -1099,19 +1188,19 @@ function route(f, s, notes) {
     return done(id || "tri-" + mode, t.values, notes);
   }
 
-  const seg = [...f.seg.values()][0];
+  const seg = [...f.seg.values()][0], bisects = has(s, K.bisect) || halved(f, s);
   if (has(s, K.perpBis)) {
     const length = seg ? seg.value : (f.kw.sideList || [])[0];
     if (length === undefined) return ask(T`The length of the segment is missing.`);
     return done("perp-bisector", { a: length, name: seg ? seg.name : "AB" }, notes);
   }
-  if (has(s, K.bisect) && f.ang.size === 1) {
+  if (bisects && f.ang.size === 1) {
     const [v, e] = [...f.ang][0], full = (s.match(/∠\s*([A-Z]{3})/) || [])[1];
     return done("angle-bisector", { angle: e.value, name: full || spare(v, "A") + v + spare(v + "A", "C") }, notes);
   }
-  if (has(s, K.bisect) && f.rest.length === 1 && /°/.test(f.rest[0])) return done("angle-bisector", { angle: parseFloat(f.rest.pop()) }, notes);
-  if (has(s, K.divide) && (f.frac || f.ratios.length || !has(s, K.bisect))) return division(f, s, seg, notes);
-  if (has(s, K.bisect) && seg && !f.ang.size) return done("perp-bisector", { a: seg.value, name: seg.name }, notes);
+  if (bisects && f.rest.length === 1 && /°/.test(f.rest[0])) return done("angle-bisector", { angle: parseFloat(f.rest.pop()) }, notes);
+  if (has(s, K.divide) && (f.frac || f.ratios.length || !bisects)) return division(f, s, seg, notes);
+  if (bisects && seg && !f.ang.size) return done("perp-bisector", { a: seg.value, name: seg.name }, notes);
   if (seg && f.seg.size === 1 && f.ratios.length === 1 && !f.ang.size && !f.frac) return division(f, s, seg, notes); // "AC : CB = 3 : 2"
   return ask(T`I could not tell which construction this is. Check the wording, or pick it under Presets.`);
 }

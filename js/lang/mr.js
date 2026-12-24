@@ -590,7 +590,10 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Show the earlier figure":"आधीची आकृती दाखवा",
 "Design":"डिझाइन",
 "Premium":"प्रीमियम",
-"Classic":"क्लासिक"};
+"Classic":"क्लासिक",
+"No radius fits the range in the question.":"प्रश्नातील मर्यादेत कोणतीही त्रिज्या बसत नाही.",
+"The question lets you choose the radius, so {0} cm is used.":"प्रश्नात त्रिज्या तुम्ही निवडायची आहे, म्हणून {0} सेमी घेतली आहे.",
+"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} सेमी ही त्रिज्या आहे की व्यास? तसे लिहा, उदा. त्रिज्या {1} सेमी."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

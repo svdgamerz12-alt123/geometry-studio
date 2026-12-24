@@ -590,7 +590,10 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Show the earlier figure":"முந்தைய படத்தைக் காட்டுக",
 "Design":"வடிவமைப்பு",
 "Premium":"பிரீமியம்",
-"Classic":"கிளாசிக்"};
+"Classic":"கிளாசிக்",
+"No radius fits the range in the question.":"கேள்வியில் உள்ள வரம்பில் எந்த ஆரமும் பொருந்தவில்லை.",
+"The question lets you choose the radius, so {0} cm is used.":"ஆரத்தை நீங்களே தேர்ந்தெடுக்கலாம் என்பதால் {0} செ.மீ எடுக்கப்பட்டது.",
+"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} செ.மீ என்பது ஆரமா, விட்டமா? அதை எழுதுங்கள், எடுத்துக்காட்டு: ஆரம் {1} செ.மீ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

@@ -590,7 +590,10 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Show the earlier figure":"మునుపటి చిత్రాన్ని చూపండి",
 "Design":"డిజైన్",
 "Premium":"ప్రీమియం",
-"Classic":"క్లాసిక్"};
+"Classic":"క్లాసిక్",
+"No radius fits the range in the question.":"ప్రశ్నలోని పరిధిలో ఏ వ్యాసార్థమూ సరిపోదు.",
+"The question lets you choose the radius, so {0} cm is used.":"వ్యాసార్థాన్ని మీరే ఎంచుకోవచ్చు, కాబట్టి {0} సెం.మీ తీసుకున్నాం.",
+"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} సెం.మీ వ్యాసార్థమా, వ్యాసమా? అది రాయండి, ఉదాహరణకు: వ్యాసార్థం {1} సెం.మీ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

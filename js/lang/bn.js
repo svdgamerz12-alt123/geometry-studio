@@ -590,7 +590,10 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Show the earlier figure":"আগের চিত্রটি দেখাও",
 "Design":"ডিজাইন",
 "Premium":"প্রিমিয়াম",
-"Classic":"ক্লাসিক"};
+"Classic":"ক্লাসিক",
+"No radius fits the range in the question.":"প্রশ্নের সীমার মধ্যে কোনো ব্যাসার্ধ খাপ খায় না।",
+"The question lets you choose the radius, so {0} cm is used.":"প্রশ্নে ব্যাসার্ধ তোমাকে বেছে নিতে বলা হয়েছে, তাই {0} সেমি নেওয়া হলো।",
+"Is {0} cm the radius or the diameter? Write it, for example, radius {1} cm.":"{0} সেমি ব্যাসার্ধ, নাকি ব্যাস? সেটা লেখো, যেমন: ব্যাসার্ধ {1} সেমি।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);
