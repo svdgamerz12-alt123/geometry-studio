@@ -8,11 +8,12 @@ Animated, step-by-step compass and ruler constructions. Type a question, photogr
 
 | Group | Questions |
 | --- | --- |
-| Tangents | From an outside point (with the circle touching both tangents), at a point using the centre, without the centre, two tangents at a given angle |
+| Tangents | From an outside point (with the circle touching both tangents), at a point using the centre or without it, two tangents at a given angle, at the ends of a chord, arc or diameter |
 | Triangles | SSS, SAS, ASA, right angle-hypotenuse-side, base + angle + sum of sides, base + angle + difference of sides, perimeter + two base angles |
 | Circles and triangles | Circumcircle, incircle |
+| Combined and board questions | Circumcircle with tangents at the corners; incircle with tangents from a point on a perpendicular through the incentre; both circles of one triangle; circle through two points touching a line; circle of a given radius through a point touching a line; square around a circle; tangents from two points; circle on a diameter |
 | Similar triangles | With a common vertex, drawn separately |
-| Basics | Perpendicular bisector, angle bisector, dividing a segment in a ratio |
+| Basics | Perpendicular bisector, angle bisector, perpendicular at a point, dividing a segment in a ratio |
 
 ## Asking a question
 

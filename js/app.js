@@ -105,10 +105,16 @@ function relabel() {
   }
 }
 const item = text => { const li = document.createElement("li"); li.textContent = text; return li; };
+function stale(on) {
+  if (on && player.info().playing) player.toggle();
+  document.querySelector(".show").classList.toggle("stale", on);
+  $("nofig").hidden = !on;
+}
 function draw(opt = {}) {
   const values = read(), out = C.run(type.id, values);
   error.textContent = out.error || "";
   if (out.error) return false;
+  stale(false);
   hush();
   scene = out.scene; applied = { id: type.id, values }; shown = -2;
   revoice();
@@ -156,6 +162,7 @@ function showReply(quiet) {
   $("replyNotes").replaceChildren(...notes.map(item));
   $("drawIt").hidden = answer.status !== "ok";
   if (quiet) return;
+  if (answer.status !== "ok") { hush(); stale(true); }
   reply.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if (answer.status === "wrong" && settings.voice) say(aloud(() => HEADS.wrong().replace("✗", "") + ". " + understand().message));
 }
@@ -197,7 +204,8 @@ function setTab(tab) {
   store.set("gs-settings", settings);
 }
 $("tabAsk").onclick = () => setTab("ask");
-$("tabPre").onclick = () => setTab("presets");
+$("tabPre").onclick = () => { stale(false); setTab("presets"); };
+$("earlier").onclick = () => stale(false);
 
 /* ---------- language ---------- */
 function words() {

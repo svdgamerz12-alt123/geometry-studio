@@ -13,22 +13,31 @@ function tri(v, name) {
 function key(type, v) {
   const t = id => id.startsWith("tri-") ? Object.assign({ mode: id.slice(4) }, v) : v;
   switch (type) {
-    case "tangent-outside": return `${type} ${r(v.r)} ${r(v.d)} ${v.extra} ${v.centre}${v.point}`;
+    case "tangent-outside": return `${type} ${r(v.r)} ${r(v.d)} ${v.extra} ${v.centre}${v.point} ${v.join || "no"} ${v.join === "yes" ? v.ends || "AB" : v.ends || ""} ${v.via || ""}`;
     case "tangent-centre": return `${type} ${r(v.r)} ${v.centre}${v.point}`;
     case "tangent-nocentre": return `${type} ${r(v.r)} ${v.names[0]}`;
-    case "tangent-angle": return `${type} ${r(v.r)} ${r(v.angle)}`;
-    case "tangent-ends": return `${type} ${r(v.r)} ${v.by} ${v.by === "diameter" ? "" : r(v.by === "chord" ? v.chord : v.arc)} ${v.ends}`;
+    case "tangent-angle": return `${type} ${r(v.r)} ${r(v.angle)} ${v.point || v.ends ? (v.point || "P") + (v.ends || "AB") : ""}`;
+    case "tangent-ends": return `${type} ${r(v.r)} ${v.by} ${v.by === "diameter" ? "" : r(v.by === "chord" ? v.chord : v.arc)} ${v.ends} ${v.by === "chord" ? v.method || "centre" : ""} ${v.by === "diameter" ? "" : v.meet || ""}`;
     case "tri-sss": case "tri-sas": case "tri-asa": return `${type} ${tri(t(type), v.name)}`;
     case "tri-rhs": return `${type} ${v.name} ${r(v.h)} ${r(v.a)}`;
     case "tri-sum": return `${type} ${v.name} ${r(v.a)} ${r(v.angB)} ${r(v.s)}`;
     case "tri-diff": return `${type} ${v.name} ${r(v.a)} ${r(v.angB)} ${r(v.k)} ${v.which}`;
     case "tri-perimeter": return `${type} ${v.name} ${r(v.p)} ${r(v.angB)} ${r(v.angC)}`;
-    case "circumcircle": case "incircle": return `${type} ${tri(v, v.name)}`;
+    case "circumcircle": case "incircle": return `${type} ${tri(v, v.name)} ${v.centre || ""}`;
+    case "circum-tangents": return `${type} ${tri(v, v.name)} ${[...v.at].map(i => v.name[+i]).sort().join("")} ${v.at.length === 2 ? v.meet || "" : ""} ${v.centre || ""}`;
+    case "incircle-tangents": return `${type} ${tri(v, v.name)} ${[...v.to].map(i => v.name[+i]).sort().join("")} ${r(v.op)} ${v.side} ${v.names}`;
+    case "both-circles": return `${type} ${tri(v, v.name)} ${v.names} ${v.ratio || "yes"}`;
+    case "circle-line": return `${type} ${r(v.a)} ${r(v.angle)} ${v.names} ${v.centre || "O"}`;
+    case "circle-point-line": return `${type} ${r(v.r)} ${r(v.h)} ${v.line} ${v.point} ${v.centre || "O"}`;
+    case "square-around": return `${type} ${r(v.r)} ${v.names} ${v.centre}`;
+    case "tangent-two": return `${type} ${r(v.r)} ${r(v.d)} ${r(v.e)} ${v.centre} ${v.points}`;
+    case "diameter-circle": return `${type} ${r(v.a)} ${v.name} ${v.point}`;
+    case "perp-at-point": return `${type} ${r(v.a)} ${r(v.x)} ${v.name} ${v.point}`;
     case "similar-common": return `${type} ${tri(v, v.name)} ${v.name[1]} ${[...v.fresh].map((c, i) => c + ">" + v.name[i * 2]).sort().join(" ")} ${v.m / v.n}`;
     case "similar-separate": return `${type} ${tri(v, v.name)} ${[...v.name].map((c, i) => c + v.other[i]).sort().join(" ")} ${v.m / v.n}`;
     case "perp-bisector": return `${type} ${r(v.a)} ${v.name}`;
     case "angle-bisector": return `${type} ${r(v.angle)} ${v.name}`;
-    case "divide": return `${type} ${r(v.a)} ${v.m / v.n} ${v.name}`;
+    case "divide": return `${type} ${r(v.a)} ${v.m / v.n} ${v.name} ${v.point || ""}`;
   }
 }
 module.exports = { key };
