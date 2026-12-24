@@ -587,7 +587,10 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "The question names point {0}, but this figure has no such point. Check the wording, or pick it under Presets.":"ಪ್ರಶ್ನೆಯಲ್ಲಿ {0} ಬಿಂದುವಿನ ಉಲ್ಲೇಖವಿದೆ, ಆದರೆ ಈ ಚಿತ್ರದಲ್ಲಿ ಅಂತಹ ಬಿಂದು ಇಲ್ಲ. ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ಪ್ರಿಸೆಟ್‌ಗಳಿಂದ ಆಯ್ಕೆಮಾಡಿ.",
 "No figure for this question":"ಈ ಪ್ರಶ್ನೆಗೆ ಚಿತ್ರವಿಲ್ಲ",
 "The figure drawn before belongs to another question, so it is hidden.":"ಹಿಂದೆ ರಚಿಸಿದ ಚಿತ್ರ ಬೇರೆ ಪ್ರಶ್ನೆಯದು, ಆದ್ದರಿಂದ ಅದನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ.",
-"Show the earlier figure":"ಹಿಂದಿನ ಚಿತ್ರವನ್ನು ತೋರಿಸಿ"};
+"Show the earlier figure":"ಹಿಂದಿನ ಚಿತ್ರವನ್ನು ತೋರಿಸಿ",
+"Design":"ವಿನ್ಯಾಸ",
+"Premium":"ಪ್ರೀಮಿಯಂ",
+"Classic":"ಕ್ಲಾಸಿಕ್"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

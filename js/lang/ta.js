@@ -587,7 +587,10 @@ const table = {"over half":"பாதிக்கு மேல்",
 "The question names point {0}, but this figure has no such point. Check the wording, or pick it under Presets.":"வினாவில் புள்ளி {0} குறிப்பிடப்பட்டுள்ளது, ஆனால் இப்படத்தில் அப்படி ஒரு புள்ளி இல்லை. சொற்களைச் சரிபார்க்க, அல்லது முன்னமைவுகளிலிருந்து தேர்ந்தெடுக்க.",
 "No figure for this question":"இந்த வினாவிற்குப் படம் இல்லை",
 "The figure drawn before belongs to another question, so it is hidden.":"முன்பு வரைந்த படம் வேறு வினாவுக்கு உரியது, ஆகவே அது மறைக்கப்பட்டுள்ளது.",
-"Show the earlier figure":"முந்தைய படத்தைக் காட்டுக"};
+"Show the earlier figure":"முந்தைய படத்தைக் காட்டுக",
+"Design":"வடிவமைப்பு",
+"Premium":"பிரீமியம்",
+"Classic":"கிளாசிக்"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

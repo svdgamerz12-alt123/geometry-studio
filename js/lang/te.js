@@ -587,7 +587,10 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "The question names point {0}, but this figure has no such point. Check the wording, or pick it under Presets.":"ప్రశ్నలో {0} బిందువు ప్రస్తావన ఉంది, కానీ ఈ చిత్రంలో అలాంటి బిందువు లేదు. పదాలను సరిచూడండి, లేదా ప్రీసెట్ల నుండి ఎంచుకోండి.",
 "No figure for this question":"ఈ ప్రశ్నకు చిత్రం లేదు",
 "The figure drawn before belongs to another question, so it is hidden.":"ముందు గీసిన చిత్రం వేరే ప్రశ్నకు చెందినది, కాబట్టి దాన్ని దాచాము.",
-"Show the earlier figure":"మునుపటి చిత్రాన్ని చూపండి"};
+"Show the earlier figure":"మునుపటి చిత్రాన్ని చూపండి",
+"Design":"డిజైన్",
+"Premium":"ప్రీమియం",
+"Classic":"క్లాసిక్"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

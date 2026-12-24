@@ -587,7 +587,10 @@ const table = {"over half":"অর্ধেকের বেশি",
 "The question names point {0}, but this figure has no such point. Check the wording, or pick it under Presets.":"প্রশ্নে {0} বিন্দুর উল্লেখ আছে, কিন্তু এই চিত্রে এমন কোনো বিন্দু নেই। কথাগুলি যাচাই করো, অথবা প্রিসেট থেকে বেছে নাও।",
 "No figure for this question":"এই প্রশ্নের জন্য কোনো চিত্র নেই",
 "The figure drawn before belongs to another question, so it is hidden.":"আগে আঁকা চিত্রটি অন্য প্রশ্নের, তাই সেটি লুকানো হয়েছে।",
-"Show the earlier figure":"আগের চিত্রটি দেখাও"};
+"Show the earlier figure":"আগের চিত্রটি দেখাও",
+"Design":"ডিজাইন",
+"Premium":"প্রিমিয়াম",
+"Classic":"ক্লাসিক"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

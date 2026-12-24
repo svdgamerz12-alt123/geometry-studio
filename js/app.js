@@ -9,7 +9,7 @@ const store = {
 };
 const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
 /* kept in this browser only: one person's choices never change anyone else's copy of the app */
-const settings = Object.assign({ voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask" }, store.get("gs-settings"));
+const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask" }, store.get("gs-settings"));
 I.set(settings.lang || deviceLang());
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 
@@ -21,6 +21,13 @@ const say = text => Voice.say(text, settings.voiceRate, settings.voiceName);
 function revoice() {
   Voice.setLang(voiceLang());
   voiced = !scene || voiceLang() === I.lang ? scene : aloud(() => C.run(applied.id, applied.values).scene) || scene;
+}
+
+/* a button's wording, with its little symbol set apart so a look can show its own icon instead */
+function label(el, text) {
+  const [, symbol, words] = /^([^\p{L}\p{N}]*)(.*)$/su.exec(text);
+  const emo = document.createElement("span"); emo.className = "emo"; emo.textContent = symbol;
+  el.replaceChildren(emo, words);
 }
 
 /* ---------- step wording ---------- */
@@ -54,8 +61,11 @@ const player = window.Player($("cv"), {
     badge.hidden = !note;
     if (note && badge.textContent !== note.text) { badge.textContent = note.text; badge.dataset.kind = note.kind; }
     if (info.playing && info.step !== spoken) speakStep(info.step);
-    playB.textContent = info.playing ? T`Pause` : info.started && info.t >= info.END - 0.03 ? T`Replay` : T`Play`;
+    const over = !info.playing && info.started && info.t >= info.END - 0.03;
+    playB.textContent = info.playing ? T`Pause` : over ? T`Replay` : T`Play`;
+    playB.dataset.icon = info.playing ? "pause" : over ? "replay" : "play";
     seek.max = info.END.toFixed(2); seek.value = info.t; poster.hidden = info.started;
+    seek.style.setProperty("--p", (info.END ? 100 * info.t / info.END : 0).toFixed(2) + "%");
   }
 });
 
@@ -216,7 +226,11 @@ function words() {
   }
   qtext.placeholder = T`Type or paste the question here`;
   $("lang").setAttribute("aria-label", T`Text language`);
-  $("full").textContent = viewer.classList.contains("full") ? T`✕ Close` : T`⛶ Full screen`;
+  fullLabel(viewer.classList.contains("full"));
+}
+function fullLabel(on) {
+  label($("full"), on ? T`✕ Close` : T`⛶ Full screen`);
+  $("full").dataset.icon = on ? "close" : "full";
 }
 /* two separate choices: the language on the screen and the language of the voice */
 function listLangs() {
@@ -258,19 +272,23 @@ seek.oninput = () => { hush(); player.seek(+seek.value); };
 /* ---------- settings ---------- */
 const look = () => settings.theme === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "dark") : settings.theme;
 function apply() {
-  const theme = look();
+  const theme = look(), premium = settings.skin !== "classic", paper = theme === "paper";
+  document.documentElement.dataset.skin = premium ? "premium" : "classic";
   document.documentElement.dataset.look = theme;
+  document.querySelector('meta[name="theme-color"]').content = !premium ? "#0a111f" : paper ? "#f5f2ea" : "#070a15";
   document.documentElement.style.setProperty("--big", settings.size);
   viewer.classList.toggle("nosubs", !settings.subs);
-  player.setLook(theme, +settings.size);
+  player.setLook(premium ? (paper ? "premium-paper" : "premium") : theme, +settings.size);
   player.setSpeed(+settings.speed);
   const on = settings.voice && Voice.supported, b = $("voice"), speaks = Voice.supported && Voice.hasVoice();
-  b.textContent = !Voice.supported || (on && !speaks) ? T`🔇 No voice here` : on ? T`🔊 Voice on` : T`🔇 Voice off`;
+  label(b, !Voice.supported || (on && !speaks) ? T`🔇 No voice here` : on ? T`🔊 Voice on` : T`🔇 Voice off`);
+  b.dataset.icon = on && speaks ? "on" : "off";
   b.setAttribute("aria-pressed", on); b.disabled = !Voice.supported;
   $("voiceNote").hidden = speaks;
   $("voiceNote").textContent = !Voice.supported ? T`This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.` : T`This device has no voice for this language. Add it in your phone's text-to-speech settings.`;
   for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
   for (const [id, key] of [["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"]]) $(id).value = String(settings[key]);
+  $("skin").value = premium ? "premium" : "classic";
   store.set("gs-settings", settings);
 }
 function setVoice(on) {
@@ -282,7 +300,7 @@ function setVoice(on) {
 $("voice").onclick = () => setVoice(!settings.voice);
 $("voiceOn").onchange = e => setVoice(e.target.checked);
 $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
-for (const id of ["voiceRate", "theme", "size", "speed"]) $(id).onchange = e => { settings[id] = id === "theme" ? e.target.value : +e.target.value; apply(); };
+for (const id of ["voiceRate", "theme", "size", "speed", "skin"]) $(id).onchange = e => { settings[id] = id === "theme" || id === "skin" ? e.target.value : +e.target.value; apply(); };
 function listVoices() {
   const sel = $("voiceName");
   sel.replaceChildren(new Option(T`Device default`, ""), ...Voice.voices().map(v => new Option(`${v.name} (${v.lang})`, v.name)));
@@ -299,7 +317,7 @@ $("openSettings").onclick = () => {
 /* full screen: a page overlay everywhere, plus the browser's real full screen where it exists */
 function setFull(on) {
   viewer.classList.toggle("full", on);
-  $("full").textContent = on ? T`✕ Close` : T`⛶ Full screen`;
+  fullLabel(on);
   try {
     if (on && viewer.requestFullscreen) viewer.requestFullscreen().catch(() => {});
     else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});

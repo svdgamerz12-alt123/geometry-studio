@@ -587,7 +587,10 @@ const table = {"over half":"आधे से अधिक",
 "The question names point {0}, but this figure has no such point. Check the wording, or pick it under Presets.":"प्रश्न में बिंदु {0} का नाम है, पर इस चित्र में ऐसा कोई बिंदु नहीं है। शब्द जाँचें, या प्रीसेट में से चुनें।",
 "No figure for this question":"इस प्रश्न के लिए कोई चित्र नहीं",
 "The figure drawn before belongs to another question, so it is hidden.":"पहले बना चित्र दूसरे प्रश्न का है, इसलिए उसे छिपा दिया गया है।",
-"Show the earlier figure":"पिछला चित्र दिखाएँ"};
+"Show the earlier figure":"पिछला चित्र दिखाएँ",
+"Design":"डिज़ाइन",
+"Premium":"प्रीमियम",
+"Classic":"क्लासिक"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

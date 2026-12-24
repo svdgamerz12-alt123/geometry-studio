@@ -34,6 +34,7 @@ English, Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu and Kannada. **Text la
 - Animated ruler, protractor, compass and pencil with a camera that follows each step
 - Voice narration (on/off button, voice and speed settings)
 - Labels on the animation: **Important**, **Answer complete**, **Bonus, not part of your question**
+- Two designs, **Premium** (default) and **Classic**, chosen under Settings > Design
 - Dark board or white paper look, three letter sizes, full screen, animation speed
 - Written steps you can copy, and measurements checked on the finished figure
 - Can be installed on a phone or computer and opens without internet after the first visit

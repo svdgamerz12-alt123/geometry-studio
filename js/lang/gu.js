@@ -587,7 +587,10 @@ const table = {"over half":"અડધાથી વધુ",
 "The question names point {0}, but this figure has no such point. Check the wording, or pick it under Presets.":"પ્રશ્નમાં બિંદુ {0} નો ઉલ્લેખ છે, પણ આ આકૃતિમાં એવું બિંદુ નથી. શબ્દો તપાસો, અથવા પ્રીસેટમાંથી પસંદ કરો.",
 "No figure for this question":"આ પ્રશ્ન માટે કોઈ આકૃતિ નથી",
 "The figure drawn before belongs to another question, so it is hidden.":"અગાઉ દોરેલી આકૃતિ બીજા પ્રશ્નની છે, તેથી તે છુપાવી છે.",
-"Show the earlier figure":"અગાઉની આકૃતિ બતાવો"};
+"Show the earlier figure":"અગાઉની આકૃતિ બતાવો",
+"Design":"ડિઝાઇન",
+"Premium":"પ્રીમિયમ",
+"Classic":"ક્લાસિક"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

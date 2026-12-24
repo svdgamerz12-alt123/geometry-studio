@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-skin="premium">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,22 +10,29 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="premium.css">
+<script>/* the chosen look is put on before the first paint */
+try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = document.documentElement; d.dataset.skin = s.skin === "classic" ? "classic" : "premium"; if (s.theme === "paper" || (s.theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) d.dataset.look = "paper"; } catch (e) { /* storage is optional */ }</script>
 </head>
 <body>
 <header>
-  <div>
-    <h1>Geometry Studio</h1>
-    <p data-t>Ask a construction question and watch it built.</p>
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="1.9"/><path d="M11.1 6.4 5.6 20M12.9 6.4 18.4 20"/><path d="M5 14.2c4.3 3.2 9.7 3.2 14 0" stroke="#ffe7ab"/></svg></span>
+    <div>
+      <h1>Geometry Studio</h1>
+      <p data-t>Ask a construction question and watch it built.</p>
+    </div>
   </div>
   <div class="hbtns">
     <select id="lang" aria-label="Text language"></select>
-    <button id="openSettings" type="button" aria-expanded="false" aria-controls="settings">⚙ <span class="wordy" data-t>Settings</span></button>
+    <button id="openSettings" type="button" aria-expanded="false" aria-controls="settings"><span class="emo">⚙ </span><span class="wordy" data-t>Settings</span></button>
   </div>
 </header>
 
 <div id="settings" hidden>
+  <label class="field wide"><span data-t>Design</span><select id="skin"><option value="premium" data-t>Premium</option><option value="classic" data-t>Classic</option></select></label>
   <label class="field wide"><span data-t>Text language</span><select id="textLang"></select></label>
   <label class="field wide"><span data-t>Voice language</span><select id="voiceLang"></select></label>
   <label class="check"><input type="checkbox" id="voiceOn"> <span data-t>Read the steps aloud</span></label>
@@ -43,13 +50,13 @@
 <main>
   <div class="panel">
     <div class="tabs" role="tablist">
-      <button id="tabAsk" type="button" role="tab" aria-controls="ask">✍ <span data-t>Ask a question</span></button>
-      <button id="tabPre" type="button" role="tab" aria-controls="form">☰ <span data-t>Presets</span></button>
+      <button id="tabAsk" type="button" role="tab" aria-controls="ask"><span class="emo">✍ </span><span data-t>Ask a question</span></button>
+      <button id="tabPre" type="button" role="tab" aria-controls="form"><span class="emo">☰ </span><span data-t>Presets</span></button>
     </div>
     <div id="ask" role="tabpanel">
       <textarea id="qtext" rows="5"></textarea>
       <div class="pair">
-        <button id="photoBtn" type="button">📷 <span data-t>Add a photo</span></button>
+        <button id="photoBtn" type="button"><span class="emo">📷 </span><span data-t>Add a photo</span></button>
         <button id="solve" type="button" data-t>Read the question</button>
       </div>
       <input type="file" id="photo" accept="image/*" hidden>
@@ -87,7 +94,7 @@
         </div>
         <div class="board">
           <canvas id="cv" role="img" aria-label="Animated geometry construction. The written steps below describe it."></canvas>
-          <button id="poster" type="button">▶ <span data-t>Play the construction</span></button>
+          <button id="poster" type="button"><span class="emo">▶ </span><span data-t>Play the construction</span></button>
         </div>
         <div class="sub" aria-live="polite"><p id="txt"></p></div>
       </div>

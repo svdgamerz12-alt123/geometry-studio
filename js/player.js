@@ -2,8 +2,11 @@
 (function (g) {
 "use strict";
 const { V, TAU, RAD, sub, dist, ang, polar, clamp } = g.Geo;
+/* "edge" gives a soft fall-off towards the sides, "dots" a dotted grid, "glow" a halo round the main lines */
 const THEMES = {
-  dark: { ink: "#e9eef8", gold: "#f4c95d", coral: "#ff7d6b", build: "#7aa0e6", build2: "#8fc2ff", aux: "#8a9ccc", mint: "#4fe3b2", violet: "#c3a6ff", paper: "#0e192e", metal: "#c5d0e6", tool: "#1d3054", toolLine: "#8fb0e8", toolInk: "#cfdcf5" },
+  premium: { ink: "#f5f7ff", gold: "#f6cf6f", coral: "#ff8270", build: "#8aa6ff", build2: "#9cc8ff", aux: "#94a3d4", mint: "#5ae6bb", violet: "#c9adff", paper: "#0e1630", edge: "#080d1d", metal: "#cfd8ee", tool: "#1d2a52", toolLine: "#9cb6f0", toolInk: "#dbe6ff", glow: 0.17, dots: true },
+  "premium-paper": { ink: "#141c36", gold: "#9a6200", coral: "#d23d29", build: "#3b55c4", build2: "#2f49b0", aux: "#6b75a0", mint: "#07805b", violet: "#6a3fc4", paper: "#fffdf8", edge: "#f3ecdd", metal: "#4b5674", tool: "#eef1ff", toolLine: "#6d84d6", toolInk: "#26305c", glow: 0.09, dots: true },
+  dark: { glow: 0.14, ink: "#e9eef8", gold: "#f4c95d", coral: "#ff7d6b", build: "#7aa0e6", build2: "#8fc2ff", aux: "#8a9ccc", mint: "#4fe3b2", violet: "#c3a6ff", paper: "#0e192e", metal: "#c5d0e6", tool: "#1d3054", toolLine: "#8fb0e8", toolInk: "#cfdcf5" },
   paper: { ink: "#17223b", gold: "#a96d00", coral: "#cf3d2a", build: "#3b64bd", build2: "#2f55a8", aux: "#6b7799", mint: "#08815c", violet: "#6a3fc4", paper: "#ffffff", metal: "#4d5a78", tool: "#e8eefb", toolLine: "#5c7ec4", toolInk: "#26365c" }
 };
 const ST = {
@@ -238,7 +241,7 @@ g.Player = function (cv, hooks) {
   function stroke(st, a, path) {
     const w = st.w * (1 + (big - 1) * 0.8);
     x.lineCap = "round"; x.strokeStyle = COL[st.c]; x.setLineDash(st.dash || []);
-    if (st.glow && COL === THEMES.dark) { x.globalAlpha = a * 0.14; x.lineWidth = w * 4; x.beginPath(); path(); x.stroke(); }
+    if (st.glow && COL.glow) { x.globalAlpha = a * COL.glow; x.lineWidth = w * 4; x.beginPath(); path(); x.stroke(); }
     x.globalAlpha = a; x.lineWidth = w; x.beginPath(); path(); x.stroke(); x.setLineDash([]);
   }
   function text(str, px, py, color, a, font) {
@@ -247,9 +250,21 @@ g.Player = function (cv, hooks) {
     x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = COL.paper; x.strokeText(str, px, py); x.fillStyle = color; x.fillText(str, px, py);
   }
   const seen = q => q.x > -2 && q.x < W + 2 && q.y > -2 && q.y < H + 2;
+  function backdrop() {
+    if (!COL.edge) return COL.paper;
+    const shade = x.createRadialGradient(W / 2, H * 0.44, 0, W / 2, H * 0.44, Math.max(W, H) * 0.72);
+    shade.addColorStop(0, COL.paper); shade.addColorStop(1, COL.edge);
+    return shade;
+  }
   function grid() {
     let gap = 1; while (gap * cam.s < 18) gap *= 2;
     const x0 = cam.x - W / 2 / cam.s, x1 = cam.x + W / 2 / cam.s, y0 = cam.y - H / cam.s, y1 = cam.y + H / cam.s;
+    if (COL.dots) {
+      x.fillStyle = COL.build; x.globalAlpha = 0.3;
+      for (let i = Math.ceil(x0 / gap) * gap; i <= x1; i += gap) for (let j = Math.ceil(y0 / gap) * gap; j <= y1; j += gap) { const a = S(V(i, j)); x.fillRect(a.x - 1, a.y - 1, 2, 2); }
+      x.globalAlpha = 1;
+      return;
+    }
     x.lineWidth = 1; x.strokeStyle = COL.build; x.globalAlpha = 0.09;
     for (let i = Math.ceil(x0 / gap) * gap; i <= x1; i += gap) { const a = S(V(i, 0)); seg(V(a.x, 0), V(a.x, H)); }
     for (let j = Math.ceil(y0 / gap) * gap; j <= y1; j += gap) { const a = S(V(0, j)); seg(V(0, a.y), V(W, a.y)); }
@@ -383,7 +398,7 @@ g.Player = function (cv, hooks) {
     if (!W || !H || !scene) return;
     setCam(t);
     useLay(stepAt(t) > scene.done && bonusLay || answerLay);
-    x.globalAlpha = 1; x.fillStyle = COL.paper; x.fillRect(0, 0, W, H); grid();
+    x.globalAlpha = 1; x.fillStyle = backdrop(); x.fillRect(0, 0, W, H); grid();
     const later = [];
     for (const e of els) {
       if (t < e.t0 || e.k === "ruler" || e.k === "pro") continue;
