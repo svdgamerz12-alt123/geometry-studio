@@ -145,13 +145,14 @@ function readyItems() {
 }
 let ready = null; /* the ready question on the screen */
 /* a theorem, or a question that asks for a proof */
-function isProof(id, text) { return /^(thm|proof)-/.test(id) || /\bprove\b/i.test(text); }
+function isProof(id, text) { return /^(thm|proof|trig-thm)-/.test(id) || /\bprove\b/i.test(text); }
 /* the names students know the theorems by, shown on their tiles and found by the search */
 function shortName(id) {
   const names = { "thm-bpt": () => T`BPT`, "thm-bpt-converse": () => T`Converse of BPT`, "thm-bisector": () => T`Angle bisector theorem`,
     "thm-parallel-lines": () => T`Intercept theorem`, "thm-areas": () => T`Areas of similar triangles`, "thm-pythagoras": () => T`Pythagoras theorem`,
     "thm-converse": () => T`Converse of Pythagoras`, "thm-apollonius": () => T`Apollonius theorem`, "thm-similar": () => T`Similarity in right triangles`,
-    "thm-geomean": () => T`Geometric mean theorem`, "thm-30": () => T`30°-60°-90° theorem`, "thm-45": () => T`45°-45°-90° theorem`, "thm-equilateral": () => "3 AB² = 4 AD²" };
+    "thm-geomean": () => T`Geometric mean theorem`, "thm-30": () => T`30°-60°-90° theorem`, "thm-45": () => T`45°-45°-90° theorem`, "thm-equilateral": () => "3 AB² = 4 AD²",
+    "trig-thm-sin": () => "sin² + cos² = 1", "trig-thm-tan": () => "1 + tan² = sec²", "trig-thm-cot": () => "1 + cot² = cosec²" };
   return names[id] ? names[id]() : "";
 }
 /* other words a student may type in the search box */
@@ -180,7 +181,7 @@ function listReady() {
   list.hidden = menu; pick.hidden = !menu || !shown.length;
   /* one row to a lesson; in a row of theorems and problems the named theorems come first */
   const order = (solving() ? Object.values(S.CHAPTERS) : TOPICS).map(group => ({ head: I.t(group),
-    items: shown.filter(p => p.group === group).sort((x, y) => /^thm-/.test(y.id) - /^thm-/.test(x.id)) })).filter(g => g.items.length);
+    items: shown.filter(p => p.group === group).sort((x, y) => /^(trig-)?thm-/.test(y.id) - /^(trig-)?thm-/.test(x.id)) })).filter(g => g.items.length);
   pick.setAttribute("aria-label", $("readyHead").textContent);
   if (menu) {
     const count = {}; for (const p of all) count[p.name] = (count[p.name] || 0) + 1;

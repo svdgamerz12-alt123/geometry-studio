@@ -171,6 +171,34 @@ const PRESETS = {
     ["triangle-type", "Show that the points P(−2, 2), Q(2, 2) and R(2, 7) are the vertices of a right angled triangle."],
     ["quad-type", "Show that points P(2, −2), Q(7, 3), R(11, −1) and S(6, −6) are vertices of a parallelogram."],
     ["fourth-vertex", "If A(−7, 6), B(2, −2) and C(8, 5) are the vertices of a parallelogram ABCD, find the coordinates of D."]
+  ],
+  trigonometry: [
+    ["trig-thm-sin", "Prove that sin²θ + cos²θ = 1"],
+    ["trig-thm-tan", "Prove that 1 + tan²θ = sec²θ"],
+    ["trig-thm-cot", "Prove that 1 + cot²θ = cosec²θ"],
+    ["trig-identity", "Prove that sin²θ/cos θ + cos θ = sec θ"],
+    ["trig-identity", "Prove that cos²θ(1 + tan²θ) = 1"],
+    ["trig-identity", "Prove that √((1 − sin θ)/(1 + sin θ)) = sec θ − tan θ"],
+    ["trig-identity", "Prove that (sec θ − cos θ)(cot θ + tan θ) = tan θ sec θ"],
+    ["trig-identity", "Prove that cot θ + tan θ = cosec θ sec θ"],
+    ["trig-identity", "Prove that 1/(sec θ − tan θ) = sec θ + tan θ"],
+    ["trig-identity", "Prove that sin⁴θ − cos⁴θ = 1 − 2cos²θ"],
+    ["trig-identity", "Prove that sec θ + tan θ = cos θ/(1 − sin θ)"],
+    ["trig-identity", "Prove that tan θ/(sec θ − 1) = (tan θ + sec θ + 1)/(tan θ + sec θ − 1)"],
+    ["trig-ratios", "If sin θ = 7/25, find the values of cos θ and tan θ."],
+    ["trig-ratios", "If tan θ = 3/4, find the values of sec θ and cos θ."],
+    ["trig-ratios", "If cot θ = 40/9, find the values of cosec θ and sin θ."],
+    ["trig-ratios", "If 5 sec θ − 12 cosec θ = 0, find the values of sec θ, cos θ and sin θ."],
+    ["trig-ratios", "If tan θ = 1, then find the value of (sin θ + cos θ)/(sec θ + cosec θ)."],
+    ["trig-value", "Find the value of sin² 30° + cos² 60°."],
+    ["trig-simplify", "What is the value of sin θ × cosec θ? (A) 1 (B) 0 (C) 1/2 (D) √2"],
+    ["ht-one", "A person is standing at a distance of 80 m from a church looking at its top. The angle of elevation is of 45°. Find the height of the church."],
+    ["ht-one", "From the top of a lighthouse, an observer looking at a ship makes angle of depression of 60°. If the height of the lighthouse is 90 m, then find how far that ship is from the lighthouse."],
+    ["ht-buildings", "Two buildings are facing each other on a road of width 12 m. From the top of the first building, which is 10 m high, the angle of elevation of the top of the second is found to be 60°. What is the height of the second building?"],
+    ["ht-one", "Two poles of heights 18 m and 7 m are erected on a ground. The length of the wire fastened at their tops is 22 m. Find the angle made by the wire with the horizontal."],
+    ["ht-tree", "A storm broke a tree and the treetop rested 20 m from the base of the tree, making an angle of 60° with the horizontal. Find the height of the tree."],
+    ["ht-one", "A kite is flying at a height of 60 m above the ground. The string attached to the kite is tied at the ground. It makes an angle of 60° with the ground. Assuming that the string is straight, find the length of the string."],
+    ["ht-two", "From a point on the ground the angle of elevation of the top of a tower is 30°. On walking 40 m towards the tower the angle of elevation becomes 60°. Find the height of the tower."]
   ]
 };
 if (typeof module === "object" && module.exports) module.exports = PRESETS;
