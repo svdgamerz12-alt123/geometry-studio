@@ -1,8 +1,29 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "area", "ratio", "read-circle", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "circle2", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "area", "ratio", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["The radius of a circle with centre C is 6 cm. Line AB is a tangent at point A. If AB = 6 cm, find BC.","CB = 6√2"],
+  ["What is the distance between two parallel tangents of a circle having radius 4.5 cm?","= 9 cm"],
+  ["Two circles of radii 5 cm and 3 cm touch each other. Find the distance between their centres.","AB = 8 cm (externally)|AB = 2 cm (internally)"],
+  ["Two circles with centres A and B and radii 4 and 6 touch each other externally at E. A common tangent touches the circles at C and D. Find the length of the common tangent CD.","CD = 4√6"],
+  ["Two circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B. If ∠PAR = 35°, find ∠RQB.","∠RQB = 110°"],
+  ["In a circle with centre C, ∠ECF = 70° and m(arc DGF) = 200°. Find m(arc DE) and m(arc DEF).","m(arc DE) = 90°|m(arc DEF) = 160°"],
+  ["In a circle with centre O, chord AB is equal to the radius. Find ∠AOB, ∠ACB, arc AB and arc ACB.","∠AOB = 60°|∠ACB = 30°"],
+  ["□PQRS is cyclic. PQ ≅ RQ and ∠PSR = 110°. Find ∠PQR, m(arc PQR), m(arc QR) and ∠PRQ.","∠PQR = 70°|∠PRQ = 55°"],
+  ["How many common tangents can be drawn to two circles touching externally?","= 3"],
+  ["Two circles with centres A and B pass through each other's centres. The distance between their centres is 12. What is the radius of each circle?","radius = 12"],
+  ["In the figure, a circle touches all sides of parallelogram ABCD at points E, F, G and H. If AE = 4.5 and EB = 5.5, find AD.","AD = 10"],
+  ["In a cyclic quadrilateral ABCD, twice the measure of ∠A is thrice the measure of ∠C. Find the measure of ∠C.","∠C = 72°"],
+  ["In the figure, m(arc AB) = m(arc BC) = 120°. What type of triangle is ΔABC?","equilateral"],
+  ["XZ is a diameter of a circle. Point Y lies in its interior. How many of the following statements are true? (i) It is not possible that ∠XYZ is an acute angle. (ii) ∠XYZ can't be a right angle. (iii) ∠XYZ is an obtuse angle. (iv) Can't make a definite statement for measure of ∠XYZ.","Only three"],
+  ["Line l touches a circle with centre O at point P. If radius of the circle is 9 cm, what is d(O, P)? If d(O, Q) = 8 cm, where does the point Q lie? If d(O, R) = 15 cm, how many locations of point R are on line l?","d(O, P) = 9 cm|inside"],
+  ["Two circles with centres M and N touch each other internally at point T. Radius MR of the bigger circle touches the smaller circle at S. The radii are 9 cm and 2.5 cm. Find MT, MN, ∠NSM and the ratio MS : SR.","MT = 9 cm|MN = 6.5 cm"],
+  ["Q is the midpoint of radius OP. Line l touches the circle at P, and chord RS passing through Q is parallel to line l. If RS = 12, find the radius of the circle.","radius = 4√3"],
+  ["In a circle with centre O, chord AB has length 25. Point L is on chord AB such that AL = 9 and OL = 5. Find the radius of the circle.","radius = 13"],
+  ["Line PQ touches the circle at point Q. Line PRS is a secant. If m(arc QR) = 70° and ∠QPR = 30°, find m(arc QS).","m(arc QS) = 130°"],
+  ["In a circle with centre O, chord PQ ≅ chord RS. If ∠POR = 70° and m(arc RS) = 80°, find m(arc PR), m(arc QS) and m(arc QSR).","m(arc PR) = 70°|m(arc QSR) = 210°"],
+  ["Chords AB and CD intersect each other inside the circle at point P. PA = 6, PB = 4 and CD = 11. Find PC.","PC = 3 or 8"],
   /* the theorems of similarity, and the same asked with letters */
   ["State and prove basic proportionality theorem.","AP/PB = AQ/QC"],
   ["Prove the basic proportionality theorem.","AP/PB = AQ/QC"],
@@ -411,10 +432,8 @@ const no = [
   "Construct a circle of radius 3 cm and draw a tangent to it from a point 7 cm from the centre.",
   "Prove that tangent segments drawn from an external point to a circle are congruent.",
   "In the adjoining figure, find x.",
-  "Two circles of radii 5 cm and 3 cm touch each other. Find the distance between their centres.",
   "Two circles of radii 5 cm and 3 cm touch each other externally and internally. Find the distance between their centres in each case.",
   "Two circles touch internally. Distance between centres is 3 cm and radius of one circle is 8 cm. Find the radius of the other circle.",
-  "Chords AB and CD intersect at P. PA = 6, PB = 4, CD = 11. Find PC.",
   "A circle has radius 5 cm. A chord is 8 cm long. Find the area of the minor segment.",
   "From a point P 10 cm from the centre of a circle of radius 6 cm, tangents PA and PB are drawn. Find the perimeter of quadrilateral OAPB.",
   "Find the length of the tangent from a point 3 cm from the centre of a circle of radius 5 cm.",

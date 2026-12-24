@@ -5,7 +5,7 @@ const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, Nm, PI } = K;
 const { num, sg, br, rootOf, pi, round, near, BOOK } = K.m;
-const { add, sub, mul, dist, unit, polar, angleAt, cut, circumcentre, foot, dirOf, triangle } = K.v;
+const { add, sub, mul, dist, unit, mid, polar, angleAt, cut, circumcentre, foot, dirOf, triangle } = K.v;
 const chapter = "circle";
 /* the text of a given value: a surd typed in the question stays a surd */
 const val = (v, k) => (v.text && v.text[k]) || num(v[k]);
@@ -108,7 +108,7 @@ def({
       L.ang("aP", p, b, a, num(total) + "°", { hidden: true, c: "mint", radius: 0.55 });
       L.beat(Object.assign({ title: T`Find ${ap}` }, why, { on: ["a1", "triA"], hot: [...why.hot, "a1"] }));
       L.beat({ title: T`Add the two halves`, key: true, m: [`${bp} = ${ap} = ${nice}°`, `${both} = ${nice}° + ${nice}° = ${total}°`], r: T`angle addition`, w: T`The lower triangle is congruent to the upper one, so it has the same angle at ${P}.`, on: ["a2", "aP"], off: ["a1", "a2", "triA", "triB"], hot: ["aP"] });
-      L.answers.push(`${both} = ${total}°`);
+      L.answers.push(`${both} = ${total}°`, `${ap} = ${nice}°`);
       if (wantArea) {
         const quad = O + A + P + B, theta = central, P_ = pi(v.pi, rValue);
         const tSurd = v.given === "rd" && !root.s.exact && root.book ? { k: root.s.k, m: root.s.rest } : null;
@@ -133,6 +133,7 @@ def({
         L.check("area", Math.abs(area) / 2, exact, 1e-4);
       }
     }
+    if (v.dia) L.answers.push(T`diameter` + ` = 2 × ${rText} = ${num(2 * rValue)} cm`);
     L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.`, hot: ["found", ...(wantAngle ? ["aP"] : []), ...(wantArea ? ["lA"] : [])] });
     /* checked on a figure built from the true lengths */
     const t0 = [r * r / d, r * Math.sqrt(1 - (r / d) ** 2)];
@@ -543,6 +544,11 @@ def({
     L.beat({ head: T`Find ${names[v.find]}`, title: T`Put in the lengths`, m: `${keys.slice(0, 2).map(k => k === v.find ? names[k] : val(v, k)).join(" × ")} = ${keys.slice(2).map(k => k === v.find ? names[k] : val(v, k)).join(" × ")}`, w: T`Write the known lengths in the rule.`, off: ["AD", "CB"], hot: ["lpa", "lpb", "lpc", "lpd"] });
     L.beat({ title: T`Solve`, key: true, m: [`${names[v.find]} = (${val(v, others[0])} × ${val(v, others[1])}) ÷ ${val(v, partner)}`, `${sg(x)} ${num(x)} cm`], w: T`Divide by the length that stands next to the unknown.`, on: ["lx"], off: ["l" + v.find], hot: ["lx"] });
     L.answers.push(`${names[v.find]} ${sg(x)} ${num(x)} cm`);
+    for (const part of v.also || []) {
+      const [near_, far, name] = part === "ab" ? ["pa", "pb", A + B] : ["pc", "pd", C + D], chord = round(all[far] - all[near_], 6);
+      L.beat({ title: T`Find ${name}`, key: true, m: `${name} = ${names[far]} − ${names[near_]} = ${num(all[far])} − ${num(all[near_])} = ${num(chord)} cm`, w: T`The chord is the part of the secant inside the circle.`, hot: ["lx"] });
+      L.answers.push(`${name} ${sg(chord)} ${num(chord)} cm`);
+    }
     L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.`, hot: ["lx"] });
     L.check("product", all.pa * all.pb, all.pc * all.pd);
     L.check("fourth point on circle", dist(o, d), R);
@@ -581,6 +587,18 @@ def({
     L.beat({ head: T`Find ${name}`, title: T`Put in the lengths`, m: v.find === "pt" ? `${PT}² = ${val(v, "pa")} × ${val(v, "pb")} = ${num(pa * pb)}` : v.find === "pa" ? `${val(v, "pt")}² = ${PA} × ${val(v, "pb")}` : `${val(v, "pt")}² = ${val(v, "pa")} × ${PB}`, w: T`Write the known lengths in the rule.`, off: ["TA", "TB"], hot: ["lpt", "lpa", "lpb"] });
     L.beat({ title: T`Solve`, key: true, m: v.find === "pt" ? root.lines.map((l, i) => i ? l : `${PT} = ${l}`) : [`${name} = ${val(v, "pt")}² ÷ ${val(v, v.find === "pa" ? "pb" : "pa")}`, `= ${num(pt * pt)} ÷ ${val(v, v.find === "pa" ? "pb" : "pa")}`, `${sg(x)} ${num(x)} cm`], w: v.find === "pt" ? T`A length is positive, so we take the positive square root.` : T`Divide by the length that stands next to the unknown.`, on: ["lx"], off: ["l" + v.find], hot: ["lx"] });
     L.answers.push(v.find === "pt" ? `${PT} = ${root.short}` : `${name} ${sg(x)} ${num(x)} cm`);
+    const chord = round(pb - pa, 6), also = v.also || [];
+    if (also.includes("ab") || also.includes("half")) {
+      L.beat({ title: T`Find ${A + B}`, key: true, m: `${A + B} = ${PB} − ${PA} = ${num(pb)} − ${num(pa)} = ${num(chord)} cm`, w: T`The chord is the part of the secant inside the circle.`, hot: ["lx"] });
+      if (also.includes("ab")) L.answers.push(`${A + B} ${sg(chord)} ${num(chord)} cm`);
+    }
+    if (also.includes("half") && v.foot) {
+      const E = v.foot, O = v.o, e = mid(a, b);
+      L.seg("OE", o, e, { c: "helper", dash: true, hidden: true }); L.right("rE", e, o, b, { hidden: true });
+      L.pt(O, o, { hidden: true }); L.pt(E, e, { hidden: true });
+      L.beat({ kind: "theorem", title: T`Find ${B + E}`, key: true, m: [`${O + E} ⊥ ${A + B}`, `${B + E} = ½ ${A + B} = ${num(chord / 2)} cm`], r: T`perpendicular from centre bisects the chord`, w: T`A perpendicular from the centre passes through the middle of the chord.`, on: ["OE", "rE", "p" + O, "p" + E], hot: ["OE"] });
+      L.answers.push(`${B + E} ${sg(chord / 2)} ${num(chord / 2)} cm`);
+    }
     L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.`, hot: ["lx"] });
     /* the line PT must only touch the circle */
     const f = foot(o, p, t);
@@ -623,12 +641,15 @@ def({
     L.arc("arc1", o, 1, a0, a1, { c: "gold", wide: true }); L.arc("arc2", o, 1, b0, b1, { c: "violet", wide: true });
     L.seg("AB", inside ? a : p, b); L.seg("CD", inside ? c : p, d);
     L.seg("AD", a, d, { c: "helper", dash: true, hidden: true });
-    L.ang("aP", p, a, c, num(z) + "°", { c: "mint", radius: inside ? 0.2 : 0.26, hidden: v.find === "angle" });
     L.txt("l1", polar(o, 1.24, (a0 + a1) / 2), v.find === "arc" || v.find === "angle" ? num(x) + "°" : "", { c: "gold" });
     L.txt("l2", polar(o, 1.24, (b0 + b1) / 2), v.find === "angle" ? num(y) + "°" : "?", { c: v.find === "angle" ? "violet" : "coral" });
     L.txt("l3", polar(o, 1.24, (b0 + b1) / 2), num(y) + "°", { c: "mint", hidden: true });
     L.pt(A, a); L.pt(B, b); L.pt(C, c); L.pt(D, d); L.pt(P, p);
-    const angle = `∠${A + P + C}`, one = `m(arc ${A + C})`, two = `m(arc ${B + D})`;
+    const asked = v.as && v.as[1] === P ? v.as : "";
+    const angle = `∠${asked || A + P + C}`, one = `m(arc ${A + C})`, two = `m(arc ${B + D})`;
+    /* the mark sits on the side the name points to */
+    const [e1, e2] = asked && inside && asked.includes(B) && asked.includes(D) ? [b, d] : [a, c];
+    L.ang("aP", p, e1, e2, num(z) + "°", { c: "mint", radius: inside ? 0.2 : 0.26, hidden: v.find === "angle" });
     L.question = [inside ? T`Chords ${A + B} and ${C + D} of a circle cross at ${P} inside the circle.` : T`Secants ${P + A + B} and ${P + C + D} cross at ${P} outside the circle.`, v.find === "angle" ? `${one} = ${num(x)}°, ${two} = ${num(y)}°` : `${one} = ${num(x)}°, ${angle} = ${num(z)}°`, T`Find ${v.find === "angle" ? angle : two}.`];
     L.chips = [inside ? T`Angle between chords` : T`Angle between secants`, T`Exterior angle theorem`];
     L.beat({ kind: "given", title: T`Read the question`, m: v.find === "angle" ? [`${one} = ${num(x)}°`, `${two} = ${num(y)}°`] : [`${one} = ${num(x)}°`, `${angle} = ${num(z)}°`], w: inside ? T`The two arcs lie opposite each other, one inside each of the vertically opposite angles.` : T`One arc is near the point ${P} and the other is far from it.`, hot: ["arc1", "arc2"] });

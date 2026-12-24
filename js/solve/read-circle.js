@@ -119,7 +119,7 @@ function angleArcs(q) {
   if (!w.clean || !w.found.length) return unclear();
   const names = [...w.all("arc").map(f => f.g[0]), ...q.arcs.map(x => x.name)];
   /* which way round the arcs are named: AC with BD, or AD with BC */
-  if (!out && names.some(x => is({ name: x }, a, d) || is({ name: x }, b, c))) [c, d] = [d, c];
+  if (names.some(x => is({ name: x }, a, d) || is({ name: x }, b, c))) [c, d] = [d, c];
   const AC = q.arcs.find(x => is(x, a, c)), BD = q.arcs.find(x => is(x, b, d));
   const angles = q.angles.filter(x => !x.expr);
   const at = name => name.length === 1 ? name === P : name[1] === P && ((other([a, b], name[0]) && other([c, d], name[2])) || (other([a, b], name[2]) && other([c, d], name[0])));
@@ -146,7 +146,9 @@ function angleArcs(q) {
   let x = AC, y = BD;
   const notes = [];
   if (out && !n.secant && x.x > y.x) { [x, y] = [y, x]; Object.assign(values, { a: b, b: a, c: d, d: c }); }
-  return { id: "angle-arcs", values: Object.assign(values, { find: "angle", x: x.x, y: y.x, text: {} }), notes };
+  /* the angle keeps the name the question gave it */
+  const asked = w.all("ang").map(f => f.g[0]).find(n => n.length === 3);
+  return { id: "angle-arcs", values: Object.assign(values, { find: "angle", x: x.x, y: y.x, text: {}, as: asked || "" }), notes };
 }
 
 /* ---------- chords crossing inside, or secants from outside ---------- */
@@ -258,7 +260,7 @@ function tanPoint(q) {
   if (!q.has(/tangent/i) || q.has(/secant|chord|common\s+tangent|touch(?:es|ing)?\s+(?:each|one\s+another|internally|externally)/i)) return null;
   if (q.has(/two\s+circles|concentric/i)) return beyond();
   const O = centreOf(q) || "O";
-  const pair = q.match(/tangents?\s+(?:segments?\s+)?([A-Z])([A-Z])\s*(?:and|,|&)\s*(?:seg\s+)?([A-Z])([A-Z])(?![A-Za-z])/i);
+  const pair = q.match(/tangents?\s+(?:segments?\s+)?([A-Z])([A-Z])\s*(?:and|,|&)\s*(?:seg\s+)?([A-Z])([A-Z])(?![A-Za-z])/i) || q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s*(?:and|&)\s*(?:seg\s+)?([A-Z])([A-Z])\s+are\s+(?:the\s+)?tangent/);
   const one = q.match(/tangent\s+(?:segment\s+)?([A-Z])([A-Z])(?![A-Za-z])/i) || q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+(?:a\s+|the\s+)?tangent/);
   const from = q.match(/(?:from\s+(?:a\s+|an\s+)?(?:external\s+|exterior\s+|outside\s+)?(?:point\s+)?|point\s+)([A-Z])(?![A-Za-z])/);
   const P = pair && pair[1] === pair[3] ? pair[1] : from && from[1] !== O ? from[1] : one ? one[1] : spare([O], "P")[0];
@@ -274,7 +276,7 @@ function tanPoint(q) {
   put(q, box, "d", q.stated(
     "distance\\s+(?:of\\s+(?:the\\s+)?(?:point\\s+)?(?:[A-Z]\\s+)?)?from\\s+(?:the\\s+|its\\s+)?centre\\s*(?:[A-Z]\\s*)?(?:of\\s+(?:the|a)\\s+circle\\s*)?(?:is|=)\\s*V",
     "(?:at\\s+(?:a\\s+)?distance\\s+(?:of\\s+)?)?V\\s+(?:away\\s+)?from\\s+(?:the\\s+|its\\s+)?centre"));
-  put(q, box, "t", q.stated("length\\s+of\\s+(?:the\\s+|a\\s+|each\\s+)?tangent(?:\\s+segment)?(?:\\s+[A-Z]{2})?(?:\\s+drawn)?(?:\\s+to\\s+(?:it|the\\s+circle))?(?:\\s+from\\s+(?:a\\s+|an\\s+)?(?:external\\s+|exterior\\s+)?(?:point\\s*)?(?:[A-Z](?![A-Za-z]))?)?\\s*(?:of\\s+(?:the\\s+|a\\s+)?circle)?\\s*(?:is|=)\\s*V", "tangent(?:\\s+segment)?(?:\\s+[A-Z]{2})?\\s+of\\s+length\\s+V"));
+  put(q, box, "t", q.stated("length\\s+of\\s+(?:the\\s+|a\\s+|each\\s+)?tangent(?:\\s+segment)?(?:\\s+[A-Z]{2})?(?:\\s+drawn)?(?:\\s+to\\s+(?:it|the\\s+circle))?(?:\\s+from\\s+(?:a\\s+|an\\s+)?(?:external\\s+|exterior\\s+)?(?:point\\s*)?(?:[A-Z](?![A-Za-z]))?)?\\s*(?:of\\s+(?:the\\s+|a\\s+)?circle)?\\s*(?:is|=)\\s*V", "tangent(?:\\s+segment)?(?:\\s+[A-Z]{2})?\\s+of\\s+length\\s+V", "length\\s+of\\s+(?:a\\s+|the\\s+)?tangent(?:\\s+segment)?[^.]*?\\bcircle\\s+is\\s+V"));
   put(q, box, "r", radius(q, notes));
   put(q, box, "d", q.seg(O, P));
   for (const x of [A, B]) { put(q, box, "r", q.seg(O, x)); put(q, box, "t", q.seg(P, x)); }
@@ -284,15 +286,18 @@ function tanPoint(q) {
     ["area", /area\s+(?:of\s+(?:the\s+)?(?:region|part|portion|shaded\s+(?:region|part))\s*)?(?:enclosed|bounded|between|included)\s+(?:by\s+|between\s+)?[^;]*?(?:⌒[A-Z]{2}|\barc\b)/i],
     ["t", /(?:length\s+of\s+)?(?:the\s+|each\s+|a\s+)?tangents?(?:\s+segments?)?(?:\s+(?:from\s+(?:the\s+)?(?:point\s+)?[A-Z]\b|drawn\s+(?:from\s+(?:the\s+)?(?:point\s+)?[A-Z]\b\s*)?(?:to\s+the\s+circle)?))?/i],
     ["r", /radius(?:\s+of\s+(?:the\s+)?circle)?/i],
+    ["dia", /diameter(?:\s+of\s+(?:the\s+)?circle)?/i],
     ["d", /distance\s+(?:of\s+(?:the\s+)?(?:point\s+)?[A-Z]\s+)?from\s+(?:the\s+)?centre(?:\s+[A-Z]\b)?/i],
     ["ang", ANG], ["from", /from\s+[A-Z](?![A-Za-z])/], ["seg", SEG]]);
   if (!w.clean || !w.found.filter(f => f.key !== "source" && f.key !== "from").length) return unclear();
   let angle = w.has("between");
   for (const f of w.all("ang")) {
     const n = f.g[0];
-    if (n.length === 3 && n[1] === P && (other([n[0], n[2]], A) === B)) angle = true; else return beyond();
+    if (n.length === 3 && n[1] === P && (other([n[0], n[2]], A) === B)) angle = true;
+    else if (n === P || (n.length === 3 && n[1] === P && [A, B].includes(other([n[0], n[2]], O)))) angle = true; // half of it, between one tangent and OP
+    else return beyond();
   }
-  const asked = new Set(w.found.map(f => f.key).filter(k => k === "t" || k === "r" || k === "d"));
+  const asked = new Set(w.found.map(f => f.key === "dia" ? "r" : f.key).filter(k => k === "t" || k === "r" || k === "d"));
   for (const f of w.all("seg")) {
     const s = f.g[0], has = (x, y) => s === x + y || s === y + x;
     asked.add(has(O, P) ? "d" : has(O, A) || has(O, B) ? "r" : has(P, A) || has(P, B) ? "t" : "?");
@@ -306,7 +311,8 @@ function tanPoint(q) {
   if ([...asked].some(k => k !== lost)) return unclear();
   const given = { t: "rd", d: "rt", r: "dt" }[lost];
   const parts = area ? "all" : angle ? "angle" : "len";
-  return { id: "tan-point", values: Object.assign(numbers(box), { given, parts, pi: q.pi, o: O, p: P, ab: A + B }), notes };
+  if (w.has("dia") && lost !== "r") return unclear();
+  return { id: "tan-point", values: Object.assign(numbers(box), { given, parts, pi: q.pi, o: O, p: P, ab: A + B, dia: w.has("dia") }), notes };
 }
 
 /* ---------- a chord and its distance from the centre ---------- */
@@ -315,8 +321,9 @@ function chordDistance(q) {
   const chord = q.match(/chord\s+([A-Z])([A-Z])(?![A-Za-z])/i) || q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+(?:a\s+|the\s+)?chord/);
   const O = centreOf(q) || spare([chord ? chord[1] + chord[2] : ""], "O")[0];
   const foot = q.match(/(?:perpendicular|⊥|⟂)[^.]*?(?:at|in)\s+(?:the\s+)?(?:point\s+)?([A-Z])(?![A-Za-z])/i) || q.match(new RegExp(`(?<![A-Za-z])${O}([A-Z])\\s*(?:⊥|⟂|is\\s+perpendicular)`));
+  const middle = q.match(/(?<![A-Za-z])([A-Z])\s+is\s+(?:the\s+)?mid-?point\s+of\s+(?:the\s+)?chord/);
   const [a, b] = chord ? [chord[1], chord[2]] : spare([O, foot ? foot[1] : ""], "A", "B");
-  const M = foot && ![O, a, b].includes(foot[1]) ? foot[1] : spare([O, a, b], "M")[0];
+  const M = middle && ![O, a, b].includes(middle[1]) ? middle[1] : foot && ![O, a, b].includes(foot[1]) ? foot[1] : spare([O, a, b], "M")[0];
   if (new Set([O, a, b, M]).size !== 4) return unclear();
   const notes = [], box = {};
   put(q, box, "h", q.stated(
