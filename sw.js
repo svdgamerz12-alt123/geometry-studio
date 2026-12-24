@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "d189c3019243";
+const VERSION = "8afb078bba6c";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -31,7 +31,7 @@ const FILES = {
  "glass.css": "21883148357e55f1",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "e8b3520cd6d021e6",
+ "index.html": "4c1e6e7075f61fa7",
  "js/app.js": "d7db0f9827da3b48",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
@@ -55,7 +55,7 @@ const FILES = {
  "js/solve/circle2.js": "c50dd1858adcc406",
  "js/solve/coordinate.js": "bd322d892bb6b0fd",
  "js/solve/core.js": "67be572fb739f39e",
- "js/solve/presets.js": "aecf80f340e0c4e9",
+ "js/solve/presets.js": "275ea93d9f3e6a66",
  "js/solve/proof-sim.js": "b00452614ac77a47",
  "js/solve/proof.js": "29782ad9447a1218",
  "js/solve/pythagoras.js": "386686a313d134a7",
@@ -64,13 +64,14 @@ const FILES = {
  "js/solve/read-circle.js": "3766e8ef6723f4c7",
  "js/solve/read-circle2.js": "8527f0468ef168d0",
  "js/solve/read-coordinate.js": "4c57c466038c3ff2",
- "js/solve/read-proof.js": "e563d370e0ba3934",
+ "js/solve/read-proof.js": "9e9b19a30532b6ea",
  "js/solve/read-pythagoras.js": "42dd449d87145296",
  "js/solve/read-ratio.js": "ced72791669e636b",
  "js/solve/read-similarity.js": "60f71472003acb71",
  "js/solve/read.js": "c283b867a8dba516",
  "js/solve/show.js": "44ebab7627cd1171",
  "js/solve/similarity.js": "f3714b47cfd668cb",
+ "js/solve/theorem-circle.js": "62b14fb6fc1470a0",
  "js/solve/theorem-sim.js": "a748edd81f3df9c9",
  "js/solve/theorem.js": "b64135592475abb0",
  "js/steps.js": "6d5d2e303d0ac4b2",

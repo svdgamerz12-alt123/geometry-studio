@@ -1027,7 +1027,30 @@ function proofSquare(q) {
   return proofOk(q, "proof-square", { a: A, b: B, c: C, d: D, e: E, f: F_, g: G });
 }
 
-const rules = [theoremBptConverse, theoremBpt, theoremBisector, theoremParallelLines, theoremAreas, areasClaim, bptClaim, bisectorClaim, theoremConverse, theoremPythagoras, theoremApollonius, theoremGeomean, theoremSimilar, similarClaim, rightClaim, theorem30, theorem45, theoremEquilateral, apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle,
+/* ---------- the theorems of the Circle chapter, by name or in their own words ---------- */
+const CIRCLE_WORDS = "circle circles tangent tangents secant secants chord chords radius arc arcs external outside exterior interior contact drawn touching touch touches intersect intersects intersecting inside centre inscribed intercepted measure half opposite cyclic quadrilateral supplementary congruent same segments product converse";
+const ANY_P = "(?:state\\s+and\\s+prove|prove|proof\\s+of|give\\s+the\\s+proof\\s+of)\\s+(?:that\\s*,?\\s*)?(?:the\\s+)?(?:theorem\\s*:?\\s*)?";
+const OUT_POINT = "(?:an?\\s+)?(?:external|exterior|outside)\\s+point(?:\\s+of\\s+(?:a|the)\\s+circle)?";
+const CIRCLE_THEOREMS = [
+  ["thm-tan-secant", ["tangent[\\s-]+secant\\s+segments?(?:\\s+theorem)", "theorem\\s+(?:of|on)\\s+(?:the\\s+)?tangent[\\s-]+secant\\s+segments?"]],
+  ["thm-tan-chord", ["tangent[\\s-]+secant\\s+(?:angle\\s+)?theorem", "theorem\\s+(?:of|on)\\s+(?:the\\s+)?angle\\s+between\\s+(?:a\\s+|the\\s+)?tangent\\s+and\\s+(?:a\\s+|the\\s+)?(?:secant|chord)",
+    "(?:if\\s+)?an\\s+angle\\s+(?:with|has)\\s+its\\s+vertex\\s+on\\s+(?:a|the)\\s+circle.*?(?:then\\s+)?(?:its|the)\\s+measure(?:\\s+of\\s+(?:the|that)\\s+angle)?\\s+is\\s+half\\s+(?:of\\s+)?(?:the\\s+)?measure\\s+of\\s+(?:its|the)\\s+intercepted\\s+arc"]],
+  ["thm-tangent-segment", ["tangents?\\s+segments?\\s+theorem", "(?:the\\s+)?(?:lengths\\s+of\\s+(?:the\\s+)?(?:two\\s+)?)?(?:two\\s+)?tangents?(?:\\s+segments?)?(?:\\s+drawn)?(?:\\s+to\\s+a\\s+circle)?(?:\\s+drawn)?\\s+from\\s+" + OUT_POINT + "(?:\\s+to\\s+(?:a|the)\\s+circle)?\\s+are\\s+(?:congruent|equal)(?:\\s+in\\s+length)?"]],
+  ["thm-tangent", ["tangent\\s+theorem", "(?:a\\s+|the\\s+)?tangent(?:\\s+(?:at|to)\\s+(?:any|a)\\s+point\\s+(?:of|on|to)\\s+(?:a|the)\\s+circle)?\\s+is\\s+perpendicular\\s+to\\s+(?:the\\s+)?radius(?:\\s+(?:at|through|drawn\\s+(?:to|through|at))\\s+(?:the\\s+|that\\s+|its\\s+)?(?:point\\s+of\\s+contact|point))?"]],
+  ["thm-touching", ["theorem\\s+(?:of|on)\\s+touching\\s+circles", "(?:if\\s+)?two\\s+circles\\s+(?:are\\s+)?touch(?:ing)?\\s+(?:each\\s+other|one\\s+another),?\\s*(?:then\\s+)?(?:prove\\s+that\\s+)?(?:their|the)\\s+point\\s+of\\s+contact\\s+(?:lies|is)\\s+on\\s+the\\s+line\\s+(?:joining|passing\\s+through)\\s+(?:their|the)\\s+centres"]],
+  ["thm-inscribed", ["inscribed\\s+angle\\s+theorem", "(?:the\\s+)?measure\\s+of\\s+an\\s+inscribed\\s+angle\\s+is\\s+half\\s+(?:of\\s+)?(?:the\\s+)?measure\\s+of\\s+(?:its\\s+intercepted\\s+arc|the\\s+arc\\s+intercepted\\s+by\\s+it)"]],
+  ["thm-semicircle", ["(?:an?\\s+|the\\s+)?angle\\s+(?:inscribed\\s+)?in\\s+a\\s+semi[\\s-]*circle\\s+is\\s+(?:a\\s+)?right\\s+angle"]],
+  ["thm-same-arc", ["(?:the\\s+)?angles\\s+inscribed\\s+in\\s+(?:the\\s+)?same\\s+(?:arc|segment)(?:\\s+of\\s+a\\s+circle)?\\s+are\\s+(?:congruent|equal)"]],
+  ["thm-exterior", ["(?:an?\\s+|the\\s+)?exterior\\s+angle\\s+of\\s+a\\s+cyclic\\s+quadrilateral\\s+is\\s+(?:congruent|equal)\\s+to\\s+(?:its\\s+|the\\s+)?(?:angle\\s+opposite\\s+to\\s+its\\s+adjacent\\s+interior\\s+angle|interior\\s+opposite\\s+angle|opposite\\s+interior\\s+angle)", "corollary\\s+of\\s+(?:the\\s+)?exterior\\s+angle\\s+of\\s+a\\s+cyclic\\s+quadrilateral"]],
+  ["thm-cyclic", ["(?:theorem\\s+of\\s+(?:a\\s+)?cyclic\\s+quadrilaterals?|cyclic\\s+quadrilateral\\s+theorem)", "(?:the\\s+)?opposite\\s+angles\\s+of\\s+a\\s+cyclic\\s+quadrilateral\\s+are\\s+supplementary"]],
+  ["thm-chords", ["theorem\\s+of\\s+(?:the\\s+)?internal\\s+division\\s+of\\s+chords", "theorem\\s+of\\s+chords\\s+intersecting\\s+inside\\s+(?:a|the)\\s+circle"]],
+  ["thm-secants", ["theorem\\s+of\\s+(?:the\\s+)?external\\s+division\\s+of\\s+chords", "theorem\\s+of\\s+chords\\s+intersecting\\s+outside\\s+(?:a|the)\\s+circle"]],
+  ["thm-arcs-chords", ["(?:the\\s+)?chords\\s+corresponding\\s+to\\s+congruent\\s+arcs\\s+of\\s+a\\s+circle\\s+are\\s+congruent"]],
+  ["thm-chords-arcs", ["(?:the\\s+)?arcs\\s+corresponding\\s+to\\s+congruent\\s+chords\\s+of\\s+a\\s+circle\\s+are\\s+congruent"]]
+];
+const circleTheorems = CIRCLE_THEOREMS.map(([id, list]) => q => named(q, id, list.map(x => re(ANY_P + x)).concat(list.map(x => re(x))), {}, CIRCLE_WORDS));
+
+const rules = [...circleTheorems, theoremBptConverse, theoremBpt, theoremBisector, theoremParallelLines, theoremAreas, areasClaim, bptClaim, bisectorClaim, theoremConverse, theoremPythagoras, theoremApollonius, theoremGeomean, theoremSimilar, similarClaim, rightClaim, theorem30, theorem45, theoremEquilateral, apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle,
   proofAltitudes, proofDiagonalsTimes, proofParallelogramLine, proofCrossing, proofCommonAngle, proofEqualAngles, proofInnerPoint, proofIsoscelesBisectors, proofMedianBisectors, proofDiagonalsRatio, proofSquare];
 /* a rule that did not take the question must not leave its marks on it */
 R.RULES.push(...rules.map(rule => Object.assign(q => {

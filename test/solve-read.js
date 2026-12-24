@@ -1,8 +1,22 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "circle2", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "area", "ratio", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "area", "ratio", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["Prove the tangent theorem: a tangent at any point of a circle is perpendicular to the radius at the point of contact.","seg OA ⊥ line l"],
+  ["Prove that tangent segments drawn from an external point to a circle are congruent.","seg PA ≅ seg PB"],
+  ["State and prove the theorem of touching circles.","C lies on line AB"],
+  ["State and prove the inscribed angle theorem.","∠ABC = ½ m(arc AC)"],
+  ["Prove that an angle inscribed in a semicircle is a right angle.","∠ABC = 90°"],
+  ["Prove that angles inscribed in the same arc are congruent.","∠PQS ≅ ∠PRS"],
+  ["Prove that opposite angles of a cyclic quadrilateral are supplementary.","∠A + ∠C = 180°"],
+  ["Prove that an exterior angle of a cyclic quadrilateral is congruent to its interior opposite angle.","∠DCE ≅ ∠BAD"],
+  ["State and prove the tangent secant angle theorem.","∠ABC = ½ m(arc AB)"],
+  ["State and prove the theorem of internal division of chords.","AE × EB = CE × ED"],
+  ["State and prove the theorem of external division of chords.","EA × EB = EC × ED"],
+  ["State and prove the tangent secant segments theorem.","EA × EB = ET²"],
+  ["Prove that chords corresponding to congruent arcs of a circle are congruent.","chord PQ ≅ chord RS"],
+  ["Prove that arcs corresponding to congruent chords of a circle are congruent.","arc PQ ≅ arc RS"],
   ["The radius of a circle with centre C is 6 cm. Line AB is a tangent at point A. If AB = 6 cm, find BC.","CB = 6√2"],
   ["What is the distance between two parallel tangents of a circle having radius 4.5 cm?","= 9 cm"],
   ["Two circles of radii 5 cm and 3 cm touch each other. Find the distance between their centres.","AB = 8 cm (externally)|AB = 2 cm (internally)"],
@@ -430,7 +444,6 @@ const no = [
   "In ΔABC, AB = 5, AC = 6, AM is a median. Find BC.",
   "A circle has a radius of 5 cm. Find the length of the tangent segment drawn to it from a point 13 m away from the centre.",
   "Construct a circle of radius 3 cm and draw a tangent to it from a point 7 cm from the centre.",
-  "Prove that tangent segments drawn from an external point to a circle are congruent.",
   "In the adjoining figure, find x.",
   "Two circles of radii 5 cm and 3 cm touch each other externally and internally. Find the distance between their centres in each case.",
   "Two circles touch internally. Distance between centres is 3 cm and radius of one circle is 8 cm. Find the radius of the other circle.",
