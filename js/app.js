@@ -10,7 +10,7 @@ const store = {
 };
 const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
 /* kept in this browser only: one person's choices never change anyone else's copy of the app */
-const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full" }, store.get("gs-settings"));
+const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", allSteps: false }, store.get("gs-settings"));
 I.set(settings.lang || deviceLang());
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 let solved = null; // the problem on the solver's screen
@@ -84,6 +84,19 @@ function narration(i) {
     return lead + (i < voiced.done ? T`Step ${i + 1}.` + " " : "") + [s.text, ...workingText(s).map(x => /[.:।]$/.test(x) ? x : x + ".")].join(" ");
   });
 }
+/* the written step being drawn is marked, and swiped into view when the steps are a sideways row */
+let marked = -1;
+function markStep(i) {
+  const list = $("written"), li = list.children[i];
+  if (i === marked && (!li || li.classList.contains("now"))) return;
+  marked = i;
+  for (const other of list.children) other.classList.toggle("now", other === li);
+  if (li) window.slideTo(list, li);
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest(".view-steps")) return;
+  settings.allSteps = !settings.allSteps; apply();
+});
 function speakStep(i) { spoken = i; if (settings.voice) say(narration(i)); }
 function hush() { Voice.stop(); spoken = -1; }
 
@@ -100,6 +113,7 @@ const player = window.Player($("cv"), {
       $("calc").replaceChildren(...working(s)); $("calc").hidden = !s.calc;
       again($("num"), $("ttl"), $("txt"));
     }
+    markStep(info.started ? info.step : -1);
     const badge = $("badge");
     badge.hidden = !note;
     if (note && badge.textContent !== note.text) { badge.textContent = note.text; badge.dataset.kind = note.kind; again(badge); }
@@ -133,13 +147,15 @@ function listReady() {
   const list = $("readyList"), top = list.scrollTop;
   list.replaceChildren(...Object.entries(window.SolvePresets).flatMap(([chapter, items]) => {
     const head = document.createElement("h3"); head.textContent = I.t(S.CHAPTERS[chapter]);
-    return [head, ...items.map(([id, text]) => {
+    const row = document.createElement("div"); row.className = "ready-row";
+    row.append(...items.map(([id, text]) => {
       const b = document.createElement("button"), name = document.createElement("b"), q = document.createElement("span");
       b.type = "button"; b.setAttribute("aria-pressed", text === ready);
       name.textContent = I.t(S.byId(id).name); q.textContent = text; q.lang = "en";
       b.append(name, q); b.onclick = () => solveReady(text);
       return b;
-    })];
+    }));
+    return [head, row];
   }));
   list.scrollTop = top;
 }
@@ -292,6 +308,8 @@ function markFigure() {
   box.hidden = !f;
   box.querySelector("figcaption").textContent = !f ? "" : f.no ? T`This question uses figure ${f.no}` : T`This question uses this diagram`;
   box.querySelector("div").replaceChildren(...(f ? [window.Diagram.sketch(f)] : []));
+  const used = f && $("diagram").querySelector(".dg-card.used");
+  if (used) window.slideTo(used.parentNode, used);
 }
 function keepDiagrams(list) { diagrams = list || []; store.set("gs-figures", diagrams); showDiagram(); }
 const HEADS = { ok: () => T`✓ I understood this question`, wrong: () => T`✗ This question is wrong`, ask: () => T`I am not sure about this question`, limit: () => solving() ? T`This cannot be solved here yet` : T`The app cannot draw this clearly`, unsupported: () => T`This kind of question is not supported yet`, switch: () => solving() ? T`This is a construction question` : T`This is a question to solve` };
@@ -536,6 +554,8 @@ function apply() {
   for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
   for (const [id, key] of [["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"], ["solveAnim", "anim"]]) $(id).value = String(settings[key]);
   $("solved").classList.toggle("nosubs", !settings.subs);
+  document.body.classList.toggle("allsteps", !!settings.allSteps);
+  for (const b of document.querySelectorAll(".view-steps")) b.textContent = settings.allSteps ? T`Swipe view` : T`Show all`;
   if (styled !== settings.anim) show.setStyle(styled = settings.anim);
   show.refresh();
   $("skin").value = premium ? "premium" : "classic";

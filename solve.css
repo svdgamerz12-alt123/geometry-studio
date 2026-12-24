@@ -116,3 +116,36 @@ body.sv-locked{overflow:hidden}
 .dg-letters span{font-size:13px;margin-right:2px}
 .dg-letters input{width:40px;min-height:40px;padding:4px;text-align:center;text-transform:uppercase}
 #diagram input[aria-invalid="true"]{border-color:var(--warn)}
+
+/* ---------- long columns become rows that are swiped sideways (phones and narrow screens) ---------- */
+.head-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.view-steps{display:none}
+.dg-row{display:grid;gap:10px}
+.ready-row{display:flex;flex-direction:column;gap:8px}
+#written li.now{border-color:var(--gold)}
+@media screen and (max-width:899px){
+  .head-btns .view-steps{display:inline-block;padding:6px 12px}
+  .head:has(.head-btns){flex-wrap:wrap}
+  .head-btns{flex-wrap:nowrap;margin-left:auto}
+  main>*,.panel,section,#solved,.ready-row,.dg-row{min-width:0}
+
+  body:not(.allsteps) :is(#written,.sv-written ol),#picks:not([hidden]),.ready-row,.dg-row{display:flex;flex-direction:row;align-items:stretch;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 2px 10px}
+
+  body:not(.allsteps) :is(#written,.sv-written ol)>li{flex:0 0 min(86%,26rem);scroll-snap-align:start;margin:0;animation:none}
+  [data-skin="classic"] body:not(.allsteps) #written{max-width:none;padding-left:2px}
+  [data-skin="classic"] body:not(.allsteps) #written>li{list-style-position:inside;border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
+  [data-skin="classic"] body:not(.allsteps) #written>li.now{border-color:var(--gold)}
+  body:not(.allsteps) .sv-written ol>li>button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:100%}
+
+  #picks:not([hidden])>button{flex:0 0 min(82%,22rem);scroll-snap-align:start;-webkit-line-clamp:7;-webkit-box-pack:start}
+
+  #readyList{max-height:none;overflow:visible}
+  #readyList .ready-row>button{flex:0 0 min(80%,19rem);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+
+  .dg-row>.dg-card{flex:0 0 min(90%,26rem);scroll-snap-align:start;min-width:0}
+  .dg-row>.dg-card:only-child{flex-basis:100%}
+
+  [data-skin] #checks{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;list-style:none;margin:10px 0 0;padding:0 0 8px;max-width:none}
+  [data-skin] #checks li{flex:none;margin:0;white-space:nowrap}
+  [data-skin="classic"] #checks li{padding:6px 12px;border:1px solid var(--rule);border-radius:999px}
+}

@@ -101,6 +101,8 @@ function show(host, figures, changed) {
   host.hidden = !figures.length;
   if (!figures.length) return;
   host.append(el("p", T`What I read from the diagram`, "dg-head"), el("p", T`Check it against your book. Correct anything that is wrong.`, "dg-tip"));
+  const row = el("div", undefined, "dg-row");
+  host.append(row);
   for (const f of figures) {
     const card = el("div", undefined, "dg-card");
     if (f.no) card.append(el("h3", T`Figure` + " " + f.no));
@@ -150,7 +152,7 @@ function show(host, figures, changed) {
     };
     card.append(picture, warn, letters, ...boxes.map(b => b.label));
     names(); fill(); draw();
-    host.append(card);
+    row.append(card);
   }
 }
 /* the figures as the solver takes them */

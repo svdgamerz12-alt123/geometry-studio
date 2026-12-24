@@ -1003,7 +1003,9 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "This question uses figure {0}":"या प्रश्नासाठी आकृती {0} घेतली आहे",
 "This question uses this diagram":"या प्रश्नासाठी ही आकृती घेतली आहे",
 "No diagram is used for this question. It is solved from the words.":"या प्रश्नासाठी कोणतीही आकृती घेतलेली नाही. तो शब्दांवरूनच सोडवला आहे.",
-"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"तिन्ही बाजू {0} येथे काटकोन करत नाहीत: {1}² ची किंमत {2} असायला हवी, पण ती {3} आहे."};
+"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"तिन्ही बाजू {0} येथे काटकोन करत नाहीत: {1}² ची किंमत {2} असायला हवी, पण ती {3} आहे.",
+"Show all":"सर्व दाखवा",
+"Swipe view":"सरकवून पहा"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

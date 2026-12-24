@@ -300,6 +300,13 @@ function draw(o) {
   return layers.map(l => l.join("")).join("");
 }
 
+/* brings a card of a sideways row into view without moving the page */
+function slideTo(row, card) {
+  if (!row || !card || row.scrollWidth <= row.clientWidth + 1) return;
+  row.scrollBy({ left: card.getBoundingClientRect().left - row.getBoundingClientRect().left - 2, behavior: "smooth" });
+}
+g.slideTo = slideTo;
+
 /* ---------- the page round the figure, and the player ---------- */
 function Show(root, o) {
   let lesson = null, voiced = null, style = "full", p = null, chapter = "";
@@ -317,7 +324,7 @@ function Show(root, o) {
     </nav>
   </div>
   <div class="sv-styles" role="group"><span></span><button type="button" data-s="full"></button><button type="button" data-s="reduced"></button></div>
-  <section class="sv-written"><div class="head"><h2></h2><button class="sv-copy" type="button"></button></div><ol></ol></section>
+  <section class="sv-written"><div class="head"><h2></h2><span class="head-btns"><button class="view-steps" type="button"></button><button class="sv-copy" type="button"></button></span></div><ol></ol></section>
   <div class="sv-flyers" aria-hidden="true"></div>`;
   const $ = c => root.querySelector(".sv-" + c), svg = root.querySelector("svg"), board = $("board"), card = $("card");
 
@@ -384,6 +391,8 @@ function Show(root, o) {
       }
       if (style === "full" && started) marks(b);
       for (const li of root.querySelectorAll(".sv-written li")) li.classList.toggle("now", started && +li.dataset.n === n);
+      const at = started && (root.querySelector(".sv-written li.now") || (n === lesson.beats.length - 1 && root.querySelector(".sv-written li.sv-ans")));
+      if (at) slideTo(at.parentNode, at);
     }
     if (style === "full") fly(tt);
   }

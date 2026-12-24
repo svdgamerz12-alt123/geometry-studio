@@ -1003,7 +1003,9 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "This question uses figure {0}":"ಈ ಪ್ರಶ್ನೆಗೆ ಚಿತ್ರ {0} ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ",
 "This question uses this diagram":"ಈ ಪ್ರಶ್ನೆಗೆ ಈ ಚಿತ್ರವನ್ನು ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ",
 "No diagram is used for this question. It is solved from the words.":"ಈ ಪ್ರಶ್ನೆಗೆ ಯಾವ ಚಿತ್ರವನ್ನೂ ತೆಗೆದುಕೊಂಡಿಲ್ಲ. ಪದಗಳಿಂದಲೇ ಬಿಡಿಸಲಾಗಿದೆ.",
-"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"ಮೂರು ಬಾಹುಗಳು {0} ನಲ್ಲಿ ಲಂಬಕೋನವನ್ನು ಉಂಟುಮಾಡುವುದಿಲ್ಲ: {1}² ಬೆಲೆ {2} ಆಗಿರಬೇಕು, ಆದರೆ ಅದು {3} ಇದೆ."};
+"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"ಮೂರು ಬಾಹುಗಳು {0} ನಲ್ಲಿ ಲಂಬಕೋನವನ್ನು ಉಂಟುಮಾಡುವುದಿಲ್ಲ: {1}² ಬೆಲೆ {2} ಆಗಿರಬೇಕು, ಆದರೆ ಅದು {3} ಇದೆ.",
+"Show all":"ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ",
+"Swipe view":"ಸರಿಸಿ ನೋಡಿ"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

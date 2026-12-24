@@ -1003,7 +1003,9 @@ const table = {"over half":"অর্ধেকের বেশি",
 "This question uses figure {0}":"এই প্রশ্নে চিত্র {0} নেওয়া হয়েছে",
 "This question uses this diagram":"এই প্রশ্নে এই চিত্রটি নেওয়া হয়েছে",
 "No diagram is used for this question. It is solved from the words.":"এই প্রশ্নে কোনো চিত্র নেওয়া হয়নি। শুধু কথাগুলো থেকেই সমাধান করা হয়েছে।",
-"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"তিনটি বাহু {0} বিন্দুতে সমকোণ তৈরি করে না: {1}² এর মান {2} হওয়া উচিত, কিন্তু তা {3}।"};
+"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"তিনটি বাহু {0} বিন্দুতে সমকোণ তৈরি করে না: {1}² এর মান {2} হওয়া উচিত, কিন্তু তা {3}।",
+"Show all":"সব দেখাও",
+"Swipe view":"সরিয়ে দেখো"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

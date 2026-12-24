@@ -1003,7 +1003,9 @@ const table = {"over half":"અડધાથી વધુ",
 "This question uses figure {0}":"આ પ્રશ્નમાં આકૃતિ {0} લીધી છે",
 "This question uses this diagram":"આ પ્રશ્નમાં આ આકૃતિ લીધી છે",
 "No diagram is used for this question. It is solved from the words.":"આ પ્રશ્ન માટે કોઈ આકૃતિ લીધી નથી. તે શબ્દો પરથી જ ઉકેલ્યો છે.",
-"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"ત્રણેય બાજુઓ {0} પાસે કાટખૂણો બનાવતી નથી: {1}² ની કિંમત {2} હોવી જોઈએ, પણ તે {3} છે."};
+"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"ત્રણેય બાજુઓ {0} પાસે કાટખૂણો બનાવતી નથી: {1}² ની કિંમત {2} હોવી જોઈએ, પણ તે {3} છે.",
+"Show all":"બધું બતાવો",
+"Swipe view":"સરકાવીને જુઓ"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

@@ -1003,7 +1003,9 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "This question uses figure {0}":"ఈ ప్రశ్నకు పటం {0} తీసుకున్నాను",
 "This question uses this diagram":"ఈ ప్రశ్నకు ఈ పటం తీసుకున్నాను",
 "No diagram is used for this question. It is solved from the words.":"ఈ ప్రశ్నకు ఏ పటమూ తీసుకోలేదు. మాటల నుంచే సాధించాను.",
-"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"మూడు భుజాలు {0} వద్ద లంబకోణం ఏర్పరచవు: {1}² విలువ {2} ఉండాలి, కానీ అది {3}."};
+"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"మూడు భుజాలు {0} వద్ద లంబకోణం ఏర్పరచవు: {1}² విలువ {2} ఉండాలి, కానీ అది {3}.",
+"Show all":"అన్నీ చూపించు",
+"Swipe view":"జరిపి చూడండి"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

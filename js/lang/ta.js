@@ -1003,7 +1003,9 @@ const table = {"over half":"பாதிக்கு மேல்",
 "This question uses figure {0}":"இந்த வினாவுக்கு படம் {0} எடுக்கப்பட்டது",
 "This question uses this diagram":"இந்த வினாவுக்கு இந்தப் படம் எடுக்கப்பட்டது",
 "No diagram is used for this question. It is solved from the words.":"இந்த வினாவுக்கு எந்தப் படமும் எடுக்கப்படவில்லை. சொற்களிலிருந்தே தீர்க்கப்பட்டது.",
-"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"மூன்று பக்கங்களும் {0} இல் செங்கோணம் அமைக்கவில்லை: {1}² இன் மதிப்பு {2} ஆக இருக்க வேண்டும், ஆனால் அது {3}."};
+"The three sides do not fit a right angle at {0}: {1}² should be {2}, but it is {3}.":"மூன்று பக்கங்களும் {0} இல் செங்கோணம் அமைக்கவில்லை: {1}² இன் மதிப்பு {2} ஆக இருக்க வேண்டும், ஆனால் அது {3}.",
+"Show all":"அனைத்தையும் காட்டு",
+"Swipe view":"நகர்த்திப் பார்க்க"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);
