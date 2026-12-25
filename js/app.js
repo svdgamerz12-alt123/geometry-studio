@@ -566,6 +566,7 @@ function words() {
   $("pace").setAttribute("aria-label", T`Animation speed`);
   fullLabel(viewer.classList.contains("full"));
   modeWords();
+  window.Updates.words();
   /* under each settings heading, what is kept there */
   for (const set of document.querySelectorAll(".set")) set.querySelector("small").textContent = [...set.querySelectorAll(".set-body > label > span")].map(el => el.textContent).join(" · ");
 }
@@ -697,10 +698,42 @@ function listVoices() {
 $("voiceName").onchange = e => { settings.voiceName = e.target.value; apply(); say(aloud(voiceSample)); };
 Voice.onVoices(() => { listVoices(); apply(); });
 matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", apply);
+/* Settings slides down and up, and so does each of its groups; one group is open at a time */
+const slideEase = "cubic-bezier(.22,.8,.24,1)";
+function slideGroup(set, open) {
+  const from = set.offsetHeight; // measured while any earlier slide is still on it
+  set.getAnimations().forEach(a => a.cancel());
+  const finish = () => { set.open = open; set.classList.remove("shut"); set.style.overflow = ""; };
+  if (calm.matches || !set.animate) return finish();
+  set.classList.toggle("shut", !open);
+  if (open) set.open = true;
+  const to = open ? set.offsetHeight : set.firstElementChild.offsetHeight + set.offsetHeight - set.clientHeight;
+  set.style.overflow = "hidden";
+  set.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 340, easing: slideEase, fill: "forwards" }).onfinish = function () { finish(); this.cancel(); };
+}
+const groups = [...document.querySelectorAll("#settings .set")];
+const isOpen = set => set.open && !set.classList.contains("shut");
+for (const set of groups) set.firstElementChild.onclick = e => {
+  e.preventDefault();
+  const opening = !isOpen(set);
+  for (const other of groups) if (other !== set && isOpen(other)) slideGroup(other, false);
+  slideGroup(set, opening);
+};
+let settingsOpen = false;
 $("openSettings").onclick = () => {
-  const panel = $("settings"); panel.hidden = !panel.hidden;
-  $("openSettings").setAttribute("aria-expanded", !panel.hidden);
-  if (!panel.hidden) listVoices();
+  const panel = $("settings"), from = panel.hidden ? 0 : panel.offsetHeight;
+  settingsOpen = !settingsOpen;
+  $("openSettings").setAttribute("aria-expanded", settingsOpen);
+  panel.getAnimations().forEach(a => a.cancel());
+  if (settingsOpen) { panel.hidden = false; listVoices(); }
+  if (calm.matches || !panel.animate) { panel.hidden = !settingsOpen; return; }
+  const style = getComputedStyle(panel), none = { height: "0px", paddingTop: "0px", paddingBottom: "0px", marginBottom: "0px", borderTopWidth: "0px", borderBottomWidth: "0px", opacity: 0 };
+  const full = { height: panel.offsetHeight + "px", paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, marginBottom: style.marginBottom, borderTopWidth: style.borderTopWidth, borderBottomWidth: style.borderBottomWidth, opacity: 1 };
+  panel.style.overflow = "hidden";
+  const start = from ? Object.assign({}, full, { height: from + "px" }) : none; // from wherever it stands now
+  panel.animate([start, settingsOpen ? full : none], { duration: 360, easing: slideEase, fill: "forwards" }).onfinish = function () {
+    panel.hidden = !settingsOpen; panel.style.overflow = ""; this.cancel();
+  };
 };
 /* a screen wide enough for a panel at the side; a phone held upright keeps the words at the bottom */
 const wide = () => innerWidth >= 600 && innerWidth > innerHeight * 1.1;
@@ -821,31 +854,6 @@ $("copy").onclick = () => {
 let prompt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; $("install").hidden = false; });
 $("install").onclick = () => { if (prompt) prompt.prompt(); $("install").hidden = true; };
-/* sw.js keeps the whole app on the device, so it opens at once. A newer version is fetched in the
-   background; if the app has only just opened and nothing has been touched it starts again on it,
-   otherwise a small bar offers it */
-if (!window.claude && "serviceWorker" in navigator && location.protocol === "https:") {
-  const workers = navigator.serviceWorker, opened = Date.now();
-  let had = !!workers.controller, touched = false;
-  for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => { touched = true; }, { once: true, capture: true, passive: true });
-  workers.addEventListener("controllerchange", () => {
-    if (!had) { had = true; return; } // the first copy being saved, not a newer one
-    if (!touched && Date.now() - opened < 8000) location.reload(); else offerUpdate();
-  });
-  const register = () => workers.register("sw.js", { updateViaCache: "none" }).then(reg => {
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
-  }).catch(() => {});
-  if (document.readyState === "complete") register(); else addEventListener("load", register, { once: true });
-}
-function offerUpdate() {
-  if ($("update")) return;
-  const bar = document.createElement("div"), words = document.createElement("span"), button = document.createElement("button");
-  bar.id = "update"; bar.setAttribute("role", "status");
-  words.textContent = T`A new version is ready.`; button.type = "button"; button.textContent = T`Update`;
-  button.onclick = () => location.reload();
-  bar.append(words, button); document.body.append(bar);
-}
-
 /* the highlight on the two parts of the app follows the choice at once */
 function markMode() {
   $("modes").dataset.on = settings.mode;
@@ -923,6 +931,7 @@ function start(data) {
   diagrams = store.get("gs-figures") || []; showDiagram();
   openSaved(data);
   apply();
+  window.Updates.start();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => { const i = player.info(); return Object.assign({}, applied, { t: i.t, started: i.started }); });

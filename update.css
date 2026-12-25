@@ -1,0 +1,65 @@
+/* settings that slide, and updates that can be seen (js/update.js) */
+.set>summary::after{transition:transform .32s cubic-bezier(.22,.8,.24,1)}
+.set.shut>summary::after{transform:translateY(-2px) rotate(45deg)}
+.set>.set-body{transition:opacity .22s,transform .32s cubic-bezier(.22,.8,.24,1)}
+.set.shut>.set-body{opacity:0;transform:translateY(-10px)}
+@media (prefers-reduced-motion:no-preference){
+  .set[open]:not(.shut)>.set-body{animation:set-in .36s cubic-bezier(.22,.8,.24,1) backwards}
+}
+@keyframes set-in{from{opacity:0;transform:translateY(-10px)}}
+
+#appinfo{display:flex;flex-direction:column;gap:10px;border:1px solid var(--rule);border-radius:12px;padding:12px 16px;background:var(--field,var(--stage))}
+#appinfo #verLine{color:var(--ink);font-weight:700;font-size:14px}
+#verLine[data-state="latest"]{animation:set-in .4s}
+.verbtns{display:flex;flex-wrap:wrap;gap:8px}
+.verbtns button{flex:1 1 130px}
+#checkUpdate.go{background:var(--gold);border-color:var(--gold);color:#1a1200;font-weight:800}
+.meter{height:8px;border-radius:99px;overflow:hidden;background:rgba(128,140,180,.28)}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),#ffe2a3);transition:width .25s linear}
+.meter[hidden]{display:none}
+
+/* the bar at the foot while a new version arrives */
+#update[data-state="loading"]{flex-direction:column;align-items:stretch;gap:8px;width:min(320px,calc(100% - 24px));padding:12px 20px 14px;border-radius:20px}
+#update button[hidden]{display:none}
+#update[data-state="ready"]{animation:pill-pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pill-pop{from{opacity:0;translate:0 24px}}
+
+#restart{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--ink);animation:fade-in .25s}
+#restart p{margin:0;font-size:18px;font-weight:800}
+#restart .meter{width:min(240px,70vw)}
+#restart .meter i{animation:fill 1.2s cubic-bezier(.3,.6,.3,1) forwards}
+.compass svg{width:120px;height:120px;fill:none;stroke-linecap:round}
+.compass .ring{stroke:var(--gold);stroke-width:3;stroke-dasharray:151;transform:rotate(0);animation:ring 1.2s cubic-bezier(.45,.05,.4,1) forwards}
+.compass .arm{stroke:var(--ink);stroke-width:2;transform-origin:32px 32px;animation:turn 1.2s cubic-bezier(.45,.05,.4,1) forwards}
+.compass .arm circle{fill:var(--ink)}
+.compass .pin{fill:var(--gold);stroke:none}
+@keyframes ring{from{stroke-dashoffset:151}to{stroke-dashoffset:0}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes fill{to{width:100%}}
+@keyframes fade-in{from{opacity:0}}
+
+#news{width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;margin:auto;padding:26px 22px 20px;border:2px solid var(--gold);border-radius:26px;background:linear-gradient(var(--panel),var(--panel)),var(--bg);color:var(--ink);text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.85)}
+#news:focus{outline:none}
+#news::backdrop{background:rgba(3,6,16,.66)}
+#news h2{margin:10px 0 2px;font-size:22px}
+#news p{margin:0;font-size:13px;color:var(--mute)}
+#news ul{margin:16px 0 18px;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:10px}
+#news li{position:relative;padding-left:22px;font-size:14.5px;line-height:1.45}
+#news li::before{content:"";position:absolute;left:3px;top:.45em;width:8px;height:8px;border-radius:99px;background:var(--gold)}
+#news button{width:100%;min-height:46px;border-radius:99px;background:var(--gold);border-color:var(--gold);color:#1a1200;font-weight:800}
+.tick svg{width:78px;height:78px;fill:none;stroke:#46d6a0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tick circle{stroke-dasharray:176;transform:rotate(-90deg);transform-origin:32px 32px}
+.tick path{stroke-dasharray:40}
+@media (prefers-reduced-motion:no-preference){
+  #news[open]{animation:sheet .45s cubic-bezier(.2,.9,.25,1)}
+  .tick circle{animation:ring-tick .7s .2s cubic-bezier(.5,0,.3,1) both}
+  .tick path{animation:mark .45s .8s cubic-bezier(.3,.7,.3,1) both}
+  #news li{animation:set-in .4s calc(.55s + var(--i) * .14s) backwards}
+}
+@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}
+@keyframes ring-tick{from{stroke-dashoffset:176}to{stroke-dashoffset:0}}
+@keyframes mark{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+
+#toast{position:fixed;z-index:70;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border:2px solid #46d6a0;border-radius:99px;background:linear-gradient(var(--panel),var(--panel)),var(--bg);color:var(--ink);font-weight:800;box-shadow:0 18px 44px -8px rgba(0,0,0,.75);animation:toast 4.2s both}
+@keyframes toast{0%{opacity:0;transform:translateY(20px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
+@media print{#restart,#news,#toast{display:none!important}}

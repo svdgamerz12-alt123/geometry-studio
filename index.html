@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="fit.css">
+<link rel="stylesheet" href="update.css">
 <script>/* the chosen look is put on before the first paint */
 try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = document.documentElement; d.dataset.skin = s.skin === "classic" ? "classic" : "premium"; if (s.theme === "paper" || (s.theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) d.dataset.look = "paper"; } catch (e) { /* storage is optional */ }</script>
 </head>
@@ -35,14 +36,14 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 </header>
 
 <div id="settings" hidden>
-  <details class="set" name="settings">
+  <details class="set">
     <summary><span class="set-name" data-t>Language</span><small></small></summary>
     <div class="set-body">
       <label class="field wide"><span data-t>Text language</span><select id="textLang"></select></label>
       <label class="field wide"><span data-t>Voice language</span><select id="voiceLang"></select></label>
     </div>
   </details>
-  <details class="set" name="settings">
+  <details class="set">
     <summary><span class="set-name" data-t>Voice</span><small></small></summary>
     <div class="set-body">
       <label class="check"><input type="checkbox" id="voiceOn"> <span data-t>Read the steps aloud</span></label>
@@ -51,7 +52,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <p id="voiceNote" hidden></p>
     </div>
   </details>
-  <details class="set" name="settings">
+  <details class="set">
     <summary><span class="set-name" data-t>Animation</span><small></small></summary>
     <div class="set-body">
       <label class="field"><span data-t>Animation speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select></label>
@@ -60,7 +61,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <label class="field"><span data-t>Full screen</span><select id="fullStyle"><option value="glass" data-t>Glass subtitles</option><option value="side" data-t>Glass panel on the side</option><option value="panels" data-t>Separate panels</option></select></label>
     </div>
   </details>
-  <details class="set" name="settings">
+  <details class="set">
     <summary><span class="set-name" data-t>Appearance</span><small></small></summary>
     <div class="set-body">
       <label class="field"><span data-t>Design</span><select id="skin"><option value="premium" data-t>Premium</option><option value="classic" data-t>Classic</option></select></label>
@@ -69,6 +70,11 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <label class="field"><span data-t>Presets list</span><select id="listStyle"><option value="cards" data-t>Cards</option><option value="menu" data-t>Dropdown</option></select></label>
     </div>
   </details>
+  <div id="appinfo">
+    <p id="verLine" role="status"></p>
+    <div id="verBar" class="meter" hidden><i></i></div>
+    <div class="verbtns"><button id="checkUpdate" type="button" hidden></button><button id="showNews" type="button"></button></div>
+  </div>
   <button id="install" type="button" hidden data-t>Install on this device</button>
   <p class="hint" data-t>Your choices are remembered on this device.</p>
 </div>
@@ -218,6 +224,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/solve/show.js"></script>
 <script src="js/solve/presets.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/update.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

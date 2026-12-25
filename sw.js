@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "09b9b1a8adbe";
+const VERSION = "647d1d9a24c6";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -31,21 +31,21 @@ const FILES = {
  "glass.css": "21883148357e55f1",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "6d0e82219ca47fe4",
- "js/app.js": "8c41187260c46283",
+ "index.html": "62b26a99994d5b5e",
+ "js/app.js": "d65a3e3e166d9f15",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "26f69f2c90f3290e",
  "js/diagram.js": "76812246e2edb862",
  "js/figure.js": "e9959c8993cf31a4",
  "js/geometry.js": "05be4c2154d60381",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "5cfbf2bb3e25b4e4",
- "js/lang/gu.js": "b2af63a2d5099690",
- "js/lang/hi.js": "827a4a65dfa39a8d",
- "js/lang/kn.js": "f23d72a01ab95212",
- "js/lang/mr.js": "eb44cd1e03edc56d",
- "js/lang/ta.js": "2924d41c04b6543a",
- "js/lang/te.js": "c04b7d8c33c12c0a",
+ "js/lang/bn.js": "cf90eff3a2496967",
+ "js/lang/gu.js": "6d4a3d4766344632",
+ "js/lang/hi.js": "b24e500b5c6023fc",
+ "js/lang/kn.js": "a4c72ea517ae30be",
+ "js/lang/mr.js": "2e48b6ab99ff0170",
+ "js/lang/ta.js": "814143dc5cba5b04",
+ "js/lang/te.js": "64389905da29e0b8",
  "js/menu.js": "a7ce09848d7e0e9f",
  "js/photo.js": "097f8228c42c6f37",
  "js/player.js": "dd729a1e76590960",
@@ -86,12 +86,14 @@ const FILES = {
  "js/solve/trig-more.js": "84ae97053f368e2b",
  "js/solve/trig.js": "d4ddccb1b44accf2",
  "js/steps.js": "cf4ce20386ce48d5",
+ "js/update.js": "3b60888dc6d41125",
  "js/voice.js": "ff05853e16f0af55",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
- "premium.css": "be5edbc0c321fcae",
+ "premium.css": "1adf5b10c92db534",
  "solve.css": "24cab1b55c8d5750",
- "style.css": "2550461ed129153e"
+ "style.css": "2550461ed129153e",
+ "update.css": "9c4cdbf2721c08d9"
 };
 /* stamp:end */
 const PREFIX = "geometry-studio", CACHE = PREFIX + "-" + VERSION;
@@ -113,11 +115,19 @@ async function fetchFile(file, hash) {
   if (await right(again)) return again;
   throw new Error(file + " is not the file this version expects");
 }
+/* the open app shows how much of the new version has arrived */
+async function tell(message) {
+  for (const page of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) page.postMessage(message);
+}
 self.addEventListener("install", e => {
+  const files = Object.entries(FILES);
+  let done = 0;
   e.waitUntil(caches.open(CACHE)
-    .then(cache => Promise.all(Object.entries(FILES).map(([file, hash]) => fetchFile(file, hash).then(res => cache.put(at(file), res)))))
+    .then(cache => Promise.all(files.map(([file, hash]) => fetchFile(file, hash).then(res => cache.put(at(file), res))
+      .then(() => tell({ type: "progress", done: ++done, total: files.length })))))
     .then(() => self.skipWaiting()));
 });
+self.addEventListener("message", e => { if (e.data === "version" && e.ports[0]) e.ports[0].postMessage(VERSION); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))

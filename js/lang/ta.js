@@ -1093,7 +1093,22 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Each of the {0} parts is:":"{0} பாகங்களில் ஒவ்வொன்றும்:",
 "seg {0}{1} is divided into {2} equal parts at {3}.":"கோட்டுத்துண்டு {0}{1}, {3} புள்ளிகளில் {2} சம பாகங்களாகப் பிரிக்கப்பட்டுள்ளது.",
 "Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"ஒரு கோட்டில் சம பகுதிகளை வெட்டும் இணைகோடுகள், கோட்டுத்துண்டு {0}{1} இலும் சம பகுதிகளை வெட்டும்.",
-"Number of equal parts":"சம பாகங்களின் எண்ணிக்கை"};
+"Number of equal parts":"சம பாகங்களின் எண்ணிக்கை",
+"Maths 2: more textbook questions are solved, in all 7 chapters.":"கணிதம் 2: 7 பாடங்களிலும் பாடநூலின் இன்னும் பல வினாக்கள் தீர்க்கப்படுகின்றன.",
+"Some wrong answers in Co-ordinate Geometry and Mensuration are fixed.":"ஆயத்தொலை வடிவியல் மற்றும் அளவியலில் சில தவறான விடைகள் சரிசெய்யப்பட்டன.",
+"Settings now slide open and closed.":"அமைப்புகள் இப்போது மென்மையாகத் திறந்து மூடுகின்றன.",
+"The app now shows when it updates, and what changed.":"செயலி எப்போது புதுப்பிக்கப்பட்டது, என்ன மாறியது என இப்போது காட்டுகிறது.",
+"Version of {0}":"{0} பதிப்பு",
+"Checking…":"சரிபார்க்கிறது…",
+"Downloading update… {0}%":"புதுப்பிப்பு பதிவிறங்குகிறது… {0}%",
+"You have the latest version.":"உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.",
+"Could not check. Connect to the internet and try again.":"சரிபார்க்க முடியவில்லை. இணையத்துடன் இணைத்து மீண்டும் முயலவும்.",
+"The update did not finish. The app will try again.":"புதுப்பிப்பு முடியவில்லை. செயலி மீண்டும் முயலும்.",
+"Check for update":"புதுப்பிப்பைச் சரிபார்",
+"What's new":"புதியவை என்ன",
+"Updating…":"புதுப்பிக்கிறது…",
+"The app is updated":"செயலி புதுப்பிக்கப்பட்டது",
+"Got it":"சரி"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

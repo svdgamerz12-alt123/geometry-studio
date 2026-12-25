@@ -4863,7 +4863,22 @@ const table = {"over half":"आधे से अधिक",
 "All lengths were changed to mm.":"सभी लंबाइयाँ मिमी में बदली गई हैं।",
 "All lengths were changed to cm.":"सभी लंबाइयाँ सेमी में बदली गई हैं।",
 "As in the textbook figure, the water level is taken with the sphere already inside. If it was measured before the sphere was put in, the water is {0}π cm³.":"पाठ्यपुस्तक की आकृति के अनुसार पानी का स्तर गोला अंदर होने पर लिया गया है। यदि वह गोला डालने से पहले मापा गया हो, तो पानी {0}π सेमी³ है।",
-"The shaded part is read as the minor segment cut off by the chord, as in the textbook figure. Check that yours is the same.":"छायांकित भाग को पाठ्यपुस्तक की आकृति के अनुसार जीवा से कटा लघु वृत्तखंड माना गया है। जाँच लें कि आपकी आकृति वैसी ही है।"};
+"The shaded part is read as the minor segment cut off by the chord, as in the textbook figure. Check that yours is the same.":"छायांकित भाग को पाठ्यपुस्तक की आकृति के अनुसार जीवा से कटा लघु वृत्तखंड माना गया है। जाँच लें कि आपकी आकृति वैसी ही है।",
+"Maths 2: more textbook questions are solved, in all 7 chapters.":"गणित 2: सभी 7 अध्यायों में पाठ्यपुस्तक के और प्रश्न हल होते हैं।",
+"Some wrong answers in Co-ordinate Geometry and Mensuration are fixed.":"निर्देशांक भूमिति और महत्त्वमापन के कुछ गलत उत्तर सुधारे गए हैं।",
+"Settings now slide open and closed.":"सेटिंग्स अब आराम से खुलती और बंद होती हैं।",
+"The app now shows when it updates, and what changed.":"ऐप अब बताता है कि वह कब अपडेट हुआ और क्या बदला।",
+"Version of {0}":"{0} का संस्करण",
+"Checking…":"जाँच हो रही है…",
+"Downloading update… {0}%":"अपडेट डाउनलोड हो रहा है… {0}%",
+"You have the latest version.":"आपके पास नवीनतम संस्करण है।",
+"Could not check. Connect to the internet and try again.":"जाँच नहीं हो सकी। इंटरनेट से जुड़कर फिर कोशिश करें।",
+"The update did not finish. The app will try again.":"अपडेट पूरा नहीं हुआ। ऐप फिर कोशिश करेगा।",
+"Check for update":"अपडेट जाँचें",
+"What's new":"नया क्या है",
+"Updating…":"अपडेट हो रहा है…",
+"The app is updated":"ऐप अपडेट हो गया है",
+"Got it":"ठीक है"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

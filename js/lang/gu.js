@@ -1093,7 +1093,22 @@ const table = {"over half":"અડધાથી વધુ",
 "Each of the {0} parts is:":"{0} ભાગમાંથી દરેક ભાગ છે:",
 "seg {0}{1} is divided into {2} equal parts at {3}.":"રેખ {0}{1} ના બિંદુ {3} પર {2} સમાન ભાગ થયા છે.",
 "Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"જે સમાંતર રેખાઓ એક રેખા પર સમાન ભાગ કાપે છે, તે રેખ {0}{1} પર પણ સમાન ભાગ કાપે છે.",
-"Number of equal parts":"સમાન ભાગોની સંખ્યા"};
+"Number of equal parts":"સમાન ભાગોની સંખ્યા",
+"Maths 2: more textbook questions are solved, in all 7 chapters.":"ગણિત 2: બધા 7 પ્રકરણોમાં પાઠ્યપુસ્તકના વધુ પ્રશ્નો ઉકેલાય છે.",
+"Some wrong answers in Co-ordinate Geometry and Mensuration are fixed.":"નિર્દેશાંક ભૂમિતિ અને માપનના કેટલાક ખોટા જવાબો સુધાર્યા છે.",
+"Settings now slide open and closed.":"સેટિંગ્સ હવે સરળતાથી ખૂલે અને બંધ થાય છે.",
+"The app now shows when it updates, and what changed.":"ઍપ હવે બતાવે છે કે તે ક્યારે અપડેટ થઈ અને શું બદલાયું.",
+"Version of {0}":"{0} નું સંસ્કરણ",
+"Checking…":"તપાસ થઈ રહી છે…",
+"Downloading update… {0}%":"અપડેટ ડાઉનલોડ થઈ રહ્યું છે… {0}%",
+"You have the latest version.":"તમારી પાસે નવીનતમ સંસ્કરણ છે.",
+"Could not check. Connect to the internet and try again.":"તપાસી શકાયું નહીં. ઇન્ટરનેટ સાથે જોડાઈને ફરી પ્રયાસ કરો.",
+"The update did not finish. The app will try again.":"અપડેટ પૂરું થયું નહીં. ઍપ ફરી પ્રયાસ કરશે.",
+"Check for update":"અપડેટ તપાસો",
+"What's new":"નવું શું છે",
+"Updating…":"અપડેટ થઈ રહ્યું છે…",
+"The app is updated":"ઍપ અપડેટ થઈ ગઈ છે",
+"Got it":"સમજાયું"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

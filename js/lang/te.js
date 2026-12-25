@@ -1093,7 +1093,22 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Each of the {0} parts is:":"{0} భాగాలలో ప్రతి భాగం:",
 "seg {0}{1} is divided into {2} equal parts at {3}.":"రేఖాఖండం {0}{1} బిందువులు {3} వద్ద {2} సమాన భాగాలుగా విభజించబడింది.",
 "Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"ఒక రేఖపై సమాన భాగాలను ఖండించే సమాంతర రేఖలు రేఖాఖండం {0}{1} పై కూడా సమాన భాగాలను ఖండిస్తాయి.",
-"Number of equal parts":"సమాన భాగాల సంఖ్య"};
+"Number of equal parts":"సమాన భాగాల సంఖ్య",
+"Maths 2: more textbook questions are solved, in all 7 chapters.":"గణితం 2: మొత్తం 7 అధ్యాయాలలో పాఠ్యపుస్తకంలోని మరిన్ని ప్రశ్నలు పరిష్కరించబడతాయి.",
+"Some wrong answers in Co-ordinate Geometry and Mensuration are fixed.":"నిరూపక రేఖాగణితం, క్షేత్రమితిలోని కొన్ని తప్పు జవాబులు సరిచేయబడ్డాయి.",
+"Settings now slide open and closed.":"సెట్టింగ్‌లు ఇప్పుడు సాఫీగా తెరుచుకుంటాయి, మూసుకుంటాయి.",
+"The app now shows when it updates, and what changed.":"యాప్ ఎప్పుడు అప్‌డేట్ అయిందో, ఏమి మారిందో ఇప్పుడు చూపుతుంది.",
+"Version of {0}":"{0} నాటి వెర్షన్",
+"Checking…":"తనిఖీ చేస్తోంది…",
+"Downloading update… {0}%":"అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది… {0}%",
+"You have the latest version.":"మీ దగ్గర తాజా వెర్షన్ ఉంది.",
+"Could not check. Connect to the internet and try again.":"తనిఖీ చేయలేకపోయింది. ఇంటర్నెట్‌కు కనెక్ట్ అయి మళ్లీ ప్రయత్నించండి.",
+"The update did not finish. The app will try again.":"అప్‌డేట్ పూర్తి కాలేదు. యాప్ మళ్లీ ప్రయత్నిస్తుంది.",
+"Check for update":"అప్‌డేట్ కోసం చూడండి",
+"What's new":"కొత్తగా ఏముంది",
+"Updating…":"అప్‌డేట్ అవుతోంది…",
+"The app is updated":"యాప్ అప్‌డేట్ అయింది",
+"Got it":"సరే"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);
