@@ -1,8 +1,31 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-trig", "mensuration", "read-mensuration"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "read-mensuration"]) require(`../js/solve/${f}.js`);
 const ok = [
+  /* circle: the proof questions of the exercises */
+  ["Seg RM and seg RN are tangent segments of a circle with centre O. Prove that seg OR bisects ∠MRN as well as ∠MON.", "∠MRO ≅ ∠NRO"],
+  ["Seg AB and seg AC are tangents to a circle with centre O touching at B and C. The radius is equal to AB. Prove that □ABOC is a square.", "is a square"],
+  ["Circles with centres P and Q touch each other externally at R. A line passing through R meets the circles at A and B. Prove that seg AP ∥ seg BQ.", "∥"],
+  ["Circles with centres X and Y touch each other externally at point Z. A secant passing through Z intersects the circles at points A and B respectively. Prove that radius XA ∥ radius YB.", "∥"],
+  ["Circles with centres X and Y touch internally at point Z. Seg BZ is a chord of the bigger circle and it intersects the smaller circle at point A. Prove that seg AX ∥ seg BY.", "∥"],
+  ["In a circle, chord AB ≅ chord CD. Prove that arc AC ≅ arc BD.", "arc AC ≅ arc BD"],
+  ["Δ QRS is an equilateral triangle inscribed in a circle. Prove that arc RS ≅ arc QS ≅ arc QR. Find m(arc QRS).", "240°"],
+  ["Seg RS is a diameter of a circle and point T is in the exterior of the circle. Prove that ∠RTS is an acute angle.", "< 90°"],
+  ["Prove that any rectangle is a cyclic quadrilateral.", "is cyclic"],
+  ["In Δ WXY, altitudes YZ and XT intersect at point P. Prove that (1) quadrilateral WZPT is cyclic. (2) Points X, Z, T, Y are concyclic.", "are concyclic"],
+  ["Seg EF is a diameter and seg DF is a tangent segment. The radius of the circle is r. Prove that DE × GE = 4r².", "4r²"],
+  ["Seg PQ is a diameter and seg RS ⊥ seg PQ, where R is on the circle. Prove that SR² = PS × SQ.", "PS × SQ"],
+  ["Seg AB is a diameter of a circle with centre C. Line PQ is a tangent which touches the circle at point T. Seg AP ⊥ line PQ and seg BQ ⊥ line PQ. Prove that seg CP ≅ seg CQ.", "seg CP ≅ seg CQ"],
+  ["Prove that any three points on a circle cannot be collinear.", "not collinear"],
+  ["In a circle, chord EF ∥ chord GH. Prove that chord EG ≅ chord FH.", "chord EG ≅ chord FH"],
+  ["Circles with centres C and D touch internally at point E. D lies on the inner circle. Chord EB of the outer circle intersects inner circle at point A. Prove that seg EA ≅ seg AB.", "seg EA ≅ seg AB"],
+  ["Seg AB is a diameter of a circle with centre O. The bisector of ∠ACB intersects the circle at point D. Prove that seg AD ≅ seg BD.", "seg AD ≅ seg BD"],
+  ["Two circles intersect each other at points S and R. Their common tangent PQ touches the circles at points P and Q. Prove that ∠PRQ + ∠PSQ = 180°.", "180°"],
+  ["Two circles intersect at points M and N. Secants drawn through M and N intersect the circles at points R, S and P, Q. A line through M meets the circles at R and S, and a line through N meets them at P and Q. Prove that seg SQ ∥ seg RP.", "seg SQ ∥ seg RP"],
+  ["Two circles intersect each other at points A and E. Their common secant through E intersects the circles at points B and D. The tangents of the circles at points B and D intersect each other at point C. Prove that □ABCD is cyclic.", "is cyclic"],
+  ["In Δ ABC, AD, BE and CF are altitudes and O is the orthocentre. Prove that O is the incentre of Δ DEF.", "incentre"],
+  ["Seg AB is a diameter of a circle with centre M. Seg MS ⊥ chord AD and seg MT ⊥ chord AC, ∠DAB ≅ ∠CAB. Prove that AD = AC.", "AD = AC"],
   ["If sin θ + sin²θ = 1, prove that cos²θ + cos⁴θ = 1", "cos²θ + cos⁴θ = 1"],
   ["The angle of elevation of an aeroplane from a point on the ground is 60°. After 30 seconds the angle of elevation is 30°. If the plane is flying at a height of 3000 m, find its speed.", "240√3 km/h"],
   ["A tree is 12 m high. It broke and its top touched the ground making an angle of 60°. Find the height at which it broke.", "24√3 − 36 m"],
@@ -463,6 +486,18 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "Seg RM and seg RN are tangent segments of a circle with centre O. Prove that seg OR bisects ∠MNR.",
+  "Circles with centres P and Q touch each other externally at R. A line passing through R meets the circles at A and B. Prove that seg AP ⊥ seg BQ.",
+  "Circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B. Prove that seg AP ∥ seg BQ.",
+  "In a circle, chord AB ≅ chord CD. Prove that arc AB ≅ arc BD.",
+  "Seg RS is a diameter of a circle and point T is in the interior of the circle. Prove that ∠RTS is an acute angle.",
+  "Prove that any parallelogram is a cyclic quadrilateral.",
+  "Seg EF is a diameter and seg DF is a tangent segment. The radius of the circle is r. Prove that DE × GE = 2r².",
+  "Seg AB is a diameter of a circle with centre C. Line PQ is a tangent which touches the circle at point T. Seg AP ⊥ line PQ and seg BQ ⊥ line PQ. Prove that seg CP ≅ seg PQ.",
+  "Two circles intersect each other at points S and R. Their common tangent PQ touches the circles at points P and Q. Prove that ∠PRQ + ∠PSQ = 90°.",
+  "In a circle, chord EF ∥ chord GH. Prove that chord EG ≅ chord GH.",
+  "Seg AB is a diameter of a circle with centre O. The bisector of ∠ACB intersects the circle at point D. Prove that seg AD ≅ seg BD. Also find ∠ABD.",
+  "In Δ ABC, AD, BE and CF are medians and O is the centroid. Prove that O is the incentre of Δ DEF.",
   "If tan θ + cot θ = 2, prove that tan²θ + cot²θ = 3.",
   "If tan θ + cot θ = 1, find tan²θ + cot²θ.",
   "If sin θ + sin² θ = 1, show that cos² θ + cos⁴ θ = 2.",
