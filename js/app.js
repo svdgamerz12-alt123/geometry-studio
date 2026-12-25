@@ -467,7 +467,7 @@ $("drawIt").onclick = () => {
   if (answer && answer.status === "switch") {
     /* the same question, taken to the other part of the app */
     const text = qtext.value, photo = fromPhoto === text;
-    setMode(solving() ? "construct" : "solve");
+    setMode(solving() ? "construct" : "solve", true);
     qtext.value = text; if (photo) fromPhoto = text; store.set(askKey(), text);
     setTab("ask"); showDiagram(); showReply();
     return;
@@ -846,10 +846,34 @@ function offerUpdate() {
   bar.append(words, button); document.body.append(bar);
 }
 
+/* the highlight on the two parts of the app follows the choice at once */
+function markMode() {
+  $("modes").dataset.on = settings.mode;
+  $("modeCon").setAttribute("aria-selected", !solving()); $("modeSol").setAttribute("aria-selected", solving());
+}
+/* the old part slides away, the other one slides in from its side of the switch */
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let turn = 0;
+function glide(side, change, leave) {
+  const main = document.querySelector("main"), mine = ++turn, root = document.documentElement;
+  if (calm.matches || !main.animate) return change();
+  const off = x => ({ opacity: 0, transform: `translateX(${x}px)` }), here = { opacity: 1, transform: "none" };
+  main.getAnimations().forEach(a => a.cancel());
+  root.classList.add("gliding");
+  const enter = () => {
+    if (mine !== turn) return;
+    change();
+    main.getAnimations().forEach(a => a.cancel());
+    const come = main.animate([off(36 * side), here], { duration: 420, easing: "cubic-bezier(.22,.9,.24,1)" });
+    come.onfinish = () => { if (mine === turn) root.classList.remove("gliding"); };
+  };
+  if (!leave) return enter();
+  main.animate([here, off(-28 * side)], { duration: 140, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = enter;
+}
 /* the screen for the chosen part of the app */
 function modeScreen() {
   document.body.dataset.mode = settings.mode;
-  $("modeCon").setAttribute("aria-selected", !solving()); $("modeSol").setAttribute("aria-selected", solving());
+  markMode();
   $("solved").hidden = !solving();
   $("toProofs").hidden = !solving();
   placeEditor();
@@ -867,14 +891,19 @@ function openSaved(data) {
   choose(saved && !own ? saved.id : "tangent-outside", saved && !own ? saved.values : {});
   if (!draw(Object.assign({ asked: saved && saved.asked, steps: own ? saved.values : null }, data && data.started ? { t: data.t } : {}))) { choose("tangent-outside", {}); draw(); }
 }
-function setMode(mode) {
+function setMode(mode, atOnce) {
   if (settings.mode === mode) return;
   hush(); show.close(); setFull(false);
   if (player.info().playing) player.toggle();
   settings.mode = mode; store.set("gs-settings", settings);
+  markMode();
   /* the other part may offer other languages; fetch theirs before anything is worded */
   const next = textChoice(), spokenIn = settings.voiceLang && offered(settings.voiceLang) ? settings.voiceLang : next;
-  if (I.loaded(next) && I.loaded(spokenIn)) enterMode(); else Promise.all([I.need(next), I.need(spokenIn)]).then(() => { if (settings.mode === mode) enterMode(); });
+  const show_ = () => {
+    const enter = () => { if (settings.mode === mode) enterMode(); };
+    glide(mode === "solve" ? 1 : -1, enter, !atOnce);
+  };
+  if (I.loaded(next) && I.loaded(spokenIn)) show_(); else Promise.all([I.need(next), I.need(spokenIn)]).then(() => { if (settings.mode === mode) show_(); });
 }
 function enterMode() {
   const before = voiceLang();

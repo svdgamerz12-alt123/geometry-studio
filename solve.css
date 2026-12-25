@@ -1,11 +1,17 @@
 /* The mode picker and the problem solver. Loaded after the two looks, so it follows their colours. */
 
 /* ---------- construction or problem solver ---------- */
-#modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:1180px;margin:0 auto;padding:10px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
-#modes button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;font-weight:700;font-size:15px;color:var(--mute)}
+#modes{--apart:6px;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:var(--apart);max-width:1180px;margin:0 auto;padding:10px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+#modes button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;font-weight:700;font-size:15px;color:var(--mute)}
 #modes button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#1a1405}
 [data-look="paper"] #modes button[aria-selected="true"]{color:#fff}
-[data-skin="premium"] #modes button[aria-selected="true"]{background:var(--brand-grad);border-color:transparent;color:var(--on-brand);box-shadow:0 12px 26px -14px rgba(112,125,255,.95)}
+[data-skin="premium"] #modes button{transition:color .3s ease,background-color .3s ease,border-color .3s ease,transform .12s ease}
+[data-skin="premium"] #modes button[aria-selected="true"]{background:transparent;border-color:transparent;color:var(--on-brand)}
+/* one highlight that slides from one part to the other */
+[data-skin="premium"] #modes::before{content:"";position:absolute;grid-area:1/1/2/2;inset:0;border-radius:14px;background:var(--brand-grad);box-shadow:0 12px 26px -14px rgba(112,125,255,.95);transition:transform .45s cubic-bezier(.3,1.2,.4,1)}
+[data-skin="premium"] #modes[data-on="solve"]::before{transform:translateX(calc(100% + var(--apart)))}
+@media (prefers-reduced-motion:reduce){[data-skin="premium"] #modes::before,[data-skin="premium"] #modes button{transition:none}}
+html.gliding body{overflow-x:clip}
 
 /* ---------- the solver ---------- */
 #solved{min-width:0}
@@ -99,7 +105,7 @@ body.sv-locked{overflow:hidden}
 .sv-written li.sv-ans code{font-weight:700}
 @keyframes sv-in{from{opacity:0;transform:translateY(8px)}}
 @media (min-width:900px){
-  #modes{gap:10px}
+  #modes{--apart:10px}
   .sv-stage{height:clamp(280px,calc(100vh - 430px),560px)}
 }
 

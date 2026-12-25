@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "bdbccedf7ccf";
+const VERSION = "2902c9a9cecb";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -32,7 +32,7 @@ const FILES = {
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "6d0e82219ca47fe4",
- "js/app.js": "aa5194cf0dfe680f",
+ "js/app.js": "8c41187260c46283",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
@@ -90,7 +90,7 @@ const FILES = {
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
  "premium.css": "be5edbc0c321fcae",
- "solve.css": "711967e9f839e75b",
+ "solve.css": "24cab1b55c8d5750",
  "style.css": "2550461ed129153e"
 };
 /* stamp:end */
