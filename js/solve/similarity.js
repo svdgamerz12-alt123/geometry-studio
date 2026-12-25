@@ -353,4 +353,107 @@ def({
     write(L, solve(L, fig, {}), fig);
   }
 });
+
+/* ---------- "which of the following statements is true (or false)?" ---------- */
+/* What one choice says, checked against the matching of the corners. null when it cannot be read. */
+function judge(v, text) {
+  const s = String(text).replace(/[△∆]/g, "Δ").replace(/∼/g, "~").replace(/\b(?:seg|side)\b\.?\s*/gi, "").replace(/[.,;]\s*$/, "").trim();
+  const one = [...v.one], two = [...v.map];
+  let m = /^Δ?\s*([A-Z]{3})\s*~\s*Δ?\s*([A-Z]{3})$/.exec(s);
+  if (m) {
+    const x = [...m[1]], y = [...m[2]], inOne = n => n.every(c => one.includes(c)), inTwo = n => n.every(c => two.includes(c));
+    if (new Set(x).size !== 3 || new Set(y).size !== 3) return null;
+    if (inOne(x) && inTwo(y)) return { ok: x.every((c, i) => two[one.indexOf(c)] === y[i]), kind: "match" };
+    if (inTwo(x) && inOne(y)) return { ok: y.every((c, i) => two[one.indexOf(c)] === x[i]), kind: "match" };
+    return null;
+  }
+  m = /^([A-Z]{2})\s*\/\s*([A-Z]{2})\s*=\s*([A-Z]{2})\s*\/\s*([A-Z]{2})$/.exec(s);
+  if (!m) return null;
+  /* sides of no special shape: a statement that is true of these is true of every such pair */
+  const size = [7.13, 9.41, 12.07], k = v.k ? 1 / v.k : 1.73;
+  const length = n => {
+    for (const [names, factor] of [[one, 1], [two, k]]) {
+      const i = names.indexOf(n[0]), j = names.indexOf(n[1]);
+      if (i >= 0 && j >= 0 && i !== j) return factor * size[3 - i - j];
+    }
+    return null;
+  };
+  const x = m.slice(1).map(length);
+  if (x.some(n => n === null)) return null;
+  return { ok: same(x[0] / x[1], x[2] / x[3]), kind: "ratio" };
+}
+/* the same for a line parallel to a side: X on AB, Y on AC, seg XY ∥ seg BC */
+function judgeParallel(v, text) {
+  const s = String(text).replace(/\b(?:seg|side)\b\.?\s*/gi, "").replace(/[.,;]\s*$/, "").trim();
+  const m = /^([A-Z]{2})\s*\/\s*([A-Z]{2})\s*=\s*([A-Z]{2})\s*\/\s*([A-Z]{2})$/.exec(s);
+  if (!m) return null;
+  const [A, B, C, X, Y] = v.tri, t = 0.37, AB = 7.13, AC = 11.41, BC = 9.07;
+  const table = [[A + B, AB], [A + C, AC], [B + C, BC], [A + X, t * AB], [X + B, (1 - t) * AB], [A + Y, t * AC], [Y + C, (1 - t) * AC], [X + Y, t * BC]];
+  const length = n => { const hit = table.find(([name]) => name === n || name === n[1] + n[0]); return hit ? hit[1] : null; };
+  const x = m.slice(1).map(length);
+  if (x.some(n => n === null)) return null;
+  return { ok: same(x[0] / x[1], x[2] / x[3]), kind: "ratio" };
+}
+/* "similar but not congruent" and the like */
+function judgeWords(v, text) {
+  const s = String(text).toLowerCase();
+  const cong = v.k === 1, says = /none\b/.test(s) ? "none"
+    : /not congruent (?:and|nor) not similar|neither/.test(s) ? [false, false]
+      : /similar but not congruent/.test(s) ? [true, false]
+        : /congruent and (?:also )?similar|similar and (?:also )?congruent/.test(s) ? [true, true]
+          : /congruent but not similar/.test(s) ? [false, true] : null;
+  if (says === null) return null;
+  return says === "none" ? { none: true } : { ok: says[0] === true && says[1] === cong, kind: "words" };
+}
+
+def({
+  id: "which-statement", chapter, name: T`Which statement is true? (similar triangles)`, hidden: true,
+  fields: [],
+  build(L, v) {
+    if (!v.said) L.cannot(T`Type the question with its four options.`);
+    const parallel = v.why === "parallel";
+    const found = v.said.map(c => parallel ? judgeParallel(v, c) : judge(v, c) || (v.why === "aa" ? judgeWords(v, c) : null));
+    if (found.some(f => !f)) L.cannot(T`I could not check one of the four options, so I have not solved it.`);
+    const none = found.findIndex(f => f.none);
+    if (none >= 0) found[none] = { ok: !found.some(f => f.ok), kind: "words" };
+    const right = found.map((f, i) => f.ok === v.wanted ? i : -1).filter(i => i >= 0);
+    if (right.length !== 1) L.cannot(T`The options do not lead to exactly one answer. Check the question and its options.`);
+    const list = v.said.map((c, i) => `(${"ABCD"[i]}) ${c.trim().replace(/[.,;]$/, "")}`);
+    L.notToScale = true;
+    let given, matched, hot;
+    if (parallel) {
+      const [A, B, C, X, Y] = v.tri, a = [2.4, 4.6], b = [0, 0], c = [6.4, 0], t = 0.55;
+      const x = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])], y = [a[0] + t * (c[0] - a[0]), a[1] + t * (c[1] - a[1])];
+      L.seg("AB", a, b, { c: "blue" }); L.seg("BC", b, c, { c: "gold" }); L.seg("CA", c, a, { c: "blue" }); L.seg("XY", x, y, { c: "gold" });
+      L.pt(A, a); L.pt(B, b); L.pt(C, c); L.pt(X, x); L.pt(Y, y);
+      hot = ["XY", "BC"];
+      given = [`Δ${A}${B}${C}`, `seg ${X}${Y} ∥ seg ${B}${C}`, `${A}-${X}-${B}, ${A}-${Y}-${C}`];
+      matched = { title: T`Basic proportionality theorem`, m: [`${A}${X}/${X}${B} = ${A}${Y}/${Y}${C}`, `${A}${X}/${A}${B} = ${A}${Y}/${A}${C} = ${X}${Y}/${B}${C}`], r: T`a line parallel to a side divides the other two sides in the same ratio`, w: T`Because the line is parallel to the third side, these ratios are equal.` };
+    } else {
+      const one = [...v.one], two = [...v.map], shape = [[1.7, 4.2], [0, 0], [5.2, 0]], k = v.k === 1 ? 1 : 0.68;
+      const second = shape.map(p => [6.4 + k * p[0], k * p[1]]);
+      [[one, shape, "blue", "one"], [two, second, "mint", "two"]].forEach(([names, at, c, id]) => {
+        [0, 1, 2].forEach(i => L.seg(id + i, at[i], at[(i + 1) % 3], { c }));
+        names.forEach((n, i) => L.pt(n, at[i]));
+      });
+      hot = ["one0", "one1", "one2", "two0", "two1", "two2"];
+      given = v.given;
+      const pairs = one.map((n, i) => `${n} ↔ ${two[i]}`).join(", ");
+      matched = { title: T`Match the corners`, m: [pairs, `∴ Δ${v.one} ~ Δ${v.map}`], r: v.why === "sides" ? T`SSS test of similarity` : v.why === "aa" ? T`AA test of similarity` : T`corresponding corners of similar triangles`, w: v.why === "given" ? T`The order of the letters shows which corners correspond.` : v.why === "sides" ? T`Each corner lies between two sides; match it with the corner between the two matching sides.` : T`Corners with equal angles correspond to each other.` };
+    }
+    L.question = given.slice();
+    L.beat({ kind: "given", title: T`Read the figure`, m: given, w: T`Write down what the figure and the question give.`, hot });
+    L.beat(Object.assign({ hot }, matched));
+    if (v.why === "aa" && v.k) L.beat({ title: T`Compare the sizes`, m: [`${v.sides[0]}/${v.sides[1]} = ${num(v.k)}`, v.k === 1 ? `Δ${v.one} ≅ Δ${v.map}` : `${v.sides[0]} ≠ ${v.sides[1]}`], w: v.k === 1 ? T`Matching sides are equal, so the triangles are also congruent.` : T`Matching sides are not equal, so the triangles are similar but not congruent.` });
+    found.forEach((f, i) => {
+      L.beat({ title: T`Check option (${"ABCD"[i]})`, m: [list[i], f.ok ? T`This is true.` : T`This is false.`],
+        w: f.kind === "ratio" ? (f.ok ? T`Both sides of this equation compare matching sides in the same way.` : T`The sides in this equation do not match each other, so it need not hold.`)
+          : f.kind === "match" ? (f.ok ? T`The corners are written in matching order.` : T`The corners are not written in matching order.`)
+            : (f.ok ? T`This agrees with what was found above.` : T`This does not agree with what was found above.`), hot });
+    });
+    const line = T`Correct option: ${list[right[0]]}`;
+    L.answers.push(line);
+    L.beat({ kind: "answer", head: T`Answer`, title: T`The correct option`, m: [line], key: true, w: v.wanted ? T`Only this statement is true.` : T`Only this statement is false.`, hot });
+  }
+});
 })(this);

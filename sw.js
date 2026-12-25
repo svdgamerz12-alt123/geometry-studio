@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "1fcc58b319f1";
+const VERSION = "e73d2f04bbd2";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -41,9 +41,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "1c3f941f397f417c",
  "js/lang/gu.js": "a480d72159b89e7b",
- "js/lang/hi.js": "e6b5cf488c9d2feb",
+ "js/lang/hi.js": "50603909c7d505e0",
  "js/lang/kn.js": "81b35647fbd48d0a",
- "js/lang/mr.js": "f89a67f98e707664",
+ "js/lang/mr.js": "18267b6272e0ff1f",
  "js/lang/ta.js": "83f82a7cd8a071a4",
  "js/lang/te.js": "4584571adf43ccec",
  "js/menu.js": "a7ce09848d7e0e9f",
@@ -57,7 +57,7 @@ const FILES = {
  "js/solve/core.js": "ac6cfa361ca929cb",
  "js/solve/mensuration-more.js": "dc81c56eecf60eec",
  "js/solve/mensuration.js": "e122becb2450c1df",
- "js/solve/presets.js": "2c5f80c617db56a6",
+ "js/solve/presets.js": "9928f2c91aa9b4d4",
  "js/solve/proof-circle.js": "3c9d5f6e9ce9273d",
  "js/solve/proof-sim.js": "b00452614ac77a47",
  "js/solve/proof.js": "29782ad9447a1218",
@@ -73,11 +73,11 @@ const FILES = {
  "js/solve/read-proof.js": "9e9b19a30532b6ea",
  "js/solve/read-pythagoras.js": "bdaeb503ab83bf63",
  "js/solve/read-ratio.js": "ced72791669e636b",
- "js/solve/read-similarity.js": "60f71472003acb71",
+ "js/solve/read-similarity.js": "9ef71c37992bde9b",
  "js/solve/read-trig.js": "f55d5f5462b8b1f4",
  "js/solve/read.js": "82a01acf55c0cca9",
  "js/solve/show.js": "0ada0db12d87b8ee",
- "js/solve/similarity.js": "f3714b47cfd668cb",
+ "js/solve/similarity.js": "580bd1cfaa786bee",
  "js/solve/theorem-circle.js": "62b14fb6fc1470a0",
  "js/solve/theorem-sim.js": "a748edd81f3df9c9",
  "js/solve/theorem.js": "b64135592475abb0",
