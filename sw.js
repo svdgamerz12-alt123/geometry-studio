@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "545188d10080";
+const VERSION = "763eba16dc4b";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -39,13 +39,13 @@ const FILES = {
  "js/figure.js": "e9959c8993cf31a4",
  "js/geometry.js": "05be4c2154d60381",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "b9469ac7272b140c",
- "js/lang/gu.js": "7d01bdbad9031d49",
- "js/lang/hi.js": "d1a9b43c537f6a85",
- "js/lang/kn.js": "28ef87fe70186842",
- "js/lang/mr.js": "672f9d9ff36eb13f",
- "js/lang/ta.js": "cfdae79dd35bca69",
- "js/lang/te.js": "d416b3689b7aa2b8",
+ "js/lang/bn.js": "6f065aa590d4a191",
+ "js/lang/gu.js": "9df7e01683c6fd45",
+ "js/lang/hi.js": "31a3e5be6ece5dfc",
+ "js/lang/kn.js": "541d27f6186acb93",
+ "js/lang/mr.js": "ba6612a62e735cd7",
+ "js/lang/ta.js": "c4c30defd0d9bc63",
+ "js/lang/te.js": "9b818b4c27b438ec",
  "js/menu.js": "f224286a438958bd",
  "js/photo.js": "097f8228c42c6f37",
  "js/player.js": "dd729a1e76590960",
@@ -54,7 +54,7 @@ const FILES = {
  "js/solve/circle.js": "78c06d8f040db6dd",
  "js/solve/circle2.js": "c50dd1858adcc406",
  "js/solve/coordinate.js": "bd322d892bb6b0fd",
- "js/solve/core.js": "2ab0dd222bddf083",
+ "js/solve/core.js": "fa5cb52a4128ca04",
  "js/solve/mensuration-more.js": "e74bf1541e1d2ab1",
  "js/solve/mensuration.js": "9733cb0ae11a4f90",
  "js/solve/presets.js": "2c5f80c617db56a6",

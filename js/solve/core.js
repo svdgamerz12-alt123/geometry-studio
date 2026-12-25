@@ -155,7 +155,8 @@ const plainWords = text => String(text).toLowerCase().replace(/[^a-z]+/g, " ").t
 /* which of the choices is the answer; null unless exactly one of them is */
 function choose(L, choices) {
   const asked = L.question.join(" "), per = T`Perimeter`, area = T`Area`;
-  const relevant = L.answers.filter(a => new RegExp(per, "i").test(asked) ? a.includes(per) : /\barea\b/i.test(asked) ? a.includes(area) || /^A\(/.test(a) : true);
+  /* a chapter still worded in English is matched by the English words too */
+  const relevant = L.answers.filter(a => new RegExp(`${per}|perimeter`, "i").test(asked) ? a.includes(per) || /perimeter/i.test(a) : /\barea\b/i.test(asked) ? a.includes(area) || /\barea\b/i.test(a) || /^A\(/.test(a) : true);
   const values = relevant.flatMap(a => a.split(/=|≈/).slice(1).map(amount)).filter(x => x !== null);
   const numeric = choices.map(amount);
   const hits = choices.map((c, i) => numeric[i] !== null ? values.some(v => Math.abs(v - numeric[i]) <= 0.006 + 1e-9 * Math.abs(v))
