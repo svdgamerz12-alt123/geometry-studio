@@ -4,7 +4,7 @@
 (function (g) {
 "use strict";
 const node = typeof module === "object" && module.exports;
-const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
+const K = node ? require("./core.js") : g.Solve, I = node ? require("../i18n.js") : g.I18N, T = I.T;
 const { def, F, S, Nm } = K;
 const { num, round, near, sg, ratio, frac, surd } = K.m;
 const { add, sub, mul, dist, unit, mid, lerp, angleAt, foot } = K.v;
@@ -360,7 +360,7 @@ def({
     Nm("foot1", T`Foot of the first one`, "", { show: () => false }), Nm("foot2", T`Foot of the second one`, "", { show: () => false })
   ],
   build(L, v) {
-    const { one, two, p, q, what } = v, word = corresponding[what];
+    const { one, two, p, q, what } = v, word = I.t(corresponding[what]);
     const lined = what === "altitude" || what === "median";
     const { P, Q, odd } = twins(L, one, two, q / p, false, lined ? +v.from : 0);
     L.notToScale = odd;
@@ -419,7 +419,7 @@ def({
       else L.len(id, a, b, val(v, key), { c: "gold", away });
     };
     show("l1", p1, q1, r1, "s1"); show("l2", p2, q2, r2, "s2");
-    const areasSaid = v.ratioOnly === "yes" ? `A(Δ${one}) : A(Δ${two}) = ${val(v, "a1")} : ${val(v, "a2")}` : `A(Δ${one}) = ${val(v, "a1")} and A(Δ${two}) = ${val(v, "a2")}`;
+    const areasSaid = v.ratioOnly === "yes" ? `A(Δ${one}) : A(Δ${two}) = ${val(v, "a1")} : ${val(v, "a2")}` : T`A(Δ${one}) = ${val(v, "a1")} and A(Δ${two}) = ${val(v, "a2")}`;
     L.question = [
       ...(find === "a1" || find === "a2"
         ? [T`Δ${one} ~ Δ${two}, ${s1} = ${val(v, "s1")}, ${s2} = ${val(v, "s2")} and A(Δ${find === "a1" ? two : one}) = ${val(v, find === "a1" ? "a2" : "a1")}.`, T`Find A(Δ${find === "a1" ? one : two}).`]

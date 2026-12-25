@@ -309,7 +309,7 @@ def({
       equalMarks(L, pa, pb, pc, pd);
       L.answers.push(T`Yes, ray ${A + D} is the bisector of ∠${B + A + C}.`);
     } else {
-      L.beat({ kind: "theorem", title: T`The ratios are not equal`, key: true, m: [`${name.bd}/${name.dc} ≠ ${name.ab}/${name.ac}`, `∴ ray ${A + D} is not the bisector`], r: T`theorem of an angle bisector of a triangle`, w: T`A bisector would make the two ratios equal.`, hot: ["AD"] });
+      L.beat({ kind: "theorem", title: T`The ratios are not equal`, key: true, m: [`${name.bd}/${name.dc} ≠ ${name.ab}/${name.ac}`, T`∴ ray ${A + D} is not the bisector`], r: T`theorem of an angle bisector of a triangle`, w: T`A bisector would make the two ratios equal.`, hot: ["AD"] });
       L.answers.push(T`No, ray ${A + D} is not the bisector of ∠${B + A + C}.`);
     }
     answerBeat(L, ["AD"]);

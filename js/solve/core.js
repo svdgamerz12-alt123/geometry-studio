@@ -188,6 +188,14 @@ function relabel(x, unitName) {
   if (x && typeof x === "object") for (const k in x) x[k] = relabel(x[k], unitName);
   return x;
 }
+/* "seg AB" in working lines is written रेख AB in Hindi and Marathi textbooks */
+function segments(x) {
+  const word = I.t("seg");
+  if (word === "seg") return x;
+  if (typeof x === "string") return x.replace(/(?<![A-Za-z])(seg|ray|line)(?= [A-Za-z]{1,2}(?![A-Za-z]))/g, m => (m === "seg" ? word : I.t(m)));
+  if (x && typeof x === "object") for (const k in x) x[k] = segments(x[k]);
+  return x;
+}
 const shows = (f, v) => !f.show || f.show(v);
 function validate(type, v) {
   const names = [];
@@ -218,7 +226,7 @@ function run(id, values) {
     type.build(L, v);
     const offered = Array.isArray(v.choices) && v.choices.length === 4 ? choose(L, v.choices) : null;
     L.finish();
-    for (const part of ["els", "beats", "question", "answers", "chips"]) relabel(L[part], v.u);
+    for (const part of ["els", "beats", "question", "answers", "chips"]) { relabel(L[part], v.u); segments(L[part]); }
     if (offered) L.question.push(offered);
   } catch (e) {
     if (e.stop) return { error: e.message, wrong: e.stop === "wrong" };
