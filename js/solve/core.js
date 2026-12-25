@@ -154,6 +154,7 @@ function amount(text) {
   const x = part(m[1], m[2]) / (m[3] || m[4] ? part(m[3], m[4]) : 1);
   return /^\s*[-−]/.test(text) ? -x : x;
 }
+const symbols = text => String(text).replace(/\^\s*2/g, "²").replace(/[\s.,;]/g, "");
 const plainWords = text => String(text).toLowerCase().replace(/[^a-z]+/g, " ").trim();
 /* which of the choices is the answer; null unless exactly one of them is */
 function choose(L, choices) {
@@ -164,7 +165,9 @@ function choose(L, choices) {
   const values = relevant.flatMap(a => /[=≈]/.test(a) ? a.split(/=|≈/).slice(1).map(amount) : [amount(a.split(":").pop())]).filter(x => x !== null);
   const numeric = choices.map(amount);
   const hits = choices.map((c, i) => numeric[i] !== null ? values.some(v => Math.abs(v - numeric[i]) <= 0.006 + 1e-9 * Math.abs(v))
-    : plainWords(c).length > 3 && relevant.some(a => ` ${plainWords(a)} `.includes(` ${plainWords(c)} `)));
+    /* an option in symbols, such as sec²θ, must be the whole right hand side */
+    : /θ/.test(c) && relevant.some(a => a.includes("=") && symbols(a.split("=").pop()) === symbols(c))
+    || plainWords(c).length > 3 && relevant.some(a => ` ${plainWords(a)} `.includes(` ${plainWords(c)} `)));
   const list = choices.map((c, i) => `(${"ABCD"[i]}) ${c.trim().replace(/[.,;]$/, "")}`);
   const found = hits.filter(Boolean).length;
   if (found === 1) {

@@ -3,6 +3,12 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "read-mensuration", "read-mensuration-more"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.94)", "Maximum height = 20.8 m"],
+  ["While landing at an airport, a pilot made an angle of depression of 20°. Average speed of the plane was 200 km/hr. The plane reached the ground after 54 seconds. Find the height at which the plane was when it started landing. (sin 20° = 0.342)", "Height = 1026 m"],
+  ["When we see at a higher level, from the horizontal line, angle formed is ........ (A) angle of elevation (B) angle of depression (C) 0 (D) straight angle", "Correct option: (A) angle of elevation"],
+  ["From the top of the light house, an observer looks at a ship and finds the angle of depression to be 30°. If the height of the light-house is 100 meters, then find how far the ship is from the light-house.", "The distance BC = 100√3 m ≈ 173 m"],
+  ["Two buildings are in front of each other on a road of width 15 meters. From the top of the first building, having a height of 12 meter, the angle of elevation of the top of the second building is 30°. What is the height of the second building?", "Height of the second building = 12 + 5√3 m ≈ 20.65 m"],
+  ["1 + tan²θ = ? (A) cot²θ (B) cosec²θ (C) sec²θ (D) tan²θ", "Correct option: (C) sec²θ"],
   ["If A(1, -1), B(0, 4), C(-5, 3) are vertices of a triangle then find the slope of each side.", "slope of AC: −2/3"],
   ["Angles made by the line with the positive direction of X-axis are given. Find the slope of these lines. (1) 45° (2) 60° (3) 90°", "60°: m = √3"],
   ["Seg AB is parallel to Y-axis and coordinates of point A are (1, 3) then co-ordinates of point B can be (A) (3, 1) (B) (5, 3) (C) (3, 0) (D) (1, -3)", "Correct option: (D) (1, −3)"],
@@ -566,6 +572,7 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.74)",
   "Seg AB is parallel to Y-axis and A is (1, 3). B can be (A) (1, 3) (B) (5, 3) (C) (1, 0) (D) (1, -3)",
   "Seg AB is divided into five congruent parts. Q(12, 14) and S(4, 18). Find A.",
   "Chords AB and CD of a circle intersect at point E inside the circle. Prove that AE × EC = BE × ED.",

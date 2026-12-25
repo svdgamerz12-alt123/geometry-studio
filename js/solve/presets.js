@@ -253,6 +253,9 @@ const PRESETS = {
     ["men-perimeter", "The radius of a circle is 5.6 cm and the perimeter of a sector is 27.2 cm. Find the area of the sector."]
   ],
   trigonometry: [
+    ["ht-ladder", "A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.94)"],
+    ["ht-descent", "While landing at an airport, a pilot made an angle of depression of 20°. Average speed of the plane was 200 km/hr. The plane reached the ground after 54 seconds. Find the height at which the plane was when it started landing. (sin 20° = 0.342)"],
+    ["sight-angle", "When we see at a higher level, from the horizontal line, angle formed is ........ (A) angle of elevation (B) angle of depression (C) 0 (D) straight angle"],
     ["trig-thm-sin", "Prove that sin²θ + cos²θ = 1"],
     ["trig-thm-tan", "Prove that 1 + tan²θ = sec²θ"],
     ["trig-thm-cot", "Prove that 1 + cot²θ = cosec²θ"],

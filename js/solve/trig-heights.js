@@ -221,6 +221,85 @@ def({
     L.check("between", same ? df - dn : df + dn, value(between));
   }
 });
+/* ---------- a sine that the question gives: a ladder on a van, a plane coming down ---------- */
+const sineCheck = (L, deg, sine) => {
+  if (!(deg > 0 && deg < 90)) L.cannot(T`The angle must be between 0° and 90°.`);
+  /* the given value must be that angle's sine, to the places the question gives */
+  if (Math.abs(Math.sin(deg * Math.PI / 180) - sine) > 0.006) L.wrong(T`sin ${deg}° is about ${num(Math.sin(deg * Math.PI / 180))}, not ${num(sine)}. Check the question.`);
+};
+def({
+  id: "ht-ladder", chapter, name: T`A ladder on a platform`,
+  fields: [F("l", T`Length of the ladder (m)`, 20), F("p", T`Height of the platform (m)`, 2), F("angle", T`Angle with the horizontal (°)`, 70, { max: 89 }), F("sine", T`Value of the sine of the angle`, 0.94, { max: 1 })],
+  build(L, v) {
+    const l = v.l, p = v.p, deg = v.angle, sine = v.sine;
+    sineCheck(L, deg, sine);
+    const rise = round(l * sine), total = round(p + rise), rad = deg * Math.PI / 180;
+    const run = l * Math.cos(rad), up = l * Math.sin(rad), s = scaleTo(run, up + p), P = [0, p * s], Q = [run * s, (p + up) * s], R = [run * s, p * s], G = [0, 0];
+    ground(L, -0.6, run * s + 0.8);
+    L.seg("AG", G, P, { c: "gold" }); L.seg("AC", P, Q, { c: "coral" }); L.seg("AB", P, R, { c: "mint" }); L.seg("BC", R, Q, { c: "blue" });
+    L.seg("BD", R, [run * s, 0], { c: "helper", dash: true });
+    L.right("rB", R, P, Q); L.ang("aA", P, R, Q, `${num(deg)}°`, { c: "coral", radius: 0.55 });
+    L.pt("A", P); L.pt("B", R); L.pt("C", Q); L.pt("D", [run * s, 0]); L.pt("E", G);
+    L.len("ll", P, Q, `${num(l)} m`, { c: "coral", side: -1 }); L.len("lp", G, P, `${num(p)} m`, { c: "gold", side: -1 });
+    L.len("lr", R, Q, `${num(rise)} m`, { c: "blue", side: 1, hidden: true });
+    L.question = [T`A ladder ${num(l)} m long stands on a platform ${num(p)} m above the ground and is raised at ${num(deg)}° to the horizontal.`, T`Find the maximum height from the ground up to which it can reach. (sin ${num(deg)}° = ${num(sine)})`];
+    L.chips = [T`Trigonometric ratios`];
+    read(L, [`AC = ${num(l)} m, AE = ${num(p)} m`, `∠A = ${num(deg)}°, sin ${num(deg)}° = ${num(sine)}`], T`AC is the ladder, AB is level and AE is the height of the platform.`, ["AC", "AB", "AG"]);
+    L.beat({ title: T`In the right angled triangle ABC`, m: [`sin ${num(deg)}° = BC/AC`, `${num(sine)} = BC/${num(l)}`, `BC = ${num(l)} × ${num(sine)} = ${num(rise)} m`], w: T`sin is the opposite side over the hypotenuse.`, on: ["lr"], hot: ["BC", "lr"] });
+    L.beat({ title: T`Add the height of the platform`, key: true, m: [`CD = BC + BD`, `= ${num(rise)} + ${num(p)}`, `CD = ${num(total)} m`], w: T`BD is as high as the platform.`, hot: ["BC", "BD"] });
+    L.answers.push(T`Maximum height` + ` = ${num(total)} m`);
+    done(L, ["BC"]);
+    L.check("angle", Math.atan2(up, run) * 180 / Math.PI, deg);
+  }
+});
+def({
+  id: "ht-descent", chapter, name: T`A plane coming down to land`,
+  fields: [F("speed", T`Average speed (km per hour)`, 200), F("t", T`Time to reach the ground (seconds)`, 54), F("angle", T`Angle of depression (°)`, 20, { max: 89 }), F("sine", T`Value of the sine of the angle`, 0.342, { max: 1 })],
+  build(L, v) {
+    const speed = v.speed, t = v.t, deg = v.angle, sine = v.sine;
+    sineCheck(L, deg, sine);
+    const path = round(speed * t / 3.6), h = round(path * sine), rad = deg * Math.PI / 180;
+    const run = Math.cos(rad), up = Math.sin(rad), s = scaleTo(run, Math.max(up, run * 0.35)), A = [0, up * s], C = [run * s, 0], B = [0, 0];
+    ground(L, -0.6, run * s + 0.6);
+    L.seg("AB", B, A, { c: "gold" }); L.seg("BC", B, C, { c: "mint" }); L.seg("AC", A, C, { c: "coral" });
+    L.seg("hz", A, [run * s, up * s], { c: "helper", dash: true });
+    L.right("rB", B, A, C); L.ang("aA", A, [run * s, up * s], C, `${num(deg)}°`, { c: "coral", radius: 0.8 }); L.ang("aC", C, B, A, `${num(deg)}°`, { c: "coral", radius: 0.8, hidden: true });
+    L.pt("A", A); L.pt("B", B); L.pt("C", C);
+    L.len("ll", A, C, "?", { c: "coral", side: -1 }); L.len("ll2", A, C, `${num(path)} m`, { c: "coral", side: -1, hidden: true });
+    L.len("lh", B, A, "h", { c: "gold", side: -1 }); L.len("lh2", B, A, `${num(h)} m`, { c: "gold", side: -1, hidden: true });
+    L.question = [T`While landing, a plane makes an angle of depression of ${num(deg)}°. Its average speed is ${num(speed)} km per hour and it reaches the ground after ${num(t)} seconds.`, T`Find the height at which it was when it started landing. (sin ${num(deg)}° = ${num(sine)})`];
+    L.chips = [T`Trigonometric ratios`];
+    read(L, [`${num(speed)} km/h, ${num(t)} s`, `sin ${num(deg)}° = ${num(sine)}`], T`The plane starts at A and touches the ground at C.`, ["AC", "AB"]);
+    L.beat({ title: T`Distance travelled by the plane`, m: [`AC = ${T`speed × time`}`, `= ${num(speed)} × 1000/3600 × ${num(t)}`, `AC = ${num(path)} m`], w: T`Change kilometres per hour to metres per second first.`, on: ["ll2"], off: ["ll"], hot: ["AC", "ll2"] });
+    picture(L, T`Angle of depression`, `∠C = ${num(deg)}°`, T`The level line at A is parallel to BC, so the alternate angles are equal.`, ["hz", "aA", "aC"]);
+    L.beat({ title: T`In the right angled triangle ABC`, key: true, m: [`sin ${num(deg)}° = AB/AC`, `${num(sine)} = h/${num(path)}`, `h = ${num(path)} × ${num(sine)} = ${num(h)} m`], w: T`sin is the opposite side over the hypotenuse.`, on: ["lh2"], off: ["lh"], hot: ["AB", "lh2"] });
+    L.answers.push(T`Height` + ` = ${num(h)} m`);
+    done(L, ["AB"]);
+    L.check("angle", Math.atan2(up, run) * 180 / Math.PI, deg);
+  }
+});
+
+/* ---------- the two names of the angle of sight ---------- */
+def({
+  id: "sight-angle", chapter, name: T`Angle of elevation or depression`,
+  fields: [S("dir", T`We look`, "up", [["up", T`up, at something higher`], ["down", T`down, at something lower`]])],
+  build(L, v) {
+    const up = v.dir !== "down", E = [0, up ? 0 : 2.6], Q = [4, up ? 2.6 : 0], Hz = [4.6, E[1]];
+    L.seg("hz", E, Hz, { c: "helper", dash: true }); L.seg("sight", E, Q, { c: "coral" });
+    L.ang("a", E, Hz, Q, "θ", { c: "gold", radius: 0.9 });
+    L.pt("O", E); L.pt("P", Q);
+    L.question = [up ? T`When we look at a higher point, what is the angle formed with the horizontal line called?` : T`When we look at a lower point, what is the angle formed with the horizontal line called?`];
+    L.chips = [T`Heights and distances`];
+    read(L, [up ? T`We look up from O at P.` : T`We look down from O at P.`], T`The dashed line is level with the eye and the other line is the line of sight.`, ["hz", "sight"]);
+    const term = up ? T`angle of elevation` : T`angle of depression`, english = up ? "angle of elevation" : "angle of depression";
+    /* the exam's own English term stays beside a translation, so an option in English is still matched */
+    const name = term === english ? term : `${term} (${english})`;
+    L.beat({ title: T`Name the angle`, key: true, m: [`θ = ${name}`], w: up ? T`The line of sight is raised above the level line.` : T`The line of sight is lowered below the level line.`, hot: ["a", "sight"] });
+    L.answers.push(name);
+    done(L, ["a"]);
+    L.check("side", Math.sign(Q[1] - E[1]), up ? 1 : -1, 0);
+  }
+});
 const api = { n, value, add, sub, mul, div, text, shown, approx, given, TAN, TAN_TEXT, SIN, ANGLES, read, done, picture, ground, scaleTo };
 if (node) module.exports = api; else g.TrigHeights = api;
 })(this);

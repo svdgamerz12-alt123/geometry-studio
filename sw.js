@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "5a622d5c9a7d";
+const VERSION = "e51a08c011d4";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -41,9 +41,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "5cfbf2bb3e25b4e4",
  "js/lang/gu.js": "b2af63a2d5099690",
- "js/lang/hi.js": "8ec442357c4243de",
+ "js/lang/hi.js": "488729fc5e217f73",
  "js/lang/kn.js": "f23d72a01ab95212",
- "js/lang/mr.js": "4693d0eb485c1cba",
+ "js/lang/mr.js": "465344714bc03b2d",
  "js/lang/ta.js": "2924d41c04b6543a",
  "js/lang/te.js": "c04b7d8c33c12c0a",
  "js/menu.js": "a7ce09848d7e0e9f",
@@ -54,10 +54,10 @@ const FILES = {
  "js/solve/circle.js": "78c06d8f040db6dd",
  "js/solve/circle2.js": "547dd22ef0ffcbe0",
  "js/solve/coordinate.js": "888d5118d7656e58",
- "js/solve/core.js": "fc7d348034292543",
+ "js/solve/core.js": "cc16fc564906a95d",
  "js/solve/mensuration-more.js": "dc81c56eecf60eec",
  "js/solve/mensuration.js": "e122becb2450c1df",
- "js/solve/presets.js": "e3e5715c3ae5fb62",
+ "js/solve/presets.js": "871a663fb0b4f378",
  "js/solve/proof-circle.js": "3a306b2b0a93c392",
  "js/solve/proof-sim.js": "5d42b9882ddecd4b",
  "js/solve/proof.js": "d8f97abc28aeab67",
@@ -74,14 +74,14 @@ const FILES = {
  "js/solve/read-pythagoras.js": "789967d47b414d6b",
  "js/solve/read-ratio.js": "e6fd3e4e71367f7b",
  "js/solve/read-similarity.js": "29c0fff75931be01",
- "js/solve/read-trig.js": "f55d5f5462b8b1f4",
+ "js/solve/read-trig.js": "5959c09defe702d3",
  "js/solve/read.js": "22e95f2847461c22",
  "js/solve/show.js": "0ada0db12d87b8ee",
  "js/solve/similarity.js": "dabf6a2bff08c534",
  "js/solve/theorem-circle.js": "2e602c5a5bf90649",
  "js/solve/theorem-sim.js": "a748edd81f3df9c9",
  "js/solve/theorem.js": "b64135592475abb0",
- "js/solve/trig-heights.js": "70a8ce29376536f6",
+ "js/solve/trig-heights.js": "9dd1f07e26387c99",
  "js/solve/trig-math.js": "34318a6f9cfe29c6",
  "js/solve/trig-more.js": "84ae97053f368e2b",
  "js/solve/trig.js": "d4ddccb1b44accf2",

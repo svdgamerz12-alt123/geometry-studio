@@ -231,11 +231,49 @@ function standard(q) {
 /* ---------- heights and distances ---------- */
 const LEN = `(${V})\\s*(?:m(?![A-Za-z²])|met(?:re|er)s?(?![A-Za-z]))`;
 const THING = "(?:church|tower|building|lighthouse|light\\s*house|tree|pole|temple|hill|cliff|monument|chimney|wall|house|statue|minar|flagstaff|mast)";
+/* "sin 70° = 0.94" is given: a ladder on a platform, or a plane coming down */
+function givenSine(q) {
+  const s = String(q.s).replace(/degrees?/gi, "°").replace(/(\d)\s+°/g, "$1°");
+  const sine = /sin\s*(\d+(?:\.\d+)?)\s*°\s*=\s*(0?\.\d+)/i.exec(s);
+  if (!sine) return null;
+  const rest = s.slice(0, sine.index) + " " + s.slice(sine.index + sine[0].length);
+  const deg = +sine[1], one = re => { const m = [...rest.matchAll(re)]; return m.length === 1 ? +m[0][1] : null; };
+  const angles = [...rest.matchAll(/(\d+(?:\.\d+)?)\s*°/g)].map(m => +m[1]);
+  if (!angles.length || angles.some(a => a !== deg)) return null;
+  const numbers_ = (rest.replace(/\d+(?:\.\d+)?\s*°/g, " ").match(/\d+(?:\.\d+)?/g) || []).length;
+  const len = "(\\d+(?:\\.\\d+)?)\\s*(?:m(?![A-Za-z])|met(?:re|er)s?(?![A-Za-z]))";
+  if (/ladder/i.test(rest) && /platform/i.test(rest) && /height/i.test(rest)) {
+    const l = one(new RegExp("(?:extended|length)[^.]{0,30}?(?:up\\s*to|is|of)\\s+" + len, "gi")) ?? one(new RegExp(len + "\\s+long\\s+ladder", "gi")) ?? one(new RegExp("ladder\\s+of\\s+length\\s+" + len, "gi"));
+    const p = one(new RegExp("platform\\s+is\\s+(?:at\\s+a\\s+height\\s+of\\s+)?" + len, "gi"));
+    if (l === null || p === null || numbers_ !== 2) return null;
+    all(q);
+    return { id: "ht-ladder", values: numbers({ l: value(String(l)), p: value(String(p)), angle: value(String(deg)), sine: value(sine[2]) }) };
+  }
+  if (/plane|pilot/i.test(rest) && /depression/i.test(rest) && /land/i.test(rest) && /height/i.test(rest)) {
+    const speed = one(/(\d+(?:\.\d+)?)\s*(?:km\s*\/\s*h(?:r|our)?|kmph|km\s+per\s+hour)(?![A-Za-z])/gi), t = one(/(\d+(?:\.\d+)?)\s*(?:seconds|second|secs?)(?![A-Za-z])/gi);
+    if (speed === null || t === null || numbers_ !== 2) return null;
+    all(q);
+    return { id: "ht-descent", values: numbers({ speed: value(String(speed)), t: value(String(t)), angle: value(String(deg)), sine: value(sine[2]) }) };
+  }
+  return null;
+}
+
+/* "seen at a higher level from the horizontal line, the angle formed is …" */
+function sightAngle(q) {
+  const s = String(q.s);
+  if (!/horizontal/i.test(s) || !/angle/i.test(s) || /\d/.test(s.replace(/\([A-D]\)\s*0\b/g, ""))) return null;
+  if (!(q.options || []).some(o => /elevation|depression/i.test(o))) return null;
+  const up = /higher|above|upward|look(?:ing)?\s+up|see(?:ing)?\s+up/i.test(s), down = /lower|below|downward|look(?:ing)?\s+down/i.test(s);
+  if (up === down) return null;
+  all(q);
+  return { id: "sight-angle", values: { dir: up ? "up" : "down" } };
+}
+
 function heights(q) {
   if (!q.has(/angle|shadow|slide|ladder|string|wire|rope|broke/i) || q.has(/[Δ□⌒∠]|\bcircle|\btriangle|\bchord|\btangent/i)) return null;
   if (!q.has(/angles?\s+of\s+(?:elevation|depression)|(?:makes?|making|made|forms?|forming|inclined)\b[^.?]*\b(?:angle|ground|horizontal)|angle\s+made|\bat\s+an\s+angle\s+of\s+\d/i)) return null;
   if (!q.has(/metre|meter|\d\s*m(?![A-Za-z])/i)) return null;
-  const s = clean(q).replace(/\s*\(?\s*(?:use|take|given)?\s*,?\s*√\s*[23]\s*=\s*1\.\d+\s*\)?\s*\.?/gi, " ").replace(/degrees?/gi, "°").replace(/(\d)\s+°/g, "$1°");
+  const s = clean(q).replace(/light[\s-]+house/gi, "lighthouse").replace(/\s*\(?\s*(?:use|take|given)?\s*,?\s*√\s*[23]\s*=\s*1\.\d+\s*\)?\s*\.?/gi, " ").replace(/degrees?/gi, "°").replace(/(\d)\s+°/g, "$1°");
   const used = [];
   const take = re => {
     const r = new RegExp(re, "gi"); let m, out = null;
@@ -260,7 +298,7 @@ function heights(q) {
   /* two buildings on opposite sides of a road */
   if (/two\s+buildings/i.test(s)) {
     const w = take(`(?:road|street)\\s+of\\s+width\\s+${LEN}`) || take(`(?:road|street)\\s+(?:which\\s+is\\s+)?${LEN}\\s+wide`) || take(`width\\s+of\\s+(?:the\\s+)?(?:road|street)\\s+is\\s+${LEN}`) || take(`${LEN}\\s+wide\\s+(?:road|street)`);
-    const h = take(`first\\s+(?:building|one)[^.]{0,30}?(?:which\\s+is\\s+|is\\s+|of\\s+height\\s+)${LEN}(?:\\s+(?:high|tall))?`) || take(`height\\s+of\\s+(?:the\\s+)?first\\s+(?:building\\s+)?is\\s+${LEN}`);
+    const h = take(`first\\s+(?:building|one)[^.]{0,30}?(?:which\\s+is\\s+|is\\s+|of\\s+height\\s+|having\\s+(?:a\\s+)?height\\s+of\\s+)${LEN}(?:\\s+(?:high|tall))?`) || take(`height\\s+of\\s+(?:the\\s+)?first\\s+(?:building\\s+)?is\\s+${LEN}`);
     if (!w || !h || angles.length !== 1 || !elevation || depression) return missing();
     if (!/height\s+of\s+(?:the\s+)?(?:second|other)/i.test(asks)) return beyond();
     return finish("ht-buildings", Object.assign(pack({ w, h }), { angle: String(angles[0]) }));
@@ -392,6 +430,6 @@ function heights(q) {
 }
 
 /* "show that" about a number is a proof the other chapters do not take */
-R.RULES.unshift(conditions, identity, ratios, standard, heights);
+R.RULES.unshift(conditions, identity, ratios, standard, givenSine, sightAngle, heights);
 if (node) module.exports = { conditions, identity, ratios, standard, heights };
 })(this);
