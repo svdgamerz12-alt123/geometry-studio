@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "5120993deae4";
+const VERSION = "bdbccedf7ccf";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -91,7 +91,7 @@ const FILES = {
  "menu.css": "538eb88759e018db",
  "premium.css": "be5edbc0c321fcae",
  "solve.css": "711967e9f839e75b",
- "style.css": "8a9d5fdb22e9b2d9"
+ "style.css": "2550461ed129153e"
 };
 /* stamp:end */
 const PREFIX = "geometry-studio", CACHE = PREFIX + "-" + VERSION;
