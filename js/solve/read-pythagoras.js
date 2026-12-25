@@ -640,13 +640,24 @@ function triplets(q) {
     if (dated.every(Boolean)) { q.chosen = true; return pack("dates", dated, q.options.map(o => o.replace(/[.,;]\s*$/, ""))); }
     return null;
   }
-  if ((q.s.match(new RegExp(GROUP.source, "g")) || []).length < 2) return null;
+  const groups = (q.s.match(new RegExp(GROUP.source, "g")) || []).length;
+  if (groups < 1 || (groups === 1 && !q.has(/which\s+of\s+the\s+following/i))) return null;
   const list = [];
   /* "(1)", "(ii)" before each triplet only number the list */
   q.take(/\(\s*(?:\d|[ivx]{1,4})\s*\)(?=\s*\()/, () => {});
   q.take(GROUP, m => { list.push(m.slice(1).map(Number)); });
   if (list.length > 6) return unsure(T`Ask at most six triplets at a time.`);
   return pack("all", list);
+}
+
+/* "give values to a and b and obtain Pythagorean triplets" */
+function makeTriplet(q) {
+  if (!q.has(/triplet/i)) return null;
+  const given = q.s.match(/(?<![A-Za-z])a\s*=\s*(\d{1,2})\s*(?:,|and)\s*b\s*=\s*(\d{1,2})(?![\d.])/);
+  const five = !given && q.has(/(?:different\s+)?values\s+(?:to|of|for)\s+a\s*(?:and|,)\s*b\b/i) && q.has(/(?<![A-Za-z\d])(?:5|five)\s+(?:different\s+)?pythagorean/i);
+  if (!given && !five) return null;
+  q.used.push([0, q.s.length]);
+  return { id: "triplet-make", values: given ? { mode: "one", a: +given[1], b: +given[2] } : { mode: "five", a: 2, b: 1 } };
 }
 
 /* ---------- the hypotenuse from the sum of the squares ---------- */
@@ -722,6 +733,6 @@ function trapezium(q) {
   return { id: "trapezium-diag", values: Object.assign(numbers({ base: ab, leg: ad || bc }), { abcd: name }) };
 }
 
-R.RULES.push(...[triplets, hypSum, angleSides, sideLetter, trapezium, parallelogram, equiPoint, isoCentroid, street, ladder, walk, rhombus, diagonal, equilateral, altitude, median, check, special, side]
-  .map(rule => q => { figureName(q); return rule(q); }));
+R.RULES.push(...[Object.assign(makeTriplet, { proofs: true }), Object.assign(triplets, { proofs: true }), hypSum, angleSides, sideLetter, trapezium, parallelogram, equiPoint, isoCentroid, street, ladder, walk, rhombus, diagonal, equilateral, altitude, median, check, special, side]
+  .map(rule => Object.assign(q => { figureName(q); return rule(q); }, { proofs: !!rule.proofs })));
 })(this);

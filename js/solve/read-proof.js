@@ -163,12 +163,29 @@ function fromWords(q, P, M, N) {
     if (path[0] !== M || path[path.length - 1] !== N) return false;
     chain = path;
   });
+  if (!chain) q.take(/(?<![A-Za-z])([A-Z])\s+and\s+([A-Z])\s+are\s+(?:two\s+)?(?:the\s+)?points\s+on\s+(?:seg\s+|side\s+)?([A-Z]{2})(?![A-Za-z])/, m => {
+    const [, x, y, side] = m;
+    if (side.split("").sort().join("") !== [M, N].sort().join("")) return false;
+    /* the one that makes an equal length with M comes first */
+    const first = new RegExp(`(?<![A-Za-z])(?:${M}${x}|${x}${M})\\s*=`).test(q.s) ? x : new RegExp(`(?<![A-Za-z])(?:${M}${y}|${y}${M})\\s*=`).test(q.s) ? y : null;
+    if (!first) return false;
+    chain = [M, first, first === x ? y : x, N];
+  });
+  /* "side QR is extended both ways to M and N" */
+  if (!chain) q.take(/(?:side\s+|seg\s+)?(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+(?:extended|produced)\s+(?:on\s+)?both\s+(?:the\s+)?(?:ways|sides|directions)\s+(?:up\s*)?to\s+(?:the\s+)?(?:points\s+)?([A-Z])\s+and\s+([A-Z])(?![A-Za-z])/, m => {
+    const [, x, y, one, two] = m;
+    if ([one, two].sort().join("") !== [M, N].sort().join("")) return false;
+    const next = e => new RegExp(`(?<![A-Za-z])(?:${M}${e}|${e}${M})\\s*=`).test(q.s);
+    const first = next(x) ? x : next(y) ? y : null;
+    if (!first) return false;
+    chain = [M, first, first === x ? y : x, N];
+  });
   if (!chain) return null;
   const Q = chain[1], Rn = chain[chain.length - 2], S = chain.length === 5 ? chain[2] : null;
   const equal = new Set();
   const key = n => [...n].sort().join("");
   q.take(/((?:(?<![A-Za-z])[A-Z]{2}\s*=\s*)+)a(?![A-Za-z])/, m => { for (const n of m[1].match(/[A-Z]{2}/g)) equal.add(key(n)); });
-  q.take(/(?:equilateral\s+(?:triangle\s+|Δ\s*)([A-Z]{3})|Δ\s*([A-Z]{3})\s+is\s+(?:an\s+)?equilateral(?:\s+triangle)?)(?:\s+(?:of|with|whose)\s+(?:each\s+)?sides?\s*(?:is\s+|=\s*)?a(?![A-Za-z]))?/i, m => {
+  q.take(/(?:equilateral\s+(?:triangle\s+|Δ\s*)([A-Z]{3})|Δ\s*([A-Z]{3})\s+is\s+(?:an\s+)?equilateral(?:\s+triangle)?)(?:\s+(?:of|with|whose)\s+(?:each\s+)?sides?(?:\s+length)?\s*(?:is\s+|=\s*)?a(?![A-Za-z]))?/i, m => {
     const t = m[1] || m[2];
     if ([P, Q, Rn].every(c_ => t.includes(c_))) for (const n of [P + Q, P + Rn, Q + Rn]) equal.add(key(n));
   });
@@ -1055,6 +1072,50 @@ function parallelLinesClaim(q) {
   return { id: "thm-parallel-lines", values: { a, b, c, p, q: r2, r, d: spare([a + b + c + p + r2 + r], "D", "S")[0] } };
 }
 
+/* "∠C is an acute angle, AD ⊥ BC, prove AB² = BC² + AC² − 2BC × DC" (and the obtuse case) */
+function facingSide(q) {
+  if (!q.has(PROVE) || !q.has(/\b(?:acute|obtuse)\b/i)) return null;
+  const st = statement(q);
+  if (!st || st.letter || st.segs.size !== 4 || st.eqs.length !== 1 || !/^\s*\.?\s*$/.test(q.s.slice(st.to))) return null;
+  const head = { s: q.s.slice(0, PROVE.exec(q.s).index) };
+  const f = clauses(head, [`∠\\s*([A-Z]{1,3})\\s+is\\s+(?:an?\\s+)?(?:acute|obtuse)(?:\\s+angle)?`, `${N2}\\s*(?:⊥|is\\s+perpendicular\\s+to)\\s*${N2}`], [`Δ\\s*${N3}`, `[A-Z]\\s*-\\s*[A-Z]\\s*-\\s*[A-Z]`]);
+  if (!f) return null;
+  const wide = /\bobtuse\b/i.test(f[0][0]), angle = f[0][1], C = angle.length === 3 ? angle[1] : angle, AD = f[1][1], BC = f[1][2];
+  if (!BC.includes(C) || AD.includes(C)) return null;
+  const B = other(BC, C), D = [...AD].find(c_ => ![...BC].includes(c_)) ? common(AD, BC) || null : null;
+  const tri = (q.s.match(TRI) || [])[1];
+  /* the foot is the letter of the height that is not a corner of the triangle */
+  const foot_ = tri ? [...AD].find(c_ => !tri.includes(c_)) : null, A = foot_ ? other(AD, foot_) : null;
+  void D;
+  if (!A || !tri.includes(A) || !isTri(tri, A + B + C) || !distinct(A + B + C + foot_) || (angle.length === 3 && !isAngle(angle, A, C, B))) return null;
+  const figure = roll => {
+    const b = 3 + 3 * roll(), h = 1 + 3 * roll(), c_ = [b, 0], d = [wide ? b + 0.4 + 2 * roll() : b * (0.15 + 0.7 * roll()), 0];
+    return { points: { [B]: [0, 0], [C]: c_, [foot_]: d, [A]: [d[0], h] }, a: 1 };
+  };
+  if (!always(st, figure)) return wrong();
+  figureName(q);
+  return proofOk(q, "proof-facing-side", { kind: wide ? "obtuse" : "acute", a: A, b: B, c: C, d: foot_, as: claims(st) });
+}
+
+/* "M is the midpoint of BC, AM ⊥ BC, prove AB² + AC² = 2AM² + 2BM²" */
+function medianHeight(q) {
+  if (!q.has(PROVE) || !q.has(/mid[\s-]?point/i) || !q.has(/⊥|perpendicular/i)) return null;
+  const st = statement(q);
+  if (!st || st.letter || st.segs.size !== 4 || st.eqs.length !== 1 || !/^\s*\.?\s*$/.test(q.s.slice(st.to))) return null;
+  const head = { s: q.s.slice(0, PROVE.exec(q.s).index) };
+  const f = clauses(head, [`${N1}\\s+is\\s+(?:the\\s+)?mid[\\s-]?point\\s+of\\s+(?:side\\s+|seg\\s+)?${N2}`, `${N2}\\s*(?:⊥|is\\s+perpendicular\\s+to)\\s*${N2}`], [`Δ\\s*${N3}`]);
+  if (!f) return null;
+  const M = f[0][1], BC = f[0][2], up = f[1][1], base = f[1][2], A = up.includes(M) ? other(up, M) : null;
+  if (!A || !isSeg(base, BC) || !distinct(BC + A + M)) return null;
+  const [B, C] = BC;
+  const figure = roll => { const w = 2 + 3 * roll(), h = 1 + 4 * roll(); return { points: { [B]: [0, 0], [C]: [2 * w, 0], [M]: [w, 0], [A]: [w, h] }, a: 1 }; };
+  if (!always(st, figure)) return wrong();
+  /* the same equation may be written with MC in place of BM */
+  if (!st.segs.has([A, B].sort().join("")) || !st.segs.has([A, C].sort().join("")) || !st.segs.has([A, M].sort().join(""))) return null;
+  figureName(q);
+  return proofOk(q, "proof-median-height", { a: A, b: B, c: C, m: M, as: claims(st) });
+}
+
 function proofSquare(q) {
   if (!q.has(PROVE) || !q.has(/square/i)) return null;
   const sim = `Δ\\s*${N3}\\s*~\\s*Δ\\s*${N3}`;
@@ -1110,7 +1171,7 @@ const CIRCLE_THEOREMS = [
 const circleTheorems = CIRCLE_THEOREMS.map(([id, list]) => q => named(q, id, list.map(x => re(ANY_P + x)).concat(list.map(x => re(x))), {}, CIRCLE_WORDS));
 
 const rules = [...circleTheorems, theoremBptConverse, theoremBpt, theoremBisector, theoremParallelLines, theoremAreas, areasClaim, bptClaim, bisectorClaim, theoremConverse, theoremPythagoras, theoremApollonius, theoremGeomean, theoremSimilar, similarClaim, rightClaim, theorem30, theorem45, theoremEquilateral, apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle,
-  proofAltitudes, proofDiagonalsTimes, proofParallelogramLine, proofCrossing, proofCommonAngle, proofEqualAngles, proofInnerPoint, proofIsoscelesBisectors, proofMedianBisectors, proofDiagonalsRatio, proofSquare, proofBisectorParallel, parallelLinesClaim];
+  proofAltitudes, proofDiagonalsTimes, proofParallelogramLine, proofCrossing, proofCommonAngle, proofEqualAngles, proofInnerPoint, proofIsoscelesBisectors, proofMedianBisectors, proofDiagonalsRatio, proofSquare, proofBisectorParallel, parallelLinesClaim, facingSide, medianHeight];
 /* a rule that did not take the question must not leave its marks on it */
 R.RULES.push(...rules.map(rule => Object.assign(q => {
   const marks = q.used.length, angles = q.angles.map(a => a.ok), shown = q.shown;

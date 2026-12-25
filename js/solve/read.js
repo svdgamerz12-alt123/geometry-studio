@@ -27,7 +27,7 @@ function normalize(text) {
     .replace(/\bsqrt\s*\(?\s*(\d+)\s*\)?|\broot\s*(?=\d)(\d+)/gi, (m, a, b) => "√" + (a || b))
     .replace(/(\d)\s*(?:degrees?\b|deg\b)/gi, "$1°")
     /* "For finding AB with the help of information given in figure 2.20, complete following activity" */
-    .replace(/\bfor\s+finding\b/gi, "Find").replace(/\bwith\s+(?:the\s+)?help\s+of\s+(?:the\s+)?information\s+(?:given\s+)?(?:in\s+(?:the\s+)?fig(?:ure)?\.?\s*\d+(?:\.\d+)?)?\s*,?/gi, " ").replace(/,?\s*\bcomplete\s+(?:the\s+)?(?:following\s+)?activity\s*(?:given\s+below)?/gi, "")
+    .replace(/\bfor\s+finding\b/gi, "Find").replace(/\bwith\s+(?:the\s+)?help\s+of\s+(?:the\s+)?information\s+(?:given\s+)?(?:in\s+(?:the\s+)?fig(?:ure)?\b\.?(?:\s*\d+(?:\.\d+)?)?)?\s*,?/gi, " ").replace(/,?\s*\bcomplete\s+(?:the\s+)?(?:following\s+)?activity\s*(?:given\s+below)?/gi, "")
     .replace(/\bcent(?:er)\b/gi, "centre").replace(/(?<!\(\s*-?\s*\d*)(\d),(\d{3})\b/g, "$1$2")
     .replace(/[²³]/g, c => SUP[c]).replace(/[ \t]+/g, " ");
 }

@@ -980,6 +980,34 @@ def({
   }
 });
 
+/* ---------- triplets made from two numbers: (a² + b², 2ab, a² − b²) ---------- */
+def({
+  id: "triplet-make", chapter, name: T`Make Pythagorean triplets from two numbers`,
+  fields: [
+    S("mode", T`Make`, "five", [["five", T`five triplets`], ["one", T`one triplet from my values`]]),
+    F("a", T`Value of a (the bigger one)`, 2, { type: "whole", max: 50, show: v => v.mode === "one" }),
+    F("b", T`Value of b`, 1, { type: "whole", max: 50, show: v => v.mode === "one" })
+  ],
+  build(L, v) {
+    const pairs = v.mode === "one" ? [[v.a, v.b]] : [[2, 1], [3, 1], [3, 2], [4, 1], [4, 3]];
+    if (v.mode === "one" && !(v.a > v.b)) L.wrong(T`a must be bigger than b.`);
+    L.question = [v.mode === "one" ? T`Take a = ${v.a} and b = ${v.b}. Find the Pythagorean triplet (a² + b², 2ab, a² − b²).` : T`Give different values to a and b and obtain five Pythagorean triplets.`];
+    L.chips = [T`Pythagorean triplet`];
+    L.txt("rule", [0, 1.2], "(a² + b², 2ab, a² − b²)", { c: "gold" });
+    L.seg("frame", [-3.2, 0.6], [3.2, 0.6], { c: "faint" }); L.seg("foot", [-3.2, -(pairs.length - 1) * 1.1 - 0.9], [3.2, -(pairs.length - 1) * 1.1 - 0.9], { c: "faint" });
+    const made = pairs.map(([a, b]) => [a * a + b * b, 2 * a * b, a * a - b * b]);
+    made.forEach((t, i) => L.txt("t" + i, [0, -i * 1.1], `(${t.join(", ")})`, { c: "blue", hidden: true }));
+    L.beat({ kind: "theorem", title: T`The formula`, m: [`(a² + b²)² = (2ab)² + (a² − b²)²`], w: T`For natural numbers a and b with a bigger than b, these three numbers make a Pythagorean triplet.`, hot: ["rule"] });
+    pairs.forEach(([a, b], i) => {
+      const [h, x, y] = made[i];
+      L.beat({ title: T`a = ${a}, b = ${b}`, head: T`a = ${a}, b = ${b}`, m: [`a² + b² = ${a * a} + ${b * b} = ${h}`, `2ab = 2 × ${a} × ${b} = ${x}`, `a² − b² = ${a * a} − ${b * b} = ${y}`, `${h}² = ${h * h} = ${x}² + ${y}²`], w: T`So (${made[i].join(", ")}) is a Pythagorean triplet.`, on: ["t" + i], hot: ["t" + i] });
+      L.answers.push(`(${made[i].join(", ")})`);
+      L.check("triplet " + i, h * h, x * x + y * y);
+    });
+    answerBeat(L, made.map((_, i) => "t" + i));
+  }
+});
+
 /* ---------- the hypotenuse from the sum of the squares of the other two sides ---------- */
 def({
   id: "hyp-sum", chapter, name: T`Hypotenuse from the sum of the squares of the sides`,

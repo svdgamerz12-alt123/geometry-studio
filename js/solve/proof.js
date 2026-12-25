@@ -205,6 +205,67 @@ def({
   }
 });
 
+/* ---------- the side facing an acute or an obtuse angle ---------- */
+def({
+  id: "proof-facing-side", chapter, name: T`Proof: the side facing an acute or obtuse angle`,
+  fields: [S("kind", T`The angle at {c}`, "acute", [["acute", T`acute`], ["obtuse", T`obtuse`]]), Nm("a", T`Top corner`, "A"), Nm("b", T`Second corner`, "B"), Nm("c", T`Third corner`, "C"), Nm("d", T`Foot of the perpendicular`, "D")],
+  build(L, v) {
+    const { a: A, b: B, c: C, d: D } = v, wide = v.kind === "obtuse";
+    const AB = A + B, AC = A + C, BC = B + C, AD = A + D, BD = B + D, CD = C + D, DC = D + C, tri = A + B + C;
+    const pb = [0, 0], pc = [wide ? 4.2 : 6, 0], pd = [wide ? 5.9 : 4.1, 0], pa = [pd[0], 3.6];
+    const sign = wide ? "+" : "−", last = wide ? CD : DC;
+    L.poly("t1", [pa, pd, pb], { c: "mint", hidden: true }); L.poly("t2", [pa, pd, pc], { c: "gold", hidden: true });
+    L.seg("BC", pb, pc, { c: "blue" }); L.seg("AB", pa, pb, { c: "mint" }); L.seg("AC", pa, pc, { c: "mint" }); L.seg("AD", pa, pd, { c: "blue" });
+    if (wide) L.seg("CD", pc, pd, { c: "helper", dash: true });
+    L.right("rt", pd, pa, pb);
+    L.ang("angC", pc, pa, pb, "", { c: "coral" });
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); L.pt(D, pd);
+    const result = [`${AB}² = ${BC}² + ${AC}² ${sign} 2${BC} × ${last}`];
+    const say = open(L, v, {
+      question: [wide ? T`In Δ${tri}, ∠${A + C + B} is an obtuse angle and seg ${AD} ⊥ seg ${BC}` : T`In Δ${tri}, ∠${C} is an acute angle and seg ${AD} ⊥ seg ${BC}`],
+      claim: result, chips: [PY()],
+      given: [`${AD} ⊥ ${BC}`, wide ? `${B}-${C}-${D}` : `${B}-${D}-${C}`], why: wide ? T`The angle at ${C} is obtuse, so ${D} falls on ${BC} produced.` : T`The angle at ${C} is acute, so ${D} lies on ${BC}.`,
+      hot: ["rt", "AD", "BC"], asked: ["AB", "AC", "BC"]
+    });
+    L.beat({ head: T`Proof`, title: T`Right angled triangle ${A + D + B}`, m: `${AB}² = ${AD}² + ${BD}² … (1)`, r: PY(), w: T`The right angle is at ${D}.`, on: ["t1"], hot: ["AB", "AD"] });
+    L.beat({ title: T`Right angled triangle ${A + D + C}`, m: [`${AC}² = ${AD}² + ${last}²`, `∴ ${AD}² = ${AC}² − ${last}² … (2)`], r: PY(), w: T`The right angle is at ${D} here too.`, off: ["t1"], on: ["t2"], hot: ["AC", "AD"] });
+    L.beat({ title: T`Write ${BD}`, m: wide ? `${BD} = ${BC} + ${CD}` : `${BD} = ${BC} − ${DC}`, w: wide ? T`${C} lies between ${B} and ${D}.` : T`${D} lies between ${B} and ${C}.`, off: ["t2"], hot: ["BC"] });
+    L.beat({ title: T`Put these in (1)`, key: true, m: [`${AB}² = ${AC}² − ${last}² + (${BC} ${sign} ${last})²`, `= ${AC}² − ${last}² + ${BC}² ${sign} 2${BC} × ${last} + ${last}²`, `∴ ${result[0]}`], w: T`${last}² is added and taken away, so it goes.`, hot: ["AB", "AC", "BC"] });
+    close(L, say, result, ["AB", "AC", "BC"]);
+    const cd = dist(pc, pd);
+    L.check("result", d2(pa, pb), d2(pb, pc) + d2(pa, pc) + (wide ? 2 : -2) * dist(pb, pc) * cd);
+    L.check("foot", dist(pb, pd), dist(pb, pc) + (wide ? cd : -cd));
+  }
+});
+
+/* ---------- the median that is also a height ---------- */
+def({
+  id: "proof-median-height", chapter, name: T`Proof: AB² + AC² = 2 AM² + 2 BM² when AM ⊥ BC`,
+  fields: [Nm("a", T`Top corner`, "A"), Nm("b", T`Second corner`, "B"), Nm("c", T`Third corner`, "C"), Nm("m", T`Midpoint of the base`, "M")],
+  build(L, v) {
+    const { a: A, b: B, c: C, m: M } = v;
+    const AB = A + B, AC = A + C, BC = B + C, AM = A + M, BM = B + M, MC = M + C, tri = A + B + C;
+    const pb = [0, 0], pc = [6, 0], pm = [3, 0], pa = [3, 3.6];
+    L.poly("t1", [pa, pm, pb], { c: "mint", hidden: true }); L.poly("t2", [pa, pm, pc], { c: "gold", hidden: true });
+    L.seg("BC", pb, pc, { c: "blue" }); L.seg("AB", pa, pb, { c: "mint" }); L.seg("AC", pa, pc, { c: "mint" }); L.seg("AM", pa, pm, { c: "blue" });
+    L.right("rt", pm, pa, pb); L.tick("k1", pb, pm, 1); L.tick("k2", pm, pc, 1);
+    L.pt(A, pa); L.pt(B, pb); L.pt(C, pc); L.pt(M, pm);
+    const result = [`${AB}² + ${AC}² = 2${AM}² + 2${BM}²`];
+    const say = open(L, v, {
+      question: [T`In Δ${tri}, ${M} is the midpoint of side ${BC} and seg ${AM} ⊥ seg ${BC}`],
+      claim: result, chips: [PY()],
+      given: [`${BM} = ${MC}`, `${AM} ⊥ ${BC}`], why: T`${M} cuts ${BC} into two equal parts, and ${AM} is perpendicular to it.`,
+      hot: ["k1", "k2", "rt"], asked: ["AB", "AC"]
+    });
+    L.beat({ head: T`Proof`, title: T`Right angled triangle ${A + M + B}`, m: `${AB}² = ${AM}² + ${BM}² … (1)`, r: PY(), w: T`The right angle is at ${M}.`, on: ["t1"], hot: ["AB", "AM"] });
+    L.beat({ title: T`Right angled triangle ${A + M + C}`, m: [`${AC}² = ${AM}² + ${MC}²`, `${AC}² = ${AM}² + ${BM}² … (2)`], r: PY(), w: T`${MC} is equal to ${BM}.`, off: ["t1"], on: ["t2"], hot: ["AC", "AM"] });
+    L.beat({ title: T`Add (1) and (2)`, key: true, m: [`∴ ${result[0]}`], w: T`Each of the two squares appears twice.`, off: ["t2"], hot: ["AB", "AC"] });
+    close(L, say, result, ["AB", "AC"]);
+    L.check("result", d2(pa, pb) + d2(pa, pc), 2 * d2(pa, pm) + 2 * d2(pb, pm));
+    L.check("midpoint", dist(pb, pm), dist(pm, pc));
+  }
+});
+
 /* ---------- the median to a leg of a right angled triangle ---------- */
 def({
   id: "proof-midleg", chapter, name: T`Proof: PQ² = 4 PM² − 3 PR²`,

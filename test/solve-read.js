@@ -3,6 +3,17 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "read-mensuration", "read-mensuration-more"]) require(`../js/solve/${f}.js`);
 const ok = [
+  /* Pythagoras: further textbook questions */
+  ["ΔPQR is equilateral with side a. Side QR is extended both ways to M and N such that MQ = RN = a. Prove that PM = PN = √3 a.", "PM = PN = √3 a"],
+  ["In ΔABC, ∠C is an acute angle, seg AD ⊥ seg BC. Prove that AB² = BC² + AC² − 2BC × DC.", "AB² = BC² + AC² − 2BC × DC"],
+  ["In ΔABC, ∠ACB is an obtuse angle, seg AD ⊥ seg BC. Prove that AB² = BC² + AC² + 2BC × CD.", "AB² = BC² + AC² + 2BC × CD"],
+  ["In ΔABC, M is the midpoint of side BC, seg AM ⊥ seg BC. Prove that AB² + AC² = 2AM² + 2BM².", "AB² + AC² = 2AM² + 2BM²"],
+  ["Assign different values to a and b and obtain 5 Pythagorean triplets.", "(5, 4, 3)|(25, 24, 7)"],
+  ["If a = 2 and b = 1, find the Pythagorean triplet (a² + b², 2ab, a² − b²).", "(5, 4, 3)"],
+  ["Identify, with reason, which of the following are Pythagorean triplets. (i) (3, 5, 4)", "a Pythagorean triplet"],
+  ["Verify that (3, 4, 5), (5, 12, 13), (8, 15, 17), (24, 25, 7) are Pythagorean triplets.", "(24, 25, 7): a Pythagorean triplet"],
+  ["For finding AB and BC with the help of information given in the figure, complete following activity. AB = BC, ∠ABC = 90°, AC = √8", "AB = BC = 2 units"],
+  ["In ΔPMN, Q and R are points on side MN such that MQ = QR = RN = a and ΔPQR is an equilateral triangle. Prove that PM = PN = √3 a.", "PM = PN = √3 a"],
   ["In ΔABC, ray BD bisects ∠ABC, A-D-C, side DE ∥ side BC, A-E-B. Prove that AB/BC = AE/EB.", "AB/BC = AE/EB"],
   /* similarity: textbook questions as they read without the figure */
   ["In ΔABC, ray BD bisects ∠ABC, A-D-C, side DE ∥ side BC, A-E-B then prove that AB/BC = AE/EB.", "AB/BC = AE/EB"],
@@ -516,6 +527,10 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "In ΔABC, ∠C is an acute angle, seg AD ⊥ seg BC. Prove that AB² = BC² + AC² + 2BC × DC.",
+  "In ΔABC, ∠ACB is an obtuse angle, seg AD ⊥ seg BC. Prove that AB² = BC² + AC² − 2BC × CD.",
+  "In ΔABC, M is the midpoint of side BC, seg AM ⊥ seg BC. Prove that AB² + AC² = AM² + 2BM².",
+  "If a = 1 and b = 2, find the Pythagorean triplet (a² + b², 2ab, a² − b²).",
   "In ΔABC, ray BD bisects ∠ABC, A-D-C, side DE ∥ side BC, A-E-B then prove that AB/BC = EB/AE.",
   "In ΔABC, ∠A = 90°. □DEFG is a square such that D and E are on side AB, G on side BC and F on side AC. Prove that DE² = BD × EC.",
   "In the figure, PM = 10 cm, A(ΔPQS) = 100 sq.cm, A(ΔQRS) = 110 sq.cm then find NR.",
