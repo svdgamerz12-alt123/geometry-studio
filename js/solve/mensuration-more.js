@@ -5,7 +5,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, PI } = K;
-const { num, sg, near, gcd } = K.m;
+const { num, sg, near, gcd, round } = K.m;
 const { polar } = K.v;
 const chapter = "mensuration";
 
@@ -202,6 +202,406 @@ def({
     if (v.find !== "arc") L.answers.push(`${T`Area of the sector`} ${eq(A)} cm²`);
     done(L);
     L.check("perimeter", l + 2 * r, P); L.check("area", A, l * r / 2);
+  }
+});
+
+/* ---------- a whole circle from a ratio or from one of its arcs ---------- */
+const piWords = k => near(k, 1, 1e-9) ? "π" : `${num(k)}π`;
+def({
+  id: "men-circle", chapter, name: T`Circumference of a circle`,
+  fields: [
+    S("have", T`Known`, "arc", [["arc", T`An arc and its measure`], ["ratio", T`Ratio of circumference to area`]]),
+    F("t", T`Angle of the arc (degrees)`, 160, { max: 360, show: v => v.have === "arc" }), F("l", T`Length of the arc (cm)`, 44, { show: v => v.have === "arc" }),
+    F("a", T`Circumference part of the ratio`, 2, { show: v => v.have === "ratio" }), F("b", T`Area part of the ratio`, 7, { show: v => v.have === "ratio" })
+  ],
+  build(L, v) {
+    const ratio = v.have === "ratio";
+    positive(L, ...(ratio ? [v.a, v.b] : [v.t, v.l]));
+    if (!ratio && v.t > 360) L.wrong(T`The angle of an arc cannot be more than 360°.`);
+    const r = ratio ? 2 * v.b / v.a : 0, C = ratio ? 2 * (22 / 7) * r : v.l * 360 / v.t;
+    L.circle("c", [0, 0], 2.4, { c: "blue" });
+    const t = ratio ? 0 : v.t, from = 90 - Math.min(t, 359) / 2;
+    if (!ratio) { L.arc("arc", [0, 0], 2.4, from, from + Math.min(t, 359), { c: "coral", wide: true }); L.txt("tl", [0, 2.9], `${num(v.l)} cm, ${num(t)}°`, { c: "coral" }); }
+    L.seg("r", [0, 0], [2.4, 0], { c: "mint" }); L.pt("O", [0, 0]); L.txt("tr", [1.2, -0.35], ratio ? "r = ?" : "r", { c: "mint" }); L.txt("tC", [0, -2.9], "C = ?", { c: "gold" });
+    if (ratio) {
+      L.question = [T`The circumference and the area of a circle are in the ratio ${num(v.a)} : ${num(v.b)}.`, T`Find its circumference.`];
+      L.chips = [T`Circle`];
+      read(L, [`${T`circumference`} : ${T`area`} = ${num(v.a)} : ${num(v.b)}`], T`The circumference is 2πr and the area is πr².`, ["c"]);
+      step(L, T`Find the radius`, [`2πr / πr² = ${num(v.a)}/${num(v.b)}`, `2/r = ${num(v.a)}/${num(v.b)}`, `r = ${num(r)}`], T`π and one r cancel.`, ["r"], true);
+      step(L, T`Circumference`, [`C = 2πr = 2 × π × ${num(r)}`, `C = ${piWords(2 * r)} ${sg(C)} ${num(C)}`], T`Put the radius back.`, ["c"], true);
+      L.answers.push(`${T`Circumference`} = ${piWords(2 * r)} ${sg(C)} ${num(C)} ${T`units`}`);
+    } else {
+      L.question = [T`An arc of measure ${num(t)}° of a circle is ${num(v.l)} cm long.`, T`Find the circumference of the circle.`];
+      L.chips = [T`Length of an arc`];
+      read(L, [`θ = ${num(t)}°, l = ${num(v.l)} cm`], T`The arc is the same part of the circumference as its angle is of 360°.`, ["arc"]);
+      step(L, T`Circumference`, [`l = θ/360 × C`, `${num(v.l)} = ${num(t)}/360 × C`, `C = ${num(v.l)} × 360/${num(t)}`, `C ${eq(C)} cm`], T`Undo the fraction.`, ["c"], true);
+      L.answers.push(`${T`Circumference`} ${eq(C)} cm`);
+    }
+    done(L);
+    if (ratio) L.check("ratio", 2 / r, v.a / v.b, 1e-9); else L.check("arc", C * v.t / 360, v.l, 1e-9);
+  }
+});
+
+/* drawings of upright solids: a cylinder or a cone with its foot at (x, y) */
+const tube = (L, id, x, y, r, h, o = {}) => { L.ellipse(id + "b", [x, y], r, r * FLAT, { back: true, c: o.c || "blue" }); L.ellipse(id + "t", [x, y + h], r, r * FLAT, { c: o.c || "blue" }); L.seg(id + "1", [x - r, y], [x - r, y + h], { c: o.c || "blue" }); L.seg(id + "2", [x + r, y], [x + r, y + h], { c: o.c || "blue" }); return [id + "1", id + "2", id + "t", id + "b"]; };
+const cone = (L, id, x, y, r, h, o = {}) => { L.ellipse(id + "b", [x, y], r, r * FLAT, { back: true, c: o.c || "coral" }); L.seg(id + "1", [x - r, y], [x, y + h], { c: o.c || "coral" }); L.seg(id + "2", [x + r, y], [x, y + h], { c: o.c || "coral" }); return [id + "1", id + "2", id + "b"]; };
+
+/* ---------- a cone and a cylinder of the same base and volume ---------- */
+def({
+  id: "men-same", chapter, name: T`Cone and cylinder of the same radius and volume`,
+  fields: [S("have", T`Known`, "cylinder", [["cylinder", T`Height of the cylinder`], ["cone", T`Height of the cone`]]), F("h", T`Height (cm)`, 5)],
+  build(L, v) {
+    positive(L, v.h);
+    const hc = v.have === "cone" ? v.h / 3 : v.h, hk = v.have === "cone" ? v.h : v.h * 3, s = 3.6 / hk;
+    const a = cone(L, "K", -1.4, 0, 0.9, hk * s), b = tube(L, "C", 1.4, 0, 0.9, hc * s);
+    L.txt("tk", [-1.4, -0.7], v.have === "cone" ? `h = ${num(hk)} cm` : "h = ?", { c: "coral" }); L.txt("tc", [1.4, -0.7], v.have === "cone" ? "h = ?" : `h = ${num(hc)} cm`, { c: "blue" });
+    L.question = [T`A cone is melted and made into a cylinder of the same base radius.`, v.have === "cone" ? T`The height of the cone is ${num(hk)} cm. Find the height of the cylinder.` : T`The height of the cylinder is ${num(hc)} cm. Find the height of the cone.`];
+    L.chips = [T`The volume does not change`];
+    read(L, [v.have === "cone" ? `${T`height of the cone`} = ${num(hk)} cm` : `${T`height of the cylinder`} = ${num(hc)} cm`], T`Both have the same radius r.`, [...a, ...b]);
+    step(L, T`The volumes are equal`, [`1/3 πr²H = πr²h`, `H = 3h`], T`πr² is on both sides, so it cancels.`, a, true);
+    step(L, T`Work it out`, v.have === "cone" ? [`${num(hk)} = 3h`, `h = ${num(hc)} cm`] : [`H = 3 × ${num(hc)}`, `H = ${num(hk)} cm`], T`The cone is three times as tall as the cylinder.`, a, true);
+    L.answers.push(v.have === "cone" ? `${T`Height of the cylinder`} ${eq(hc)} cm` : `${T`Height of the cone`} = ${num(hk)} cm`);
+    done(L);
+    L.check("volume", hk / 3, hc, 1e-9);
+  }
+});
+
+/* ---------- a cone placed on a cylinder, the whole volume known ---------- */
+def({
+  id: "men-stack", chapter, name: T`Cone on a cylinder with a known volume`,
+  fields: [F("B", T`Area of the base (cm²)`, 100), F("h", T`Height of the cylinder (cm)`, 3), F("V", T`Total volume (cm³)`, 500, { max: 1e9 })],
+  build(L, v) {
+    const B = v.B, h = v.h, V = v.V;
+    positive(L, B, h, V);
+    const rest = V - B * h;
+    if (!(rest > 1e-9)) L.wrong(T`The total volume must be more than the volume of the cylinder.`);
+    const hk = 3 * rest / B, total = h + hk, s = 3.8 / total, r = 1.2;
+    const a = tube(L, "C", 0, 0, r, h * s), b = cone(L, "K", 0, h * s, r, hk * s);
+    L.len("lh", [r, 0], [r, h * s], `${num(h)} cm`, { c: "blue", side: 1 }); L.len("lk", [r, h * s], [r, total * s], "?", { c: "coral", side: 1 });
+    L.question = [T`A cone stands on a cylinder with the same base. The area of the base is ${num(B)} cm², the height of the cylinder is ${num(h)} cm and the total volume is ${num(V)} cm³.`, T`Find the total height of the solid.`];
+    L.chips = [T`Add the parts`];
+    read(L, [`${T`area of the base`} = ${num(B)} cm²`, `${T`height of the cylinder`} = ${num(h)} cm`, `${T`total volume`} = ${num(V)} cm³`], T`Both parts stand on the same base.`, [...a, ...b]);
+    step(L, T`Volume of the cylinder`, [`V = ${T`base area`} × h`, `= ${num(B)} × ${num(h)}`, `= ${num(B * h)} cm³`], T`A cylinder's volume is its base area times its height.`, a);
+    step(L, T`Height of the cone`, [`1/3 × ${num(B)} × H = ${num(V)} − ${num(B * h)}`, `H = ${num(rest)} × 3/${num(B)}`, `H ${eq(hk)} cm`], T`The rest of the volume belongs to the cone.`, b, true);
+    step(L, T`Total height`, [`${num(h)} + ${num(hk)}`, `${eq(total)} cm`], T`Add the two heights.`, [...a, ...b], true);
+    L.answers.push(`${T`Total height`} ${eq(total)} cm`);
+    done(L);
+    L.check("volume", B * h + B * hk / 3, V, 1e-6 * V);
+  }
+});
+
+/* ---------- a ball under water ---------- */
+def({
+  id: "men-immersed", chapter, name: T`A sphere under water in a glass`,
+  fields: [F("R", T`Radius of the glass (cm)`, 7), F("H", T`Water level with the sphere inside (cm)`, 30), F("r", T`Radius of the sphere (cm)`, 1), PI()],
+  build(L, v) {
+    const R = v.R, H = v.H, r = v.r, P = piOf(v), p = P.text;
+    positive(L, R, H, r);
+    if (r >= R || 2 * r > H) L.wrong(T`The sphere does not fit under the water.`);
+    const all = R * R * H, ball = 4 / 3 * r ** 3, k = all - ball, value = P.v * k;
+    const s = Math.min(2.2 / R, 3.8 / H);
+    const g = tube(L, "G", 0, 0, R * s, H * s), br = Math.max(r * s, 0.35);
+    L.circle("s", [0, br + R * s * FLAT], br, { c: "gold" });
+    L.len("lR", [0, H * s], [R * s, H * s], `${num(R)} cm`, { c: "mint", side: 1 }); L.len("lH", [-R * s, 0], [-R * s, H * s], `${num(H)} cm`, { c: "blue", side: -1 });
+    L.txt("ts", [0, 2 * br + R * s * FLAT + 0.3], `r = ${num(r)}`, { c: "gold" });
+    L.question = [T`A cylindrical glass of radius ${num(R)} cm holds water and a sphere of radius ${num(r)} cm. With the sphere inside, the water stands ${num(H)} cm high.`, T`Find the volume of the water.`, `π = ${p}`];
+    L.chips = [T`Take the sphere away`];
+    read(L, [`R = ${num(R)} cm, H = ${num(H)} cm`, `r = ${num(r)} cm`, `π = ${p}`], T`The space up to the water level holds the water and the sphere.`, [...g, "s"]);
+    step(L, T`Up to the water level`, [`πR²H = π × ${num(R)}² × ${num(H)}`, `= ${num(all)}π cm³`], T`This is a cylinder.`, g);
+    step(L, T`Volume of the sphere`, [`4/3 πr³ = 4/3 × π × ${num(r)}³`, `= ${num(ball)}π cm³`], T`The sphere takes up this much of that space.`, ["s"]);
+    step(L, T`Volume of the water`, [`${num(all)}π − ${num(ball)}π = ${num(k)}π cm³`, `= ${num(k)} × ${p} ${sg(value)} ${num(value)} cm³`], T`Take the sphere away.`, [...g, "s"], true);
+    L.answers.push(`${T`Volume of the water`} = ${num(k)}π cm³ ≈ ${num(value)} cm³`);
+    done(L);
+    L.check("volume", value + P.v * 4 / 3 * r ** 3, P.v * R * R * H, 1e-6 * value);
+  }
+});
+
+/* ---------- balls melted into a thick pipe, or the other way ---------- */
+def({
+  id: "men-tube", chapter, name: T`Balls melted into a hollow tube`,
+  fields: [F("R", T`Outer radius (cm)`, 30), F("t", T`Thickness (cm)`, 2), F("h", T`Length or height (cm)`, 90), F("b", T`Radius of one ball (cm)`, 1)],
+  build(L, v) {
+    const R = v.R, t = v.t, h = v.h, b = v.b, r = R - t;
+    positive(L, R, t, h, b, r);
+    const n = 3 * (R * R - r * r) * h / (4 * b ** 3);
+    if (!near(n, Math.round(n), 1e-6) || Math.round(n) < 1) L.cannot(T`A whole number of solids does not come out. Check the measurements.`);
+    const a = tube(L, "O", 0, 0, 1.6, 2.8), c = tube(L, "I", 0, 0, 1.25, 2.8, { c: "coral" });
+    L.circle("s", [2.9, 0.45], 0.4, { c: "gold" }); L.txt("ts", [2.9, -0.3], `r = ${num(b)}`, { c: "gold" });
+    L.txt("tR", [0, 3.6], `R = ${num(R)}, r = ${num(r)}, h = ${num(h)}`, { c: "mint" });
+    L.question = [T`Solid balls of radius ${num(b)} cm are melted to make a tube ${num(h)} cm long, with outer radius ${num(R)} cm and thickness ${num(t)} cm.`, T`How many balls are needed?`];
+    L.chips = [T`The volume does not change`];
+    read(L, [`R = ${num(R)} cm, t = ${num(t)} cm, h = ${num(h)} cm`, `${T`ball`}: r = ${num(b)} cm`], T`The tube is a cylinder with a smaller cylinder missing from its middle.`, [...a, ...c]);
+    step(L, T`Inner radius`, [`r = R − t = ${num(R)} − ${num(t)}`, `r = ${num(r)} cm`], T`The wall is as thick as the difference of the radii.`, c);
+    step(L, T`Volume of the tube`, [`π(R² − r²)h`, `= π × (${num(R)}² − ${num(r)}²) × ${num(h)}`, `= ${num((R * R - r * r) * h)}π cm³`], T`Outer cylinder minus inner cylinder.`, a, true);
+    step(L, T`Number of balls`, [`n × 4/3 π × ${num(b)}³ = ${num((R * R - r * r) * h)}π`, `n = ${Math.round(n)}`], T`π is on both sides, so it cancels.`, ["s"], true);
+    L.answers.push(`${T`Number needed`} = ${Math.round(n)}`);
+    done(L);
+    L.check("volume", Math.round(n) * 4 / 3 * b ** 3, (R * R - r * r) * h, 1e-4);
+  }
+});
+
+/* ---------- a road roller ---------- */
+def({
+  id: "men-roller", chapter, name: T`Levelling ground with a roller`,
+  fields: [F("d", T`Diameter of the roller (cm)`, 120), F("len", T`Length of the roller (cm)`, 84), F("n", T`Number of rotations`, 200, { type: "whole", max: 100000 }), F("rate", T`Rate per m² (₹)`, 10, { zero: true }), PI()],
+  build(L, v) {
+    const d = v.d, len = v.len, n = v.n, rate = v.rate || 0, P = piOf(v), p = P.text;
+    positive(L, d, len, n);
+    const one = P.v * d * len, all = one * n / 10000, cost = all * rate;
+    const s = Math.min(3.6 / len, 2.4 / d), r = d * s / 2, w = len * s;
+    /* a roller lying on the ground: a cylinder on its side */
+    L.ellipse("a", [-w / 2, r], r * 0.3, r, { c: "blue" }); L.ellipse("b", [w / 2, r], r * 0.3, r, { c: "blue" });
+    L.seg("t", [-w / 2, 2 * r], [w / 2, 2 * r], { c: "blue" }); L.seg("g", [-w / 2, 0], [w / 2, 0], { c: "blue" }); L.seg("gr", [-w / 2 - r, 0], [w / 2 + r, 0], { c: "helper" });
+    L.seg("dm", [w / 2, 0], [w / 2, 2 * r], { c: "mint" });
+    L.len("ll", [-w / 2, 2 * r], [w / 2, 2 * r], `${num(len)} cm`, { c: "gold", side: -1 }); L.txt("td", [w / 2 + r * 0.3 + 0.55, r], `d = ${num(d)} cm`, { c: "mint" });
+    L.question = [T`A roller of diameter ${num(d)} cm and length ${num(len)} cm makes ${num(n)} rotations to level a ground.`, rate ? T`Find the cost of levelling at ₹${num(rate)} per m².` : T`Find the area of the ground.`, `π = ${p}`];
+    L.chips = [T`Curved surface area`];
+    read(L, [`d = ${num(d)} cm, h = ${num(len)} cm`, `${T`rotations`} = ${num(n)}`, `π = ${p}`], T`In one rotation the roller levels its curved surface.`, ["t", "g"]);
+    step(L, T`Area levelled in one rotation`, [`2πrh = πdh`, `= ${p} × ${num(d)} × ${num(len)}`, `${eq(one)} cm²`], T`This is the curved surface of a cylinder.`, ["a", "b", "t", "g"], true);
+    step(L, T`Area of the ground`, [`${num(one)} × ${num(n)} = ${num(one * n)} cm²`, `${eq(all)} m²`], T`10000 cm² make 1 m².`, ["gr"], true);
+    L.answers.push(`${T`Area of the ground`} ${eq(all)} m²`);
+    if (rate) {
+      step(L, T`Cost`, [`${num(all)} × ${num(rate)}`, `${sg(cost)} ₹${num(cost)}`], T`Multiply by the rate for one square metre.`, ["gr"], true);
+      L.answers.push(`${T`Cost`} ${sg(cost)} ₹${num(cost)}`);
+    }
+    done(L);
+    L.check("area", all * 10000, P.v * d * len * n, 1e-6 * all * 10000);
+  }
+});
+
+/* ---------- a hollow metal ball: outside area and mass ---------- */
+def({
+  id: "men-mass", chapter, name: T`Mass of a hollow metal sphere`,
+  fields: [F("D", T`Outer diameter (cm)`, 12), F("t", T`Thickness (cm)`, 1), F("rho", T`Mass of 1 cm³ (g)`, 8.88), PI()],
+  build(L, v) {
+    const R = v.D / 2, t = v.t, rho = v.rho, r = R - t, P = piOf(v), p = P.text;
+    positive(L, R, t, rho);
+    if (!(r >= 0)) L.wrong(T`The thickness cannot be more than the radius.`);
+    const A = 4 * P.v * R * R, V = 4 / 3 * P.v * (R ** 3 - r ** 3), m = V * rho, a = 2.3, b = a * r / R;
+    L.circle("o", [0, 0], a, { c: "blue" }); if (b > 0) L.circle("i", [0, 0], b, { c: "coral" }); else L.pt("I", [0, 0]);
+    L.seg("rr", [0, 0], [-a, 0], { c: "mint" }); L.pt("O", [0, 0]); L.len("lR", [-a, 0], [0, 0], `R = ${num(R)}`, { c: "mint", side: -1 });
+    L.txt("tt", [0, a + 0.4], `t = ${num(t)} cm`, { c: "coral" });
+    L.question = [T`A hollow metal sphere has outer diameter ${num(v.D)} cm and thickness ${num(t)} cm. 1 cm³ of the metal weighs ${num(rho)} g.`, T`Find its outer surface area and its mass.`, `π = ${p}`];
+    L.chips = [T`Surface area and volume`];
+    read(L, [`R = ${num(v.D)} ÷ 2 = ${num(R)} cm`, `r = R − t = ${num(r)} cm`, `π = ${p}`], T`The metal fills the space between the two spheres.`, ["o", "rr"]);
+    step(L, T`Outer surface area`, [`4πR² = 4 × ${p} × ${num(R)}²`, `${eq(A)} cm²`], T`This is the surface of the outer sphere.`, ["o"], true);
+    step(L, T`Volume of the metal`, [`4/3 π(R³ − r³)`, `= 4/3 × ${p} × (${num(R ** 3)} − ${num(r ** 3)})`, `${eq(V)} cm³`], T`Take the inner space away.`, b > 0 ? ["o", "i"] : ["o"], true);
+    step(L, T`Mass`, [`${T`mass`} = ${T`volume`} × ${T`density`}`, `= ${num(V)} × ${num(rho)}`, `${eq(m)} g`, ...(num(round(V) * rho) !== num(m) ? [T`with V rounded to ${num(V)} first: ${num(round(V) * rho)} g`] : [])], T`Each cubic centimetre weighs the same.`, ["o"], true);
+    L.answers.push(`${T`Outer surface area`} ${eq(A)} cm²`, `${T`Mass`} ${eq(m)} g`);
+    done(L);
+    L.check("mass", m / rho + 4 / 3 * P.v * r ** 3, 4 / 3 * P.v * R ** 3, 1e-6 * m);
+  }
+});
+
+/* ---------- several angles in the same circle ---------- */
+def({
+  id: "men-sectors", chapter, name: T`Sectors of one circle with different angles`,
+  fields: [F("r", T`Radius (cm)`, 7), F("t1", T`1st angle (degrees)`, 30, { max: 360 }), F("t2", T`2nd angle (degrees)`, 210, { max: 360 }), F("t3", T`3rd angle (degrees, 0 if none)`, 270, { max: 360, zero: true }), PI()],
+  build(L, v) {
+    const r = v.r, list = [v.t1, v.t2, v.t3 || 0].filter(x => x !== 0), P = piOf(v), p = P.text;
+    positive(L, r, ...list);
+    if (list.some(t => t > 360)) L.wrong(T`The angle of an arc cannot be more than 360°.`);
+    const R = 1.25;
+    list.forEach((t, i) => {
+      const x = (i - (list.length - 1) / 2) * 2.9, O = [x, 0], from = 90 - Math.min(t, 359) / 2;
+      L.circle("c" + i, O, R, { c: "helper" }); L.sector("s" + i, O, R, from, from + Math.min(t, 359), { c: "gold" });
+      L.txt("t" + i, [x, -R - 0.45], `${num(t)}°`, { c: "violet" });
+    });
+    L.question = [T`The radius of a circle is ${num(r)} cm.`, T`Find the area of the sector for each of these angles: ${list.map(t => num(t) + "°").join(", ")}.`, `π = ${p}`];
+    L.chips = [T`Sector of a circle`];
+    read(L, [`r = ${num(r)} cm`, `π = ${p}`], T`Each sector is θ/360 of the whole circle.`, list.map((_, i) => "s" + i));
+    list.forEach((t, i) => {
+      const A = t / 360 * P.v * r * r;
+      step(L, T`Sector of ${num(t)}°`, [`A = θ/360 × πr²`, `= ${num(t)}/360 × ${p} × ${num(r)}²`, `${eq(A)} cm²`], T`The sector is θ/360 of the circle.`, ["s" + i], true);
+      L.answers.push(`${num(t)}°: ${T`area of sector`} ${eq(A)} cm²`);
+      L.check("sector" + i, A * 360, t * P.v * r * r, 1e-6 * A * 360);
+    });
+    done(L);
+  }
+});
+
+/* ---------- two sectors with the same angle ---------- */
+def({
+  id: "men-two-arcs", chapter, name: T`Arcs of two sectors with the same angle`,
+  fields: [F("a", T`Smaller radius (cm)`, 7), F("b", T`Larger radius (cm)`, 21), F("t", T`Angle of the arc (degrees)`, 60, { max: 360 }), PI()],
+  build(L, v) {
+    const a = v.a, b = v.b, t = v.t, P = piOf(v), p = P.text;
+    positive(L, a, b, t);
+    if (t > 360) L.wrong(T`The angle of an arc cannot be more than 360°.`);
+    const big = 3.4, little = big * Math.min(a, b) / Math.max(a, b), ra = a < b ? little : big, rb = a < b ? big : little;
+    const from = 90 - Math.min(t, 359) / 2, to = from + Math.min(t, 359), O = [0, 0];
+    L.arc("x", O, ra, from, to, { c: "gold", wide: true }); L.arc("y", O, rb, from, to, { c: "coral", wide: true });
+    const far = Math.max(ra, rb);
+    L.seg("p", O, polar(O, far, from), { c: "mint" }); L.seg("q", O, polar(O, far, to), { c: "mint" }); L.pt("O", O);
+    L.ang("aO", O, polar(O, far, from), polar(O, far, to), `${num(t)}°`, { c: "violet", radius: 0.45 });
+    L.txt("ta", [0, ra + 0.35], `r = ${num(a)} cm`, { c: "gold" }); L.txt("tb", [0, rb + 0.35], `r = ${num(b)} cm`, { c: "coral" });
+    L.question = [T`Two sectors have the same angle ${num(t)}° and radii ${num(a)} cm and ${num(b)} cm.`, T`Find the lengths of their arcs.`, `π = ${p}`];
+    L.chips = [T`Length of an arc`];
+    read(L, [`θ = ${num(t)}°`, `${num(a)} cm, ${num(b)} cm`, `π = ${p}`], T`Both arcs are the same part of their own circles.`, ["x", "y"]);
+    [[a, "x", T`Arc of the first sector`], [b, "y", T`Arc of the second sector`]].forEach(([r, id, name]) => {
+      const l = t / 360 * 2 * P.v * r;
+      step(L, name, [`l = θ/360 × 2πr`, `= ${num(t)}/360 × 2 × ${p} × ${num(r)}`, `${eq(l)} cm`], T`The arc is θ/360 of the circumference.`, [id], true);
+      L.answers.push(`${name} ${eq(l)} cm`);
+      L.check("arc " + id, l * 360, t * 2 * P.v * r, 1e-6 * l * 360);
+    });
+    done(L);
+  }
+});
+
+/* ---------- the segment cut off by a chord at a known distance ---------- */
+def({
+  id: "men-chord", chapter, name: T`Segment cut off by a chord at a known distance`,
+  fields: [F("r", T`Radius (cm)`, 8), F("d", T`Distance of the chord from the centre (cm)`, 4), PI()],
+  build(L, v) {
+    const r = v.r, d = v.d, P = piOf(v), p = P.text;
+    positive(L, r, d);
+    if (d >= r) L.wrong(T`The chord must be nearer to the centre than the radius.`);
+    const half = Math.acos(d / r) * 180 / Math.PI, t = Math.round(2 * half);
+    if (!near(2 * half, t, 1e-9) || ![60, 90, 120].includes(t)) L.cannot(T`The angle at the centre is not 60°, 90° or 120°, so it needs trigonometry tables.`);
+    const root = t === 90 ? 0 : 3, chordHalf = Math.sqrt(r * r - d * d);
+    const chordText = t === 60 ? `${num(r / 2)}` : t === 120 ? `${num(r / 2)}√3` : `${num(d)}`;
+    const sector = t / 360 * P.v * r * r, tri = (t === 90 ? chordHalf : t === 120 ? r / 2 * K.m.BOOK[root] : r / 2) * (t === 60 ? r / 2 * K.m.BOOK[3] : d), seg = sector - tri;
+    const R = 2.6, O = [0, 0], from = 90 - t / 2, to = 90 + t / 2, a = polar(O, R, from), b = polar(O, R, to), M = [0, R * d / r];
+    L.circle("c", O, R, { c: "helper" });
+    L.region("seg", [b, a], { c: O, r: R, from: a, to: b }, { c: "gold" });
+    L.arc("arc", O, R, from, to, { c: "coral", wide: true });
+    L.seg("AB", a, b, { c: "blue" }); L.seg("OA", O, a, { c: "mint" }); L.seg("OB", O, b, { c: "mint" }); L.seg("OM", O, M, { c: "helper", dash: true });
+    L.right("rM", M, O, a); L.pt("P", O); L.pt("A", b); L.pt("B", a); L.pt("M", M);
+    L.len("lr", O, a, `${num(r)} cm`, { c: "mint", side: 1 }); L.len("ld", O, M, `${num(d)}`, { c: "gold", side: -1 });
+    L.question = [T`The radius of a circle with centre P is ${num(r)} cm and the chord AB is ${num(d)} cm from the centre.`, T`Find the area of the minor segment cut off by AB.`, `π = ${p}`];
+    L.chips = [T`Segment of a circle`];
+    read(L, [`PA = ${num(r)} cm`, `PM = ${num(d)} cm, PM ⊥ AB`, `π = ${p}`, ...(root ? [`√3 = ${K.m.BOOK[3]}`] : [])], T`The segment is the part between the chord AB and the arc.`, ["AB", "arc"]);
+    step(L, T`Angle at the centre`, [`cos ∠APM = PM/PA = ${num(d)}/${num(r)}`, `∠APM = ${num(t / 2)}°`, `∠APB = ${t}°`], T`The perpendicular from the centre halves the angle.`, ["OA", "OM", "rM"], true);
+    step(L, T`Area of the sector`, [`θ/360 × πr²`, `= ${t}/360 × ${p} × ${num(r)}²`, `${eq(sector)} cm²`], T`First take the whole sector.`, ["OA", "OB", "arc"]);
+    step(L, T`Area of the triangle`, [`AM = ${chordText} cm`, `A(ΔPAB) = 1/2 × AB × PM = AM × PM`, `${eq(tri)} cm²`], T`AM is half the chord.`, ["AB", "OM"]);
+    step(L, T`Area of the segment`, [`${T`sector`} − ${T`triangle`}`, `= ${num(sector)} − ${num(tri)}`, `${eq(seg)} cm²`], T`Take the triangle away from the sector.`, ["seg"], true);
+    L.answers.push(`${T`Area of the minor segment`} ${eq(seg)} cm²`);
+    done(L);
+    L.check("chord", Math.hypot(chordHalf, d), r, 1e-9);
+  }
+});
+
+/* ---------- radius from the area of a segment ---------- */
+def({
+  id: "men-segment-radius", chapter, name: T`Radius from the area of a segment`,
+  fields: [F("A", T`Area of the segment (cm²)`, 114, { max: 1e9 }), S("t", T`Angle of the arc`, "90", [["90", "90°"], ["60", "60°"]]), PI()],
+  build(L, v) {
+    const A = v.A, t = +v.t, P = piOf(v), p = P.text;
+    positive(L, A);
+    const s = t === 90 ? 1 : K.m.BOOK[3] / 2, k = t / 360 * P.v - s / 2, sq = A / k, r = Math.sqrt(sq);
+    const R = 2.6, O = [0, 0], from = 90 - t / 2, to = 90 + t / 2, a = polar(O, R, from), b = polar(O, R, to);
+    L.circle("c", O, R, { c: "helper" }); L.region("seg", [b, a], { c: O, r: R, from: a, to: b }, { c: "gold" });
+    L.arc("arc", O, R, from, to, { c: "coral", wide: true }); L.seg("AB", a, b, { c: "blue" }); L.seg("OA", O, a, { c: "mint" }); L.seg("OB", O, b, { c: "mint" });
+    L.pt("O", O); L.pt("P", b); L.pt("Q", a); L.ang("aO", O, a, b, `${t}°`, { c: "violet", radius: 0.55 }); L.len("lr", O, a, "r = ?", { c: "mint", side: 1 });
+    L.question = [T`A chord of a circle subtends ${t}° at the centre, and the area of the minor segment is ${num(A)} cm².`, T`Find the radius of the circle.`, `π = ${p}`];
+    L.chips = [T`Segment of a circle`];
+    read(L, [`θ = ${t}°`, `${T`area of the segment`} = ${num(A)} cm²`, `π = ${p}`, ...(t === 60 ? [`√3 = ${K.m.BOOK[3]}`] : [])], T`The segment is the sector without the triangle.`, ["seg"]);
+    step(L, T`Write it with r`, [`A = θ/360 × πr² − 1/2 × r² sin θ`, `${num(A)} = r² × (${t}/360 × ${p} − ${t === 90 ? "1/2" : "√3/4"})`, `${num(A)} = r² × ${num(k, 4)}`], T`r² is common to both parts.`, ["OA", "OB"], true);
+    step(L, T`Work out r`, [`r² ${eq(sq)}`, `r ${eq(r)} cm`], T`Take the square root.`, ["lr"], true);
+    L.answers.push(`${T`Radius`} ${eq(r)} cm`);
+    done(L);
+    L.check("segment", t / 360 * P.v * sq - s * sq / 2, A, 1e-6 * A);
+  }
+});
+
+/* ---------- the figure questions of the textbook ---------- */
+def({
+  id: "men-rectangle", chapter, name: T`Two quarter circles in a rectangle`,
+  fields: [F("a", T`Side PQ (cm)`, 14), F("b", T`Side QR (cm)`, 21), PI()],
+  build(L, v) {
+    const a = v.a, b = v.b, P = piOf(v), p = P.text, r2 = b - a;
+    positive(L, a, b);
+    if (!(r2 > 0 && r2 <= a)) L.wrong(T`QR must be longer than PQ and not more than twice as long.`);
+    const s = 5 / b, W = b * s, H = a * s, Pp = [0, H], Q = [0, 0], R = [W, 0], S_ = [W, H], T_ = [a * s, 0];
+    L.seg("PQ", Pp, Q, { c: "blue" }); L.seg("QR", Q, R, { c: "blue" }); L.seg("RS", R, S_, { c: "blue" }); L.seg("SP", S_, Pp, { c: "blue" });
+    L.arc("x", Q, H, 0, 90, { c: "gold", wide: true }); L.arc("y", R, r2 * s, 90, 180, { c: "coral", wide: true });
+    L.pt("P", Pp); L.pt("Q", Q); L.pt("R", R); L.pt("S", S_); L.pt("T", T_);
+    L.len("l1", Q, Pp, `${num(a)} cm`, { c: "mint", side: 1 }); L.len("l2", Pp, S_, `${num(b)} cm`, { c: "mint", side: 1 });
+    L.txt("tx", [H * 0.38, H * 0.38], "x", { c: "gold" }); L.txt("ty", [W - r2 * s * 0.4, r2 * s * 0.35], "y", { c: "coral" }); L.txt("tz", [W * 0.72, H * 0.72], "z", { c: "violet" });
+    const x = P.v * a * a / 4, y = P.v * r2 * r2 / 4, z = a * b - x - y;
+    L.question = [T`PQRS is a rectangle with PQ = ${num(a)} cm and QR = ${num(b)} cm. x is the quarter circle with centre Q and radius PQ, y is the quarter circle with centre R reaching the same point T on QR, and z is the rest.`, T`Find the areas of x, y and z.`, `π = ${p}`];
+    L.chips = [T`Sector of a circle`];
+    read(L, [`PQ = ${num(a)} cm, QR = ${num(b)} cm`, `QT = PQ = ${num(a)} cm`, `RT = QR − QT = ${num(r2)} cm`, `π = ${p}`], T`This is the figure of the textbook: two quarter circles meeting at T.`, ["PQ", "QR", "x", "y"]);
+    step(L, T`Area of x`, [`90/360 × πr²`, `= 1/4 × ${p} × ${num(a)}²`, `${eq(x)} cm²`], T`A right angle gives a quarter circle.`, ["x"], true);
+    step(L, T`Area of y`, [`90/360 × πr²`, `= 1/4 × ${p} × ${num(r2)}²`, `${eq(y)} cm²`], T`Its radius is what is left of QR.`, ["y"], true);
+    step(L, T`Area of z`, [`z = ${T`rectangle`} − x − y`, `= ${num(a)} × ${num(b)} − ${num(x)} − ${num(y)}`, `${eq(z)} cm²`], T`Take both quarters from the rectangle.`, ["PQ", "QR", "RS", "SP"], true);
+    L.answers.push(`A(x) ${eq(x)} cm²`, `A(y) ${eq(y)} cm²`, `A(z) ${eq(z)} cm²`);
+    done(L);
+    L.check("rectangle", x + y + z, a * b, 1e-9 * a * b);
+  }
+});
+def({
+  id: "men-three", chapter, name: T`Three sectors inside an equilateral triangle`,
+  fields: [F("a", T`Side of the triangle (cm)`, 14), S("root", T`Value of √3`, "1.73", [["1.73", "1.73"], ["1.732", "1.732"]]), PI()],
+  build(L, v) {
+    const a = v.a, r = a / 2, root = +v.root, P = piOf(v), p = P.text;
+    positive(L, a);
+    const tri = root / 4 * a * a, one = 60 / 360 * P.v * r * r, three = 3 * one, rest = tri - three;
+    const s = 4.6 / a, A = [0, 0], B = [a * s, 0], C = [a * s / 2, a * s * Math.sqrt(3) / 2], rr = r * s;
+    L.seg("LM", A, B, { c: "blue" }); L.seg("MN", B, C, { c: "blue" }); L.seg("NL", C, A, { c: "blue" });
+    L.sector("s1", A, rr, 0, 60, { c: "gold" }); L.sector("s2", B, rr, 120, 180, { c: "gold" }); L.sector("s3", C, rr, 240, 300, { c: "gold" });
+    L.pt("L", C); L.pt("M", A); L.pt("N", B); L.len("la", A, B, `${num(a)} cm`, { c: "mint", side: 1 });
+    L.question = [T`LMN is an equilateral triangle of side ${num(a)} cm. With each vertex as centre, a sector of radius ${num(r)} cm is drawn.`, T`Find the area of the triangle, of one sector, of the three sectors and of the part between them.`, `π = ${p}, √3 = ${v.root}`];
+    L.chips = [T`Sector of a circle`];
+    read(L, [`${T`side`} = ${num(a)} cm, r = ${num(r)} cm`, `π = ${p}, √3 = ${v.root}`], T`Each angle of an equilateral triangle is 60°.`, ["LM", "MN", "NL"]);
+    step(L, T`Area of the triangle`, [`√3/4 × ${num(a)}²`, `= ${v.root}/4 × ${num(a * a)}`, `${eq(tri)} cm²`], T`This is the formula for an equilateral triangle.`, ["LM", "MN", "NL"], true);
+    step(L, T`Area of one sector`, [`60/360 × πr²`, `= 1/6 × ${p} × ${num(r)}²`, `${eq(one)} cm²`], T`Its angle is one angle of the triangle.`, ["s1"], true);
+    step(L, T`Area of the three sectors`, [`3 × ${num(one)}`, `${eq(three)} cm²`], T`The three sectors are equal.`, ["s1", "s2", "s3"], true);
+    step(L, T`Area of the shaded part`, [`${num(tri)} − ${num(three)}`, `${eq(rest)} cm²`], T`Take the sectors away from the triangle.`, ["LM", "MN", "NL"], true);
+    const rounded = round(tri) - 3 * round(one);
+    if (num(rounded) !== num(rest)) step(L, T`If each part is rounded first`, [`${num(tri)} − 3 × ${num(one)} = ${num(rounded)} cm²`], T`Some books round every part before subtracting, so their last digit differs.`, []);
+    L.answers.push(`A(ΔLMN) ${eq(tri)} cm²`, `${T`one sector`} ${eq(one)} cm²`, `${T`three sectors`} ${eq(three)} cm²`, `${T`shaded part`} ${eq(rest)} cm²`);
+    done(L);
+    L.check("shaded", rest + three, tri, 1e-9 * tri);
+  }
+});
+def({
+  id: "men-square-sector", chapter, name: T`A square inside a quarter circle`,
+  fields: [F("a", T`Radius of the small sector (cm)`, 20), PI()],
+  build(L, v) {
+    const a = v.a, P = piOf(v), p = P.text;
+    positive(L, a);
+    const big = Math.SQRT2 * a, small_ = P.v * a * a / 4, inside = a * a - small_, outer = P.v * 2 * a * a / 4, outside = outer - a * a, total = inside + outside;
+    const s = 4.2 / big, A = [0, 0], B = [a * s, 0], C = [a * s, a * s], D = [0, a * s];
+    L.arc("big", A, big * s, 0, 90, { c: "coral", wide: true }); L.arc("small", C, a * s, 180, 270, { c: "gold", wide: true });
+    L.seg("AP", A, [big * s, 0], { c: "helper" }); L.seg("AQ", A, [0, big * s], { c: "helper" });
+    L.seg("AB", A, B, { c: "blue" }); L.seg("BC", B, C, { c: "blue" }); L.seg("CD", C, D, { c: "blue" }); L.seg("DA", D, A, { c: "blue" }); L.seg("AC", A, C, { c: "mint", dash: true });
+    L.pt("A", A); L.pt("B", B); L.pt("C", C); L.pt("D", D); L.pt("P", [big * s, 0]); L.pt("Q", [0, big * s]);
+    L.len("la", C, D, `${num(a)} cm`, { c: "gold", side: -1 });
+    L.question = [T`The square ABCD is inside the quarter circle A-PCQ, with C on the arc. C-BXD is a sector of radius ${num(a)} cm.`, T`Find the area of the shaded region.`, `π = ${p}`];
+    L.chips = [T`Sector of a circle`];
+    read(L, [`${T`side of the square`} = ${num(a)} cm`, `AC = ${num(a)}√2 cm`, `π = ${p}`], T`This is the figure of the textbook: the shaded parts are inside the square beyond the arc BXD, and between the square and the arc PCQ.`, ["AB", "BC", "CD", "DA", "big", "small"]);
+    step(L, T`Inside the square`, [`${num(a)}² − 1/4 × ${p} × ${num(a)}²`, `= ${num(a * a)} − ${num(small_)}`, `${eq(inside)} cm²`], T`Square minus the sector C-BXD.`, ["AB", "DA", "small"], true);
+    step(L, T`Outside the square`, [`1/4 × ${p} × (${num(a)}√2)² − ${num(a)}²`, `= ${num(outer)} − ${num(a * a)}`, `${eq(outside)} cm²`], T`The big sector minus the square.`, ["big", "BC", "CD"], true);
+    step(L, T`The shaded region`, [`${num(inside)} + ${num(outside)}`, `${eq(total)} cm²`], T`Add the two parts.`, ["big", "small"], true);
+    L.answers.push(`${T`Area of the shaded region`} ${eq(total)} cm²`);
+    done(L);
+    L.check("shaded", total, outer - small_, 1e-9 * outer);
+  }
+});
+def({
+  id: "men-touching", chapter, name: T`Radii of two circles touching internally`,
+  fields: [F("g", T`BQ`, 9), F("e", T`DE`, 5)],
+  build(L, v) {
+    const g = v.g, e = v.e;
+    positive(L, g, e);
+    if (!(g > e && g < 2 * e)) L.wrong(T`These lengths do not fit the figure: BQ must be more than DE and less than twice DE.`);
+    const R = e * e / (2 * e - g), r = R - g / 2;
+    const k = 2.6 / R, O = [0, 0], A = [-R * k, 0], B = [R * k, 0], Q = [(R - g) * k, 0], Pc = [(r - R) * k, 0], D = [0, R * k], E = [0, (R - e) * k];
+    L.circle("big", O, R * k, { c: "blue" }); L.circle("little", Pc, r * k, { c: "coral" });
+    L.seg("AB", A, B, { c: "mint" }); L.seg("OD", O, D, { c: "gold" }); L.seg("AE", A, E, { c: "helper", dash: true }); L.seg("QE", Q, E, { c: "helper", dash: true });
+    L.right("rO", O, B, D);
+    L.pt("A", A); L.pt("B", B); L.pt("Q", Q); L.pt("O", O); L.pt("P", Pc); L.pt("D", D); L.pt("E", E);
+    L.len("lq", Q, B, `${num(g)}`, { c: "mint", side: 1 }); L.len("le", E, D, `${num(e)}`, { c: "gold", side: -1 });
+    L.question = [T`Two circles with centres O and P touch internally at A. AB is a diameter of the big circle and AQ of the small one. OD is the radius of the big circle at right angles to AB, and it cuts the small circle at E.`, T`BQ = ${num(g)} and DE = ${num(e)}. Find both radii.`];
+    L.chips = [T`Circle`];
+    read(L, [`BQ = ${num(g)}, DE = ${num(e)}`, `OQ = R − ${num(g)}, OE = R − ${num(e)}`], T`This is the figure of the textbook. R is the radius of the big circle and r of the small one.`, ["AB", "OD"]);
+    step(L, T`The angle in a semicircle`, [`∠AEQ = 90°`, `OE ⊥ AQ`, `OE² = OA × OQ`], T`In a right angled triangle the altitude is the geometric mean of the two parts of the hypotenuse.`, ["AE", "QE", "rO"], true);
+    step(L, T`Big circle`, [`(R − ${num(e)})² = R(R − ${num(g)})`, `R² − ${num(2 * e)}R + ${num(e * e)} = R² − ${num(g)}R`, `R ${eq(R)}`], T`Open the bracket; R² cancels.`, ["big", "OD"], true);
+    step(L, T`Small circle`, [`2r = 2R − BQ = ${num(2 * R)} − ${num(g)}`, `r ${eq(r)}`], T`The small diameter is shorter by BQ.`, ["little"], true);
+    L.answers.push(`R ${eq(R)} ${T`units`}`, `r ${eq(r)} ${T`units`}`);
+    done(L);
+    L.check("mean", (R - e) ** 2, R * (R - g), 1e-7);
   }
 });
 })(this);

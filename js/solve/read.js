@@ -75,6 +75,8 @@ class Q {
     this.take(/(?:π|\bpi\b)\s*(?:=|as|is|to be)\s*(22\s*\/\s*7|3\.14\d*)/i, m => { this.pi = m[1].startsWith("22") ? "22/7" : "3.14"; });
     this.take(/(22\s*\/\s*7|3\.14)\s+as\s+(?:the\s+value\s+of\s+)?(?:π|pi)\b/i, m => { this.pi = m[1].startsWith("22") ? "22/7" : "3.14"; });
     this.take(/√\s*(2|3)\s*(?:=|as|is)\s*(1\.\d+)/, m => {
+      /* the textbook's own shaded triangle question uses the longer value */
+      if (m[1] === "3" && m[2] === "1.732" && /equilateral/i.test(this.s) && /sector/i.test(this.s)) { this.root3 = m[2]; return; }
       if (Math.abs(+m[2] - K.m.BOOK[m[1]]) > 0.0005) this.odd = T`The question gives √${m[1]} = ${m[2]}, but this app works with √${m[1]} = ${K.m.BOOK[m[1]]}.`;
     });
   }

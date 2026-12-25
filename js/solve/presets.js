@@ -250,7 +250,22 @@ const PRESETS = {
     ["men-wire", "A metallic sphere of radius 9 cm is melted and drawn into a wire of diameter 4 mm. Find the length of the wire."],
     ["men-ratio", "The radii of two spheres are in the ratio 2 : 3. Find the ratio of their surface areas and volumes."],
     ["men-ratio", "If the radius of a sphere is doubled, what happens to its volume?"],
-    ["men-perimeter", "The radius of a circle is 5.6 cm and the perimeter of a sector is 27.2 cm. Find the area of the sector."]
+    ["men-perimeter", "The radius of a circle is 5.6 cm and the perimeter of a sector is 27.2 cm. Find the area of the sector."],
+    ["men-stack", "A cylinder and a cone have equal bases. The height of the cylinder is 3 cm and the area of its base is 100 cm². The cone is placed upon the cylinder. Volume of the solid figure so formed is 500 cm³. Find the total height of the figure."],
+    ["men-immersed", "A cylindrical glass of diameter 14 cm contains water up to a height of 30 cm. A metal sphere of diameter 2 cm is immersed in it. Find the volume of the water."],
+    ["men-circle", "The ratio of circumference and area of a circle is 2:7. Find its circumference. (A) 14π (B) 7/π (C) 7π (D) 14/π"],
+    ["men-same", "A cone was melted and cast into a cylinder of the same radius as that of the base of the cone. If the height of the cylinder is 5 cm, find the height of the cone. (A) 15 cm (B) 10 cm (C) 18 cm (D) 5 cm"],
+    ["men-sectors", "Radius of a sector of a circle is 7 cm. If measure of arc of the sector is (1) 30° (2) 210° (3) three right angles; find the area of the sector in each case."],
+    ["men-two-arcs", "In the figure O is the centre of the sector. ∠ROQ = ∠MON = 60°. OR = 7 cm, and OM = 21 cm. Find the lengths of arc RXQ and arc MYN. (π = 22/7)"],
+    ["men-rectangle", "In the figure □PQRS is a rectangle. If PQ = 14 cm, QR = 21 cm, find the areas of the parts x, y and z."],
+    ["men-three", "ΔLMN is an equilateral triangle. LM = 14 cm. As shown in the figure, three sectors are drawn with vertices as centres and radius 7 cm. Find (1) A(ΔLMN) (2) Area of any one of the sectors. (3) Total area of all the three sectors. (4) Area of the shaded region. (√3 = 1.732)"],
+    ["men-segment-radius", "In the figure, O is the centre of the circle. PQ is a chord. ∠POQ = 90°. Area of shaded region is 114 cm², find the radius of the circle. (π = 3.14)"],
+    ["men-tube", "Some plastic balls of radius 1 cm were melted and cast into a tube. The thickness of the tube was 2 cm, length 90 cm and outer radius 30 cm. How many balls were melted to make the tube?"],
+    ["men-roller", "The diameter and length of a roller is 120 cm and 84 cm respectively. To level the ground, 200 rotations of the roller are required. Find the expenditure to level the ground at the rate of Rs. 10 per sq.m."],
+    ["men-mass", "The diameter and thickness of a hollow metal sphere are 12 cm and 0.01 m respectively. The density of the metal is 8.88 gm per cm³. Find the outer surface area and mass of the sphere. (π = 3.14)"],
+    ["men-chord", "In the figure seg AB is a chord of a circle with centre P. If PA = 8 cm and distance of chord AB from the centre P is 4 cm, find the area of the shaded portion. (π = 3.14, √3 = 1.73)"],
+    ["men-square-sector", "In the figure, square ABCD is inscribed in the sector A - PCQ. The radius of sector C - BXD is 20 cm. Find the area of the shaded region."],
+    ["men-touching", "In the figure, two circles with centres O and P are touching internally at point A. If BQ = 9, DE = 5, find the radii of the circles."]
   ],
   trigonometry: [
     ["ht-ladder", "A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.94)"],

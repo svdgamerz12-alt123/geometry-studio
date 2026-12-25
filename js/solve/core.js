@@ -12,9 +12,12 @@ const def = t => TYPES.push(t);
 /* ---------- numbers ---------- */
 const round = (x, d = 2) => { const f = 10 ** d; return Math.round(x * f + Math.sign(x) * 1e-7) / f; };
 const near = (a, b, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
-const exact2 = x => Math.abs(x - round(x)) < 1e-9;
+const exact2 = x => Math.abs(x) < 0.005 && Math.abs(x) > 1e-10 ? Math.abs(x - Number(x.toPrecision(4))) < 1e-9 * Math.abs(x) : Math.abs(x - round(x)) < 1e-9;
 /* a number as written by hand, at most two decimals */
-const num = x => { const r = round(x); return String(Object.is(r, -0) ? 0 : r).replace("-", "−"); };
+/* something very small, such as the volume of a cube of side 0.01 cm, is not written as 0 */
+const tiny = x => Math.abs(x) < 0.005 && Math.abs(x) > 1e-10;
+const small = x => Number(x.toPrecision(4)).toFixed(12).replace(/\.?0+$/, "");
+const num = x => { const r = round(x); return (tiny(x) ? small(x) : String(Object.is(r, -0) ? 0 : r)).replace("-", "−"); };
 const sg = x => exact2(x) ? "=" : "≈";
 /* a signed number inside a sum: (−3) */
 const br = x => x < 0 ? `(${num(x)})` : num(x);
@@ -144,41 +147,63 @@ class Lesson {
 }
 
 /* ---------- multiple choice ---------- */
-/* a written value as a number: "30 cm", "40√2 cm", "6°" */
+/* a written value as a number: "30 cm", "40√2 cm", "6°", "14π", "44/π cm" */
 function amount(text) {
-  /* a number, a surd, or one of them over another: 5, 3√2, 7/3, 1/√3, √3/2 */
-  const term = "(\\d+(?:\\.\\d+)?)?\\s*(?:√\\s*(\\d+))?";
-  const m = new RegExp("^\\s*[-−]?\\s*" + term + "(?:\\s*\\/\\s*" + term + ")?\\s*(?:°|(?:sq\\.?\\s*)?(?:cm|mm|km|m|units?)\\s*(?:\\^\\s*2|²)?)?\\s*[.,;]?\\s*$").exec(text);
-  if (!m || (!m[1] && !m[2]) || (/\//.test(text) && !m[3] && !m[4])) return null;
-  const part = (n, root) => (n ? +n : 1) * (root ? Math.sqrt(+root) : 1);
-  const x = part(m[1], m[2]) / (m[3] || m[4] ? part(m[3], m[4]) : 1);
+  /* a number, π or a surd, or one of them over another: 5, 3√2, 7/3, 1/√3, √3/2, 14π, 7/π */
+  const term = "(\\d+(?:\\.\\d+)?)?\\s*(π)?\\s*(?:√\\s*(\\d+))?";
+  const m = new RegExp("^\\s*[-−]?\\s*" + term + "(?:\\s*\\/\\s*" + term + ")?\\s*(?:°|(?:(?:sq|cu)\\.?\\s*)?(?:cm|mm|km|m|units?|सेमी|मी|मिमी|किमी)\\s*(?:\\^\\s*[23]|[²³])?)?\\s*[.,;]?\\s*$").exec(text);
+  if (!m || (!m[1] && !m[2] && !m[3]) || (/\//.test(text) && !m[4] && !m[5] && !m[6])) return null;
+  const part = (n, pi, root) => (n ? +n : 1) * (pi ? 22 / 7 : 1) * (root ? Math.sqrt(+root) : 1);
+  const x = part(m[1], m[2], m[3]) / (m[4] || m[5] || m[6] ? part(m[4], m[5], m[6]) : 1);
   return /^\s*[-−]/.test(text) ? -x : x;
+}
+/* the length unit written after a number: its size in cm, and whether it is a length, an area or a volume */
+function unitOf(text, asked) {
+  const m = /(?<![A-Za-z])(cm|mm|km|m|सेमी|मिमी|किमी|मी)(?![A-Za-z])\s*(\^\s*[23]|[²³])?/.exec(text);
+  if (!m) return null;
+  const word = { "सेमी": "cm", "मिमी": "mm", "किमी": "km", "मी": "m" }[m[1]] || m[1];
+  /* the working lines are written in cm and relabelled to the question's unit afterwards */
+  const name = word === "cm" && asked ? (asked === "none" ? null : asked) : word;
+  if (!name) return null;
+  const power = !m[2] ? 1 : /2|²/.test(m[2]) ? 2 : 3;
+  return { power, size: { mm: 0.1, cm: 1, m: 100, km: 100000 }[name] ** power };
 }
 const symbols = text => String(text).replace(/\^\s*2/g, "²").replace(/[\s.,;]/g, "");
 const plainWords = text => String(text).toLowerCase().replace(/[^a-z]+/g, " ").trim();
 /* which of the choices is the answer; null unless exactly one of them is */
-function choose(L, choices) {
+function choose(L, choices, asked_) {
   const asked = L.question.join(" "), per = T`Perimeter`, area = T`Area`;
   /* a chapter still worded in English is matched by the English words too */
-  const relevant = L.answers.filter(a => new RegExp(`${per}|perimeter`, "i").test(asked) ? a.includes(per) || /perimeter/i.test(a) : /\barea\b/i.test(asked) ? a.includes(area) || /\barea\b/i.test(a) || /^A\(/.test(a) : true);
+  const narrowed = L.answers.filter(a => new RegExp(`${per}|perimeter`, "i").test(asked) ? a.includes(per) || /perimeter/i.test(a) : /\barea\b/i.test(asked) ? a.includes(area) || /\barea\b/i.test(a) || /^A\(/.test(a) : true);
+  /* "the area is 440, find the height": nothing asked for is an area, so every answer counts */
+  const relevant = narrowed.length ? narrowed : L.answers;
   /* "m: 1/√3" gives its value after a colon */
-  const values = relevant.flatMap(a => /[=≈]/.test(a) ? a.split(/=|≈/).slice(1).map(amount) : [amount(a.split(":").pop())]).filter(x => x !== null);
+  const values = relevant.flatMap(a => (/[=≈]/.test(a) ? a.split(/=|≈/).slice(1) : [a.split(":").pop()]).map(t => ({ x: amount(t), u: unitOf(t, asked_) }))).filter(v => v.x !== null);
   const numeric = choices.map(amount);
-  const hits = choices.map((c, i) => numeric[i] !== null ? values.some(v => Math.abs(v - numeric[i]) <= 0.006 + 1e-9 * Math.abs(v))
+  /* 100 cm and 1 m are the same length; 1 cm and 1 m are not */
+  const same = (v, c, o) => {
+    const u = unitOf(c);
+    if (v.u && u && v.u.power !== u.power) return false;
+    const x = v.u && u ? v.x * v.u.size / u.size : v.x;
+    return Math.abs(x - o) <= Math.min(0.006, 0.01 * Math.max(Math.abs(x), Math.abs(o))) + 1e-9 * Math.abs(x);
+  };
+  const hits = choices.map((c, i) => numeric[i] !== null ? values.some(v => same(v, c, numeric[i]))
     /* an option in symbols, such as sec²θ, must be the whole right hand side */
     : /θ/.test(c) && relevant.some(a => a.includes("=") && symbols(a.split("=").pop()) === symbols(c))
     || plainWords(c).length > 3 && relevant.some(a => ` ${plainWords(a)} `.includes(` ${plainWords(c)} `)));
   const list = choices.map((c, i) => `(${"ABCD"[i]}) ${c.trim().replace(/[.,;]$/, "")}`);
+  let chosen = null;
   const found = hits.filter(Boolean).length;
   if (found === 1) {
-    const line = T`Correct option: ${list[hits.indexOf(true)]}`;
+    chosen = T`Correct option: ${list[hits.indexOf(true)]}`;
+    const line = "⟦option⟧";
     L.answers.push(line);
     L.beat({ kind: "answer", head: T`Answer`, title: T`The correct option`, m: [line], key: true, w: T`Compare the answer with the four options.` });
   } else if (!found && numeric.every(x => x !== null)) {
     L.answers.push(T`None of the four options matches this answer. Check the question.`);
     L.beat({ kind: "answer", head: T`Answer`, title: T`The correct option`, m: [L.answers[L.answers.length - 1]], w: T`Compare the answer with the four options.` });
   }
-  return list.join("    ");
+  return { list: list.join("    "), chosen };
 }
 
 /* ---------- running a type ---------- */
@@ -238,10 +263,13 @@ function run(id, values) {
   const L = new Lesson();
   try {
     type.build(L, v);
-    const offered = Array.isArray(v.choices) && v.choices.length === 4 ? choose(L, v.choices) : null;
+    const offered = Array.isArray(v.choices) && v.choices.length === 4 ? choose(L, v.choices, v.u) : null;
     L.finish();
     for (const part of ["els", "beats", "question", "answers", "chips"]) { relabel(L[part], v.u); segments(L[part]); }
-    if (offered) L.question.push(offered);
+    if (offered) {
+      L.question.push(offered.list);
+      if (offered.chosen) { L.answers = L.answers.map(a => a === "⟦option⟧" ? offered.chosen : a); for (const b of L.beats) b.m = b.m.map(a => a === "⟦option⟧" ? offered.chosen : a); }
+    }
   } catch (e) {
     if (e.stop) return { error: e.message, wrong: e.stop === "wrong" };
     if (node && process.env.SOLVE_DEBUG) console.error(e);

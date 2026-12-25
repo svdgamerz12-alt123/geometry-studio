@@ -204,7 +204,7 @@ function solids(q) {
     else if (/\b(?:sheet|cloth|paint|tin|canvas)\b/i.test(s)) return unsure(T`Which surface is meant: the curved surface area or the total surface area?`);
     else find.push("tsa");
   }
-  if (want.has("capacity")) { if (!["cylinder", "cone", "sphere", "hemisphere", "frustum", "cuboid", "cube"].includes(shape)) return beyond(); if (/lit(?:re|er)/i.test(s)) values.litres = true; else if (!find.includes("volume")) find.push("volume"); }
+  if (want.has("capacity")) { if (!["cylinder", "cone", "sphere", "hemisphere", "frustum", "cuboid", "cube"].includes(shape)) return beyond(); if (/lit(?:re|er)/i.test(s)) values.litres = true; else { if (!find.includes("volume")) find.push("volume"); if (/\bcapacity\b/i.test(s) && q.units === "cm") values.litres = true; } }
   if (want.has("sheet")) {
     if (!open || !["cylinder", "frustum", "cone"].includes(shape) || shape === "cone" || find.includes("tsa")) return beyond();
     values.open = true;
@@ -327,7 +327,7 @@ function circleParts(q) {
   if (/tangent|cyclic|inscribed|secant|\bsimilar\b|shaded|square|triangle\s+ABC\b|\bratio\b|\bpercent|%/i.test(s)) return beyond();
   clean(q);
   const x = raw => value(raw).x;
-  let r = null, t = null, l = null, A = null, clash = false;
+  let r = null, t = null, l = null, A = null, clash = false, withPi = false;
   const set = (old, v) => { if (old !== null && Math.abs(old - v) > 1e-9) clash = true; return v; };
   /* the names of sectors and arcs: "sector P-ABC", "O-AXB" */
   q.take(/(?<![A-Za-z])[A-Z]\s*-\s*[A-Z]{2,3}(?![A-Za-z])/, () => true);
@@ -336,7 +336,7 @@ function circleParts(q) {
   q.take(new RegExp(`${LEN}\\s+(radius|diameter)\\b`, "i"), m => { r = set(r, m[2].toLowerCase() === "radius" ? x(m[1]) : x(m[1]) / 2); });
   q.take(new RegExp(`\\bradius(?:\\s+of\\s+(?:a|the|this)\\s+(?:circle|sector))*${IS}${LEN}`, "i"), m => { r = set(r, x(m[1])); });
   q.take(new RegExp(`\\bdiameter(?:\\s+of\\s+(?:a|the|this)\\s+circle)?${IS}${LEN}`, "i"), m => { r = set(r, x(m[1]) / 2); });
-  q.take(/\b(?:area\s+of\s+(?:a\s+|the\s+|its\s+|this\s+)?(?:minor\s+)?sector|A\s*\(\s*[A-Z]\s*-\s*[A-Z]{2,3}\s*\))(?:\s+of\s+(?:a|the)\s+circle(?:\s+(?:of|with))?)?\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)\s*(π|pi\b)?(?:\s*(?:sq\.?|square)?\s*(?:cm|mm|m)?(?:\^2)?\b\.?)?/i, m => { A = set(A, +m[1] * (m[2] ? (q.pi === "3.14" ? 3.14 : 22 / 7) : 1)); });
+  q.take(/\b(?:area\s+of\s+(?:a\s+|the\s+|its\s+|this\s+)?(?:minor\s+)?sector|A\s*\(\s*[A-Z]\s*-\s*[A-Z]{2,3}\s*\))(?:\s+of\s+(?:a|the)\s+circle(?:\s+(?:of|with))?)?\s*(?:is|=|:)?\s*(\d+(?:\.\d+)?)\s*(π|pi\b)?(?:\s*(?:sq\.?|square)?\s*(?:cm|mm|m)?(?:\^2)?\b\.?)?/i, m => { A = set(A, +m[1] * (m[2] ? (q.pi === "3.14" ? 3.14 : 22 / 7) : 1)); if (m[2]) withPi = true; });
   /* the angle: of the sector, of the arc, or at the centre */
   q.take(/(?:\b(?:sector\s+angle|angle\s+of\s+(?:the\s+|a\s+)?(?:sector|arc)|measure\s+of\s+(?:the\s+|an\s+|its\s+|corresponding\s+)?(?:minor\s+)?arc(?:\s+[A-Z]{2,3})?(?:\s+of\s+(?:a|the|this)\s+circle)?|central\s+angle|angle\s+(?:subtended\s+)?at\s+(?:the\s+)?centre|θ)|(?:arc\s+)?measure)\s*(?:is|=|of|:)?\s*(\d+(?:\.\d+)?)(?!\d|\.\d|\s*(?:cm|mm|m\b|met|centim))\s*°?/i, m => { t = set(t, +m[1]); });
   q.take(/(\d+(?:\.\d+)?)\s*°\s*(?:at\s+(?:the\s+)?centre)?/i, m => { t = set(t, +m[1]); });
@@ -356,12 +356,12 @@ function circleParts(q) {
   /* what is asked, longest names first */
   let rest = text.replace(/\b(sector|arc)\s+of\s+(?:a|the|this)\s+circle\b/g, "$1").replace(/\b(?:associated\s+with|corresponding\s+to)\s+(?:the\s+|this\s+)?(?:(?:minor\s+)?arc|sector)\b/g, " ");
   const find = [];
-  for (const [key, re] of [["major", /area\s+of\s+(?:the\s+|its\s+|this\s+)?(?:corresponding\s+)?major\s+sector/], ["perimeter", /perimeter(?:\s+of\s+(?:the\s+|this\s+)?sector)?/], ["area", /area\s+of\s+(?:the\s+|a\s+|this\s+|its\s+)?(?:(?:corresponding|minor)\s+)?sector/], ["circle", /area\s+of\s+(?:the\s+|this\s+)?circle/], ["arc", /length\s+of\s+(?:the\s+|this\s+|its\s+)?(?:(?:corresponding|minor)\s+)?arc|arc\s+length/], ["angle", /measure\s+of\s+(?:the\s+|an\s+|its\s+|this\s+)?(?:(?:corresponding|minor)\s+)?arc|(?:sector\s+|central\s+)angle|angle\s+(?:of\s+(?:the\s+)?(?:sector|arc)|at\s+(?:the\s+)?centre)/], ["radius", /radius(?:\s+of\s+(?:the\s+|this\s+)?circle)?/], ["area", /(?:its\s+|the\s+)?area\b/]]) {
+  for (const [key, re] of [["major", /area\s+of\s+(?:the\s+|its\s+|this\s+)?(?:corresponding\s+)?major\s+sector/], ["perimeter", /perimeter(?:\s+of\s+(?:the\s+|this\s+|a\s+)?sector)?/], ["area", /area\s+of\s+(?:the\s+|a\s+|this\s+|its\s+)?(?:(?:corresponding|minor)\s+)?sector/], ["circle", /area\s+of\s+(?:the\s+|this\s+)?circle/], ["arc", /length\s+of\s+(?:the\s+|this\s+|its\s+)?(?:(?:corresponding|minor)\s+)?arc(?:\s+of\s+(?:the\s+|this\s+|a\s+)?sector)?|arc\s+length/], ["angle", /measure\s+of\s+(?:the\s+|an\s+|its\s+|this\s+)?(?:(?:corresponding|minor)\s+)?arc|(?:sector\s+|central\s+)angle|angle\s+(?:of\s+(?:the\s+)?(?:sector|arc)|at\s+(?:the\s+)?centre)/], ["radius", /radius(?:\s+of\s+(?:the\s+|this\s+)?circle)?/], ["area", /(?:its\s+|the\s+)?area\b/]]) {
     rest = rest.replace(new RegExp(re.source, "g"), () => { if (!find.includes(key)) find.push(key); return " "; });
   }
   if (!find.length || /\b(?:sector|arc|segment|chord|triangle|perimeter|major|circle|area|length)\b/.test(rest)) return beyond();
   if (find.some(k => ({ radius: "r", angle: "t", arc: "l", area: "A" })[k] && have.split(",").includes({ radius: "r", angle: "t", arc: "l", area: "A" }[k]))) return beyond();
-  return { id: "men-sector", values: Object.assign({ have, find: find.join(","), ...piValue(q) }, Object.fromEntries(got)) };
+  return { id: "men-sector", values: Object.assign({ have, find: find.join(","), ...piValue(q) }, Object.fromEntries(got), withPi ? { withPi: true } : {}) };
 }
 
 R.RULES.unshift(circleParts, solids);

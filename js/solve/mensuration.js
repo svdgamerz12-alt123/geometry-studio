@@ -5,7 +5,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, PI } = K;
-const { num, sg, near, surd } = K.m;
+const { num, sg, near, surd, exact2 } = K.m;
 const { polar } = K.v;
 const chapter = "mensuration";
 
@@ -366,16 +366,16 @@ def({
     ...sideFields("a", T`First solid`, "sphere", { r: 9, h: 12 }),
     F("an", T`How many of the first`, 1, { type: "whole", max: 100000 }),
     ...sideFields("b", T`Made into`, "sphere", { r: 3, h: 24 }),
-    S("x", T`Find`, "n", [["n", T`How many are made`], ["r", T`The radius`], ["h", T`The height`], ["a", T`The side`]]),
+    S("x", T`Find`, "n", [["n", T`How many are made`], ["r", T`The radius`], ["h", T`The height`], ["a", T`The side`], ["B", T`The area of the base`]]),
     F("bn", T`How many are made`, 1, { type: "whole", max: 100000, show: v => v.x !== "n" }),
     PI()
   ],
   build(L, v) {
     const A = v.ashape, B = v.bshape, x = v.x, count = +v.an || 1, made = x === "n" ? 0 : +v.bn || 1;
     const dims = (s, p, skip) => { const d = {}; for (const k of DIMS[s]) if (k !== skip) { d[k] = +v[p + k]; needs(L, d[k]); } return d; };
-    if (x !== "n" && !DIMS[B].includes(x)) L.cannot(T`The second solid has no such measurement.`);
+    if (x === "B" ? B !== "cone" && B !== "cylinder" : x !== "n" && !DIMS[B].includes(x)) L.cannot(T`The second solid has no such measurement.`);
     if (B === "frustum" && x !== "n" && x !== "h") L.cannot(T`Only the height of a frustum can be found this way.`);
-    const a = dims(A, "a"), b = dims(B, "b", x === "n" ? null : x);
+    const a = dims(A, "a"), b = dims(B, "b", x === "n" ? null : x === "B" ? "r" : x);
     const round = round_(A) || round_(B);
     const P = round ? piFor(v, ...Object.values(a), ...Object.values(b)) : { v: 1, text: "" }, pi = P.v;
     const cancels = round_(A) && round_(B);
@@ -392,6 +392,12 @@ def({
       lines = [`n × ${VOLUME[B].form(nums(B, b))} = ${left}`, `n = ${strip(left)} ÷ (${strip(VOLUME[B].form(nums(B, b)))})`, `n ${near(value, Math.round(value), 1e-6) ? "= " + Math.round(value) : eq(value)}`];
       if (!near(value, Math.round(value), 1e-6) || Math.round(value) < 1) L.cannot(T`A whole number of solids does not come out. Check the measurements.`);
       value = Math.round(value);
+    } else if (x === "B") {
+      const third = B === "cone" ? "1/3 × " : "";
+      value = total / made / (b.h * (B === "cone" ? 1 / 3 : 1));
+      lines = [`${third}B × ${num(b.h)} = ${left}`, `${third}B × ${num(b.h)} ${eq(total)}`, `B ${eq(value)} cm²`];
+      needs(L, value);
+      b.r = Math.sqrt(value / pi);
     } else {
       const need = total / made, k = VOLUME[B].k * (round_(B) ? pi : 1);
       const rhs = `${times(made, VOLUME[B].form(nums(B, b, x)))} = ${left}`;
@@ -412,20 +418,20 @@ def({
     let sa = Math.min(za.s, zb.s), sb = sa;
     if (sa * Math.max(za.w, za.h) < 1.2 || sb * Math.max(zb.w, zb.h) < 1.2) { sa = za.s; sb = zb.s; L.notToScale = true; }
     const lab = (shape, d, unknown) => Object.fromEntries(DIMS[shape].map(k => [k, k === unknown ? "?" : u(d[k])]));
-    const f2 = solid(L, "B", B, zb.q, { s: sb, label: lab(B, b, x === "n" ? null : x) });
+    const f2 = solid(L, "B", B, zb.q, { s: sb, label: lab(B, b, x === "n" ? null : x === "B" ? "r" : x) });
     const y1 = f2.top + 1.25;
     const f1 = solid(L, "A", A, za.q, { y: y1, s: sa, label: lab(A, a) });
     const tip = f2.top + 0.3;
     L.seg("arrow", [0, y1 - 0.45], [0, tip], { c: "gold" }); L.seg("head1", [0, tip], [-0.18, tip + 0.25], { c: "gold" }); L.seg("head2", [0, tip], [0.18, tip + 0.25], { c: "gold" });
-    const about = (shape, d, unknown) => DIMS[shape].filter(k => k !== unknown).map(k => `${SYM[k]} = ${u(d[k])}`).join(", ");
+    const about = (shape, d, unknown) => DIMS[shape].filter(k => k !== unknown && !(unknown === "B" && k === "r")).map(k => `${SYM[k]} = ${u(d[k])}`).join(", ");
     const first = `${count > 1 ? count + " × " : ""}${NAMES[A]}: ${about(A, a)}`, second = `${made > 1 ? made + " × " : ""}${NAMES[B]}: ${about(B, b, x === "n" ? null : x)}`;
-    const ask = x === "n" ? (v.rev ? T`How many of the second are needed?` : T`How many of the second are made?`) : T`Find the ${WORD[x]} of the ${NAMES[B]}.`;
-    L.question = [v.rev ? T`A number of the second are melted to make the first. The volume is the same.` : T`The first is melted (or poured) and made into the second.`, `${first}.`, `${second}.`, ask, ...(P.text && !cancels ? [`π = ${P.text}`] : [])];
+    const ask = x === "n" ? (v.pack ? T`How many of the second are there?` : v.rev ? T`How many of the second are needed?` : T`How many of the second are made?`) : x === "B" ? T`Find the area of the base of the ${NAMES[B]}.` : T`Find the ${WORD[x]} of the ${NAMES[B]}.`;
+    L.question = [v.pack ? T`The second solids are packed into the first and fill it.` : v.rev ? T`A number of the second are melted to make the first. The volume is the same.` : T`The first is melted (or poured) and made into the second.`, `${first}.`, `${second}.`, ask, ...(P.text && !cancels ? [`π = ${P.text}`] : [])];
     L.chips = [T`The volume does not change`];
     read(L, [first, second, ...(P.text && !cancels ? [`π = ${P.text}`] : [])], T`The material only changes its shape.`, [...f1.ids, ...f2.ids]);
-    step(L, T`The volume stays the same`, [`${made > 1 ? made + " × " : x === "n" ? "n × " : ""}${T`volume of`} ${NAMES[B]} = ${count > 1 ? count + " × " : ""}${T`volume of`} ${NAMES[A]}`, `${x === "n" ? "n × " : made > 1 ? made + " × " : ""}${VOLUME[B].form(sym(B))} = ${times(count, VOLUME[A].form(sym(A)))}`], T`Nothing is lost when a solid is melted or water is poured.`, f2.ids, { key: true });
+    step(L, T`The volume stays the same`, [`${made > 1 ? made + " × " : x === "n" ? "n × " : ""}${T`volume of`} ${NAMES[B]} = ${count > 1 ? count + " × " : ""}${T`volume of`} ${NAMES[A]}`, `${x === "n" ? "n × " : made > 1 ? made + " × " : ""}${VOLUME[B].form(sym(B))} = ${times(count, VOLUME[A].form(sym(A)))}`], v.pack ? T`The small ones fill the space of the large one.` : T`Nothing is lost when a solid is melted or water is poured.`, f2.ids, { key: true });
     step(L, T`Put the values`, lines, cancels ? T`π is on both sides, so it is cancelled.` : T`Work out the unknown.`, f2.ids, { key: true });
-    L.answers.push(x === "n" ? `${v.rev ? T`Number needed` : T`Number made`} = ${value}` : `${cap(WORD[x])} = ${u(value)}`.replace("=", sg(value)));
+    L.answers.push(x === "n" ? `${v.pack || v.rev ? T`Number needed` : T`Number made`} = ${value}` : x === "B" ? `${T`Area of the base`} ${eq(value)} cm²` : `${cap(WORD[x])} = ${u(value)}`.replace("=", sg(value)));
     done(L);
     L.check("volume", (x === "n" ? value : made) * volumeOf(B, b, pi), total, 1e-5);
   }
@@ -498,7 +504,8 @@ def({
       if (flat) { const x = pi * r * r; parts.push(`${T`flat end`}: ${p} × ${R}² ${eq(x)}`); values.push(x); }
       const sum = values.reduce((a, b) => a + b, 0);
       step(L, T`Outer surface area`, [...parts, `${T`total`} ${eq(sum)} cm²`], kind === "tent" ? T`The floor is not counted, only the cloth or sheet outside.` : T`Only the surfaces that can be touched from outside are counted.`, ids, { key: true });
-      L.answers.push(`${T`Outer surface area`} ${eq(sum)} cm²`);
+      const times = sum / pi, inPi = v.pi !== "3.14" && v.pi !== "22/7" && exact2(times) ? `${num(times)}π cm² = ` : "";
+      L.answers.push(`${T`Outer surface area`} ${inPi ? "= " + inPi + num(sum) : eq(sum)} cm²`);
     }
     done(L);
   }
@@ -572,7 +579,12 @@ def({
     if (want.includes("major")) step(L, T`Area of the major sector`, [`${num(whole)} − ${num(A0)}`, `${eq(whole - A0)} cm²`], T`Take the minor sector away from the circle.`, ["c"], { key: true });
     if (want.includes("perimeter")) step(L, T`Perimeter of the sector`, [`${T`Perimeter`} = l + 2r`, `= ${num(l0)} + 2 × ${num(r)}`, `${eq(l0 + 2 * r)} cm`], T`The boundary is the arc and the two radii.`, ["arc", "OA", "OB"], { key: true });
     const out = { radius: [r, "cm"], angle: [t, "°"], arc: [l0, "cm"], area: [A0, "cm²"], perimeter: [l0 + 2 * r, "cm"], major: [whole - A0, "cm²"], circle: [whole, "cm²"] };
-    for (const k of want) { const [x, unit] = out[k]; L.answers.push(`${cap(names[k])} ${eq(x)}${unit === "°" ? "°" : " " + unit}`); }
+    for (const k of want) {
+      const [x, unit] = out[k], times = x / pi;
+      /* when the sector's area came with π, the arc is left with π too, as the textbook does */
+      const inPi = k === "arc" && v.withPi && exact2(times) ? `${num(times)}π cm ` : "";
+      L.answers.push(`${cap(names[k])} ${inPi ? "= " + inPi : ""}${eq(x)}${unit === "°" ? "°" : " " + unit}`);
+    }
     done(L);
     L.check("sector", t / 360 * pi * r * r, A0, 1e-6); L.check("arc", t / 360 * 2 * pi * r, l0, 1e-6);
   }
@@ -595,6 +607,7 @@ def({
     /* the books' values of √3 and √2 */
     const s = root ? K.m.BOOK[root] / 2 : exact;
     const sector = t / 360 * pi * r * r, tri = r * r * s / 2, minor = sector - tri, whole = pi * r * r;
+    const rText = v.text && v.text.r, rs = rText ? `(${rText})²` : `${num(r)}²`;
     const R = 2.6, O = [0, 0], from = 90 - t / 2, to = 90 + t / 2, a = polar(O, R, from), b = polar(O, R, to), mid = polar(O, R, 90);
     L.circle("c", O, R, { c: "helper" });
     L.region("seg", [b, a], { c: O, r: R, from: a, to: b }, { c: "gold" });
@@ -606,10 +619,10 @@ def({
     const want = v.find === "both" ? ["minor", "major"] : [v.find];
     L.question = [`${T`Circle`}: r = ${u(r)}, ${T`angle of the arc`} = ${t}°.`, `${T`Find`}: ${want.map(k => k === "minor" ? T`area of the minor segment` : T`area of the major segment`).join(", ")}.`, `π = ${p}`];
     L.chips = [T`Segment of a circle`];
-    const facts = [`r = ${u(r)}`, `θ = ${t}°`, `π = ${p}`, ...(root ? [`√${root} = ${K.m.BOOK[root]}`] : [])];
+    const facts = [rText ? `r = ${rText} cm` : `r = ${u(r)}`, `θ = ${t}°`, `π = ${p}`, ...(root ? [`√${root} = ${K.m.BOOK[root]}`] : [])];
     read(L, facts, T`The segment is the part between the chord AB and the arc.`, ["AB", "arc"]);
-    step(L, T`Area of the sector`, [`A = θ/360 × πr²`, `= ${t}/360 × ${p} × ${num(r)}²`, `${eq(sector)} cm²`], T`First take the whole sector O-AB.`, ["OA", "OB", "arc"]);
-    step(L, T`Area of the triangle`, [`A(ΔOAB) = 1/2 × r² × sin θ`, `= 1/2 × ${num(r)}² × ${root ? num(s) : sinText}`, `${eq(tri)} cm²`], T`The triangle between the two radii is inside the sector.`, ["OA", "OB", "AB"]);
+    step(L, T`Area of the sector`, [`A = θ/360 × πr²`, `= ${t}/360 × ${p} × ${rs}`, `${eq(sector)} cm²`], T`First take the whole sector O-AB.`, ["OA", "OB", "arc"]);
+    step(L, T`Area of the triangle`, [`A(ΔOAB) = 1/2 × r² × sin θ`, `= 1/2 × ${rs} × ${root ? num(s) : sinText}`, `${eq(tri)} cm²`], T`The triangle between the two radii is inside the sector.`, ["OA", "OB", "AB"]);
     step(L, T`Area of the minor segment`, [`${T`sector`} − ${T`triangle`}`, `= ${num(sector)} − ${num(tri)}`, `${eq(minor)} cm²`], T`Take the triangle away from the sector.`, ["seg", "AB", "arc"], { key: true });
     if (want.includes("minor")) L.answers.push(`${T`Area of the minor segment`} ${eq(minor)} cm²`);
     if (want.includes("major")) {
