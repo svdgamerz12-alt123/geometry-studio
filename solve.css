@@ -170,8 +170,8 @@ body.sv-locked{overflow:hidden}
   [data-skin="classic"] #checks li{padding:6px 12px;border:1px solid var(--rule);border-radius:999px}
 }
 
-/* the two kinds of ready problems, and the search over them */
-.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+/* the three kinds of ready problems, and the search over them */
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
 #kinds button{line-height:1.25;padding:9px 8px;font-weight:600}
 #kinds button small{font-weight:500;opacity:.65}
 #kinds button[aria-selected="true"]{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}

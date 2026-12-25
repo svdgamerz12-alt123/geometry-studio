@@ -74,7 +74,13 @@ const PRESETS = {
     ["x-sim-ratios", "The corresponding medians of two similar triangles are in the ratio 3 : 4. Find the ratio of their perimeters and areas."],
     ["x-shade", "A 6 ft man casts a shadow 4 ft long at the same time when a flag pole casts a shadow 30 ft long. Find the height of the flag pole."],
     ["x-sim-sides", "ΔABC ~ ΔPQR, AB = 6, BC = 8, CA = 10 and PQ = 9. Find QR and PR."],
-    ["bpt", "In ΔLMN, seg PQ ∥ side MN, L-P-M and L-Q-N. If LP = 4, PM = 6 and LN = 15, find LQ."]
+    ["bpt", "In ΔLMN, seg PQ ∥ side MN, L-P-M and L-Q-N. If LP = 4, PM = 6 and LN = 15, find LQ."],
+    ["x-shade", "A vertical stick 12 cm long casts a shadow 8 cm long. At the same time a tower casts a shadow 40 m long. Determine the height of the tower."],
+    ["shadows", "A man 1.5 m tall casts a shadow 1 m long. At the same time a building casts a shadow 12 m long. Find the height of the building."],
+    ["x-shade", "A tree casts a shadow 15 m long at the same time when a 3 m high pole casts a shadow 2.5 m long. Find the height of the tree."],
+    ["wp-lamp-far", "A street light bulb is fixed on a pole 6 m above the level of the street. If a woman of height 1.5 m casts a shadow of 3 m, find how far she is from the base of the pole."],
+    ["wp-lamp-walk", "A boy 90 cm tall is walking away from the base of a lamp post at a speed of 1.2 m/s. If the lamp is 3.6 m above the ground, find the length of his shadow after 4 seconds."],
+    ["wp-lamp-far", "A lamp post is 5 m high. A boy of height 1.25 m casts a shadow of 2 m. How far is he from the foot of the lamp post?"]
   ],
   pythagoras: [
     ["pyth-side", "In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR."],
@@ -137,7 +143,14 @@ const PRESETS = {
     ["x-consec", "The sides of a right angled triangle are x, x + 7 and x + 8, where x + 8 is the hypotenuse. Find the value of x."],
     ["pyth-check", "Is a triangle with sides 9 cm, 40 cm and 41 cm a right angled triangle?"],
     ["x-long-leg", "The longer leg of a 30°-60°-90° triangle is 9 cm. Find the hypotenuse and the shorter leg."],
-    ["x-inside-rect", "P is a point inside rectangle ABCD. If PA = 3, PB = 4 and PC = 5, find PD."]
+    ["x-inside-rect", "P is a point inside rectangle ABCD. If PA = 3, PB = 4 and PC = 5, find PD."],
+    ["wp-broken", "A tree is broken at a height of 5 m from the ground and its top touches the ground at a distance of 12 m from the base of the tree. Find the original height of the tree."],
+    ["wp-upright", "A guy wire attached to a vertical pole of height 18 m is 24 m long and has a stake attached to the other end. How far from the base of the pole should the stake be driven so that the wire will be taut?"],
+    ["wp-legs", "Two ships leave a port at the same time. One sails 15 km due east and the other 20 km due south. How far apart are they?"],
+    ["pyth-side", "A ladder 15 m long reaches a window 9 m above the ground. Find the distance of the foot of the ladder from the wall."],
+    ["wp-legs", "A man goes 10 m due west and then 24 m due north. Find his distance from the starting point."],
+    ["wp-saved", "A boy walks along the diagonal of a rectangular field 40 m long and 9 m wide instead of walking along two sides. How much distance does he save?"],
+    ["wp-speeds", "An aeroplane leaves an airport and flies due north at 1000 km/h. At the same time, another aeroplane leaves the same airport and flies due west at 1200 km/h. How far apart will the two planes be after 1.5 hours?"]
   ],
   circle: [
     ["thm-tangent", "Prove the tangent theorem: a tangent at any point of a circle is perpendicular to the radius at the point of contact."],
@@ -347,7 +360,28 @@ const PRESETS = {
     ["x-wire-circle", "A wire of length 44 cm is bent into a circle. Find the area of the circle."],
     ["x-clock", "The minute hand of a clock is 14 cm long. Find the area swept by it in 15 minutes."],
     ["men-solid", "How much water can a hemispherical bowl of radius 10.5 cm hold, in litres?"],
-    ["x-cubes", "Three solid metal cubes of edges 3 cm, 4 cm and 5 cm are melted into one cube. Find its edge."]
+    ["x-cubes", "Three solid metal cubes of edges 3 cm, 4 cm and 5 cm are melted into one cube. Find its edge."],
+    ["wp-wheel", "Find the number of revolutions made by a wheel of diameter 70 cm to cover a distance of 2.2 km."],
+    ["wp-wheel", "The radius of a wheel of a car is 35 cm. How many revolutions will it make to travel 11 km?"],
+    ["wp-field", "The radius of a circular garden is 14 m. Find the cost of fencing it at Rs. 25 per metre."],
+    ["wp-field", "The circumference of a circular field is 352 m. Find the cost of ploughing it at Rs. 0.5 per sq.m."],
+    ["wp-path", "A circular pool of diameter 14 m is surrounded by a path 3.5 m wide. Find the area of the path."],
+    ["wp-graze", "A horse is tied to a peg at one corner of a square field of side 15 m by a rope 7 m long. Find the area of the field in which the horse can graze."],
+    ["wp-well", "A well of diameter 3 m is dug 14 m deep. The earth taken out of it is spread evenly all around it in the shape of a circular ring of width 4 m to form an embankment. Find the height of the embankment."],
+    ["men-recast", "A cylindrical bucket of height 32 cm and base radius 18 cm is filled with sand. This bucket is emptied on the ground and a conical heap of sand is formed. If the height of the conical heap is 24 cm, find the radius of the heap."],
+    ["wp-bricks", "How many bricks of size 25 cm × 12.5 cm × 7.5 cm are needed to build a wall 8 m long, 6 m high and 22.5 cm thick?"],
+    ["wp-coins", "How many silver coins of diameter 1.75 cm and thickness 2 mm must be melted to form a cuboid of dimensions 5.5 cm × 10 cm × 3.5 cm?"],
+    ["wp-rod", "A copper rod of diameter 1 cm and length 8 cm is drawn into a wire of length 18 m of uniform thickness. Find the thickness of the wire."],
+    ["wp-icecream", "A container shaped like a right circular cylinder having diameter 12 cm and height 15 cm is full of ice cream. The ice cream is to be filled into cones of height 12 cm and diameter 6 cm, having a hemispherical shape on the top. Find the number of such cones which can be filled with ice cream."],
+    ["wp-tent", "A conical tent is 10 m high and the radius of its base is 24 m. Find the cost of the canvas required to make the tent at Rs. 70 per sq.m."],
+    ["wp-tent", "The radius of a conical tent is 7 m and its height is 24 m. Find the length of the canvas of width 2 m required to make it."],
+    ["wp-empty", "A hemispherical tank of radius 1.75 m is full of water. It is connected with a pipe which empties it at the rate of 7 litres per second. How much time will it take to empty the tank completely?"],
+    ["wp-flow", "A cylindrical pipe has inner diameter of 4 cm and water flows through it at the rate of 20 m per minute. How long would it take to fill a conical vessel of diameter 40 cm and depth 72 cm?"],
+    ["wp-roll", "The diameter of a road roller is 84 cm and its length is 1.2 m. It takes 400 revolutions to level a playground once. Find the area of the playground."],
+    ["wp-flow", "A cylindrical water tank of diameter 1.4 m and height 2.1 m is being fed by a pipe of diameter 3.5 cm through which water flows at the rate of 2 m per second. In how much time will the tank be filled?"],
+    ["wp-bucket", "A bucket is in the form of a frustum of a cone. It holds 28.490 litres of water. The radii of the top and bottom are 28 cm and 21 cm respectively. Find the height of the bucket."],
+    ["wp-sheet", "A rectangular sheet of paper 44 cm × 18 cm is rolled along its length to form a cylinder. Find the volume of the cylinder."],
+    ["wp-tent", "A conical tent of radius 7 m and height 24 m is made of canvas. Find the cost of the canvas at Rs. 80 per sq.m."]
   ],
   trigonometry: [
     ["ht-ladder", "A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.94)"],
@@ -408,7 +442,18 @@ const PRESETS = {
     ["trig-identity", "Prove that (1 − sin θ)(sec θ + tan θ) = cos θ."],
     ["trig-ratios", "If cos θ = 0.6, find sin θ."],
     ["ht-one", "A ladder leaning against a wall makes an angle of 60° with the ground and its foot is 2.5 m from the wall. Find the length of the ladder."],
-    ["x-angle", "Find θ if 2 sin θ = √3."]
+    ["x-angle", "Find θ if 2 sin θ = √3."],
+    ["ht-one", "A ladder 15 m long makes an angle of 60° with a wall. Find the height of the point where the ladder touches the wall."],
+    ["ht-one", "A tower is 100√3 m high. Find the angle of elevation of its top from a point 100 m away from its foot."],
+    ["wp-river", "A bridge across a river makes an angle of 45° with the river bank. If the length of the bridge across the river is 150 m, what is the width of the river?"],
+    ["wp-cliff", "The angles of depression of the top and the bottom of a tower as seen from the top of a 60√3 m high cliff are 45° and 60° respectively. Find the height of the tower."],
+    ["wp-walkup", "A boy 1.5 m tall stands at some distance from a 30 m tall building. The angle of elevation from his eyes to the top of the building increases from 30° to 60° as he walks towards the building. Find the distance he walked towards the building."],
+    ["wp-longer", "The shadow of a tower standing on level ground is found to be 40 m longer when the sun's altitude is 30° than when it is 60°. Find the height of the tower."],
+    ["ht-one", "A circus artist is climbing a 20 m long rope, which is tightly stretched and tied from the top of a vertical pole to the ground. Find the height of the pole, if the angle made by the rope with the ground level is 30°."],
+    ["ht-across", "From the top of a 7 m high building, the angle of elevation of the top of a cable tower is 60° and the angle of depression of its foot is 45°. Determine the height of the tower."],
+    ["ht-one", "An observer 1.5 m tall is 28.5 m away from a chimney. The angle of elevation of the top of the chimney from her eyes is 45°. What is the height of the chimney?"],
+    ["wp-kite", "A kite is flying at a height of 75 m above the ground. The string attached to it is temporarily tied to a point on the ground. The inclination of the string with the ground is 60°. Find the length of the string."],
+    ["ht-one", "The angle of elevation of the top of a tower from a point on the ground, which is 30 m away from the foot of the tower, is 30°. Find the height of the tower."]
   ]
 };
 if (typeof module === "object" && module.exports) module.exports = PRESETS;

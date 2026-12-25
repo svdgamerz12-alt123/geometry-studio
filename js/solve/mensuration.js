@@ -90,6 +90,7 @@ function solid(L, id, shape, d, o) {
   } else if (shape === "cone") {
     const apex = o.down ? foot : top, rim = o.down ? y0 + h : y0;
     seg("s1", [x0 - r, rim], apex); seg("s2", [x0 + r, rim], apex);
+    if (o.down && o.rim) oval("top", top, r, false); // a vessel being filled shows its mouth
   } else {
     const a = d.r2 * s; // the wider end is at the top, as a bucket stands
     oval("top", top, r, false);
@@ -633,4 +634,6 @@ def({
     L.check("segment", sector - minor, tri, 1e-6);
   }
 });
+/* the word problems draw their solids the same way */
+K.solid = solid; K.sized = sized;
 })(this);

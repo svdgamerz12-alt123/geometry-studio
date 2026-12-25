@@ -94,7 +94,7 @@ def({
     if (!angle) facts.push(look === "down" ? T`angle of depression = ${deg}°` : T`angle of elevation = ${deg}°`);
     L.question = [T`In the right angled triangle ABC, AB is upright and BC is level.`, facts.join(", "), T`Find ${what[v.find]}.`];
     L.chips = [T`Trigonometric ratios`];
-    read(L, v.note ? [v.note, ...facts.slice(1)] : facts, T`AB is the upright height, BC the level distance and AC the line of sight or the slant.`, ["AB", "BC", "AC"]);
+    read(L, v.note ? [v.note, ...facts.slice(1)] : v.turn ? [...facts, v.turn] : facts, T`AB is the upright height, BC the level distance and AC the line of sight or the slant.`, ["AB", "BC", "AC"]);
     if (look === "down") picture(L, T`Angle of depression`, T`angle of depression at A = ∠C = ${deg}°`, T`The level line at A is parallel to BC, so the alternate angles are equal.`, ["hz", "aA", "aC"]);
     const known = Object.keys(len), want = v.find;
     if (angle) {

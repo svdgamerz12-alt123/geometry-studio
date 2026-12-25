@@ -21,7 +21,6 @@
 /* the bar at the foot while a new version arrives */
 #update[data-state="loading"]{flex-direction:column;align-items:stretch;gap:8px;width:min(320px,calc(100% - 24px));padding:12px 20px 14px;border-radius:20px}
 #update button[hidden]{display:none}
-#update[data-state="ready"]{animation:pill-pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pill-pop{from{opacity:0;translate:0 24px}}
 
 #restart{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--ink);animation:fade-in .25s}
@@ -38,20 +37,33 @@
 @keyframes fill{to{width:100%}}
 @keyframes fade-in{from{opacity:0}}
 
-#news{width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;margin:auto;padding:26px 22px 20px;border:2px solid var(--gold);border-radius:26px;background:linear-gradient(var(--panel),var(--panel)),var(--bg);color:var(--ink);text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.85)}
-#news:focus{outline:none}
-#news::backdrop{background:rgba(3,6,16,.66)}
-#news h2{margin:10px 0 2px;font-size:22px}
-#news p{margin:0;font-size:13px;color:var(--mute)}
+#news,#offer{width:min(420px,calc(100% - 56px));max-height:calc(100% - 56px);overflow-y:auto;margin:auto;padding:26px 22px 20px;border:1.5px solid #f6cf6f;border-radius:26px;background:radial-gradient(120% 70% at 50% 0,rgba(246,207,111,.17),transparent 62%),linear-gradient(var(--panel),var(--panel)),var(--bg);color:var(--ink);text-align:center;box-shadow:var(--halo)}
+#news:focus,#offer:focus{outline:none}
+/* a soft golden light round the boxes about updates, fading into the dimmed page behind */
+#news,#offer,#update,#toast{--halo:0 0 0 4px rgba(246,207,111,.14),0 0 28px 4px rgba(255,196,80,.42),0 0 80px 18px rgba(255,176,52,.22),0 30px 70px -20px rgba(0,0,0,.85);--halo-bright:0 0 0 6px rgba(246,207,111,.2),0 0 40px 9px rgba(255,201,88,.56),0 0 110px 30px rgba(255,176,52,.3),0 30px 70px -20px rgba(0,0,0,.85)}
+:root[data-look="paper"] :is(#news,#offer,#update,#toast){--halo:0 0 0 4px rgba(226,154,18,.16),0 0 28px 5px rgba(240,170,30,.45),0 0 80px 20px rgba(240,170,30,.24),0 26px 60px -22px rgba(40,30,0,.5);--halo-bright:0 0 0 6px rgba(226,154,18,.22),0 0 42px 10px rgba(240,170,30,.58),0 0 110px 32px rgba(240,170,30,.3),0 26px 60px -22px rgba(40,30,0,.5)}
+#news::backdrop,#offer::backdrop{background:radial-gradient(circle at 50% 50%,rgba(255,190,70,.3),rgba(120,80,20,.2) 34%,rgba(3,6,16,.76) 74%)}
+#news h2,#offer h2{margin:10px 0 2px;font-size:22px}
+#news p,#offer p{margin:0;font-size:13px;color:var(--mute)}
 #news ul{margin:16px 0 18px;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:10px}
 #news li{position:relative;padding-left:22px;font-size:14.5px;line-height:1.45}
 #news li::before{content:"";position:absolute;left:3px;top:.45em;width:8px;height:8px;border-radius:99px;background:var(--gold)}
-#news button{width:100%;min-height:46px;border-radius:99px;background:var(--gold);border-color:var(--gold);color:#1a1200;font-weight:800}
+#news button,#offer .now{width:100%;min-height:46px;border-radius:99px;background:linear-gradient(180deg,#ffe2a0,#f2c257);border-color:#f6cf6f;color:#1a1200;font-weight:800;box-shadow:0 8px 24px -6px rgba(255,190,70,.75)}
+#offer .now{margin-top:20px;min-height:50px;font-size:17px;transition:transform .12s}
+#offer .now:active{transform:scale(.96)}
+#offer .later{width:100%;min-height:42px;margin-top:8px;border-radius:99px;background:none;border-color:transparent;color:var(--mute);font-weight:700}
+.arrow svg{width:74px;height:74px;fill:none;stroke:#f6cf6f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+:root[data-look="paper"] .arrow svg{stroke:#c98a0c}
+.arrow circle{opacity:.45}
+#autoRow{margin:0}
+#autoRow[hidden]{display:none}
 .tick svg{width:78px;height:78px;fill:none;stroke:#46d6a0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .tick circle{stroke-dasharray:176;transform:rotate(-90deg);transform-origin:32px 32px}
 .tick path{stroke-dasharray:40}
 @media (prefers-reduced-motion:no-preference){
-  #news[open]{animation:sheet .45s cubic-bezier(.2,.9,.25,1)}
+  #news[open],#offer[open]{animation:sheet .45s cubic-bezier(.2,.9,.25,1),halo 3s .5s ease-in-out infinite}
+  .arrow path{animation:lift 1.8s ease-in-out infinite}
+  #update[data-state="ready"]{animation:pill-pop .5s cubic-bezier(.2,1.4,.4,1),halo 3s .5s ease-in-out infinite}
   .tick circle{animation:ring-tick .7s .2s cubic-bezier(.5,0,.3,1) both}
   .tick path{animation:mark .45s .8s cubic-bezier(.3,.7,.3,1) both}
   #news li{animation:set-in .4s calc(.55s + var(--i) * .14s) backwards}
@@ -60,6 +72,11 @@
 @keyframes ring-tick{from{stroke-dashoffset:176}to{stroke-dashoffset:0}}
 @keyframes mark{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
 
-#toast{position:fixed;z-index:70;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border:2px solid #46d6a0;border-radius:99px;background:linear-gradient(var(--panel),var(--panel)),var(--bg);color:var(--ink);font-weight:800;box-shadow:0 18px 44px -8px rgba(0,0,0,.75);animation:toast 4.2s both}
+@keyframes halo{0%,100%{box-shadow:var(--halo)}50%{box-shadow:var(--halo-bright)}}
+@keyframes lift{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
+/* the bar and the note carry the same light (style.css gives the bar its own shadow, hence the longer selector) */
+body #update,:root[data-look="paper"] body #update{border:1.5px solid #f6cf6f;box-shadow:var(--halo)}
+
+#toast{position:fixed;z-index:70;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border:1.5px solid #f6cf6f;border-radius:99px;background:linear-gradient(var(--panel),var(--panel)),var(--bg);color:var(--ink);font-weight:800;box-shadow:var(--halo);animation:toast 4.2s both}
 @keyframes toast{0%{opacity:0;transform:translateY(20px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
-@media print{#restart,#news,#toast{display:none!important}}
+@media print{#restart,#news,#offer,#toast{display:none!important}}

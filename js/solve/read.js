@@ -6,6 +6,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const RULES = []; // each chapter adds its rules: (q) => null or { id, values, notes }
+const WORDS = []; // the strict word-problem rules (read-word.js), tried when those have not solved it
 /* other ways of saying the same thing: [pattern, the usual words] */
 const PHRASES = [];
 /* q.figures holds the diagrams read from the photo, for the rules that need one */
@@ -169,16 +170,22 @@ const unsure = message => ({ status: "ask", message });
 /* "(A) 15 (B) 13 (C) 5 (D) 12" at the end of a question: the choices are set aside, the question is
    solved on its own, and the choice that agrees with the answer is named */
 const OPTIONS = /\(\s*A\s*\)\s*([\s\S]+?)\s*\(\s*B\s*\)\s*([\s\S]+?)\s*\(\s*C\s*\)\s*([\s\S]+?)\s*\(\s*D\s*\)\s*([\s\S]+?)\s*$/;
-/* a question refused as typed is tried once more in the books' usual words */
 function read(text, figures) {
-  const first = readAs(text, figures);
+  const first = readUsual(text, figures, RULES);
+  if (first.status === "ok" || first.status === "construction" || !WORDS.length) return first;
+  const word = readUsual(text, figures, WORDS);
+  return word.status === "ok" ? word : first;
+}
+/* a question refused as typed is tried once more in the books' usual words */
+function readUsual(text, figures, rules) {
+  const first = readAs(text, figures, rules);
   if (first.status !== "ask" && first.status !== "unsupported") return first;
   const usual = PHRASES.reduce((s, [re, words]) => s.replace(re, words), String(text || ""));
   if (usual === String(text || "")) return first;
-  const second = readAs(usual, figures);
+  const second = readAs(usual, figures, rules);
   return second.status === "ok" || second.status === "wrong" ? second : first;
 }
-function readAs(text, figures) {
+function readAs(text, figures, rules) {
   if (!String(text || "").trim()) return unsure(T`Type the question first.`);
   let options = null;
   const listed = OPTIONS.exec(String(text));
@@ -195,7 +202,7 @@ function readAs(text, figures) {
   const unproved = { status: "unsupported", message: T`I cannot prove this one yet. Only some textbook proofs are covered so far.` };
   if (q.odd) return unsure(q.odd);
   let out = null;
-  for (const rule of RULES) if ((!proof || rule.proofs) && (!q.mixed || rule.mixed) && (out = rule(q))) break;
+  for (const rule of rules) if ((!proof || rule.proofs) && (!q.mixed || rule.mixed) && (out = rule(q))) break;
   /* two units in one question: only the rules that convert them may take it */
   if (!out && q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (!out && proof) return unproved;
@@ -219,6 +226,6 @@ function readAs(text, figures) {
   return done({ status: "ok", id: out.id, values, question: got.lesson.question.map(l => /[.?!।]$/.test(l) ? l : l + ".").join(" "), notes: K.relabel([...(out.notes || []), ...q.notes], values.u) });
 }
 
-const api = { read, RULES, PHRASES, normalize, Q, unsure, spare, numbers, value, V, UNIT };
+const api = { read, RULES, WORDS, PHRASES, normalize, Q, unsure, spare, numbers, value, V, UNIT };
 if (node) module.exports = api; else g.SolveReader = api;
 })(this);

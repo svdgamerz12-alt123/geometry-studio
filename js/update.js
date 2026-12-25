@@ -5,12 +5,12 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-25-2", date: [2026, 11, 25],
+  id: "2026-12-25-3", date: [2026, 11, 25],
   items: () => [
-    T`At least 16 new preset questions for each of the 7 chapters.`,
-    T`More kinds of geometry problems can be solved now.`,
-    T`Typed questions are understood in more wordings.`,
-    T`Tangents at the ends of a diameter or a chord are now handled correctly.`
+    T`The Problem solver has a new Word problems tab.`,
+    T`27 new kinds of word problems can be solved, such as lamp posts, broken trees, wheels, tents and water tanks.`,
+    T`Two wrong answers are fixed: a ladder's angle with the wall, and one kind of shadow question.`,
+    T`You can tap Update now for a new version, or turn on automatic updates in Settings.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
@@ -24,6 +24,13 @@ const day = () => new Date(...NEWS.date).toLocaleDateString(I.lang + "-IN", { da
 
 /* idle · checking · loading · ready · latest · offline · failed */
 let state = "idle", done = 0, total = 0, restarting = false, told = false, started = false;
+/* the new version waits on the device until it is tapped for, or at once on opening if that is switched on */
+let reg = null, applying = false, taken = null, offered = false, wanted = false;
+const opened = Date.now();
+let touched = false;
+const auto = () => read("gs-auto") === "on";
+const justOpened = () => Date.now() - opened < 20000;
+const typing = () => /^(TEXTAREA|INPUT|SELECT)$/.test((document.activeElement || {}).tagName || "");
 const percent = () => total ? Math.round(done / total * 100) : 0;
 function set(next) { state = next; words(); }
 
@@ -42,6 +49,8 @@ function words() {
   button.textContent = state === "ready" ? T`Update` : T`Check for update`;
   button.disabled = state === "checking" || state === "loading";
   button.classList.toggle("go", state === "ready");
+  $("autoRow").hidden = !hosted;
+  $("autoUpdate").checked = auto();
   $("showNews").textContent = T`What's new`;
   const meter = $("verBar");
   meter.hidden = state !== "loading";
@@ -50,9 +59,9 @@ function words() {
 }
 function pill() {
   let bar = $("update");
-  if (restarting || (state !== "loading" && state !== "ready")) { if (bar) bar.remove(); return; }
+  if (restarting || $("offer") || (state !== "loading" && state !== "ready")) { if (bar) bar.remove(); return; }
   if (!bar) {
-    bar = make("div", { id: "update" }, make("span"), make("button", { type: "button", onclick: restart }), make("div", { className: "meter" }, make("i")));
+    bar = make("div", { id: "update" }, make("span"), make("button", { type: "button", onclick: apply }), make("div", { className: "meter" }, make("i")));
     bar.setAttribute("role", "status");
     document.body.append(bar);
   }
@@ -63,18 +72,55 @@ function pill() {
   meter.hidden = state !== "loading";
   meter.firstElementChild.style.width = percent() + "%";
 }
-/* a short picture of the restart, so it is not taken for a blink; then the new version opens */
-function restart() {
+/* a short picture of the restart, so it is not taken for a blink; then the new version opens.
+   With `swapping`, it also waits until the new version has taken over from the old one */
+function restart(swapping) {
   if (restarting) return;
   restarting = true; pill();
-  if (calm.matches) return location.reload();
+  for (const id of ["offer", "news"]) if ($(id)) $(id).remove();
+  const pause = new Promise(ok => setTimeout(ok, calm.matches ? 0 : 1300));
+  const swap = swapping === true ? new Promise(ok => { taken = ok; setTimeout(ok, 8000); }) : null;
+  Promise.all([pause, swap]).then(() => location.reload());
+  if (calm.matches) return;
   const screen = make("div", { id: "restart" },
     drawn("compass", `<circle class="ring" cx="32" cy="32" r="24"/><g class="arm"><path d="M32 32 56 32"/><circle cx="56" cy="32" r="3"/></g><circle class="pin" cx="32" cy="32" r="3"/>`),
     make("p", { textContent: T`Updating…` }), make("div", { className: "meter" }, make("i")));
   screen.setAttribute("role", "status");
   document.body.append(screen);
-  setTimeout(() => location.reload(), 1300);
   addEventListener("pageshow", e => { if (e.persisted) screen.remove(); });
+}
+/* the Update button: the version that has been waiting takes over, and the app opens on it */
+function apply() {
+  if (restarting) return;
+  const next = reg && reg.waiting;
+  if (!next) return restart(); // it is already in place: only the app has to open again
+  applying = true;
+  restart(true);
+  next.postMessage("apply");
+}
+/* a new version is on the device. It is offered in a box while the app has only just opened, or when
+   it was asked for; otherwise the small bar offers it, so nothing lands on top of work in hand */
+function ready() {
+  set("ready");
+  if (wanted || (!offered && justOpened() && !typing())) offer();
+  wanted = false;
+}
+function offer() {
+  if ($("offer") || $("news") || restarting || !window.HTMLDialogElement) return;
+  offered = true;
+  const close = () => { box.close(); box.remove(); pill(); };
+  const box = make("dialog", { id: "offer" },
+    drawn("arrow", `<circle cx="32" cy="32" r="28"/><path d="M32 45V20M21 31l11-11 11 11"/>`),
+    make("h2", { textContent: T`A new version is ready.` }),
+    make("p", { textContent: T`Tap to update. Your settings stay as they are.` }),
+    make("button", { type: "button", className: "now", textContent: T`Update now`, onclick: () => { close(); apply(); } }),
+    make("button", { type: "button", className: "later", textContent: T`Later`, onclick: close }));
+  box.addEventListener("cancel", () => setTimeout(() => { box.remove(); pill(); }));
+  document.body.append(box);
+  box.tabIndex = -1;
+  box.showModal();
+  box.focus();
+  pill(); // the small bar waits while the box is up
 }
 /* "the app is updated" after a new version, or the same list again from Settings */
 function showNews(updated) {
@@ -110,15 +156,19 @@ function askVersion() {
   worker.postMessage("version", [channel.port2]);
 }
 async function check() {
-  if (state === "ready") return restart();
+  if (state === "ready") return apply();
   set("checking");
   const shown = new Promise(ok => setTimeout(ok, 700)); // long enough to be seen
   try {
     if (navigator.onLine === false) throw new Error("offline");
-    const reg = await navigator.serviceWorker.getRegistration();
-    await reg.update();
+    const found = await navigator.serviceWorker.getRegistration();
+    wanted = true;
+    await found.update();
     await shown;
-    if (state === "checking") set(reg.installing || reg.waiting ? "loading" : "latest");
+    if (state !== "checking") return;
+    if (found.waiting) ready();
+    else if (found.installing) set("loading");
+    else { wanted = false; set("latest"); }
   } catch (e) { await shown; if (state === "checking") set("offline"); }
 }
 /* called once the app is on the screen in the chosen language */
@@ -127,6 +177,10 @@ function start() {
   started = true;
   $("checkUpdate").onclick = check;
   $("showNews").onclick = () => showNews(false);
+  $("autoUpdate").onchange = e => {
+    write("gs-auto", e.target.checked ? "on" : "off");
+    if (e.target.checked && state === "ready") apply();
+  };
   words();
   if (returning && read("gs-news") !== NEWS.id) { told = true; showNews(true); }
   write("gs-news", NEWS.id);
@@ -134,12 +188,16 @@ function start() {
 }
 
 /* sw.js keeps the whole app on the device, so it opens at once. A newer version is fetched in the
-   background; if the app has only just opened and nothing has been touched it starts again on it,
-   otherwise a small bar offers it */
+   background and then waits. With "update automatically" on, it takes over if the app has only just
+   opened and nothing has been touched; otherwise it is offered with an Update button */
 if (hosted) {
-  const workers = navigator.serviceWorker, opened = Date.now();
-  let had = !!workers.controller, touched = false;
+  const workers = navigator.serviceWorker;
+  let had = !!workers.controller;
   for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => { touched = true; }, { once: true, capture: true, passive: true });
+  const waiting = () => {
+    if (!had || restarting || !reg.waiting) return;
+    if (auto() && !touched && justOpened()) apply(); else ready();
+  };
   workers.addEventListener("message", e => {
     if (!had || !e.data || e.data.type !== "progress") return; // the first copy being saved is not an update
     done = e.data.done; total = e.data.total;
@@ -147,15 +205,22 @@ if (hosted) {
   });
   workers.addEventListener("controllerchange", () => {
     if (!had) { had = true; askVersion(); return; } // the first copy being saved, not a newer one
-    if (!touched && Date.now() - opened < 8000) restart(); else set("ready");
+    if (applying) { if (taken) taken(); return; }
+    /* it took over from somewhere else, for instance another open tab */
+    if (!touched && justOpened()) restart(); else ready();
   });
-  const register = () => workers.register("sw.js", { updateViaCache: "none" }).then(reg => {
+  const register = () => workers.register("sw.js", { updateViaCache: "none" }).then(found => {
+    reg = found;
     const watch = worker => {
       if (!worker || !had) return;
       if (state !== "ready") set("loading");
-      worker.addEventListener("statechange", () => { if (worker.state === "redundant" && state === "loading") set("failed"); });
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed") setTimeout(waiting, 400); // one that takes over by itself has done so by now
+        if (worker.state === "redundant" && state === "loading" && !reg.installing && !reg.waiting) set("failed");
+      });
     };
     watch(reg.installing);
+    waiting(); // fetched earlier and not yet tapped for
     reg.addEventListener("updatefound", () => watch(reg.installing));
     reg.update().catch(() => {}); // ask at once, not when the browser gets round to it
     document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });

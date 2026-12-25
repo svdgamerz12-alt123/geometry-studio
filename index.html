@@ -74,6 +74,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
     <p id="verLine" role="status"></p>
     <div id="verBar" class="meter" hidden><i></i></div>
     <div class="verbtns"><button id="checkUpdate" type="button" hidden></button><button id="showNews" type="button"></button></div>
+    <label class="check" id="autoRow" hidden><input type="checkbox" id="autoUpdate"> <span data-t>Update automatically when the app starts</span></label>
   </div>
   <button id="install" type="button" hidden data-t>Install on this device</button>
   <p class="hint" data-t>Your choices are remembered on this device.</p>
@@ -117,6 +118,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
         <p class="ready-tip" id="readyTip"></p>
         <div id="kinds" class="kinds" role="tablist" hidden>
           <button type="button" role="tab" data-kind="problems"><span data-t>Problems</span> <small></small></button>
+          <button type="button" role="tab" data-kind="words"><span data-t>Word problems</span> <small></small></button>
           <button type="button" role="tab" data-kind="proofs"><span data-t>Theorems and proofs</span> <small></small></button>
         </div>
         <input type="search" id="find" enterkeyhint="search" autocomplete="off">
@@ -210,6 +212,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/solve/mensuration.js"></script>
 <script src="js/solve/mensuration-more.js"></script>
 <script src="js/solve/extra.js"></script>
+<script src="js/solve/word.js"></script>
 <script src="js/solve/read.js"></script>
 <script src="js/solve/read-circle.js"></script>
 <script src="js/solve/read-circle2.js"></script>
@@ -224,6 +227,7 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/solve/read-mensuration.js"></script>
 <script src="js/solve/read-mensuration-more.js"></script>
 <script src="js/solve/read-extra.js"></script>
+<script src="js/solve/read-word.js"></script>
 <script src="js/solve/show.js"></script>
 <script src="js/solve/presets.js"></script>
 <script src="js/menu.js"></script>

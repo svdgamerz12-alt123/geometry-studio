@@ -430,7 +430,7 @@ function heights(q) {
   if (eye && (find !== "height" || have[0][0] !== "dist" || !elevation)) return beyond();
   const values = Object.assign(pack({ x: have[0][1], eye }), { find, known: have[0][0], angle: String(upright ? 90 - angles[0] : angles[0]) });
   if (depression) values.look = "down";
-  if (upright) values.note = T`The angle with the wall is ${angles[0]}°, so the angle with the ground is 90° − ${angles[0]}° = ${90 - angles[0]}°.`;
+  if (upright) values.turn = T`Angle with the ground = 90° − ${angles[0]}° = ${90 - angles[0]}°`;
   return finish("ht-one", values);
 }
 

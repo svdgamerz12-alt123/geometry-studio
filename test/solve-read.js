@@ -1,7 +1,7 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "extra", "read-mensuration", "read-mensuration-more", "read-extra"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "extra", "word", "read-mensuration", "read-mensuration-more", "read-extra", "read-word"]) require(`../js/solve/${f}.js`);
 const ok = [
   ["A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.94)", "Maximum height = 20.8 m"],
   ["While landing at an airport, a pilot made an angle of depression of 20°. Average speed of the plane was 200 km/hr. The plane reached the ground after 54 seconds. Find the height at which the plane was when it started landing. (sin 20° = 0.342)", "Height = 1026 m"],
@@ -753,7 +753,6 @@ const no = [
   "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find AC and ∠A.",
   "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find AC and the median BM.",
   "In ΔABC, ∠B = 90°, AB = 10 cm, AC = 6 cm. Find BC.",
-  "A man walks 10 m south and then 24 m west. How far is he from the starting point?",
   /* proofs: statements that are not true, and proofs that are not covered */
   "In ΔABC, ∠BAC = 90°, seg BL and seg CM are medians. Prove that 4(BL² + CM²) = 3BC².",
   "In ΔABC, seg AD ⊥ seg BC and DB = 3CD. Prove that AB² = 2AC² + BC².",
@@ -901,6 +900,72 @@ ok.push(
   ["Three solid metal cubes of edges 3 cm, 4 cm and 5 cm are melted into one cube. Find its edge.","6"],
   ["The areas of two similar triangles are 81 cm² and 49 cm². If the altitude of the bigger triangle is 4.5 cm, find the corresponding altitude of the smaller triangle.", "3.5 cm"],
   ["Find the area of the triangle with vertices A(0, 0), B(4, 0) and C(0, 3).", "Area = 6 sq. units"]
+);
+/* word problems (word.js), and rewordings of them that must not be answered */
+ok.push(
+  ["A man walks 10 m south and then 24 m west. How far is he from the starting point?", "26 m"],
+  ["A vertical stick 12 cm long casts a shadow 8 cm long. At the same time a tower casts a shadow 40 m long. Determine the height of the tower.", "60"],
+  ["A man 1.5 m tall casts a shadow 1 m long. At the same time a building casts a shadow 12 m long. Find the height of the building.", "18"],
+  ["A tree casts a shadow 15 m long at the same time when a 3 m high pole casts a shadow 2.5 m long. Find the height of the tree.", "18"],
+  ["A street light bulb is fixed on a pole 6 m above the level of the street. If a woman of height 1.5 m casts a shadow of 3 m, find how far she is from the base of the pole.", "9"],
+  ["A boy 90 cm tall is walking away from the base of a lamp post at a speed of 1.2 m/s. If the lamp is 3.6 m above the ground, find the length of his shadow after 4 seconds.", "1.6"],
+  ["A tree is broken at a height of 5 m from the ground and its top touches the ground at a distance of 12 m from the base of the tree. Find the original height of the tree.", "18"],
+  ["A guy wire attached to a vertical pole of height 18 m is 24 m long and has a stake attached to the other end. How far from the base of the pole should the stake be driven so that the wire will be taut?", "6√7"],
+  ["Two ships leave a port at the same time. One sails 15 km due east and the other 20 km due south. How far apart are they?", "25"],
+  ["A ladder 15 m long reaches a window 9 m above the ground. Find the distance of the foot of the ladder from the wall.", "12"],
+  ["A man goes 10 m due west and then 24 m due north. Find his distance from the starting point.", "26"],
+  ["A boy walks along the diagonal of a rectangular field 40 m long and 9 m wide instead of walking along two sides. How much distance does he save?", "8"],
+  ["An aeroplane leaves an airport and flies due north at 1000 km/h. At the same time, another aeroplane leaves the same airport and flies due west at 1200 km/h. How far apart will the two planes be after 1.5 hours?", "300√61"],
+  ["Find the number of revolutions made by a wheel of diameter 70 cm to cover a distance of 2.2 km.", "1000"],
+  ["The radius of a wheel of a car is 35 cm. How many revolutions will it make to travel 11 km?", "5000"],
+  ["The radius of a circular garden is 14 m. Find the cost of fencing it at Rs. 25 per metre.", "2200"],
+  ["The circumference of a circular field is 352 m. Find the cost of ploughing it at Rs. 0.5 per sq.m.", "4928"],
+  ["A circular pool of diameter 14 m is surrounded by a path 3.5 m wide. Find the area of the path.", "192.5"],
+  ["A horse is tied to a peg at one corner of a square field of side 15 m by a rope 7 m long. Find the area of the field in which the horse can graze.", "38.5"],
+  ["A ladder 15 m long makes an angle of 60° with a wall. Find the height of the point where the ladder touches the wall.", "7.5"],
+  ["A tower is 100√3 m high. Find the angle of elevation of its top from a point 100 m away from its foot.", "60"],
+  ["A bridge across a river makes an angle of 45° with the river bank. If the length of the bridge across the river is 150 m, what is the width of the river?", "75√2"],
+  ["The angles of depression of the top and the bottom of a tower as seen from the top of a 60√3 m high cliff are 45° and 60° respectively. Find the height of the tower.", "60√3 − 60"],
+  ["A boy 1.5 m tall stands at some distance from a 30 m tall building. The angle of elevation from his eyes to the top of the building increases from 30° to 60° as he walks towards the building. Find the distance he walked towards the building.", "19√3"],
+  ["The shadow of a tower standing on level ground is found to be 40 m longer when the sun's altitude is 30° than when it is 60°. Find the height of the tower.", "20√3"],
+  ["A circus artist is climbing a 20 m long rope, which is tightly stretched and tied from the top of a vertical pole to the ground. Find the height of the pole, if the angle made by the rope with the ground level is 30°.", "10"],
+  ["From the top of a 7 m high building, the angle of elevation of the top of a cable tower is 60° and the angle of depression of its foot is 45°. Determine the height of the tower.", "7"],
+  ["An observer 1.5 m tall is 28.5 m away from a chimney. The angle of elevation of the top of the chimney from her eyes is 45°. What is the height of the chimney?", "30"],
+  ["A kite is flying at a height of 75 m above the ground. The string attached to it is temporarily tied to a point on the ground. The inclination of the string with the ground is 60°. Find the length of the string.", "50√3"],
+  ["The angle of elevation of the top of a tower from a point on the ground, which is 30 m away from the foot of the tower, is 30°. Find the height of the tower.", "10√3"],
+  ["A well of diameter 3 m is dug 14 m deep. The earth taken out of it is spread evenly all around it in the shape of a circular ring of width 4 m to form an embankment. Find the height of the embankment.", "1.125"],
+  ["A cylindrical bucket of height 32 cm and base radius 18 cm is filled with sand. This bucket is emptied on the ground and a conical heap of sand is formed. If the height of the conical heap is 24 cm, find the radius of the heap.", "36"],
+  ["How many bricks of size 25 cm × 12.5 cm × 7.5 cm are needed to build a wall 8 m long, 6 m high and 22.5 cm thick?", "4608"],
+  ["How many silver coins of diameter 1.75 cm and thickness 2 mm must be melted to form a cuboid of dimensions 5.5 cm × 10 cm × 3.5 cm?", "400"],
+  ["A copper rod of diameter 1 cm and length 8 cm is drawn into a wire of length 18 m of uniform thickness. Find the thickness of the wire.", "0.67|0.067"],
+  ["A container shaped like a right circular cylinder having diameter 12 cm and height 15 cm is full of ice cream. The ice cream is to be filled into cones of height 12 cm and diameter 6 cm, having a hemispherical shape on the top. Find the number of such cones which can be filled with ice cream.", "10"],
+  ["A conical tent is 10 m high and the radius of its base is 24 m. Find the cost of the canvas required to make the tent at Rs. 70 per sq.m.", "137155.2"],
+  ["The radius of a conical tent is 7 m and its height is 24 m. Find the length of the canvas of width 2 m required to make it.", "275"],
+  ["A hemispherical tank of radius 1.75 m is full of water. It is connected with a pipe which empties it at the rate of 7 litres per second. How much time will it take to empty the tank completely?", "1604|26"],
+  ["A cylindrical pipe has inner diameter of 4 cm and water flows through it at the rate of 20 m per minute. How long would it take to fill a conical vessel of diameter 40 cm and depth 72 cm?", "1 minute 12"],
+  ["The diameter of a road roller is 84 cm and its length is 1.2 m. It takes 400 revolutions to level a playground once. Find the area of the playground.", "1267.2"],
+  ["A cylindrical water tank of diameter 1.4 m and height 2.1 m is being fed by a pipe of diameter 3.5 cm through which water flows at the rate of 2 m per second. In how much time will the tank be filled?", "28"],
+  ["A bucket is in the form of a frustum of a cone. It holds 28.490 litres of water. The radii of the top and bottom are 28 cm and 21 cm respectively. Find the height of the bucket.", "15"],
+  ["A rectangular sheet of paper 44 cm × 18 cm is rolled along its length to form a cylinder. Find the volume of the cylinder.", "2772"],
+  ["A lamp post is 5 m high. A boy of height 1.25 m casts a shadow of 2 m. How far is he from the foot of the lamp post?", "6"],
+  ["A conical tent of radius 7 m and height 24 m is made of canvas. Find the cost of the canvas at Rs. 80 per sq.m.", "44000"]
+);
+no.push(
+  "A circular pool of diameter 14 m has a path 3.5 m wide inside its boundary. Find the area of the path.",
+  "A horse is tied at one corner of a square field of side 15 m by a rope 7 m long. Find the area of the field which the horse cannot graze.",
+  "How many bricks of size 25 cm x 12.5 cm x 7.5 cm are needed to build a wall 8 m long, 6 m high and 22.5 cm thick if 10% of the wall is mortar?",
+  "A conical tent has slant height 26 m and radius 24 m. Find the cost of the canvas at Rs. 70 per sq.m.",
+  "A hemispherical tank of radius 1.75 m is half full of water. A pipe empties it at 7 litres per second. How much time will it take to empty the tank?",
+  "A cylindrical pipe of diameter 4 cm has water flowing at the rate of 20 m per minute. How long will it take to fill half of a conical vessel of diameter 40 cm and depth 72 cm?",
+  "The angles of depression of the top and the bottom of a tower from the top of a 60 m high cliff are 45° and 60°. Find the height of the tower and the distance between them.",
+  "A boy 1.5 m tall walks away from a 30 m tall building. The angle of elevation changes from 60° to 30°. Find the distance he walked.",
+  "A man goes 10 m due west and then 24 m due north and then 4 m due east. Find his distance from the starting point.",
+  "The radius of a circular garden is 14 m. Find the cost of fencing it with 3 rounds of wire at Rs. 25 per metre.",
+  "A circular field has a radius of 14 m. Find the cost of ploughing it at Rs. 25 per metre.",
+  "A copper rod of diameter 1 cm and length 8 cm is drawn into a wire of length 18 m. Find the radius of the wire.",
+  "Find the number of revolutions made per minute by a wheel of diameter 70 cm of a car moving at 66 km per hour.",
+  "A tree is broken at a height of 5 m from the ground and its top touches the ground at a distance of 12 m from the base of the tree. Find the length of the broken part.",
+  "A bridge across a river makes an angle of 45° with the river bank. The width of the river is 150 m. Find the length of the bridge."
 );
 const SIMILAR = [
   ["In the figure, D is on side AC and E is on side BC. ∠ABC = 75° and ∠EDC = 75°. Which two triangles are similar, and by which test?"],

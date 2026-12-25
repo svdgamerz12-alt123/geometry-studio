@@ -155,11 +155,15 @@ function wordedItems() {
 }
 function readyItems() {
   if (!solving()) return C.TYPES.filter(t => !t.hidden).map(t => ({ group: t.group, key: t.id, id: t.id, text: t.text(C.defaults(t)), name: I.t(t.name), source: t.name })).concat(wordedItems());
-  return Object.entries(window.SolvePresets).flatMap(([chapter, items]) => items.map(([id, text]) => ({ group: S.CHAPTERS[chapter], key: text, id, text, name: I.t(S.byId(id).name), source: S.byId(id).name, proof: isProof(id, text) })));
+  return Object.entries(window.SolvePresets).flatMap(([chapter, items]) => items.map(([id, text]) => ({ group: S.CHAPTERS[chapter], key: text, id, text, name: I.t(S.byId(id).name), source: S.byId(id).name, kind: kindOf(id, text) })));
 }
 let ready = null; /* the ready question on the screen */
 /* a theorem, or a question that asks for a proof */
 function isProof(id, text) { return /^(thm|proof|trig-thm)-/.test(id) || /\bprove\b/i.test(text); }
+/* a question about something real: a ladder, a tower, a bucket, a walk, a solid being melted */
+const REAL_LIFE = /\b(?:ladder|tree|pole|tower|buildings?|lamp|shadow|wire|ships?|boats?|aeroplanes?|airplanes?|planes? (?:leaves|flies)|airport|pilot|trains?|car|road|river|bridge|cliff|lighthouse|kite|balloon|man|woman|boy|girl|persons?|observer|artist|walk\w*|started|field|garden|park|pool|pond|wheel|roller|buckets?|tank|pipe|(?<!as )well|bricks?|wall|coins?|tent|canvas|toy|funnel|ice\s*-?\s*cream|container|vessel|glass|jug|tumbler|bowl|cup|clock|sheet|rod|metal\w*|melt\w*|recast|casts?|capsules?|tablets?|medicine|sand|earth|water|oil|milk|juice|paint\w*|cost|tin|drum|pillar|chimney|flag|statue|slide|playground|room|carpet|plot|farm|horse|cow|goat|rope|hill|mountain|street|window|house)\b/i;
+/* which of the solver's three lists a ready problem belongs to */
+function kindOf(id, text) { return isProof(id, text) ? "proofs" : /^wp-/.test(id) || REAL_LIFE.test(text) ? "words" : "problems"; }
 /* the names students know the theorems by, shown on their tiles and found by the search */
 function shortName(id) {
   const names = { "thm-bpt": () => T`BPT`, "thm-bpt-converse": () => T`Converse of BPT`, "thm-bisector": () => T`Angle bisector theorem`,
@@ -173,22 +177,22 @@ function shortName(id) {
 const ALSO = { "thm-bpt": "basic proportionality thales", "thm-bpt-converse": "bpt basic proportionality thales", "thm-30": "30 60 90", "thm-45": "45 45 90", "thm-parallel-lines": "three parallel lines transversals" };
 function listReady() {
   const list = $("readyList"), top = list.scrollTop, words = $("find").value.toLowerCase().replace(/²/g, "2").split(/\s+/).filter(Boolean);
-  const all = readyItems(), proofs = settings.kind === "proofs";
+  const all = readyItems(), kind = ["proofs", "words"].includes(settings.kind) ? settings.kind : "problems";
   $("readyHead").textContent = solving() ? T`Ready problems` : T`Ready constructions`;
   $("readyTip").textContent = solving() ? T`Tap a problem to solve it.` : T`Tap one to draw it.`;
-  /* only the solver has two kinds: problems, and theorems and proofs */
+  /* only the solver has these kinds: problems, word problems, and theorems and proofs */
   $("kinds").hidden = !solving();
   for (const button of $("kinds").children) {
-    const mine = button.dataset.kind === "proofs";
-    button.setAttribute("aria-selected", !words.length && mine === proofs);
-    button.lastElementChild.textContent = all.filter(p => !!p.proof === mine).length;
+    const mine = button.dataset.kind;
+    button.setAttribute("aria-selected", !words.length && mine === kind);
+    button.lastElementChild.textContent = all.filter(p => p.kind === mine).length;
   }
   $("find").placeholder = solving() ? T`Search: BPT, tangent, ladder…` : T`Search: tangent, incircle, similar…`;
   $("find").setAttribute("aria-label", $("find").placeholder);
-  /* a search looks through everything, both kinds */
+  /* a search looks through everything, all the kinds */
   const shown = words.length
     ? all.filter(p => { const hay = [p.name, p.source, p.text, shortName(p.id), ALSO[p.id] || ""].join(" ").toLowerCase().replace(/²/g, "2"); return words.every(w => hay.includes(w)); })
-    : solving() ? all.filter(p => p.proof === proofs) : all;
+    : solving() ? all.filter(p => p.kind === kind) : all;
   $("none").hidden = shown.length > 0;
   /* Settings > Presets list: cards, or one dropdown holding the same questions */
   const menu = settings.list === "menu", pick = $("pick");
