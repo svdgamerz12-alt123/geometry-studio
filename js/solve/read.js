@@ -19,7 +19,7 @@ function normalize(text) {
     /* the words may be written either way, but a name is only ever capital letters ("angle is" is not a name) */
     .replace(/\b(?:[Aa]ngle|ANGLE)\s+(?=[A-Z]{1,3}\b)/g, "∠").replace(/\b(?:[Tt]riangle|TRIANGLE)\s+(?=[A-Z]{3}\b)/g, "Δ")
     .replace(/\b(?:cyclic\s+)?quadrilateral\s+(?=[A-Z]{4}\b)/g, m => /cyclic/i.test(m) ? "cyclic □" : "quadrilateral □")
-    .replace(/(?:\bm\s*\(\s*|\bmeasure\s+of\s+(?:the\s+)?(?:minor\s+|major\s+)?)arc\s*([A-Z]{2,3})\b\s*\)?/gi, "⌒$1")
+    .replace(/(?:\bm\s*\(\s*|\bmeasure\s+of\s+(?:the\s+)?(?:minor\s+|major\s+)?)arc\s*([A-Z]{2,3})\b\s*\)?/gi, (m, name) => name === name.toUpperCase() ? "⌒" + name : m)
     .replace(/\bm\s*\(\s*⌒\s*([A-Z]{2,3})\s*\)/g, "⌒$1").replace(/\b(?:minor\s+|major\s+)?arc\s+([A-Z]{2,3})\b/g, "⌒$1").replace(/⌒\s+/g, "⌒")
     .replace(/\bd\s*\(\s*([A-Z])\s*,\s*([A-Z])\s*\)/g, "$1$2")
     .replace(/\b(?:l|m)\s*\(\s*(?:seg(?:ment)?\.?\s*)?([A-Z]{2})\s*\)/g, "$1")
@@ -48,7 +48,7 @@ class Q {
     this.raw = String(text || ""); this.s = normalize(text); this.used = []; this.notes = [];
     this.lengths = []; this.angles = []; this.arcs = [];
     /* the unit the question uses; "none" when it gives bare numbers */
-    const found = [["cm", /(?:\d|\?)\s*cm(?![A-Za-z])|\bcentimet(?:re|er)s?\b/i], ["mm", /\d\s*mm(?![A-Za-z])|\bmillimet(?:re|er)s?\b/i], ["km", /\d\s*km(?![A-Za-z])|\bkilomet(?:re|er)s?\b/i], ["m", /\d\s*m(?![A-Za-z²(])|\bmet(?:re|er)s?\b/i]].filter(([, re]) => re.test(this.s));
+    const found = [["cm", /(?:(?:\d|\?)\s*|\bsq\.?\s*|\bcu\.?\s*|\bsquare\s+|\bcubic\s+)cm(?![A-Za-z])|\bcentimet(?:re|er)s?\b/i], ["mm", /\d\s*mm(?![A-Za-z])|\bmillimet(?:re|er)s?\b/i], ["km", /\d\s*km(?![A-Za-z])|\bkilomet(?:re|er)s?\b/i], ["m", /(?:\d\s*|\bsq\.?\s*)m(?![A-Za-z²(])|\bmet(?:re|er)s?\b/i]].filter(([, re]) => re.test(this.s));
     this.units = found.length ? found[0][0] : "none";
     this.mixed = found.length > 1;
     this.constants();
