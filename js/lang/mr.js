@@ -5534,7 +5534,8 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Nothing else in the app has changed.":"अॅपमध्ये इतर काहीही बदललेले नाही.",
 "71 new word problems, in every chapter.":"71 नवीन शाब्दिक उदाहरणे आली आहेत, प्रत्येक प्रकरणात.",
 "Circle and Coordinate Geometry have word problems now too.":"वर्तुळ आणि निर्देशक भूमितीमध्येही आता शाब्दिक उदाहरणे आहेत.",
-"You can type your own questions about coins, wheels, park paths and places on a map.":"नाणी, चाके, बागेतील रस्ते आणि नकाशावरील ठिकाणे यांबद्दलचे स्वतःचे प्रश्नही तुम्ही टाइप करू शकता."
+"You can type your own questions about coins, wheels, park paths and places on a map.":"नाणी, चाके, बागेतील रस्ते आणि नकाशावरील ठिकाणे यांबद्दलचे स्वतःचे प्रश्नही तुम्ही टाइप करू शकता.",
+"Updates now download only after you tap Update now, unless automatic updates are on.":"आता अपडेट “आता अपडेट करा” दाबल्यानंतरच डाउनलोड होते, आपोआप अपडेट चालू नसेल तर."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);

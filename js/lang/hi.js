@@ -5534,7 +5534,8 @@ const table = {"over half":"आधे से अधिक",
 "Nothing else in the app has changed.":"ऐप में और कुछ नहीं बदला है।",
 "71 new word problems, in every chapter.":"हर अध्याय में 71 नए व्यावहारिक प्रश्न जोड़े गए हैं।",
 "Circle and Coordinate Geometry have word problems now too.":"वृत्त और निर्देशांक भूमिति में भी अब व्यावहारिक प्रश्न हैं।",
-"You can type your own questions about coins, wheels, park paths and places on a map.":"सिक्के, पहिए, पार्क के रास्ते और नक्शे की जगहों वाले अपने प्रश्न भी आप लिख सकते हैं।"
+"You can type your own questions about coins, wheels, park paths and places on a map.":"सिक्के, पहिए, पार्क के रास्ते और नक्शे की जगहों वाले अपने प्रश्न भी आप लिख सकते हैं।",
+"Updates now download only after you tap Update now, unless automatic updates are on.":"अब अपडेट “अभी अपडेट करें” दबाने के बाद ही डाउनलोड होता है, जब तक अपने-आप अपडेट चालू न हो।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);

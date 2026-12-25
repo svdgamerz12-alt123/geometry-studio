@@ -18,15 +18,18 @@
 .meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),#ffe2a3);transition:width .25s linear}
 .meter[hidden]{display:none}
 
-/* the bar at the foot while a new version arrives */
-#update[data-state="loading"]{flex-direction:column;align-items:stretch;gap:8px;width:min(320px,calc(100% - 24px));padding:12px 20px 14px;border-radius:20px}
-#update button[hidden]{display:none}
+/* the bar at the foot while a new version waits */
 @keyframes pill-pop{from{opacity:0;translate:0 24px}}
 
 #restart{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--ink);animation:fade-in .25s}
 #restart p{margin:0;font-size:18px;font-weight:800}
 #restart .meter{width:min(240px,70vw)}
 #restart .meter i{animation:fill 1.2s cubic-bezier(.3,.6,.3,1) forwards}
+/* while the new version arrives the bar shows how much is here, and the compass goes on turning */
+#restart.fetching .meter i{animation:none;transition:width .1s linear}
+#restart.fetching .compass .arm{animation:turn 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){#restart.fetching .compass *{animation:none}}
+#restart p{font-variant-numeric:tabular-nums}
 .compass svg{width:120px;height:120px;fill:none;stroke-linecap:round}
 .compass .ring{stroke:var(--gold);stroke-width:3;stroke-dasharray:151;transform:rotate(0);animation:ring 1.2s cubic-bezier(.45,.05,.4,1) forwards}
 .compass .arm{stroke:var(--ink);stroke-width:2;transform-origin:32px 32px;animation:turn 1.2s cubic-bezier(.45,.05,.4,1) forwards}

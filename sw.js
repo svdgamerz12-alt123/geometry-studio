@@ -1,8 +1,9 @@
 /* Keeps the whole app on the device: it opens at once, asks the server for nothing, and works without internet.
-   A new version is noticed by this file changing; it is fetched in the background while the old one runs.
+   A new version is noticed by this file changing. It is downloaded only when asked for: by the Update button,
+   or by the page itself if "update automatically" is on. Until then the version on the device is served.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "9f5bb22a38b7";
+const VERSION = "61cb259b78ed";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -41,9 +42,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "cf90eff3a2496967",
  "js/lang/gu.js": "6d4a3d4766344632",
- "js/lang/hi.js": "f18fdf1a57dcf56c",
+ "js/lang/hi.js": "a4a98f90c4436906",
  "js/lang/kn.js": "a4c72ea517ae30be",
- "js/lang/mr.js": "90375017d7de14ba",
+ "js/lang/mr.js": "7c8e1d4391e850b9",
  "js/lang/ta.js": "814143dc5cba5b04",
  "js/lang/te.js": "64389905da29e0b8",
  "js/menu.js": "a7ce09848d7e0e9f",
@@ -91,19 +92,21 @@ const FILES = {
  "js/solve/trig.js": "d4ddccb1b44accf2",
  "js/solve/word.js": "238e9abeb21cd4c1",
  "js/steps.js": "cf4ce20386ce48d5",
- "js/update.js": "45cd505b2bb3f036",
+ "js/update.js": "0db280d4ed1b1ab2",
  "js/voice.js": "ff05853e16f0af55",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
  "premium.css": "1adf5b10c92db534",
  "solve.css": "4e2de47219f09e19",
  "style.css": "2550461ed129153e",
- "update.css": "f291eea84f45cdf9"
+ "update.css": "f262f9312a3422b5"
 };
 /* stamp:end */
 const PREFIX = "geometry-studio", CACHE = PREFIX + "-" + VERSION;
+const META = "gs-meta"; // remembers which copy is in use; named apart, so that older versions of this file leave it alone
 const at = file => new URL(file, self.registration.scope).href;
-const NOTE = "waits-for-update-button";
+const NOTE = "waits-for-update-button"; // put into a copy once all of it is there
+const ASKS = "asks-before-download"; // put beside it once the page of that copy can offer an update by itself
 
 async function mark(res) {
   const sum = await crypto.subtle.digest("SHA-256", await res.arrayBuffer());
@@ -125,34 +128,93 @@ async function fetchFile(file, hash) {
 async function tell(message) {
   for (const page of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) page.postMessage(message);
 }
-self.addEventListener("install", e => {
-  const files = Object.entries(FILES);
-  let done = 0;
-  e.waitUntil(caches.open(CACHE)
-    .then(cache => Promise.all(files.map(([file, hash]) => fetchFile(file, hash).then(res => cache.put(at(file), res))
-      .then(() => tell({ type: "progress", done: ++done, total: files.length })))))
-    .then(async () => {
-      /* A new version waits for the Update button. A copy from before that button knows nothing of
-         waiting, so it is replaced at once: each version leaves a note that it does know. */
-      const older = (await caches.keys()).filter(k => k.startsWith(PREFIX) && k !== CACHE);
-      const notes = await Promise.all(older.map(k => caches.open(k).then(c => c.match(at(NOTE)))));
-      await (await caches.open(CACHE)).put(at(NOTE), new Response("1"));
-      if (!notes.some(Boolean)) await self.skipWaiting();
+/* the copies of the app on this device, oldest first */
+const copies = async () => (await caches.keys()).filter(k => k.startsWith(PREFIX + "-"));
+const complete = async name => !!(await (await caches.open(name)).match(at(NOTE)));
+/* the copy in use */
+let using = null;
+function serving() {
+  if (!using) using = caches.open(META).then(c => c.match(at("serving"))).then(note => note && note.text())
+    .then(async name => name && await caches.has(name) ? name : CACHE);
+  return using;
+}
+async function serve(name) {
+  await (await caches.open(META)).put(at("serving"), new Response(name));
+  using = Promise.resolve(name);
+}
+/* all of this version, into its own copy; asked twice, it is fetched once */
+let fetching = null;
+function download() {
+  if (!fetching) fetching = (async () => {
+    const files = Object.entries(FILES), cache = await caches.open(CACHE);
+    let done = 0;
+    await Promise.all(files.map(async ([file, hash]) => {
+      await cache.put(at(file), await fetchFile(file, hash));
+      await tell({ type: "progress", done: ++done, total: files.length });
     }));
+    await cache.put(at(NOTE), new Response("1"));
+    await cache.put(at(ASKS), new Response("1"));
+  })().finally(() => { fetching = null; });
+  return fetching;
+}
+/* the Update button */
+async function update() {
+  try {
+    await download();
+    await serve(CACHE);
+    await tell({ type: "applied" });
+    await self.skipWaiting();
+  } catch (e) { await tell({ type: "failed" }); }
+}
+/* A copy saved by the earlier kind of worker has a page that forgets the offer once this file is in charge.
+   Only the small part that does the offering is replaced in it, so that it asks again; the update itself
+   stays on the server until it is tapped for */
+async function teach() {
+  const used = await serving();
+  if (used === CACHE) return;
+  const cache = await caches.open(used);
+  if (await cache.match(at(ASKS))) return;
+  try {
+    const parts = ["js/update.js", "update.css"];
+    const got = await Promise.all(parts.map(file => fetchFile(file, FILES[file])));
+    await Promise.all(parts.map((file, i) => cache.put(at(file), got[i])));
+    await cache.put(at(ASKS), new Response("1"));
+  } catch (e) { /* no internet: it stays as it is, and is tried again */ }
+}
+self.addEventListener("install", e => {
+  e.waitUntil((async () => {
+    const older = (await copies()).filter(k => k !== CACHE), whole = [];
+    for (const k of older) if (await complete(k)) whole.push(k);
+    if (!whole.length) {
+      /* the first copy on this device, or one from before the Update button, which knows nothing of
+         waiting: everything is saved now, and it takes over */
+      await download();
+      await serve(CACHE);
+      if (older.length) await self.skipWaiting();
+      return;
+    }
+    /* an update: nothing is fetched until it is asked for */
+    if (!whole.includes(await serving())) await serve(whole[whole.length - 1]);
+  })());
 });
 self.addEventListener("message", e => {
-  if (e.data === "apply") self.skipWaiting();
-  else if (e.data === "version" && e.ports[0]) e.ports[0].postMessage(VERSION);
+  const reply = what => e.waitUntil(serving().then(name => e.ports[0].postMessage(what(name))));
+  if (e.data === "apply") e.waitUntil(update());
+  else if (e.data === "version" && e.ports[0]) { reply(name => name.slice(PREFIX.length + 1)); e.waitUntil(teach()); }
+  else if (e.data === "pending" && e.ports[0]) reply(name => name !== CACHE);
 });
+/* this file can take charge without a tap, once the app has been closed: the copy in use stays */
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    await teach();
+    const used = await serving();
+    for (const k of await copies()) if (k !== used && k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
 });
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url), home = new URL(self.registration.scope);
   if (e.request.method !== "GET" || url.origin !== home.origin || !url.pathname.startsWith(home.pathname)) return;
   const file = url.pathname.slice(home.pathname.length) || "index.html";
-  if (!Object.prototype.hasOwnProperty.call(FILES, file)) return; // not part of the app
-  e.respondWith(caches.open(CACHE).then(cache => cache.match(at(file), { ignoreVary: true })).then(hit => hit || fetch(e.request)));
+  e.respondWith(serving().then(name => caches.open(name)).then(cache => cache.match(at(file), { ignoreVary: true })).then(hit => hit || fetch(e.request)));
 });

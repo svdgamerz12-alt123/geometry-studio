@@ -1,15 +1,14 @@
-/* Updates made visible: how much of a new version has arrived, the restart into it, and what changed.
-   sw.js does the fetching; it says how far it is, and which version it is. */
+/* Updates made visible: the offer of a new version, its download once that is tapped for, the restart into
+   it, and what changed. sw.js does the fetching; it says how far it is, and which version it is. */
 (function () {
 "use strict";
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-25-5", date: [2026, 11, 25],
+  id: "2026-12-25-6", date: [2026, 11, 25],
   items: () => [
-    T`71 new word problems, in every chapter.`,
-    T`Circle and Coordinate Geometry have word problems now too.`,
-    T`You can type your own questions about coins, wheels, park paths and places on a map.`
+    T`Updates now download only after you tap Update now, unless automatic updates are on.`,
+    T`71 new word problems, in every chapter.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
@@ -23,8 +22,9 @@ const day = () => new Date(...NEWS.date).toLocaleDateString(I.lang + "-IN", { da
 
 /* idle · checking · loading · ready · latest · offline · failed */
 let state = "idle", done = 0, total = 0, restarting = false, told = false, started = false;
-/* the new version waits on the device until it is tapped for, or at once on opening if that is switched on */
-let reg = null, applying = false, taken = null, offered = false, wanted = false;
+/* a new version is downloaded when it is tapped for, or at once on opening if that is switched on.
+   `stale`: the worker in charge has not downloaded its own version yet */
+let reg = null, applying = false, taken = null, applied = null, offered = false, wanted = false, stale = false, heard = 0;
 const opened = Date.now();
 let touched = false;
 const auto = () => read("gs-auto") === "on";
@@ -33,7 +33,7 @@ const typing = () => /^(TEXTAREA|INPUT|SELECT)$/.test((document.activeElement ||
 const percent = () => total ? Math.round(done / total * 100) : 0;
 function set(next) { state = next; words(); }
 
-/* the line in Settings and, while a new version is on its way, the small bar at the foot of the screen */
+/* the line in Settings and, while a new version waits, the small bar at the foot of the screen */
 function words() {
   const line = $("verLine");
   if (!line) return;
@@ -58,46 +58,81 @@ function words() {
 }
 function pill() {
   let bar = $("update");
-  if (restarting || $("offer") || (state !== "loading" && state !== "ready")) { if (bar) bar.remove(); return; }
+  if (restarting || $("offer") || state !== "ready") { if (bar) bar.remove(); return; }
   if (!bar) {
-    bar = make("div", { id: "update" }, make("span"), make("button", { type: "button", onclick: apply }), make("div", { className: "meter" }, make("i")));
+    bar = make("div", { id: "update" }, make("span"), make("button", { type: "button", onclick: apply }));
     bar.setAttribute("role", "status");
     document.body.append(bar);
   }
-  const [text, button, meter] = bar.children;
+  const [text, button] = bar.children;
   bar.dataset.state = state;
-  text.textContent = state === "ready" ? T`A new version is ready.` : T`Downloading update… ${percent()}%`;
-  button.textContent = T`Update`; button.hidden = state !== "ready";
-  meter.hidden = state !== "loading";
-  meter.firstElementChild.style.width = percent() + "%";
+  text.textContent = T`A new version is ready.`;
+  button.textContent = T`Update`;
 }
-/* a short picture of the restart, so it is not taken for a blink; then the new version opens.
-   With `swapping`, it also waits until the new version has taken over from the old one */
-function restart(swapping) {
-  if (restarting) return;
+/* the screen that covers the app while it updates */
+function cover(message) {
   restarting = true; pill();
-  for (const id of ["offer", "news"]) if ($(id)) $(id).remove();
-  const pause = new Promise(ok => setTimeout(ok, calm.matches ? 0 : 1300));
-  const swap = swapping === true ? new Promise(ok => { taken = ok; setTimeout(ok, 8000); }) : null;
-  Promise.all([pause, swap]).then(() => location.reload());
-  if (calm.matches) return;
+  for (const id of ["offer", "news", "toast"]) if ($(id)) $(id).remove();
+  const text = make("p", { textContent: message }), bar = make("i");
   const screen = make("div", { id: "restart" },
     drawn("compass", `<circle class="ring" cx="32" cy="32" r="24"/><g class="arm"><path d="M32 32 56 32"/><circle cx="56" cy="32" r="3"/></g><circle class="pin" cx="32" cy="32" r="3"/>`),
-    make("p", { textContent: T`Updating…` }), make("div", { className: "meter" }, make("i")));
+    text, make("div", { className: "meter" }, bar));
   screen.setAttribute("role", "status");
   document.body.append(screen);
   addEventListener("pageshow", e => { if (e.persisted) screen.remove(); });
+  return { screen, text, bar };
 }
-/* the Update button: the version that has been waiting takes over, and the app opens on it */
+/* the new version is already in place: a short picture of the restart, so it is not taken for a blink */
+function restart() {
+  if (restarting) return;
+  if (!calm.matches) cover(T`Updating…`); else restarting = true;
+  setTimeout(() => location.reload(), calm.matches ? 0 : 1300);
+}
+/* Update now: the download, shown as it arrives, then the restart into it */
+function fetchAndRestart(worker) {
+  const takesOver = worker === reg.waiting; // it has to take charge before the app opens again
+  const swapped = new Promise(ok => { taken = ok; });
+  let arrived = false;
+  applied = () => { arrived = true; };
+  swapped.then(applied);
+  done = 0; total = 0; applying = true;
+  set("loading");
+  const view = cover(T`Downloading update… ${0}%`);
+  view.screen.classList.add("fetching");
+  const began = Date.now();
+  heard = began;
+  const stop = () => { clearInterval(timer); applied = null; };
+  const failed = () => {
+    stop();
+    view.screen.remove();
+    restarting = false; applying = false; wanted = false;
+    set("ready");
+    toast(T`The update did not finish. The app will try again.`, "");
+    reg.update().catch(() => {});
+  };
+  const timer = setInterval(() => {
+    if (!applying) return failed(); // the worker said it could not
+    /* never ahead of what has arrived, and never so fast that it cannot be seen */
+    const seen = Math.floor(Math.min(arrived ? 100 : percent(), calm.matches ? 100 : (Date.now() - began) / 16));
+    view.text.textContent = T`Downloading update… ${seen}%`;
+    view.bar.style.width = seen + "%";
+    if (arrived && seen >= 100) {
+      stop();
+      view.text.textContent = T`Updating…`;
+      const wait = takesOver ? Promise.race([swapped, new Promise(ok => setTimeout(ok, 8000))]) : Promise.resolve();
+      wait.then(() => setTimeout(() => location.reload(), 500));
+    } else if (!arrived && Date.now() - heard > 45000) failed();
+  }, 80);
+  worker.postMessage("apply");
+}
+/* the Update button */
 function apply() {
   if (restarting) return;
-  const next = reg && reg.waiting;
+  const next = reg && (reg.waiting || (stale && navigator.serviceWorker.controller));
   if (!next) return restart(); // it is already in place: only the app has to open again
-  applying = true;
-  restart(true);
-  next.postMessage("apply");
+  fetchAndRestart(next);
 }
-/* a new version is on the device. It is offered in a box while the app has only just opened, or when
+/* a new version can be had. It is offered in a box while the app has only just opened, or when
    it was asked for; otherwise the small bar offers it, so nothing lands on top of work in hand */
 function ready() {
   set("ready");
@@ -136,23 +171,26 @@ function showNews(updated) {
   box.showModal();
   box.focus(); // no ring on the button until a key asks for one
 }
-function toast(text) {
-  const note = make("div", { id: "toast", textContent: "✓ " + text });
+function toast(text, sign = "✓ ") {
+  const note = make("div", { id: "toast", textContent: sign + text });
   note.setAttribute("role", "status");
   document.body.append(note);
   setTimeout(() => note.remove(), 4200);
+}
+function ask(worker, what, then) {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = e => then(e.data);
+  worker.postMessage(what, [channel.port2]);
 }
 /* which version is running: if it is not the one seen last time, say so */
 function askVersion() {
   const worker = hosted && navigator.serviceWorker.controller;
   if (!worker) return;
-  const channel = new MessageChannel();
-  channel.port1.onmessage = e => {
+  ask(worker, "version", version => {
     const before = read("gs-version");
-    if (before && before !== e.data && !told) { told = true; toast(T`The app is updated`); }
-    write("gs-version", e.data);
-  };
-  worker.postMessage("version", [channel.port2]);
+    if (before && before !== version && !told) { told = true; toast(T`The app is updated`); }
+    write("gs-version", version);
+  });
 }
 async function check() {
   if (state === "ready") return apply();
@@ -165,9 +203,8 @@ async function check() {
     await found.update();
     await shown;
     if (state !== "checking") return;
-    if (found.waiting) ready();
-    else if (found.installing) set("loading");
-    else { wanted = false; set("latest"); }
+    if (found.waiting || stale) ready();
+    else if (!found.installing) { wanted = false; set("latest"); } // one installing is offered when it is in
   } catch (e) { await shown; if (state === "checking") set("offline"); }
 }
 /* called once the app is on the screen in the chosen language */
@@ -181,45 +218,60 @@ function start() {
     if (e.target.checked && state === "ready") apply();
   };
   words();
-  if (returning && read("gs-news") !== NEWS.id) { told = true; showNews(true); }
-  write("gs-news", NEWS.id);
-  askVersion();
+  /* what's new is told once this version is really the one running, not while it is only offered */
+  let welcomed = false;
+  const welcome = () => {
+    if (welcomed) return;
+    welcomed = true;
+    if (returning && read("gs-news") !== NEWS.id) { told = true; showNews(true); }
+    write("gs-news", NEWS.id);
+    askVersion();
+  };
+  const worker = hosted && navigator.serviceWorker.controller;
+  if (!worker) return welcome();
+  const slow = setTimeout(welcome, 1500);
+  ask(worker, "pending", yes => { clearTimeout(slow); if (!yes) welcome(); });
 }
 
-/* sw.js keeps the whole app on the device, so it opens at once. A newer version is fetched in the
-   background and then waits. With "update automatically" on, it takes over if the app has only just
-   opened and nothing has been touched; otherwise it is offered with an Update button */
+/* sw.js keeps the whole app on the device, so it opens at once. A newer version is only noticed: nothing
+   of it is downloaded until it is asked for. With "update automatically" on, that is done by itself if the
+   app has only just opened and nothing has been touched; otherwise it is offered with an Update button */
 if (hosted) {
   const workers = navigator.serviceWorker;
   let had = !!workers.controller;
   for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => { touched = true; }, { once: true, capture: true, passive: true });
   const waiting = () => {
-    if (!had || restarting || !reg.waiting) return;
+    if (!had || restarting || !(reg.waiting || stale)) return;
     if (auto() && !touched && justOpened()) apply(); else ready();
   };
   workers.addEventListener("message", e => {
-    if (!had || !e.data || e.data.type !== "progress") return; // the first copy being saved is not an update
-    done = e.data.done; total = e.data.total;
-    if (state !== "ready") set("loading");
+    if (!applying || !e.data) return; // only a download that was asked for here is shown
+    heard = Date.now();
+    if (e.data.type === "progress") { done = e.data.done; total = e.data.total; words(); }
+    else if (e.data.type === "applied" && applied) applied();
+    else if (e.data.type === "failed") applying = false;
   });
   workers.addEventListener("controllerchange", () => {
     if (!had) { had = true; askVersion(); return; } // the first copy being saved, not a newer one
     if (applying) { if (taken) taken(); return; }
-    /* it took over from somewhere else, for instance another open tab */
-    if (!touched && justOpened()) restart(); else ready();
+    /* a newer worker took over by itself, for instance from another open tab */
+    ask(workers.controller, "pending", yes => {
+      if (yes) { stale = true; waiting(); }
+      else if (!touched && justOpened()) restart(); else ready();
+    });
   });
   const register = () => workers.register("sw.js", { updateViaCache: "none" }).then(found => {
     reg = found;
     const watch = worker => {
       if (!worker || !had) return;
-      if (state !== "ready") set("loading");
       worker.addEventListener("statechange", () => {
         if (worker.state === "installed") setTimeout(waiting, 400); // one that takes over by itself has done so by now
-        if (worker.state === "redundant" && state === "loading" && !reg.installing && !reg.waiting) set("failed");
+        if (worker.state === "redundant" && state === "checking" && !reg.installing && !reg.waiting) set("failed");
       });
     };
     watch(reg.installing);
-    waiting(); // fetched earlier and not yet tapped for
+    waiting(); // noticed earlier and not yet tapped for
+    if (had) ask(workers.controller, "pending", yes => { if (yes) { stale = true; if (!reg.waiting && !reg.installing) waiting(); } });
     reg.addEventListener("updatefound", () => watch(reg.installing));
     reg.update().catch(() => {}); // ask at once, not when the browser gets round to it
     document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
