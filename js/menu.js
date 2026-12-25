@@ -94,3 +94,22 @@ document.addEventListener("keydown", e => {
 }, true);
 window.addEventListener("resize", () => { if (box) place(); });
 })();
+
+/* Full screen. On phones and tablets the page only covers itself, because the browser's own full
+   screen puts a notice on top of the buttons there. The back gesture closes it. */
+window.FullScreen = (() => {
+  let shut = null;
+  const marked = () => !!(history.state && history.state.full);
+  if (marked()) history.replaceState(null, ""); // the page was reloaded while in full screen
+  addEventListener("popstate", () => { const close = shut; shut = null; if (close) close(); });
+  return {
+    enter(el, close) {
+      if (matchMedia("(pointer: coarse)").matches) { shut = close; if (!marked()) history.pushState({ full: true }, ""); }
+      else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    },
+    leave(el) {
+      if (shut) { shut = null; if (marked()) history.back(); }
+      else if (document.fullscreenElement === el) document.exitFullscreen().catch(() => {});
+    },
+  };
+})();

@@ -791,14 +791,14 @@ function seeFigure() {
   if (!viewer.classList.contains("full") && r.height <= innerHeight && (r.top < -4 || r.bottom > innerHeight + 4)) viewer.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/* full screen: a page overlay everywhere, plus the browser's real full screen where it exists */
+/* full screen: a page overlay everywhere, plus the browser's real full screen on computers */
 function setFull(on) {
   viewer.classList.toggle("full", on);
   fullLabel(on);
   clearRoom(); fitWords();
   try {
-    if (on && viewer.requestFullscreen) viewer.requestFullscreen().catch(() => {});
-    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (on) FullScreen.enter(viewer, () => setFull(false));
+    else FullScreen.leave(viewer);
   } catch (e) { /* the overlay still works */ }
 }
 $("full").onclick = () => setFull(!viewer.classList.contains("full"));

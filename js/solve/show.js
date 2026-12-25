@@ -619,8 +619,8 @@ function Show(root, o) {
     if (lesson) { render(); clearRoom(); lay(); shown = -1; render(); }
     if (was === on) return;
     try {
-      if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {});
-      else if (!on && document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
+      if (on) FullScreen.enter(root, () => setFull(false));
+      else FullScreen.leave(root);
     } catch (e) { /* the overlay still works */ }
   }
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && card.classList.contains("full")) setFull(false); });
