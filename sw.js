@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "3247a32e1d4c";
+const VERSION = "341e566a6392";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -41,9 +41,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "cf90eff3a2496967",
  "js/lang/gu.js": "6d4a3d4766344632",
- "js/lang/hi.js": "0578fc2bd31ad8a5",
+ "js/lang/hi.js": "2ab0954e5fb4802d",
  "js/lang/kn.js": "a4c72ea517ae30be",
- "js/lang/mr.js": "b21bec02cdb69209",
+ "js/lang/mr.js": "ff27b87c3df3d8a2",
  "js/lang/ta.js": "814143dc5cba5b04",
  "js/lang/te.js": "64389905da29e0b8",
  "js/menu.js": "a7ce09848d7e0e9f",
@@ -91,7 +91,7 @@ const FILES = {
  "js/solve/trig.js": "d4ddccb1b44accf2",
  "js/solve/word.js": "238e9abeb21cd4c1",
  "js/steps.js": "cf4ce20386ce48d5",
- "js/update.js": "45d2f97744b8470f",
+ "js/update.js": "9def924a679eec2f",
  "js/voice.js": "ff05853e16f0af55",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",

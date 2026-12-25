@@ -5529,7 +5529,9 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "The Problem solver has a new Word problems tab.":"उदाहरणे सोडवण्याच्या मोडमध्ये शाब्दिक उदाहरणांचा नवीन टॅब आला आहे.",
 "27 new kinds of word problems can be solved, such as lamp posts, broken trees, wheels, tents and water tanks.":"27 नवीन प्रकारची शाब्दिक उदाहरणे आता सोडवता येतात, जसे दिव्याचे खांब, मोडलेली झाडे, चाके, तंबू आणि पाण्याच्या टाक्या यांवरील उदाहरणे.",
 "Two wrong answers are fixed: a ladder's angle with the wall, and one kind of shadow question.":"दोन चुकीची उत्तरे दुरुस्त केली: भिंतीशी शिडीच्या कोनाचे उदाहरण आणि सावलीचा एक प्रकार.",
-"You can tap Update now for a new version, or turn on automatic updates in Settings.":"नवीन आवृत्तीसाठी “आता अपडेट करा” दाबा, किंवा सेटिंग्जमध्ये आपोआप अपडेट चालू करा."
+"You can tap Update now for a new version, or turn on automatic updates in Settings.":"नवीन आवृत्तीसाठी “आता अपडेट करा” दाबा, किंवा सेटिंग्जमध्ये आपोआप अपडेट चालू करा.",
+"This is a small test update, to try the new Update now button.":"“आता अपडेट करा” बटण वापरून पाहण्यासाठी हे एक छोटे चाचणी अपडेट आहे.",
+"Nothing else in the app has changed.":"अॅपमध्ये इतर काहीही बदललेले नाही."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);

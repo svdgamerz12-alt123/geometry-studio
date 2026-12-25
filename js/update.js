@@ -5,12 +5,10 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-25-3", date: [2026, 11, 25],
+  id: "2026-12-25-4", date: [2026, 11, 25],
   items: () => [
-    T`The Problem solver has a new Word problems tab.`,
-    T`27 new kinds of word problems can be solved, such as lamp posts, broken trees, wheels, tents and water tanks.`,
-    T`Two wrong answers are fixed: a ladder's angle with the wall, and one kind of shadow question.`,
-    T`You can tap Update now for a new version, or turn on automatic updates in Settings.`
+    T`This is a small test update, to try the new Update now button.`,
+    T`Nothing else in the app has changed.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
