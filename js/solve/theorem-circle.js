@@ -398,6 +398,105 @@ def({
   }
 });
 
+/* ---------- the angle between two chords, inside and outside the circle ---------- */
+function chordAngle(id, name, inside) {
+  def({
+    id, chapter, name,
+    fields: names(["a", T`First chord: first end`, "A"], ["b", T`First chord: other end`, "B"], ["c", T`Second chord: first end`, "C"], ["d", T`Second chord: other end`, "D"], ["e", T`Point where they cross`, "E"]),
+    build(L, v) {
+      const { a: A, b: B, c: C, d: D, e: E } = v;
+      let a, b, c, d, e;
+      if (inside) { a = polar(O0, 2, 150); b = polar(O0, 2, 340); c = polar(O0, 2, 215); d = polar(O0, 2, 60); e = cross(a, b, c, d); }
+      else { [b, a] = secant(163); [d, c] = secant(197); e = E0; }
+      L.circle("circle", O0, 2, { c: "circle" });
+      L.seg("AB", inside ? a : e, inside ? b : a, { c: "blue" }); L.seg("CD", inside ? c : e, inside ? d : c, { c: "blue" });
+      L.seg("AD", a, d, { c: "mint", dash: true, hidden: true });
+      L.ang("aE", e, a, c, "", { c: "coral", radius: inside ? 0.3 : 0.7, hidden: true });
+      L.ang("aD", d, a, c, "", { c: "gold", radius: 0.45, hidden: true }); L.ang("aA", a, b, d, "", { c: "gold", radius: 0.6, hidden: true });
+      L.pt(A, a); L.pt(B, b); L.pt(C, c); L.pt(D, d); L.pt(E, e);
+      const sign = inside ? "+" : "−", AEC = A + E + C, result = [`∠${AEC} = ½ [m(arc ${A + C}) ${sign} m(arc ${B + D})]`];
+      open(L, {
+        statement: inside
+          ? T`Prove that if two chords ${A + B} and ${C + D} of a circle intersect inside the circle at ${E}, then ${result[0]}.`
+          : T`Prove that if the lines containing chords ${A + B} and ${C + D} of a circle intersect outside the circle at ${E}, then ${result[0]}.`,
+        chips: [T`Inscribed angle theorem`, T`Exterior angle theorem`],
+        given: inside ? [`${A}-${E}-${B}, ${C}-${E}-${D}`] : [`${E}-${B}-${A}, ${E}-${D}-${C}`],
+        why: inside ? T`${E} is a point inside the circle.` : T`${E} is a point outside the circle.`,
+        claim: result, hot: ["AB", "CD"]
+      });
+      L.beat({ head: T`Construction`, kind: "helper", title: T`Join ${A + D}`, m: T`draw seg ${A + D}`, w: T`This makes a triangle with the corner ${E}.`, on: ["AD"], hot: ["AD"] });
+      L.beat({ head: T`Proof`, title: T`Two inscribed angles`, m: [`∠${C + D + A} = ½ m(arc ${A + C}) … (1)`, `∠${D + A + B} = ½ m(arc ${B + D}) … (2)`], r: T`inscribed angle theorem`, w: T`Each angle is half the arc it cuts off.`, on: ["aD", "aA"], hot: ["aD", "aA"] });
+      if (inside) L.beat({ title: T`Exterior angle of the triangle`, m: `∠${AEC} = ∠${C + D + A} + ∠${D + A + B}`, r: T`exterior angle theorem`, w: T`∠${AEC} is an exterior angle of Δ${A + E + D}.`, on: ["aE"], hot: ["aE"] });
+      else L.beat({ title: T`Exterior angle of the triangle`, m: [`∠${C + D + A} = ∠${AEC} + ∠${D + A + B}`, `∴ ∠${AEC} = ∠${C + D + A} − ∠${D + A + B}`], r: T`exterior angle theorem`, w: T`∠${C + D + A} is an exterior angle of Δ${A + D + E}.`, on: ["aE"], hot: ["aE"] });
+      L.beat({ title: T`Use (1) and (2)`, key: true, m: [`∠${AEC} = ½ m(arc ${A + C}) ${sign} ½ m(arc ${B + D})`, `∴ ${result[0]}`], w: T`This is what we wanted.`, hot: ["aE"] });
+      close(L, result, ["AB", "CD"]);
+      L.check("half the arcs", angleAt(e, a, c), (angleAt(O0, a, c) + (inside ? 1 : -1) * angleAt(O0, b, d)) / 2);
+    }
+  });
+}
+chordAngle("thm-angle-inside", T`Angle between chords meeting inside the circle (proof)`, true);
+chordAngle("thm-angle-outside", T`Angle between chords meeting outside the circle (proof)`, false);
+
+/* ---------- the two converses that put four points on one circle ---------- */
+def({
+  id: "thm-cyclic-converse", chapter, name: T`Converse of the cyclic quadrilateral theorem (proof)`,
+  fields: names(["a", T`First corner`, "A"], ["b", T`Second corner`, "B"], ["c", T`Third corner`, "C"], ["d", T`Fourth corner`, "D"], ["e", T`Point where the line cuts the circle`, "E"]),
+  build(L, v) {
+    const { a: A, b: B, c: C, d: D, e: E } = v, a = polar(O0, 2, 205), b = polar(O0, 2, 320), c = polar(O0, 2, 30), e = polar(O0, 2, 112), far = add(e, mul(unit(sub(e, c)), 1.1));
+    L.circle("circle", O0, 2, { c: "circle", hidden: true });
+    L.seg("AB", a, b, { c: "blue" }); L.seg("BC", b, c, { c: "blue" });
+    L.seg("CDt", c, e, { c: "blue" }); L.seg("DAt", e, a, { c: "blue" }); L.pt(D, e, { id: "pDt" });
+    L.seg("CD", c, far, { c: "blue", hidden: true }); L.seg("DA", far, a, { c: "blue", hidden: true });
+    L.seg("AE", a, e, { c: "mint", dash: true, hidden: true });
+    L.ang("aB", b, a, c, "", { c: "gold", radius: 0.4 }); L.ang("aDt", e, c, a, "", { c: "coral", radius: 0.4 });
+    L.ang("aD", far, c, a, "", { c: "coral", radius: 0.4, hidden: true }); L.ang("aE", e, c, a, "", { c: "mint", radius: 0.4, hidden: true });
+    L.pt(A, a); L.pt(B, b); L.pt(C, c); L.pt(D, far, { hidden: true }); L.pt(E, e, { hidden: true });
+    const result = [`□${A + B + C + D} ${T`is cyclic`}`];
+    open(L, {
+      statement: T`Prove that if a pair of opposite angles of a quadrilateral is supplementary, then the quadrilateral is cyclic.`,
+      chips: [T`Indirect proof`, T`Exterior angle theorem`],
+      given: [`∠${A + B + C} + ∠${A + D + C} = 180°`], why: T`The angles at ${B} and ${D} are opposite angles.`,
+      claim: result, hot: ["aB", "aDt"]
+    });
+    L.beat({ head: T`Proof`, kind: "helper", title: T`Suppose it is not cyclic`, m: [T`Draw the circle through ${A}, ${B} and ${C}`, T`Suppose ${D} is not on it; line ${C + D} cuts it at ${E}`], w: T`We use an indirect proof. Here ${D} is outside the circle; if it is inside, the proof is the same.`, off: ["CDt", "DAt", "pDt", "aDt"], on: ["circle", "CD", "DA", "AE", "p" + D, "p" + E, "aD"], hot: ["circle", "p" + D, "p" + E] });
+    L.beat({ title: T`A cyclic quadrilateral`, m: [`∠${A + B + C} + ∠${A + E + C} = 180°`, `∠${A + B + C} + ∠${A + D + C} = 180°`, `∴ ∠${A + E + C} = ∠${A + D + C}`], r: T`theorem of cyclic quadrilateral; given`, w: T`${A}, ${B}, ${C} and ${E} are on one circle.`, on: ["aE"], hot: ["aE", "aD"] });
+    L.beat({ title: T`A contradiction`, key: true, m: [`∠${A + E + C} > ∠${A + D + C}`], r: T`exterior angle theorem`, w: T`∠${A + E + C} is an exterior angle of Δ${A + D + E}, so it cannot be equal to ∠${A + D + C}.`, hot: ["aE", "aD"] });
+    L.beat({ title: T`So it is cyclic`, key: true, m: result, w: T`The supposition was wrong, so ${D} is on the circle.`, off: ["CD", "DA", "AE", "p" + D, "p" + E, "aD", "aE"], on: ["CDt", "DAt", "pDt", "aDt"], hot: ["circle"] });
+    close(L, result, ["circle"]);
+    L.check("supplementary", angleAt(b, a, c) + angleAt(e, c, a), 180);
+    L.check("exterior angle is bigger", angleAt(e, c, a) - angleAt(far, c, a), angleAt(a, e, far));
+  }
+});
+def({
+  id: "thm-concyclic", chapter, name: T`Equal angles on one side make four points concyclic (proof)`,
+  fields: names(["a", T`First point on the line`, "A"], ["b", T`Second point on the line`, "B"], ["c", T`First point where the angle is`, "C"], ["d", T`Second point where the angle is`, "D"], ["e", T`Point where the line cuts the circle`, "E"]),
+  build(L, v) {
+    const { a: A, b: B, c: C, d: D, e: E } = v, a = polar(O0, 2, 215), b = polar(O0, 2, 325), c = polar(O0, 2, 115), e = polar(O0, 2, 50), far = add(e, mul(unit(sub(e, a)), 1));
+    L.circle("circle", O0, 2, { c: "circle", hidden: true });
+    L.seg("AB", a, b, { c: "gold" }); L.seg("CA", c, a, { c: "blue" }); L.seg("CB", c, b, { c: "blue" });
+    L.seg("DAt", e, a, { c: "blue" }); L.seg("DBt", e, b, { c: "blue" }); L.pt(D, e, { id: "pDt" });
+    L.seg("DA", far, a, { c: "blue", hidden: true }); L.seg("DB", far, b, { c: "blue", hidden: true });
+    L.seg("EB", e, b, { c: "mint", dash: true, hidden: true });
+    L.ang("aC", c, a, b, "", { c: "coral", radius: 0.45 }); L.ang("aDt", e, a, b, "", { c: "coral", radius: 0.45 });
+    L.ang("aD", far, a, b, "", { c: "coral", radius: 0.45, hidden: true }); L.ang("aE", e, a, b, "", { c: "mint", radius: 0.45, hidden: true });
+    L.pt(A, a); L.pt(B, b); L.pt(C, c); L.pt(D, far, { hidden: true }); L.pt(E, e, { hidden: true });
+    const result = [T`${A}, ${B}, ${C}, ${D} are concyclic`];
+    open(L, {
+      statement: T`Prove that if two points on a given line subtend equal angles at two distinct points which lie on the same side of the line, then the four points are concyclic.`,
+      chips: [T`Indirect proof`, T`Exterior angle theorem`],
+      given: [`∠${A + C + B} ≅ ∠${A + D + B}`, T`${C} and ${D} are on the same side of line ${A + B}`], why: T`Both angles are subtended by ${A} and ${B}.`,
+      claim: result, hot: ["aC", "aDt"]
+    });
+    L.beat({ head: T`Proof`, kind: "helper", title: T`Suppose ${D} is not on the circle`, m: [T`Draw the circle through ${A}, ${B} and ${C}`, T`Suppose ${D} is not on it; line ${A + D} cuts it at ${E}`], w: T`We use an indirect proof. Here ${D} is outside the circle; if it is inside, the proof is the same.`, off: ["DAt", "DBt", "pDt", "aDt"], on: ["circle", "DA", "DB", "EB", "p" + D, "p" + E, "aD"], hot: ["circle", "p" + D, "p" + E] });
+    L.beat({ title: T`Angles in the same arc`, m: [`∠${A + E + B} = ∠${A + C + B}`, `∴ ∠${A + E + B} = ∠${A + D + B}`], r: T`angles inscribed in the same arc; given`, w: T`${C} and ${E} are on the same arc.`, on: ["aE"], hot: ["aE", "aC"] });
+    L.beat({ title: T`A contradiction`, key: true, m: [`∠${A + E + B} > ∠${A + D + B}`], r: T`exterior angle theorem`, w: T`∠${A + E + B} is an exterior angle of Δ${B + D + E}, so it cannot be equal to ∠${A + D + B}.`, hot: ["aE", "aD"] });
+    L.beat({ title: T`So the four points are concyclic`, key: true, m: result, w: T`The supposition was wrong, so ${D} is on the circle.`, off: ["DA", "DB", "EB", "p" + D, "p" + E, "aD", "aE"], on: ["DAt", "DBt", "pDt", "aDt"], hot: ["circle"] });
+    close(L, result, ["circle"]);
+    L.check("equal angles", angleAt(c, a, b), angleAt(e, a, b));
+    L.check("exterior angle is bigger", angleAt(e, a, b) - angleAt(far, a, b), angleAt(b, e, far));
+  }
+});
+
 /* ---------- arcs and their chords ---------- */
 function equalChords(L, P, Q, R, S, O) {
   const p = polar(O0, 2, 165), q = polar(O0, 2, 95), r = polar(O0, 2, 15), s = polar(O0, 2, -55);

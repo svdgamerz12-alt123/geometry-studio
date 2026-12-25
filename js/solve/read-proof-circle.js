@@ -5,13 +5,14 @@
 "use strict";
 const node = typeof module === "object" && module.exports;
 const R = node ? require("./read.js") : g.SolveReader;
+const T = (node ? require("../i18n.js") : g.I18N).T;
 
 /* one spelling for each sign and word */
 function tidy(raw) {
   return " " + String(raw).normalize("NFC").replace(/[\u00a0\u2000-\u200b]/g, " ")
     .replace(/\b(?:seg(?:ment)?|side)\b\.?/gi, " ").replace(/∥|\|\||‖|\bis\s+parallel\s+to\b|\bparallel\s+to\b/gi, "∥")
     .replace(/⊥|\bis\s+perpendicular\s+to\b|\bperpendicular\s+to\b/gi, "⊥").replace(/≅|\bis\s+congruent\s+to\b/gi, "=")
-    .replace(/(?:\bangle\b|∠)\s*(?=[A-Z])/gi, "∠").replace(/\bradius (?=[A-Z]{2}\b)/g, "").replace(/(?:\btriangle\b|Δ|△)\s*(?=[A-Z]{3}\b)/g, "Δ")
+    .replace(/(?:\bangle\b|∠)\s*(?=[A-Z])/gi, "∠").replace(/\bradius (?=[A-Z]{2}\b)/g, "").replace(/(?:\btriangle\b|Δ|△|∆)\s*(?=[A-Z]{3}\b)/g, "Δ")
     .replace(/(?:\b(?:quadrilateral|quad\.?)|□|◻)\s*(?=[A-Z]{4}\b)/gi, "□").replace(/\b(?:the\s+)?points?\s+(?=[A-Z]\b)/g, "")
     .replace(/\s+/g, " ").replace(/ ?([∥⊥=+]) ?/g, "$1") + " ";
 }
@@ -69,7 +70,7 @@ const RULES = {
     const m = /equilateral Δ([A-Z])([A-Z])([A-Z])/i.exec(s) || /Δ([A-Z])([A-Z])([A-Z]) is (?:an )?equilateral/i.exec(s);
     const c = /(?:the )?arcs? ?(?:[A-Z]{2}[^.]*)?(?:are|is) (?:all )?(?:congruent|equal)|arc ?[A-Z]{2}=(?:arc ?)?[A-Z]{2}(?:=(?:arc ?)?[A-Z]{2})?/i.exec(ask);
     if (!m || !c || !has(s, /circle/i)) return null;
-    const rest = /(?:and )?find (?:the )?(?:measure of (?:the )?)?(?:m ?\( ?)?arc ?[A-Z]{3}\)?/i.exec(ask);
+    const rest = /(?:and )?find (?:the )?(?:measure of (?:the )?)?(?:m ?\( ?)?arc ?[A-Z]{3}\)?/i.exec(ask) || /(?:and )?m ?\( ?arc ?[A-Z]{3}\)?=240 ?°?/i.exec(ask);
     return { names: [m[1], m[2], m[3], "C"], said: rest ? [c[0], rest[0]] : [c[0]] };
   },
   "cp-acute"(s, ask) {
@@ -163,7 +164,9 @@ const RULES = {
     const c = /(?:intersect(?:ing)?|cross|meet)[^.]*?\b(?:at|in) ([A-Z]) and ([A-Z])\b/i.exec(s), m = /\b([A-Z])([A-Z])∥([A-Z])([A-Z])\b/.exec(ask);
     if (!c || !m) return null;
     const through = x => new RegExp(`through ${x}\\b[^.]*?\\b(?:at|in) ([A-Z]) and ([A-Z])\\b`).exec(s);
-    const one = through(c[1]), two = through(c[2]);
+    /* "lines through M and N meet the circles at R, S and P, Q respectively" */
+    const both = new RegExp(`through (?:${c[1]} and ${c[2]})\\b[^.]*?\\b(?:at|in) ([A-Z]), ?([A-Z]) and ([A-Z]), ?([A-Z]) respectively`).exec(s);
+    const one = through(c[1]) || (both && [0, both[1], both[2]]), two = through(c[2]) || (both && [0, both[3], both[4]]);
     if (!one || !two) return null;
     const l1 = [one[1], one[2]], l2 = [two[1], two[2]], [, a, b, x, y] = m;
     /* each parallel joins a point of one line to a point of the other, on the same circle */
@@ -182,16 +185,61 @@ const RULES = {
     return { names: [A, E, B, D, C], said: [q[0]] };
   },
   "cp-incentre"(s, ask) {
-    const a = /altitudes (?:are )?([A-Z])([A-Z]), ?([A-Z])([A-Z])(?:,| and) ?([A-Z])([A-Z])\b|\b([A-Z])([A-Z]), ?([A-Z])([A-Z]) and ([A-Z])([A-Z]) are (?:the )?altitudes/.exec(s);
+    const a = /altitudes (?:are )?([A-Z])([A-Z]), ?([A-Z])([A-Z])(?:,| and) ?([A-Z])([A-Z])\b|\b([A-Z])([A-Z]), ?([A-Z])([A-Z]) and ([A-Z])([A-Z]) are (?:the )?altitudes/.exec(s)
+      || /\b([A-Z])([A-Z])⊥[A-Z]{2}, ?([A-Z])([A-Z])⊥[A-Z]{2}(?:,| and) ?([A-Z])([A-Z])⊥[A-Z]{2}\b/.exec(s);
     const m = /\b([A-Z]) is (?:the )?incent(?:re|er) of (?:the )?Δ([A-Z]{3})/.exec(ask);
     if (!a || !m) return null;
     const [A, D, B, E, C, F] = a.slice(1).filter(Boolean), O = m[1];
     if (m[2].split("").sort().join("") !== [D, E, F].sort().join("") || !distinct([A, B, C, D, E, F, O]) || !has(s, rx(`\\b${O} is (?:the )?ortho ?cent|ortho ?cent(?:re|er) (?:is )?${O}\\b|\\b(?:at|in) ${O}\\b`, "i"))) return null;
     return { names: [A, B, C, D, E, F, O], said: [m[0]] };
   },
+  "thm-chords"(s, ask) {
+    const c = /chords ([A-Z])([A-Z]) and ([A-Z])([A-Z])\b/i.exec(s), e = /(?:intersect|cross|meet)[^.]*?\b(?:at|in) (?:point )?([A-Z])\b/i.exec(s);
+    if (!c || !e || !/inside|in the interior/i.test(s)) return null;
+    const [, A, B, C, D] = c, E = e[1], m = product(ask, [[A + E, E + B], [C + E, E + D]]);
+    return m && distinct([A, B, C, D, E]) ? { names: [], values: { a: A, b: B, c: C, d: D, e: E }, said: [m] } : null;
+  },
+  "thm-secants"(s, ask) {
+    const c = /(?:secants|chords) ([A-Z])([A-Z]) and ([A-Z])([A-Z])\b/i.exec(s), e = /(?:intersect|cross|meet)[^.]*?\b(?:at|in) (?:point )?([A-Z])\b/i.exec(s);
+    if (!c || !e || !/outside|in the exterior/i.test(s)) return null;
+    let [, A, B, C, D] = c;
+    const E = e[1], m = product(ask, [[E + A, E + B], [E + C, E + D]]);
+    if (!m || !distinct([A, B, C, D, E])) return null;
+    /* the lesson's first letter of each secant is the farther point */
+    if (new RegExp(`\\b${E}-${A}-${B}\\b|\\b${B}-${A}-${E}\\b`).test(s)) [A, B] = [B, A];
+    if (new RegExp(`\\b${E}-${C}-${D}\\b|\\b${D}-${C}-${E}\\b`).test(s)) [C, D] = [D, C];
+    return { names: [], values: { a: A, b: B, c: C, d: D, e: E }, said: [m] };
+  },
+  "thm-tan-secant"(s, ask) {
+    const sec = /secant (?:through|from) ([A-Z])\b[^.]*?\b(?:at|in) (?:points )?([A-Z]) and ([A-Z])\b/i.exec(s);
+    const t = /tangent (?:through|from|at) ([A-Z])\b[^.]*?\b(?:at|in) (?:point )?([A-Z])\b/i.exec(s);
+    if (!sec || !t || sec[1] !== t[1] || !/outside|exterior|external/i.test(s)) return null;
+    let [, E, A, B] = sec;
+    const T_ = t[2], m = product(ask, [[E + A, E + B], [E + T_, E + T_]]);
+    if (!m || !distinct([E, A, B, T_])) return null;
+    if (new RegExp(`\\b${E}-${B}-${A}\\b`).test(s)) [A, B] = [B, A];
+    return { names: [], values: { e: E, t: T_, a: A, b: B }, said: [m] };
+  },
+  "thm-angle"(s, ask) {
+    const c = /chords ([A-Z])([A-Z]) and ([A-Z])([A-Z])\b/i.exec(s), e = /(?:intersect|cross|meet)[^.]*?\b(?:at|in) (?:point )?([A-Z])\b/i.exec(s);
+    const inside = /inside|in the interior/i.test(s), outside = /outside|in the exterior/i.test(s);
+    if (!c || !e || inside === outside) return null;
+    let [, A, B, C, D] = c;
+    const E = e[1], m = /∠([A-Z])([A-Z])([A-Z])=(?:½|1\/2) ?[\[({] ?m ?\(? ?arc ?([A-Z])([A-Z])\)? ?([+−-]) ?m ?\(? ?arc ?([A-Z])([A-Z])\)? ?[\])}]/.exec(ask);
+    if (!m || m[2] !== E || (m[6] === "+") !== inside || !distinct([A, B, C, D, E])) return null;
+    /* the angle's arms name one end of each chord; those two ends make the first arc */
+    const first = m[1], second = m[3], swap = [[A, B], [C, D]];
+    const one = swap.find(x => x.includes(first)), two = swap.find(x => x.includes(second));
+    if (!one || !two || one === two) return null;
+    const a = first, b = one.find(x => x !== first), c_ = second, d = two.find(x => x !== second);
+    const same = (x, y, p, q) => [x, y].sort().join("") === [p, q].sort().join("");
+    if (!same(m[4], m[5], a, c_) || !same(m[7], m[8], b, d)) return null;
+    if (outside && (new RegExp(`\\b${E}-${a}-${b}\\b`).test(s) || new RegExp(`\\b${E}-${c_}-${d}\\b`).test(s))) return null;
+    return { id: inside ? "thm-angle-inside" : "thm-angle-outside", names: [], values: { a, b, c: c_, d, e: E }, said: [m[0]] };
+  },
   "cp-equal-chords-diameter"(s, ask) {
     const d = /diameter ([A-Z])([A-Z])\b|\b([A-Z])([A-Z]) is (?:a |the )?diameter/.exec(s), e = /∠([A-Z])([A-Z])([A-Z])=∠([A-Z])([A-Z])([A-Z])/.exec(s);
-    const m = /\b([A-Z])([A-Z])=([A-Z])([A-Z])\b/.exec(ask);
+    const m = /\b([A-Z])([A-Z])=(?:chord )?([A-Z])([A-Z])\b/i.exec(ask);
     if (!d || !e || !m) return null;
     const x = d[1] || d[3], y = d[2] || d[4], A = e[2], B = [x, y].find(z => z !== A), D = [e[1], e[3]].find(z => z !== B), C = [e[4], e[6]].find(z => z !== B);
     if (![x, y].includes(A) || e[5] !== A || ![e[1], e[3]].includes(B) || ![e[4], e[6]].includes(B) || !distinct([A, B, C, D])) return null;
@@ -202,6 +250,12 @@ const RULES = {
   }
 };
 function spare(...used) { return R.spare([used.join("")], "X")[0]; }
+/* "AE × EB = CE × ED": both products, in either order, with either letter of a length first */
+function product(ask, sides) {
+  const seg = x => `(?:${x}|${x[1]}${x[0]})`, one = ([x, y]) => x === y ? `(?:${seg(x)}(?:²|\\^2)|${seg(x)} ?[×x.*·] ?${seg(x)})` : `(?:${seg(x)} ?[×x.*·] ?${seg(y)}|${seg(y)} ?[×x.*·] ?${seg(x)})`;
+  const [l, r] = sides.map(one);
+  return (new RegExp(`(?<![A-Z])(?:${l}=${r}|${r}=${l})(?![A-Z])`).exec(ask) || [])[0] || null;
+}
 
 /* nothing but numbering and joining words may be left of the statement */
 const LEFT = /[=∥⊥∠□Δ√+<>]|\b[A-Z]{2,}\b|\d{2,}|\b(?:[Ff]ind|[Cc]alculate|[Cc]onstruct|[Dd]raw|[Aa]lso|[Hh]ence|[Dd]educe)\b/;
@@ -218,12 +272,56 @@ function rule(id) {
     if (LEFT.test(rest.replace(/\b(?:and|the|that|is|are)\b/gi, " "))) return null;
     q.used.length = 0; q.used.push([0, q.s.length]);
     for (const f of [...q.angles, ...q.lengths, ...q.arcs]) f.ok = true;
-    const values = {};
+    const values = found.values || {};
     found.names.forEach((c, i) => { values["n" + i] = c; });
     return { id: found.id || id, values };
   };
   out.proofs = true;
   return out;
 }
-R.RULES.unshift(...Object.keys(RULES).map(rule));
+/* "prove AP ∥ BQ, ΔAPR ~ ΔRQB, and find ∠RQB if ∠PAR = 35°" for two touching circles */
+function touchParts(q) {
+  const s = tidy(q.raw);
+  const c = /cent(?:re|er)s (?:as |at )?([A-Z]) and ([A-Z])\b/i.exec(s), t = /touch[^.]*?\b(?:at|in) ([A-Z])\b/i.exec(s);
+  const line = /(?:line|secant)[^.]*?through ([A-Z])\b[^.]*?\b(?:at|in) ([A-Z]) and ([A-Z])\b/i.exec(s);
+  if (!c || !t || !line || line[1] !== t[1] || /common tangent/i.test(s) || /internally/i.test(s)) return null;
+  const [, P, Q] = c, Rp = t[1];
+  let [, , A, B] = line;
+  if (!distinct([P, Q, Rp, A, B])) return null;
+  const parallel = rx(`\\b(?:${pair(P, A)}∥${pair(Q, B)}|${pair(Q, B)}∥${pair(P, A)}|${pair(P, B)}∥${pair(Q, A)}|${pair(Q, A)}∥${pair(P, B)})\\b`).exec(s);
+  /* "A and B respectively" does not say which circle each is on; the parallel radii do */
+  if (parallel && rx(`${pair(P, B)}∥|∥${pair(P, B)}\\b`).test(parallel[0])) [A, B] = [B, A];
+  const similar = /Δ([A-Z]{3}) ?[~∼] ?Δ([A-Z]{3})/.exec(s);
+  if (similar) {
+    const one = similar[1], two = similar[2], set = t_ => [...t_].sort().join("");
+    const ours = [P, A, Rp].sort().join(""), other_ = [Q, B, Rp].sort().join("");
+    const first = set(one) === ours && set(two) === other_ ? [one, two] : set(two) === ours && set(one) === other_ ? [two, one] : null;
+    if (!first) return null;
+    /* centre goes with centre; the two corners on each circle are alike */
+    if (first[1][first[0].indexOf(P)] !== Q) return null;
+  }
+  const base = `(?:${ang(P, A, Rp)}|${ang(P, Rp, A)}|${ang(Q, B, Rp)}|${ang(Q, Rp, B)})`, apexes = `(?:${ang(A, P, Rp)}|${ang(Rp, Q, B)})`;
+  const find = rx(`(?:find (?:the )?(?:measure of )?)(${apexes}|${base})(?: if | when |, ?if )(${base}|${apexes})=(\\d+(?:\\.\\d+)?) ?°?`, "i").exec(s);
+  /* the parallel radii alone, with "externally" not said, is taken here too */
+  const only = !similar && !find;
+  if (only ? !parallel || /externally/i.test(s) : !parallel && !similar) return null;
+  let given = 0;
+  if (find) {
+    const deg = +find[3], known = rx(apexes).test(find[2]);
+    given = known ? (180 - deg) / 2 : deg;
+    if (!(given > 0 && given < 90)) return null;
+  }
+  let rest = s.slice(Math.max(0, s.search(/\b(?:prove|show)\b/i)));
+  for (const m of [parallel, similar, find]) if (m) rest = rest.replace(m[0], " ");
+  rest = rest.replace(/\b(?:prove|show)(?: that)?\b|\(\s*(?:\d|[ivx]{1,3})\s*\)/gi, " ").replace(/\b(?:and|the|that|is|are|also|hence)\b/gi, " ");
+  if (LEFT.test(rest)) return null;
+  const wants = find ? (rx(apexes).test(find[1]) ? "apex" : "base") : "none";
+  q.used.length = 0; q.used.push([0, q.s.length]);
+  for (const f of [...q.angles, ...q.lengths, ...q.arcs]) f.ok = true;
+  const notes = /externally/i.test(s) ? [] : [T`Taken as circles touching each other externally.`];
+  if (only) return { id: "cp-parallel-ext", values: { n0: P, n1: Q, n2: Rp, n3: A, n4: B }, notes };
+  return { id: "cp-touch-similar", values: { p: P, q: Q, r: Rp, a: A, b: B, angle: given, wants }, notes };
+}
+touchParts.proofs = true;
+R.RULES.unshift(...Object.keys(RULES).map(rule), touchParts);
 })(this);

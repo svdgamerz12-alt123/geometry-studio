@@ -4,7 +4,7 @@
 "use strict";
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
-const { def, Nm } = K;
+const { def, Nm, S, F } = K;
 const { dist, mid, polar, angleAt, add, sub, mul, unit, foot } = K.v;
 const chapter = "circle";
 const O0 = [0, 0];
@@ -107,6 +107,50 @@ function parallelRadii(id, name, inside) {
 }
 parallelRadii("cp-parallel-ext", T`Proof: touching circles (outside), the radii are parallel`, false);
 parallelRadii("cp-parallel-int", T`Proof: touching circles (inside), the radii are parallel`, true);
+
+/* the same figure when the question goes on to the similar triangles and an angle */
+def({
+  id: "cp-touch-similar", chapter, name: T`Proof: touching circles, parallel radii and similar triangles`,
+  fields: [Nm("p", T`Centre of the first circle`, "P"), Nm("q", T`Centre of the second circle`, "Q"), Nm("r", T`Point of contact`, "R"), Nm("a", T`Point on the first circle`, "A"), Nm("b", T`Point on the second circle`, "B"),
+    F("angle", T`Angle at {a} in degrees (0 if not given)`, 35, { zero: true, max: 89 }), S("wants", T`Find`, "apex", [["apex", T`the angle at the centre`], ["base", T`an angle on the line`], ["none", T`nothing more`]])],
+  build(L, v) {
+    const { p: P, q: Q, r: R, a: A, b: B } = v, deg = v.angle || 0;
+    const p = [-2, 0], qq = [1.4, 0], t = O0, turn = deg ? Math.min(70, Math.max(20, deg)) : 40;
+    /* the base angle of each isosceles triangle is the slope of the line at R */
+    const a = at(180 - 2 * turn, 2, p), b = again(t, a, qq);
+    L.circle("c1", p, 2, { c: "circle" }); L.circle("c2", qq, 1.4, { c: "violet" });
+    L.poly("t1", [a, p, t], { c: "mint", hidden: true }); L.poly("t2", [t, qq, b], { c: "gold", hidden: true });
+    L.seg("AB", a, b, { c: "blue" }); L.seg("PA", p, a, { c: "gold" }); L.seg("QB", qq, b, { c: "gold" });
+    L.seg("PQ", p, qq, { c: "helper", hidden: true });
+    L.pt(P, p); L.pt(Q, qq); L.pt(R, t); L.pt(A, a); L.pt(B, b);
+    const parallel = `seg ${P + A} ∥ seg ${Q + B}`, similar = `Δ${A + P + R} ~ Δ${R + Q + B}`;
+    const known = deg && v.wants !== "none", found = known ? (v.wants === "apex" ? +(180 - 2 * deg).toFixed(4) : deg) : 0;
+    const asked = v.wants === "apex" ? `∠${R + Q + B}` : `∠${Q + B + R}`;
+    L.question = [T`Circles with centres ${P} and ${Q} touch each other externally at ${R}. A line through ${R} meets the circles again at ${A} and ${B}.`, T`Prove that seg ${P + A} ∥ seg ${Q + B} and ${similar}.`];
+    if (known) L.question.push(T`If ∠${P + A + R} = ${deg}°, find ${asked}.`);
+    L.chips = [T`Theorem of touching circles`, T`Isosceles triangle theorem`, T`AA test of similarity`];
+    L.answerHead = T`Proved`;
+    L.beat({ kind: "given", title: T`Given`, head: T`Given`, m: [T`centres ${P}, ${Q}`, T`point of contact ${R}`], w: T`Read what the question gives.`, hot: ["PA", "QB"] });
+    L.beat({ kind: "given", title: T`To prove`, head: T`To prove`, m: [parallel, similar], w: T`This is what we have to show.`, hot: ["PA", "QB"] });
+    L.beat({ head: T`Construction`, kind: "helper", title: T`Join the centres`, m: `${P}-${R}-${Q}`, r: T`theorem of touching circles`, w: T`The point of contact is on the line of the centres.`, on: ["PQ"] });
+    L.beat({ head: T`Proof`, title: T`The first triangle`, m: [`${P + A} = ${P + R} (${T`radii`})`, `∠${P + A + R} = ∠${P + R + A}`], r: T`isosceles triangle theorem`, w: T`Angles opposite equal sides are equal.`, on: ["t1"], hot: ["PA"] });
+    L.beat({ head: T`Proof`, title: T`The second triangle`, m: [`${Q + B} = ${Q + R} (${T`radii`})`, `∠${Q + B + R} = ∠${Q + R + B}`], r: T`isosceles triangle theorem`, w: T`The same happens in the other circle.`, on: ["t2"], hot: ["QB"] });
+    L.beat({ head: T`Proof`, title: T`Compare the angles`, m: [`∠${P + R + A} = ∠${Q + R + B}`, `∴ ∠${P + A + R} = ∠${Q + B + R}`], r: T`vertically opposite angles`, w: T`The two lines cross at ${R}.`, key: true, hot: ["AB"] });
+    L.beat({ head: T`Proof`, title: T`The radii are parallel`, m: parallel, r: T`alternate angles test`, w: T`The line ${A + B} makes equal angles with both radii.`, key: true, hot: ["PA", "QB"] });
+    L.beat({ head: T`Proof`, title: T`Similar triangles`, m: [`∠${P + A + R} = ∠${Q + R + B}`, `∠${P + R + A} = ∠${Q + B + R}`, `∴ ${similar}`], r: T`AA test of similarity`, w: T`All four angles on the line are equal.`, key: true, hot: ["t1", "t2"] });
+    if (known) {
+      L.beat({ title: T`Use the given angle`, m: v.wants === "apex"
+        ? [`∠${Q + R + B} = ∠${Q + B + R} = ∠${P + A + R} = ${deg}°`, `${asked} = 180° − ${deg}° − ${deg}° = ${found}°`]
+        : [`${asked} = ∠${P + A + R} = ${found}°`], w: v.wants === "apex" ? T`The angles of a triangle add up to 180°.` : T`The two angles are equal, as proved.`, key: true, hot: ["t2"] });
+    }
+    const results = [parallel, similar, ...(known ? [`${asked} = ${found}°`] : [])];
+    L.answers.push(...results);
+    L.beat({ kind: "answer", tag: T`Proved`, head: T`Hence proved`, title: T`Hence proved`, m: results, key: true, w: T`Hence the statement is proved.`, off: ["t1", "t2"], hot: ["PA", "QB"] });
+    const u = sub(a, p), w = sub(b, qq);
+    L.check("parallel", u[0] * w[1] - u[1] * w[0], 0); L.check("on circle", dist(qq, b), 1.4); L.check("equal angles", angleAt(a, p, t), angleAt(b, qq, t)); L.check("centre angle", angleAt(qq, t, b), 180 - 2 * angleAt(a, p, t));
+    if (known) L.check("given angle", angleAt(a, p, t), turn);
+  }
+});
 
 /* equal chords AB, CD with C on arc AB: arcs AC and BD are equal */
 proof("cp-chord-arcs", T`Proof: equal chords, arc AC = arc BD`, "ABCD", (L, A, B, C, D) => {

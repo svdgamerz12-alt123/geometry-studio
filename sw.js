@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "e453fcfac12c";
+const VERSION = "b55def668ebc";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -41,9 +41,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "1c3f941f397f417c",
  "js/lang/gu.js": "a480d72159b89e7b",
- "js/lang/hi.js": "3b370fb172436ecc",
+ "js/lang/hi.js": "d320d7b55a0c5c36",
  "js/lang/kn.js": "81b35647fbd48d0a",
- "js/lang/mr.js": "7accbfaa1e1602bb",
+ "js/lang/mr.js": "021a8509c366ea7f",
  "js/lang/ta.js": "83f82a7cd8a071a4",
  "js/lang/te.js": "4584571adf43ccec",
  "js/menu.js": "a7ce09848d7e0e9f",
@@ -57,8 +57,8 @@ const FILES = {
  "js/solve/core.js": "ac6cfa361ca929cb",
  "js/solve/mensuration-more.js": "dc81c56eecf60eec",
  "js/solve/mensuration.js": "e122becb2450c1df",
- "js/solve/presets.js": "4e200d6fca92dd5f",
- "js/solve/proof-circle.js": "3c9d5f6e9ce9273d",
+ "js/solve/presets.js": "d5a7fde7fa3e34a0",
+ "js/solve/proof-circle.js": "3a306b2b0a93c392",
  "js/solve/proof-sim.js": "5d42b9882ddecd4b",
  "js/solve/proof.js": "d8f97abc28aeab67",
  "js/solve/pythagoras.js": "b47c9c81b5d56b98",
@@ -69,8 +69,8 @@ const FILES = {
  "js/solve/read-coordinate.js": "4c57c466038c3ff2",
  "js/solve/read-mensuration-more.js": "0dd82c93fa638d36",
  "js/solve/read-mensuration.js": "6b3d36eabce61004",
- "js/solve/read-proof-circle.js": "214dc519ecd09fa7",
- "js/solve/read-proof.js": "94978288e811653b",
+ "js/solve/read-proof-circle.js": "9c9ecf5b5d4faf67",
+ "js/solve/read-proof.js": "e932ba4468ef6dc7",
  "js/solve/read-pythagoras.js": "789967d47b414d6b",
  "js/solve/read-ratio.js": "e6fd3e4e71367f7b",
  "js/solve/read-similarity.js": "9ef71c37992bde9b",
@@ -78,7 +78,7 @@ const FILES = {
  "js/solve/read.js": "22e95f2847461c22",
  "js/solve/show.js": "0ada0db12d87b8ee",
  "js/solve/similarity.js": "580bd1cfaa786bee",
- "js/solve/theorem-circle.js": "62b14fb6fc1470a0",
+ "js/solve/theorem-circle.js": "2e602c5a5bf90649",
  "js/solve/theorem-sim.js": "a748edd81f3df9c9",
  "js/solve/theorem.js": "b64135592475abb0",
  "js/solve/trig-heights.js": "70a8ce29376536f6",

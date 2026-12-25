@@ -3,6 +3,26 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "read-mensuration", "read-mensuration-more"]) require(`../js/solve/${f}.js`);
 const ok = [
+  /* Circle: further textbook proofs */
+  ["Chords AB and CD of a circle intersect at point E inside the circle. Prove that ∠AEC = ½ [m(arc AC) + m(arc BD)].", "∠AEC = ½ [m(arc AC) + m(arc BD)]"],
+  ["Chords AB and CD of a circle intersect at point E in the exterior of the circle. Prove that ∠AEC = ½ [m(arc AC) − m(arc BD)].", "∠AEC = ½ [m(arc AC) − m(arc BD)]"],
+  ["The circles with centres P and Q touch each other externally at R. A line passing through R meets the circles at A and B respectively. Prove that seg AP ∥ seg BQ and ΔAPR ~ ΔRQB. Find ∠RQB if ∠PAR = 35°.", "∠RQB = 110°"],
+  ["In a circle with centre M, AB is a diameter, seg MS ⊥ chord AD, seg MT ⊥ chord AC, ∠DAB ≅ ∠CAB. Prove that chord AD ≅ chord AC.", "AD = AC"],
+  ["The circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B respectively. Prove that seg AP ∥ seg BQ.", "seg PA ∥ seg QB"],
+  ["The circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B respectively. Prove that ΔAPR ~ ΔRQB.", "ΔAPR ~ ΔRQB"],
+  ["The circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B respectively. Prove that – (1) seg AP ∥ seg BQ, (2) ΔAPR ~ ΔRQB, and (3) find ∠RQB if ∠PAR = 35°.", "∠RQB = 110°"],
+  ["ΔQRS is an equilateral triangle inscribed in a circle. Prove that arc RS ≅ arc QS ≅ arc QR and m(arc QRS) = 240°.", "m(arc QRS) = 240°"],
+  ["Prove that the corresponding arcs of congruent chords of a circle are congruent.", "arc PQ ≅ arc RS"],
+  ["In the figure, altitudes YZ and XT of ∆WXY intersect at P. Prove that (i) □WZPT is cyclic. (ii) Points X, Z, T, Y are concyclic.", "□WZPT is cyclic"],
+  ["Prove that if a pair of opposite angles of a quadrilateral is supplementary, then the quadrilateral is cyclic.", "is cyclic"],
+  ["Prove that if two points on a given line subtend equal angles at two distinct points which lie on the same side of the line, then the four points are concyclic.", "concyclic"],
+  ["Chords AB and CD of a circle intersect each other at point E in the exterior of the circle. Prove that ∠AEC = 1/2 [m(arc AC) − m(arc BD)].", "∠AEC = ½ [m(arc AC) − m(arc BD)]"],
+  ["Chords AB and CD of a circle intersect at point E inside the circle. Prove that ∠AEC = 1/2 [m(arc AC) + m(arc BD)].", "∠AEC = ½ [m(arc AC) + m(arc BD)]"],
+  ["Chords AB and CD of a circle intersect at point E inside the circle. Prove that AE × EB = CE × ED.", "AE × EB = CE × ED"],
+  ["Secants AB and CD of a circle intersect at point E outside the circle. Prove that EA × EB = EC × ED.", "EA × EB = EC × ED"],
+  ["Point E is in the exterior of a circle. A secant through E intersects the circle at points A and B, and a tangent through E touches the circle at point T. Prove that EA × EB = ET².", "EA × EB = ET²"],
+  ["In ΔABC, seg AD ⊥ side BC, seg BE ⊥ side AC, seg CF ⊥ side AB. Point O is the orthocentre. Prove that point O is the incentre of ΔDEF.", "incentre"],
+  ["Two circles intersect each other at points M and N. Secants drawn through M and N intersect the circles at points R, S and P, Q respectively. Prove that seg SQ ∥ seg RP.", "seg SQ ∥ seg RP"],
   /* Pythagoras: further textbook questions */
   ["ΔPQR is equilateral with side a. Side QR is extended both ways to M and N such that MQ = RN = a. Prove that PM = PN = √3 a.", "PM = PN = √3 a"],
   ["In ΔABC, ∠C is an acute angle, seg AD ⊥ seg BC. Prove that AB² = BC² + AC² − 2BC × DC.", "AB² = BC² + AC² − 2BC × DC"],
@@ -527,6 +547,12 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "Chords AB and CD of a circle intersect at point E inside the circle. Prove that AE × EC = BE × ED.",
+  "Chords AB and CD of a circle intersect at point E inside the circle. Prove that ∠AEC = 1/2 [m(arc AC) − m(arc BD)].",
+  "Chords AB and CD of a circle intersect each other at point E in the exterior of the circle. Prove that ∠AEC = 1/2 [m(arc AD) − m(arc BC)].",
+  "Secants AB and CD of a circle intersect at point E outside the circle. Prove that EA × AB = EC × CD.",
+  "The circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B respectively. Prove that ΔAPR ~ ΔQRB.",
+  "Prove that if a pair of adjacent angles of a quadrilateral is supplementary, then the quadrilateral is cyclic.",
   "In ΔABC, ∠C is an acute angle, seg AD ⊥ seg BC. Prove that AB² = BC² + AC² + 2BC × DC.",
   "In ΔABC, ∠ACB is an obtuse angle, seg AD ⊥ seg BC. Prove that AB² = BC² + AC² − 2BC × CD.",
   "In ΔABC, M is the midpoint of side BC, seg AM ⊥ seg BC. Prove that AB² + AC² = AM² + 2BM².",
@@ -543,7 +569,6 @@ const no = [
   "Spheres of radii 6 cm, 8 cm and 10 cm are melted to form 3 cones. Find their radius.",
   "Seg RM and seg RN are tangent segments of a circle with centre O. Prove that seg OR bisects ∠MNR.",
   "Circles with centres P and Q touch each other externally at R. A line passing through R meets the circles at A and B. Prove that seg AP ⊥ seg BQ.",
-  "Circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B. Prove that seg AP ∥ seg BQ.",
   "In a circle, chord AB ≅ chord CD. Prove that arc AB ≅ arc BD.",
   "Seg RS is a diameter of a circle and point T is in the interior of the circle. Prove that ∠RTS is an acute angle.",
   "Prove that any parallelogram is a cyclic quadrilateral.",
