@@ -181,7 +181,14 @@ const LOCAL = { m: "मी", km: "किमी", mm: "मिमी" };
 const UNITS = { m: ["m", "m²", "m³"], km: ["km", "km²", "km³"], mm: ["mm", "mm²", "mm³"], none: ["units", "sq. units", "cubic units"] };
 function relabel(x, unitName) {
   const u = UNITS[unitName];
-  if (!u) return x;
+  if (!u) {
+    /* Hindi and Marathi textbooks write cm as सेमी in the working lines too */
+    const cm = I.t("cm");
+    if (cm === "cm") return x;
+    if (typeof x === "string") return x.replace(/(?<![A-Za-z])cm(?![A-Za-z])/g, cm);
+    if (x && typeof x === "object") for (const k in x) x[k] = relabel(x[k], unitName);
+    return x;
+  }
   /* translated lines write cm as सेमी, so that has to follow the question's unit too */
   const local = unitName === "none" ? I.t("units") : LOCAL[unitName];
   if (typeof x === "string") return x.replace(/(?<![A-Za-z])cm(²|³)?(?![A-Za-z])/g, (m, p) => I.t(u[p === "²" ? 1 : p === "³" ? 2 : 0])).replace(/सेमी/g, () => (local === "units" ? "सेमी" : local));
