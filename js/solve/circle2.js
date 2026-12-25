@@ -2,7 +2,7 @@
 (function (g) {
 "use strict";
 const node = typeof module === "object" && module.exports;
-const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
+const K = node ? require("./core.js") : g.Solve, I = node ? require("../i18n.js") : g.I18N, T = I.T;
 const { def, F, S, Nm } = K;
 const { num, sg, rootOf, round, near, ratio } = K.m;
 const { add, sub, mul, dist, unit, mid, polar, dirOf, angleAt, foot, cut, circumcentre } = K.v;
@@ -484,7 +484,7 @@ def({
     }
     if (claims) {
       const roman = ["(i)", "(ii)", "(iii)", "(iv)", "(v)"], yes = claims.map((c_, i) => truth(w, c_) ? roman[i] : null).filter(Boolean);
-      L.beat({ title: T`Check each statement`, m: claims.map((c_, i) => `${roman[i]} ${CLAIMS[c_]}: ${truth(w, c_) ? T`true` : T`false`}`), w: T`${angle} is ${kind}.`, hot: ["aY"] });
+      L.beat({ title: T`Check each statement`, m: claims.map((c_, i) => `${roman[i]} ${I.t(CLAIMS[c_])}: ${truth(w, c_) ? T`true` : T`false`}`), w: T`${angle} is ${kind}.`, hot: ["aY"] });
       const word = [T`None`, T`Only one`, T`Only two`, T`Only three`, T`Only four`, T`Only five`][yes.length];
       L.answers.push(yes.length === claims.length ? T`All the statements are true` : T`${word} of the statements are true: ${yes.join(", ")}`);
     } else L.answers.push(T`${angle} is ${kind}`);

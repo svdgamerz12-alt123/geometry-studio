@@ -279,7 +279,7 @@ function relabel() {
   const v = read();
   for (const f of type.fields) {
     const box = fields.querySelector(`[data-k="${f.k}"]`);
-    box.firstChild.textContent = lib().fill(I.t(f.label), v) + (f.unit ? ` (${f.unit})` : "");
+    box.firstChild.textContent = lib().fill(I.t(f.label), v) + (f.num ? " " + f.num : "") + (f.unit ? ` (${f.unit})` : "");
     box.hidden = !!f.show && !f.show(v);
     box.querySelectorAll("option").forEach(o => { o.textContent = lib().fill(I.t(o.dataset.label), v); });
   }

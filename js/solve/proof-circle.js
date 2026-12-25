@@ -24,7 +24,7 @@ function again(p, q, c) {
 /* letters are the point names, in the order the question is usually written */
 function proof(id, name, letters, o) {
   def({
-    id, chapter, name, fields: [...letters].map((c, i) => Nm("n" + i, T`Point name ${i + 1}`, c)),
+    id, chapter, name, fields: [...letters].map((c, i) => Nm("n" + i, T`Point name`, c, { num: i + 1 })),
     build(L, v) {
       const n = [...letters].map((c, i) => v["n" + i]);
       const d = o(L, ...n);

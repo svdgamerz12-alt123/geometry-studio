@@ -192,7 +192,7 @@ function relabel(x, unitName) {
 function segments(x) {
   const word = I.t("seg");
   if (word === "seg") return x;
-  if (typeof x === "string") return x.replace(/(?<![A-Za-z])(seg|ray|line)(?= [A-Za-z]{1,2}(?![A-Za-z]))/g, m => (m === "seg" ? word : I.t(m)));
+  if (typeof x === "string") return x.replace(/(?<![A-Za-z])(seg|ray|line|arc|chord)(?= [A-Za-z]{1,3}(?![A-Za-z]))/g, m => (m === "seg" ? word : I.t(m)));
   if (x && typeof x === "object") for (const k in x) x[k] = segments(x[k]);
   return x;
 }
