@@ -41,6 +41,7 @@ function key(type, v) {
     case "tangent-length": return `${type} ${r(v.r)} ${v.by} ${r(v.by === "root" ? v.n : v.l)} ${v.two} ${v.centre}${v.point} ${(v.ends || "AB").slice(0, v.two === "yes" ? 2 : 1)}`;
     case "tangent-concentric": return `${type} ${r(v.r)} ${r(v.big)} ${v.two} ${v.centre}${v.point} ${(v.ends || "BC").slice(0, v.two === "yes" ? 2 : 1)}`;
     case "median": case "altitude": return `${type} ${tri(v, v.name)} ${[...v.from].map(i => v.name[+i]).sort().join("")}`;
+    case "divide-equal": return `${type} ${r(v.a)} ${v.parts} ${v.name}`;
     /* a type with no rule here would compare as equal to anything */
     default: throw new Error("test/same.js has no rule for " + type);
   }

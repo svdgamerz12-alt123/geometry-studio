@@ -1085,7 +1085,15 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "These are the final answers.":"ಇವು ಅಂತಿಮ ಉತ್ತರಗಳು.",
 "Name the point where ray {0}{1} intersects the circle as {2}.":"ಕಿರಣ {0}{1} ವೃತ್ತವನ್ನು ಛೇದಿಸುವ ಬಿಂದುವಿಗೆ {2} ಎಂದು ಹೆಸರಿಸಿ.",
 "Name the point where line {0}{1} intersects the circle as {2}.":"ರೇಖೆ {0}{1} ವೃತ್ತವನ್ನು ಛೇದಿಸುವ ಬಿಂದುವಿಗೆ {2} ಎಂದು ಹೆಸರಿಸಿ.",
-"Name the point where seg {0}{1} intersects the circle as {2}.":"ರೇಖಾಖಂಡ {0}{1} ವೃತ್ತವನ್ನು ಛೇದಿಸುವ ಬಿಂದುವಿಗೆ {2} ಎಂದು ಹೆಸರಿಸಿ."};
+"Name the point where seg {0}{1} intersects the circle as {2}.":"ರೇಖಾಖಂಡ {0}{1} ವೃತ್ತವನ್ನು ಛೇದಿಸುವ ಬಿಂದುವಿಗೆ {2} ಎಂದು ಹೆಸರಿಸಿ.",
+"The question lets you take any triangle, so {0} = 5.5 cm, {1} = 6 cm and {2} = 4.5 cm are used.":"ಯಾವುದೇ ತ್ರಿಭುಜವನ್ನು ತೆಗೆದುಕೊಳ್ಳಬಹುದಾದ್ದರಿಂದ {0} = 5.5 ಸೆಂ.ಮೀ, {1} = 6 ಸೆಂ.ಮೀ ಮತ್ತು {2} = 4.5 ಸೆಂ.ಮೀ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.",
+"The radius is not given and the arc does not depend on it, so radius {0} cm is used.":"ತ್ರಿಜ್ಯವನ್ನು ಕೊಟ್ಟಿಲ್ಲ ಮತ್ತು ಕಂಸವು ಅದರ ಮೇಲೆ ಅವಲಂಬಿತವಾಗಿಲ್ಲ, ಆದ್ದರಿಂದ ತ್ರಿಜ್ಯ {0} ಸೆಂ.ಮೀ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.",
+"Divide a segment into equal parts":"ರೇಖಾಖಂಡವನ್ನು ಸಮ ಭಾಗಗಳಾಗಿ ವಿಭಾಗಿಸುವುದು",
+"Draw seg {0} = {1} cm and divide it into {2} equal parts.":"ರೇಖಾಖಂಡ {0} = {1} ಸೆಂ.ಮೀ ಎಳೆದು ಅದನ್ನು {2} ಸಮ ಭಾಗಗಳಾಗಿ ವಿಭಾಗಿಸಿ.",
+"Each of the {0} parts is:":"{0} ಭಾಗಗಳಲ್ಲಿ ಪ್ರತಿಯೊಂದು:",
+"seg {0}{1} is divided into {2} equal parts at {3}.":"ರೇಖಾಖಂಡ {0}{1} ಬಿಂದು {3} ಗಳಲ್ಲಿ {2} ಸಮ ಭಾಗಗಳಾಗಿ ವಿಭಾಗವಾಗಿದೆ.",
+"Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"ಒಂದು ರೇಖೆಯ ಮೇಲೆ ಸಮ ಭಾಗಗಳನ್ನು ಕತ್ತರಿಸುವ ಸಮಾಂತರ ರೇಖೆಗಳು ರೇಖಾಖಂಡ {0}{1} ಮೇಲೂ ಸಮ ಭಾಗಗಳನ್ನು ಕತ್ತರಿಸುತ್ತವೆ.",
+"Number of equal parts":"ಸಮ ಭಾಗಗಳ ಸಂಖ್ಯೆ"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

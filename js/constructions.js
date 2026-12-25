@@ -1488,6 +1488,35 @@ def({
     S.check(`${a}${p} ÷ ${p}${b}`, dist(X, P) / dist(P, Y), v.m / v.n); S.check(`${a}${b} (cm)`, dist(X, Y), v.a);
   }
 });
+def({
+  id: "divide-equal", group: T`Basics`, name: T`Divide a segment into equal parts`,
+  fields: [L("a", T`Length of the segment`, 11.6), Object.assign(R("parts", T`Number of equal parts`, 3), { min: 3 }), N("name", T`Segment name`, "AB")],
+  text: v => T`Draw seg ${v.name} = ${fmt(v.a)} cm and divide it into ${v.parts} equal parts.`,
+  build(S, v) {
+    const [a, b] = v.name, k = v.parts, X = V(0, 0), Y = V(v.a, 0), u = clamp(v.a * 1.05 / k, 0.45, 2.5);
+    const taken = [a, b], names = [];
+    for (let i = 1; i < k; i++) { const p = namer(taken)("P", "Q"); taken.push(p); names.push(p); }
+    S.step(T`Draw seg ${a}${b}`, T`Draw seg ${a}${b} = ${fmt(v.a)} cm.`); S.point(a, X); S.measure(X, Y); S.point(b, Y);
+    S.step(T`Mark ${k} equal parts`, T`Draw a ray from ${a} making an acute angle with seg ${a}${b}. With the compass mark ${k} equal parts on it.`, "all");
+    S.calc(T`Each of the ${k} parts is:`, `${fmt(v.a)} ÷ ${k} ${is(v.a / k)} cm`);
+    const pts = equalParts(S, X, -46 * RAD, u, k, a), last = pts[k];
+    S.step(T`Join the last point`, T`Join seg ${subName(a, k)}${b}.`, "all"); S.line(last, Y, { role: "aid", st: "build2" });
+    const found = [X];
+    names.forEach((p, i) => {
+      const at = pts[i + 1], gap = 0.45 * Math.min(dist(last, X), dist(last, Y), dist(at, X));
+      S.step(T`Draw the parallel`, T`Through ${subName(a, i + 1)} draw a line parallel to seg ${subName(a, k)}${b}, intersecting seg ${a}${b} at ${p}.`, "all");
+      const J = copyAngle(S, last, X, Y, at, X, Y, gap), P = lineLine(at, J, X, Y);
+      S.line(at, toward(at, P, dist(at, P) * 1.1), { st: "ans", role: "result" }); S.point(p, P, { st: "mint" }); S.need(at, P);
+      found.push(P);
+    });
+    found.push(Y);
+    S.need(X, Y); S.need(X, last); S.need(last, Y); S.wait(2.4);
+    S.answer = T`seg ${a}${b} is divided into ${k} equal parts at ${names.join(", ")}.`;
+    S.why.push(T`Parallel lines that cut equal parts on one line also cut equal parts on seg ${a}${b}.`);
+    const ends = [a, ...names, b];
+    for (let i = 1; i <= k; i++) S.check(`${ends[i - 1]}${ends[i]} (cm)`, dist(found[i - 1], found[i]), v.a / k);
+  }
+});
 function subName(letter, i) { return letter + String(i).split("").map(d => SUBS[+d]).join(""); }
 
 /* ---------- validation and construction ---------- */

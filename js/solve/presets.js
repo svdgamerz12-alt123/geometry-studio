@@ -5,6 +5,7 @@
 /* a third part is the diagram a problem comes with, as it would be read from a photo */
 const PRESETS = {
   similarity: [
+    ["similar-bigger", "If ΔABC ~ ΔPQR and AB/PQ = 7/5, then (A) ΔABC is bigger (B) ΔPQR is bigger (C) both triangles will be equal (D) cannot be decided"],
     ["similar-figure", "In the figure, D is on side AC and E is on side BC. ∠ABC = 75° and ∠EDC = 75°. Which two triangles are similar, and by which test?",
       [{ no: null, points: { A: [0, 0], B: [52, 484], C: [514, 319], D: [334, 207], E: [276, 404] }, lines: [["A", "D", "C"], ["B", "E", "C"], ["A", "B"], ["D", "E"]], lengths: [], angles: [["B", "A", "C", 75], ["D", "E", "C", 75]], right: [] }]],
     ["similar-sides", "In ΔPQR and ΔLMN, PQ = 6, QR = 8, PR = 10, LM = 3, MN = 4 and LN = 5. Are the two triangles similar? By which test?"],
@@ -129,6 +130,7 @@ const PRESETS = {
     ["arc-sum", "In a circle with centre C, ∠ECF = 70° and m(arc DGF) = 200°. Find m(arc DE) and m(arc DEF)."],
     ["chord-radius", "In a circle with centre O, chord AB is equal to the radius. Find ∠AOB, ∠ACB, arc AB and arc ACB."],
     ["cyclic-iso", "□PQRS is cyclic. PQ ≅ RQ and ∠PSR = 110°. Find ∠PQR, m(arc PQR), m(arc QR) and ∠PRQ."],
+    ["tangent-count", "Maximum number of tangents that can be drawn to a circle from a point outside it is (A) 2 (B) 1 (C) one and only one (D) 0"],
     ["common-count", "How many common tangents can be drawn to two circles touching externally?"],
     ["circles-through", "Two circles with centres A and B pass through each other's centres. The distance between their centres is 12. What is the radius of each circle?"],
     ["circle-parallelogram", "In the figure, a circle touches all sides of parallelogram ABCD at points E, F, G and H. If AE = 4.5 and EB = 5.5, find AD."],

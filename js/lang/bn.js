@@ -1085,7 +1085,15 @@ const table = {"over half":"অর্ধেকের বেশি",
 "These are the final answers.":"এগুলিই চূড়ান্ত উত্তর।",
 "Name the point where ray {0}{1} intersects the circle as {2}.":"রশ্মি {0}{1} যে বিন্দুতে বৃত্তকে ছেদ করে, তার নাম {2} দাও।",
 "Name the point where line {0}{1} intersects the circle as {2}.":"সরলরেখা {0}{1} যে বিন্দুতে বৃত্তকে ছেদ করে, তার নাম {2} দাও।",
-"Name the point where seg {0}{1} intersects the circle as {2}.":"রেখাংশ {0}{1} যে বিন্দুতে বৃত্তকে ছেদ করে, তার নাম {2} দাও।"};
+"Name the point where seg {0}{1} intersects the circle as {2}.":"রেখাংশ {0}{1} যে বিন্দুতে বৃত্তকে ছেদ করে, তার নাম {2} দাও।",
+"The question lets you take any triangle, so {0} = 5.5 cm, {1} = 6 cm and {2} = 4.5 cm are used.":"প্রশ্নে যেকোনো ত্রিভুজ নেওয়া যায়, তাই {0} = 5.5 সেমি, {1} = 6 সেমি এবং {2} = 4.5 সেমি নেওয়া হয়েছে।",
+"The radius is not given and the arc does not depend on it, so radius {0} cm is used.":"ব্যাসার্ধ দেওয়া নেই এবং চাপটি তার উপর নির্ভর করে না, তাই ব্যাসার্ধ {0} সেমি নেওয়া হয়েছে।",
+"Divide a segment into equal parts":"রেখাংশকে সমান ভাগে ভাগ করা",
+"Draw seg {0} = {1} cm and divide it into {2} equal parts.":"রেখাংশ {0} = {1} সেমি আঁকো এবং সেটিকে {2}টি সমান ভাগে ভাগ করো।",
+"Each of the {0} parts is:":"{0}টি ভাগের প্রতিটি হল:",
+"seg {0}{1} is divided into {2} equal parts at {3}.":"রেখাংশ {0}{1} বিন্দু {3}-তে {2}টি সমান ভাগে বিভক্ত হয়েছে।",
+"Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"যে সমান্তরাল রেখাগুলি একটি রেখায় সমান অংশ কাটে, সেগুলি রেখাংশ {0}{1}-এও সমান অংশ কাটে।",
+"Number of equal parts":"সমান ভাগের সংখ্যা"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

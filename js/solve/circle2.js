@@ -302,6 +302,36 @@ def({
   }
 });
 
+/* ---------- how many tangents can be drawn from a point ---------- */
+def({
+  id: "tangent-count", chapter, name: T`Number of tangents through a point`,
+  fields: [S("at", T`The point is`, "out", [["out", T`outside the circle`], ["on", T`on the circle`], ["in", T`inside the circle`]])],
+  build(L, v) {
+    const n = { out: 2, on: 1, in: 0 }[v.at], p = { out: [2.4, 0], on: [1.3, 0], in: [0.5, 0] }[v.at], r = 1.3;
+    L.circle("c", [0, 0], r, { c: "circle" });
+    const lines = [];
+    if (v.at === "on") { L.seg("t1", [r, -1.5], [r, 1.5], { c: "gold", hidden: true }); lines.push("t1"); L.seg("op", [0, 0], p, { c: "mint" }); }
+    if (v.at === "out") {
+      const a = Math.acos(r / p[0]);
+      [1, -1].forEach((sign, i) => {
+        const t = [r * Math.cos(a), sign * r * Math.sin(a)], along = [p[0] + 1.3 * (t[0] - p[0]), p[1] + 1.3 * (t[1] - p[1])];
+        L.seg("t" + (i + 1), p, along, { c: "gold", hidden: true }); lines.push("t" + (i + 1));
+        L.check("tangent " + i, t[0] * (t[0] - p[0]) + t[1] * (t[1] - p[1]), 0);
+      });
+    }
+    L.pt("O", [0, 0]); L.pt("P", p);
+    const text = { out: T`outside the circle`, on: T`on the circle`, in: T`inside the circle` }[v.at];
+    L.question = [T`Point P is ${text}.`, T`How many tangents to the circle can be drawn through it?`];
+    L.chips = [T`Tangent`];
+    read(L, T`Point P is ${text}`, T`A tangent meets the circle in exactly one point.`, ["c"]);
+    if (n) L.beat({ title: T`Draw the tangents`, key: true, m: n === 1 ? T`only 1 tangent` : T`2 tangents`, w: n === 1 ? T`Only the line at right angles to the radius at P touches the circle.` : T`One tangent touches the circle on each side.`, on: lines, hot: lines });
+    else L.beat({ title: T`No tangent passes through it`, key: true, m: T`0 tangents`, w: T`Every line through a point inside the circle cuts it in two points.` });
+    L.answers.push(T`Number of tangents` + ` = ${n}`);
+    done(L);
+    L.check("count", lines.length, n);
+  }
+});
+
 /* ---------- how many common tangents ---------- */
 const COUNT = { sep: 4, ext: 3, cut: 2, int: 1, in: 0 };
 def({

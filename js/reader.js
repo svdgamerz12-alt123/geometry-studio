@@ -52,7 +52,7 @@ const found = (s, re) => { re.lastIndex = 0; const m = re.exec(s); return m ? m[
 /* ---------- words that ask for more than a construction may do ---------- */
 const MORE = {
   /* not drawn by this app at all */
-  never: words(["\\bheights?\\b", "common\\s+tangents?", "trisect\\w*", "\\b(?:pentagon|hexagon|octagon|polygon)s?\\b", "(?:three|four|five|3|4|5)\\s+equal\\s+(?:parts?|angles?)", "(?:two|2)\\s+(?:\\w+\\s+)?(?:diameters|chords)",
+  never: words(["\\bheights?\\b", "common\\s+tangents?", "trisect\\w*", "\\b(?:pentagon|hexagon|octagon|polygon)s?\\b", "(?:three|four|five|3|4|5)\\s+equal\\s+angles?", "(?:two|2)\\s+(?:\\w+\\s+)?(?:diameters|chords)",
     "congruent\\w*", "semi[\\s-]?circle\\w*", "\\bex[\\s-]?circles?\\b", "escribed", "ex-?cent(?:re|er)", "nine[\\s-]?point", "\\blocus\\b", "\\bloci\\b", "\\breflex\\b", "mirror\\s+image", "\\bkite\\b",
     "(?:exterior|external)\\s+(?:angle\\s+)?bisector", "bisector\\s+of\\s+(?:the\\s+|an\\s+)?(?:exterior|external)\\s+angle", "(?:triangle|square)\\s+(?:on|upon)\\s+(?:the\\s+)?(?:side\\s+)?[A-Z]{2}(?![A-Za-z])",
     "सर्वांगसम", "अर्ध\\s?वृत्त", "अर्ध\\s?वर्तुळ", "बहिर्वृत्त", "बहिर्वर्तुळ", "बाह्य\\s?(?:कोण|कोन)", "એકરૂપ", "અર્ધ\\s?વર્તુળ", "બહિર્વૃત્ત", "બહિષ્કોણ", "সর্বসম", "অর্ধ\\s?বৃত্ত", "বহির্বৃত্ত", "বহিঃ\\s?কোণ",
@@ -414,6 +414,12 @@ function similar(f, s, names, notes) {
     for (const seg of [x + y, y + z, z + x]) mine.seg.set(key(seg), { name: seg, value: sides[0] });
     delete f.kw.sideList;
   }
+  /* "construct any ΔABC": the sizes are the student's to choose */
+  if (!mine.seg.size && !mine.ang.size && !f.kw.sideList && f.kw.perimeter === undefined && /\bany\s+(?:Δ|triangle)/i.test(s)) {
+    const [x, y, z] = first;
+    [[x + y, 5.5], [y + z, 6], [z + x, 4.5]].forEach(([seg, value]) => mine.seg.set(key(seg), { name: seg, value }));
+    notes.push(T`The question lets you take any triangle, so ${x + y} = 5.5 cm, ${y + z} = 6 cm and ${z + x} = 4.5 cm are used.`);
+  }
   const t = triangleData(mine, first, notes);
   if (t.stop) return t.stop;
   const v = t.values;
@@ -449,7 +455,22 @@ function similar(f, s, names, notes) {
 
 /* A segment divided in a ratio: which end the first part is measured from matters. */
 const OUTSIDE = /external|बाह्य|बाहर|બાહ્ય|বহিঃ|বাহ্য|வெளி|బాహ్య|ಬಾಹ್ಯ/i;
+const EQUAL_PARTS = /(?:into\s+(three|four|five|six|seven|eight|nine|[3-9])\s+(?:equal|congruent)\s+parts|(तीन|चार|पाँच|पांच|पाच|छह|सहा|सात|आठ|नौ|नऊ|[3-9])\s+(?:समान|बराबर|एकरूप)\s+(?:भाग|हिस्स))/i;
+const COUNT_WORDS = { three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "पाच": 5, "छह": 6, "सहा": 6, "सात": 7, "आठ": 8, "नौ": 9, "नऊ": 9 };
 function division(f, s, seg, notes) {
+  const equal = EQUAL_PARTS.exec(s);
+  if (equal && !f.ratios.length && !f.frac) {
+    /* only a segment is cut into equal parts here, not an angle, an arc or a circle */
+    if (/circle|\barc\b|∠|angle|triangle|Δ|वृत्त|वर्तुळ|कोण|चाप|कंस/i.test(s)) return { status: "unsupported", message: T`The app cannot draw this part yet: ${equal[0]}.`, notes };
+    const word = (equal[1] || equal[2]).toLowerCase();
+    /* the count is written in figures or in words; in figures it is no longer a loose number */
+    f.rest = f.rest.filter(x => parseFloat(x) !== Number(word));
+    let long = seg ? seg.value : (f.kw.sideList || [])[0];
+    /* "a segment of length 11.6 cm": the one length that is left */
+    if (long === undefined && f.rest.length === 1 && /cm/i.test(f.rest[0]) && !/°/.test(f.rest[0])) long = parseFloat(f.rest.pop());
+    if (long === undefined) return ask(T`The length of the segment is missing.`);
+    return done("divide-equal", { a: long, parts: COUNT_WORDS[word] || +word, name: seg ? seg.name : "AB" }, notes);
+  }
   if (OUTSIDE.test(s)) return { status: "unsupported", message: T`The app cannot draw this part yet: ${s.match(OUTSIDE)[0]}.`, notes };
   const length = seg ? seg.value : (f.kw.sideList || [])[0];
   if (length === undefined || (!f.frac && !f.ratios.length)) return ask(T`This needs the length of the segment and the ratio.`);
@@ -517,8 +538,12 @@ function tangents(f, s, notes) {
   }
   const without = has(s, K.without) && has(s, K.centre);
   if (r === undefined) {
-    if (!has(s, K.any) && !has(s, Q.suitable)) return noRadius(s);
-    r = f.kw.chord ? Math.max(3.2, Math.round(f.kw.chord * 7) / 10) : 3.2; notes.push(T`The question says any circle, so radius ${r} cm is used.`);
+    const free = has(s, K.any) || has(s, Q.suitable);
+    /* an arc of a given measure can be drawn on a circle of any size */
+    const arcOnly = !free && f.kw.arc !== undefined && f.kw.chord === undefined && f.kw.distance === undefined && !f.seg.size && !/circle\s+of\s+\d/i.test(s);
+    if (!free && !arcOnly) return noRadius(s);
+    r = f.kw.chord ? Math.max(3.2, Math.round(f.kw.chord * 7) / 10) : 3.2;
+    notes.push(arcOnly ? T`The radius is not given and the arc does not depend on it, so radius ${r} cm is used.` : T`The question says any circle, so radius ${r} cm is used.`);
   }
   if (!(r > 0)) return wrong(T`A length must be more than zero.`);
   const pick = (taken, ...prefs) => spare(taken, ...prefs);
@@ -919,7 +944,7 @@ const USES = {
   "tangent-angle": "radius diameter between", "tangent-ends": "radius diameter chord arc",
   "tri-sss": "sideList hypotenuse", "tri-sas": "sideList hypotenuse", "tri-asa": "sideList hypotenuse", "tri-rhs": "hypotenuse",
   "tri-perimeter": "perimeter", "circumcircle": "sideList hypotenuse", "incircle": "sideList hypotenuse",
-  "perp-bisector": "sideList", "divide": "sideList"
+  "perp-bisector": "sideList", "divide": "sideList", "divide-equal": "sideList"
 };
 /* every way out with a figure goes through here: anything found but not drawn stops the figure */
 /* further drawing steps that these figures would leave out */
@@ -961,7 +986,7 @@ function checked(result, f, s, notes) {
   const unclear = what => ask(T`I could not tell what ${what} is in this question.`);
   const cannot = re => no(T`The app cannot draw this part yet: ${found(s, re)}.`);
   if (!tangent && !ofTriangle && has(s, MORE.circle)) return mixed();
-  if (!tangent && id !== "divide") {
+  if (!tangent && id !== "divide" && id !== "divide-equal") {
     if (has(s, EXTRA)) return no(T`The app cannot draw this part yet: ${found(s, EXTRA)}.`);
     if (id !== "perp-bisector" && has(s, MIDDLE)) return no(T`The app cannot draw this part yet: ${found(s, MIDDLE)}.`);
   }
@@ -975,18 +1000,18 @@ function checked(result, f, s, notes) {
   const uses = (USES[id] || "").split(" ");
   if (has(s, K.equilateral)) uses.push("perimeter");
   for (const [k, v] of Object.entries(f.kw)) if (!uses.includes(k)) return number(Array.isArray(v) ? v[0] : v);
-  if (f.frac && id !== "divide" && !id.startsWith("similar-")) return number(`${f.frac.x}${f.frac.sign}${f.frac.y}`);
-  if (f.ratios.length && id !== "divide" && !id.startsWith("similar-")) return unclear(f.ratios[0].a);
+  if (f.frac && !id.startsWith("divide") && !id.startsWith("similar-")) return number(`${f.frac.x}${f.frac.sign}${f.frac.y}`);
+  if (f.ratios.length && !id.startsWith("divide") && !id.startsWith("similar-")) return unclear(f.ratios[0].a);
   if ((f.sums.length || f.diffs.length) && id !== "tri-sum" && id !== "tri-diff") return unclear((f.sums[0] || f.diffs[0]).a);
   if (f.collinear && id !== "tangent-outside") return unclear(f.collinear.join("-"));
-  const segs = [...f.seg.values()], angles = [...f.ang.values()], oneLength = id === "perp-bisector" || id === "divide";
+  const segs = [...f.seg.values()], angles = [...f.ang.values()], oneLength = id === "perp-bisector" || id === "divide" || id === "divide-equal";
   if ((tangent || id === "angle-bisector") && segs.length) return unclear(segs[0].name);
   if (oneLength && segs.length + (f.kw.sideList || []).length > 1) return mixed();
   if ((tangent || oneLength) && angles.length) return unclear(angles[0].name);
   if (id === "angle-bisector" && angles.length > 1) return unclear(angles[1].name);
   /* requests */
   const other = s.replace(K.perpBis, " ").replace(K.isosceles, " ").replace(K.equilateral, " ");
-  if (has(s, MORE.parallel) && id !== "divide" && !id.startsWith("similar-")) return cannot(MORE.parallel);
+  if (has(s, MORE.parallel) && !id.startsWith("divide") && !id.startsWith("similar-")) return cannot(MORE.parallel);
   if (tangent) {
     if (has(s, MORE.mutual) && id !== "tangent-angle") return cannot(MORE.mutual);
     if (has(s, MORE.twoPoints) && id !== "tangent-ends") return cannot(MORE.twoPoints);

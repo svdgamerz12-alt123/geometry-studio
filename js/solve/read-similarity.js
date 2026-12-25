@@ -147,4 +147,22 @@ function statements(q) {
 }
 R.RULES.push(statements);
 R.RULES.push(similar);
+/* "ΔABC ~ ΔPQR and AB/PQ = 7/5: which is bigger" */
+function biggerOne(q) {
+  const asked = /bigger|larger|greater|smaller/i;
+  if (!(q.has(asked) || (q.options || []).some(o => asked.test(o))) || q.has(/\bfind\b|area|perimeter|cm\b/i)) return null;
+  const t = q.s.match(/Δ\s*([A-Z]{3})\s*~\s*Δ\s*([A-Z]{3})/), r = q.s.match(/(?<![A-Za-z])([A-Z]{2})\s*(?:\/|:)\s*([A-Z]{2})\s*=\s*(\d{1,3})\s*(?:\/|:)\s*(\d{1,3})(?![\d.])/);
+  if (!t || !r) return null;
+  const [, one, two] = t, [, x, y, p, n] = r;
+  const at = (seg, name) => [...seg].every(c => name.includes(c)) ? [...seg].map(c => name.indexOf(c)).sort().join("") : null;
+  let a = +p, b = +n;
+  if (at(x, one) === null || at(x, one) !== at(y, two)) {
+    if (at(y, one) === null || at(y, one) !== at(x, two)) return null;
+    [a, b] = [b, a];
+  }
+  if (!(a > 0 && b > 0) || new Set(one + two).size !== 6) return null;
+  q.used.push([0, q.s.length]);
+  return { id: "similar-bigger", values: { one, two, p: a, q: b } };
+}
+R.RULES.unshift(biggerOne);
 })(this);

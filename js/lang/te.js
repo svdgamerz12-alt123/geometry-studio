@@ -1085,7 +1085,15 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "These are the final answers.":"ఇవే తుది జవాబులు.",
 "Name the point where ray {0}{1} intersects the circle as {2}.":"కిరణం {0}{1} వృత్తాన్ని ఖండించే బిందువుకు {2} అని పేరు పెట్టండి.",
 "Name the point where line {0}{1} intersects the circle as {2}.":"రేఖ {0}{1} వృత్తాన్ని ఖండించే బిందువుకు {2} అని పేరు పెట్టండి.",
-"Name the point where seg {0}{1} intersects the circle as {2}.":"రేఖాఖండం {0}{1} వృత్తాన్ని ఖండించే బిందువుకు {2} అని పేరు పెట్టండి."};
+"Name the point where seg {0}{1} intersects the circle as {2}.":"రేఖాఖండం {0}{1} వృత్తాన్ని ఖండించే బిందువుకు {2} అని పేరు పెట్టండి.",
+"The question lets you take any triangle, so {0} = 5.5 cm, {1} = 6 cm and {2} = 4.5 cm are used.":"ఏ త్రిభుజమైనా తీసుకోవచ్చు కాబట్టి {0} = 5.5 సెం.మీ, {1} = 6 సెం.మీ, {2} = 4.5 సెం.మీ తీసుకున్నాము.",
+"The radius is not given and the arc does not depend on it, so radius {0} cm is used.":"వ్యాసార్థం ఇవ్వలేదు, చాపం దానిపై ఆధారపడదు కాబట్టి వ్యాసార్థం {0} సెం.మీ తీసుకున్నాము.",
+"Divide a segment into equal parts":"రేఖాఖండాన్ని సమాన భాగాలుగా విభజించడం",
+"Draw seg {0} = {1} cm and divide it into {2} equal parts.":"రేఖాఖండం {0} = {1} సెం.మీ గీసి దానిని {2} సమాన భాగాలుగా విభజించండి.",
+"Each of the {0} parts is:":"{0} భాగాలలో ప్రతి భాగం:",
+"seg {0}{1} is divided into {2} equal parts at {3}.":"రేఖాఖండం {0}{1} బిందువులు {3} వద్ద {2} సమాన భాగాలుగా విభజించబడింది.",
+"Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"ఒక రేఖపై సమాన భాగాలను ఖండించే సమాంతర రేఖలు రేఖాఖండం {0}{1} పై కూడా సమాన భాగాలను ఖండిస్తాయి.",
+"Number of equal parts":"సమాన భాగాల సంఖ్య"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

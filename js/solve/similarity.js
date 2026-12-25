@@ -321,6 +321,29 @@ function notSimilar(L, got, givenLines) {
 }
 
 /* ---------- a figure read from a photo or described in a typed question ---------- */
+/* ---------- which of two similar triangles is bigger ---------- */
+def({
+  id: "similar-bigger", chapter, name: T`Which of two similar triangles is bigger`,
+  fields: [Nm("one", T`First triangle`, "ABC"), Nm("two", T`Second triangle`, "PQR"), F("p", T`Ratio: first number`, 7, { type: "whole", max: 1000 }), F("q", T`Ratio: second number`, 5, { type: "whole", max: 1000 })],
+  build(L, v) {
+    const { one, two, p, q } = v, k = q / p, big = Math.max(1, k);
+    const shape = [[0, 0], [3, 0], [1, 2.2]], a = shape.map(x => [x[0] / big, x[1] / big]), b = shape.map(x => [3.6 + x[0] * k / big, x[1] * k / big]);
+    for (const [id, pts, name, c] of [["t1", a, one, "blue"], ["t2", b, two, "gold"]]) {
+      L.seg(id + "a", pts[0], pts[1], { c }); L.seg(id + "b", pts[1], pts[2], { c }); L.seg(id + "c", pts[2], pts[0], { c });
+      pts.forEach((x, i) => L.pt(name[i], x));
+    }
+    const side = one[0] + one[1], other = two[0] + two[1], verdict = p === q ? T`both triangles are equal` : T`Δ${p > q ? one : two} is bigger`;
+    L.question = [T`Δ${one} ~ Δ${two} and ${side}/${other} = ${p}/${q}. Which triangle is bigger?`];
+    L.chips = [T`Similar triangles`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [`Δ${one} ~ Δ${two}`, `${side}/${other} = ${p}/${q}`], w: T`Corresponding sides of similar triangles are in one ratio.`, hot: ["t1a", "t2a"] });
+    L.beat({ title: T`Compare one pair of sides`, key: true, m: [`${side} : ${other} = ${p} : ${q}`, p === q ? `${side} = ${other}` : p > q ? `${side} > ${other}` : `${side} < ${other}`], w: T`Every side of one triangle compares with its partner in the same way.`, hot: ["t1a", "t2a"] });
+    L.answers.push(verdict);
+    L.beat({ kind: "answer", head: T`Answer`, title: T`Answer`, m: [verdict], key: true, w: T`This is the required answer.` });
+    const long_ = s => Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
+    L.check("ratio", long_(a) * q, long_(b) * p);
+  }
+});
+
 def({
   id: "similar-figure", chapter, name: T`Similar triangles in a figure`, hidden: true,
   fields: [],

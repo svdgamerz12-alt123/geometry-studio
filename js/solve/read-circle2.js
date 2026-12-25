@@ -157,6 +157,15 @@ function cyclicIso(q) {
   return { id: "cyclic-iso", values: Object.assign(numbers({ x: a }), { names: P + Q + Rn + Sn }) };
 }
 
+/* ---------- "how many tangents can be drawn from a point outside the circle" ---------- */
+function tangentCount(q) {
+  if (!q.has(/(?:how\s+many|(?:maximum\s+)?number\s+of)\s+(?:(?:the|distinct)\s+)?tangents?\b/i) || q.has(/common|construct|draw\s+tangents|radius|cm\b/i)) return null;
+  const places = [["out", /outside|exterior|external/i], ["on", /(?:point|lies?)\s+on\s+(?:a|the|it)\b|\bon\s+the\s+circle/i], ["in", /inside|interior/i]].filter(([, re]) => q.has(re));
+  if (places.length !== 1) return null;
+  q.used.push([0, q.s.length]);
+  return { id: "tangent-count", values: { at: places[0][0] } };
+}
+
 /* ---------- number of common tangents ---------- */
 function commonCount(q) {
   if (!q.has(/(?:how\s+many|number\s+of)[^.?]*?common\s+tangents|(?:how\s+many|number\s+of)\s+tangents[^.?]*?common/i) && !(q.has(/common\s+tangents/i) && q.has(/how\s+many/i))) return null;
@@ -503,5 +512,5 @@ function touchingBoth(q) {
   return { id: "touching-both", values: Object.assign(numbers({ r1: rr[0], r2: rr[1] }), { a: A, b: B }) };
 }
 
-R.RULES.unshift(innerRadiusTangent, halfRadiusChord, pointOnChord, commonCount, circlesThrough, circleParallelogram, commonTangent, touchLine, parallelTangents, tangentPoints, diameterPoint, arcsTriangle, cyclicRatio, cyclicIso, chordRadius, arcSum, equalChords, tanSecantAngle, tanSecantParts, secantParts, chordWhole, touchingBoth, radiusTangent);
+R.RULES.unshift(innerRadiusTangent, halfRadiusChord, pointOnChord, commonCount, tangentCount, circlesThrough, circleParallelogram, commonTangent, touchLine, parallelTangents, tangentPoints, diameterPoint, arcsTriangle, cyclicRatio, cyclicIso, chordRadius, arcSum, equalChords, tanSecantAngle, tanSecantParts, secantParts, chordWhole, touchingBoth, radiusTangent);
 })(this);

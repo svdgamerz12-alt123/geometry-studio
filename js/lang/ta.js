@@ -1085,7 +1085,15 @@ const table = {"over half":"பாதிக்கு மேல்",
 "These are the final answers.":"இவையே இறுதி விடைகள்.",
 "Name the point where ray {0}{1} intersects the circle as {2}.":"கதிர் {0}{1} வட்டத்தை வெட்டும் புள்ளிக்கு {2} எனப் பெயரிடுக.",
 "Name the point where line {0}{1} intersects the circle as {2}.":"கோடு {0}{1} வட்டத்தை வெட்டும் புள்ளிக்கு {2} எனப் பெயரிடுக.",
-"Name the point where seg {0}{1} intersects the circle as {2}.":"கோட்டுத்துண்டு {0}{1} வட்டத்தை வெட்டும் புள்ளிக்கு {2} எனப் பெயரிடுக."};
+"Name the point where seg {0}{1} intersects the circle as {2}.":"கோட்டுத்துண்டு {0}{1} வட்டத்தை வெட்டும் புள்ளிக்கு {2} எனப் பெயரிடுக.",
+"The question lets you take any triangle, so {0} = 5.5 cm, {1} = 6 cm and {2} = 4.5 cm are used.":"எந்த முக்கோணத்தையும் எடுத்துக்கொள்ளலாம் என்பதால், {0} = 5.5 செமீ, {1} = 6 செமீ, {2} = 4.5 செமீ எனக் கொள்ளப்பட்டுள்ளது.",
+"The radius is not given and the arc does not depend on it, so radius {0} cm is used.":"ஆரம் கொடுக்கப்படவில்லை; வில் அதைச் சார்ந்ததல்ல, எனவே ஆரம் {0} செமீ எனக் கொள்ளப்பட்டுள்ளது.",
+"Divide a segment into equal parts":"கோட்டுத்துண்டைச் சம பாகங்களாகப் பிரித்தல்",
+"Draw seg {0} = {1} cm and divide it into {2} equal parts.":"கோட்டுத்துண்டு {0} = {1} செமீ வரைந்து அதை {2} சம பாகங்களாகப் பிரிக்கவும்.",
+"Each of the {0} parts is:":"{0} பாகங்களில் ஒவ்வொன்றும்:",
+"seg {0}{1} is divided into {2} equal parts at {3}.":"கோட்டுத்துண்டு {0}{1}, {3} புள்ளிகளில் {2} சம பாகங்களாகப் பிரிக்கப்பட்டுள்ளது.",
+"Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"ஒரு கோட்டில் சம பகுதிகளை வெட்டும் இணைகோடுகள், கோட்டுத்துண்டு {0}{1} இலும் சம பகுதிகளை வெட்டும்.",
+"Number of equal parts":"சம பாகங்களின் எண்ணிக்கை"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

@@ -3,6 +3,10 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "read-mensuration", "read-mensuration-more"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["Maximum number of tangents that can be drawn to a circle from a point outside it is (A) 2 (B) 1 (C) one and only one (D) 0", "2"],
+  ["If ΔABC ~ ΔPQR and AB/PQ = 7/5, then (A) ΔABC is bigger (B) ΔPQR is bigger (C) both triangles will be equal (D) cannot be decided", "ΔABC is bigger"],
+  ["How many tangents can be drawn to a circle from a point on the circle?", "1"],
+  ["How many tangents can be drawn to a circle from a point inside it?", "0"],
   /* Circle: further textbook proofs */
   ["Chords AB and CD of a circle intersect at point E inside the circle. Prove that ∠AEC = ½ [m(arc AC) + m(arc BD)].", "∠AEC = ½ [m(arc AC) + m(arc BD)]"],
   ["Chords AB and CD of a circle intersect at point E in the exterior of the circle. Prove that ∠AEC = ½ [m(arc AC) − m(arc BD)].", "∠AEC = ½ [m(arc AC) − m(arc BD)]"],

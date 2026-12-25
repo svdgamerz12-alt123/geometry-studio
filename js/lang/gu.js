@@ -1085,7 +1085,15 @@ const table = {"over half":"અડધાથી વધુ",
 "These are the final answers.":"આ અંતિમ જવાબો છે.",
 "Name the point where ray {0}{1} intersects the circle as {2}.":"કિરણ {0}{1} વર્તુળને જ્યાં છેદે છે, તે બિંદુને {2} નામ આપો.",
 "Name the point where line {0}{1} intersects the circle as {2}.":"રેખા {0}{1} વર્તુળને જ્યાં છેદે છે, તે બિંદુને {2} નામ આપો.",
-"Name the point where seg {0}{1} intersects the circle as {2}.":"રેખાખંડ {0}{1} વર્તુળને જ્યાં છેદે છે, તે બિંદુને {2} નામ આપો."};
+"Name the point where seg {0}{1} intersects the circle as {2}.":"રેખાખંડ {0}{1} વર્તુળને જ્યાં છેદે છે, તે બિંદુને {2} નામ આપો.",
+"The question lets you take any triangle, so {0} = 5.5 cm, {1} = 6 cm and {2} = 4.5 cm are used.":"પ્રશ્નમાં કોઈ પણ ત્રિકોણ લેવાની છૂટ છે, તેથી {0} = 5.5 સેમી, {1} = 6 સેમી અને {2} = 4.5 સેમી લીધા છે.",
+"The radius is not given and the arc does not depend on it, so radius {0} cm is used.":"ત્રિજ્યા આપેલી નથી અને ચાપ તેના પર આધારિત નથી, તેથી ત્રિજ્યા {0} સેમી લીધી છે.",
+"Divide a segment into equal parts":"રેખાખંડના સમાન ભાગ કરવા",
+"Draw seg {0} = {1} cm and divide it into {2} equal parts.":"રેખ {0} = {1} સેમી દોરો અને તેના {2} સમાન ભાગ કરો.",
+"Each of the {0} parts is:":"{0} ભાગમાંથી દરેક ભાગ છે:",
+"seg {0}{1} is divided into {2} equal parts at {3}.":"રેખ {0}{1} ના બિંદુ {3} પર {2} સમાન ભાગ થયા છે.",
+"Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"જે સમાંતર રેખાઓ એક રેખા પર સમાન ભાગ કાપે છે, તે રેખ {0}{1} પર પણ સમાન ભાગ કાપે છે.",
+"Number of equal parts":"સમાન ભાગોની સંખ્યા"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);
