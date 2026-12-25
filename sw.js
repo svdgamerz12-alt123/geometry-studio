@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "54127b4a8d3c";
+const VERSION = "931a4597c3d7";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -41,9 +41,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "6f065aa590d4a191",
  "js/lang/gu.js": "9df7e01683c6fd45",
- "js/lang/hi.js": "31a3e5be6ece5dfc",
+ "js/lang/hi.js": "7de0c579f43d3888",
  "js/lang/kn.js": "541d27f6186acb93",
- "js/lang/mr.js": "2b4e0dfe24231342",
+ "js/lang/mr.js": "27913237f0cab782",
  "js/lang/ta.js": "c4c30defd0d9bc63",
  "js/lang/te.js": "9b818b4c27b438ec",
  "js/menu.js": "f224286a438958bd",
