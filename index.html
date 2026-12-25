@@ -61,13 +61,6 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
       <label class="field"><span data-t>Full screen</span><select id="fullStyle"><option value="glass" data-t>Glass subtitles</option><option value="side" data-t>Glass panel on the side</option><option value="panels" data-t>Separate panels</option></select></label>
     </div>
   </details>
-  <details class="set" id="setAI" hidden>
-    <summary><span class="set-name" data-t>AI solver (Beta)</span><small></small></summary>
-    <div class="set-body">
-      <label class="check"><input type="checkbox" id="aiOn"> <span data-t>Offer AI when a question is not supported</span></label>
-      <p class="hint" data-t>Only when you tap "Try with AI", your question (and its photo) is sent to an online AI. Its free daily questions are shared by everyone. The answer is checked on this device, and it may refuse.</p>
-    </div>
-  </details>
   <details class="set">
     <summary><span class="set-name" data-t>Appearance</span><small></small></summary>
     <div class="set-body">
@@ -114,14 +107,6 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
         <p id="replyText"></p>
         <ul id="replyNotes"></ul>
         <button id="drawIt" type="button">Draw it step by step</button>
-      </div>
-      <button id="aiTry" type="button" hidden><span class="emo">✨ </span><span data-t>Try with AI (Beta)</span></button>
-      <div id="aiBox" role="status" hidden>
-        <strong id="aiHead"></strong>
-        <p id="aiText"></p>
-        <div id="aiFacts"></div>
-        <button id="aiGo" type="button" hidden data-t>Solve it step by step</button>
-        <button id="aiAgain" type="button" hidden data-t>Read it again</button>
       </div>
       <p class="hint" data-t>The app checks every number. Read what it understood before drawing.</p>
       <button id="toProofs" type="button" hidden data-t>See all theorems and proofs</button>
@@ -238,7 +223,6 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/solve/read-mensuration-more.js"></script>
 <script src="js/solve/show.js"></script>
 <script src="js/solve/presets.js"></script>
-<script src="js/solve/ai/client.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/update.js"></script>
 <script src="js/app.js"></script>
