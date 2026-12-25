@@ -20,9 +20,10 @@ function text(x) {
   const A = parts(x.a), B = parts(x.b);
   if (!A || !B || (A[1] > 6 && A[0]) || B[1] > 6) return num(value(x));
   const root = (p, q) => (Math.abs(p) === 1 ? "" : Math.abs(p)) + "√3" + (q === 1 ? "" : "/" + q);
-  const whole = (p, q) => q === 1 ? String(Math.abs(p)) : String(num(Math.abs(p) / q));
+  const whole = (p, q) => q === 1 ? String(Math.abs(p)) : q === 3 || q === 6 ? `${Math.abs(p)}/${q}` : String(num(Math.abs(p) / q));
   if (!B[0]) return (A[0] < 0 ? "−" : "") + whole(...A);
   if (!A[0]) return (B[0] < 0 ? "−" : "") + root(...B);
+  if (A[0] < 0 && B[0] > 0) return `${root(...B)} − ${whole(...A)}`;
   return `${A[0] < 0 ? "−" : ""}${whole(...A)} ${B[0] < 0 ? "−" : "+"} ${root(...B)}`;
 }
 const exactly = x => Math.abs(x.b) < 1e-9 && Math.abs(x.a - round(x.a)) < 1e-9;
@@ -220,4 +221,6 @@ def({
     L.check("between", same ? df - dn : df + dn, value(between));
   }
 });
+const api = { n, value, add, sub, mul, div, text, shown, approx, given, TAN, TAN_TEXT, SIN, ANGLES, read, done, picture, ground, scaleTo };
+if (node) module.exports = api; else g.TrigHeights = api;
 })(this);

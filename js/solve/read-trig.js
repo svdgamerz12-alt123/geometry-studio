@@ -107,6 +107,112 @@ function ratios(q) {
   return { id: "trig-ratios", values };
 }
 
+/* ---------- a condition about the angle, then something to find or prove ---------- */
+/* a small reader for an expression in one letter, to check the value the question states */
+function letterValue(src, letter, x) {
+  const t = src.replace(/²/g, "^2").replace(/[−–]/g, "-").match(/\d+(?:\.\d+)?|[a-z]|[()+\-*\/^]/g) || [];
+  let i = 0, bad = t.join("") !== src.replace(/²/g, "^2").replace(/[−–]/g, "-").replace(/\s+/g, "");
+  const atom = () => {
+    const c = t[i++];
+    if (c === "(") { const v = sum(); if (t[i++] !== ")") bad = true; return v; }
+    if (c === letter) return x;
+    if (/^\d/.test(c || "")) return +c;
+    if (c === "-") return -atom();
+    bad = true; return NaN;
+  };
+  const power = () => { let v = atom(); if (t[i] === "^") { i++; v **= atom(); } return v; };
+  const term = () => { let v = power(); for (;;) { if (t[i] === "*") { i++; v *= power(); } else if (t[i] === "/") { i++; v /= power(); } else if (t[i] === letter || t[i] === "(") v *= power(); else return v; } };
+  const sum = () => { let v = term(); while (t[i] === "+" || t[i] === "-") v = t[i++] === "+" ? v + term() : v - term(); return v; };
+  const out = sum();
+  return bad || i !== t.length ? NaN : out;
+}
+function conditions(q) {
+  let s = clean(q).replace(/\btheta\b/gi, "θ").replace(/[−–]/g, "-");
+  const m = /^(?:if|given(?:\s+that)?)\s+(.+?)\s*(?:,\s*(?:then\s+)?|\s+then\s+|\.\s+)(?:then\s+)?(prove|show|find|what\s+is|calculate)\b\s*(?:that|the\s+values?\s+of|out\s+the\s+value\s+of)?\s*:?\s*(.+)$/i.exec(s);
+  if (!m) return null;
+  const th = (/θ/.exec(m[1]) || /(?<![a-z])A(?![a-z])/.exec(m[1]) || [])[0];
+  if (!th) return null;
+  const flat = x => x.replace(/\s+/g, "").replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁴/g, "^4").replace(/csc/gi, "cosec").replace(new RegExp(th, "g"), "θ")
+    .replace(/1\/\(?tan(\^\d)?θ\)?/gi, "cot$1θ").replace(/1\/\(?sin(\^\d)?θ\)?/gi, "cosec$1θ").replace(/1\/\(?cos(?!ec)(\^\d)?θ\)?/gi, "sec$1θ").replace(/[·×.*]/g, "").toLowerCase();
+  const sides = m[1].split("=").map(x => x.trim());
+  if (sides.length !== 2) return null;
+  const c = flat(sides[0]), k = sides[1].replace(/\s+/g, "");
+  const prove = /^(prove|show)$/i.test(m[2]);
+  let lhs = m[3].trim(), rhs = null;
+  if (prove) { const p = lhs.split("=").map(x => x.trim()); if (p.length !== 2) return null; [lhs, rhs] = p; }
+  else if (lhs.includes("=")) return null;
+  const either = (a, b) => [`${a}+${b}`, `${b}+${a}`];
+  const is = (x, a, b) => either(a, b).includes(x);
+  /* not a pair this rule knows: the other rules may */
+  const no = () => null;
+  const wrong = () => ({ status: "wrong", message: T`The value to be proved does not follow from the condition. Check the question.` });
+  const values = { th, text: {} };
+  if (prove) values.prove = true;
+  const done_ = () => { all(q); return { id: "trig-given", values }; };
+  /* sin θ + sin² θ = 1 */
+  for (const [kind, a, b] of [["one", "sin", "cos"], ["onec", "cos", "sin"]]) {
+    if (!is(c, `${a}θ`, `${a}^2θ`) || k !== "1") continue;
+    let l = flat(lhs), r = rhs && flat(rhs);
+    if (prove && l === "1") [l, r] = [r, l];
+    if (!is(l, `${b}^2θ`, `${b}^4θ`)) return no();
+    if (prove && r !== "1") return wrong();
+    Object.assign(values, { kind, k: 1 });
+    return done_();
+  }
+  const number = x => { const n = /^(-?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/.exec(x.replace(/\s+/g, "")); return n ? +n[1] / (n[2] ? +n[2] : 1) : NaN; };
+  /* which side of a "prove" is the expression and which its value */
+  const match = pick => {
+    if (!prove) return { want: pick(flat(lhs)), stated: null };
+    const first = pick(flat(lhs));
+    return first ? { want: first, stated: rhs } : { want: pick(flat(rhs)), stated: lhs };
+  };
+  for (const [kind, a, b] of [["tan", "tan", "cot"], ["sin", "sin", "cosec"], ["cos", "cos", "sec"]]) {
+    if (!is(c, `${a}θ`, `${b}θ`)) continue;
+    const K_ = number(k);
+    if (!Number.isInteger(K_)) return no();
+    const { want, stated } = match(x => ["sq", "cube", "fourth"].find((w, i) => is(x, `${a}^${i + 2}θ`, `${b}^${i + 2}θ`)));
+    if (!want) return no();
+    const out = want === "sq" ? K_ * K_ - 2 : want === "cube" ? K_ ** 3 - 3 * K_ : (K_ * K_ - 2) ** 2 - 2;
+    if (stated !== null && K_ >= 2 && !(Math.abs(number(stated) - out) < 1e-9)) return wrong();
+    Object.assign(values, { kind, k: K_, find: want });
+    return done_();
+  }
+  for (const [kind, sign] of [["sum", "+"], ["diff", "-"]]) {
+    if (!(kind === "sum" ? is(c, "sinθ", "cosθ") : c === "sinθ-cosθ")) continue;
+    const root = /^√(\d+)$/.exec(k), K_ = root ? Math.sqrt(+root[1]) : number(k);
+    if (!Number.isFinite(K_)) return no();
+    const { want, stated } = match(x => is(x, "tanθ", "cotθ") ? "tancot" : ["sinθcosθ", "cosθsinθ"].includes(x) ? "sc" : is(x, "secθ", "cosecθ") ? "seccosec" : is(x, "sin^3θ", "cos^3θ") ? "cubes" : null);
+    if (!want || ((want === "seccosec" || want === "cubes") && (kind === "diff" || root))) return no();
+    const prod = (kind === "sum" ? K_ * K_ - 1 : 1 - K_ * K_) / 2;
+    const out = want === "sc" ? prod : want === "tancot" ? 1 / prod : want === "seccosec" ? K_ / prod : K_ * (1 - prod);
+    if (stated !== null && !(Math.abs(number(stated) - out) < 1e-6)) return wrong();
+    Object.assign(values, { kind, k: root ? K_ : number(k), find: want });
+    if (root) values.text.k = k;
+    return done_();
+  }
+  for (const [kind, a, b] of [["secant", "sec", "tan"], ["cosecant", "cosec", "cot"]]) {
+    if (!is(c, `${a}θ`, `${b}θ`)) continue;
+    const letter = /^[pqkm]$/.test(k) ? k : null, K_ = letter ? 2 : number(k);
+    if (!letter && !Number.isFinite(K_)) return no();
+    const { want, stated } = match(x => ["sin", "cos", "tan", "cot", "sec", "cosec"].find(f => x === f + "θ"));
+    if (!want || (kind === "secant" && !["sec", "tan", "sin", "cos"].includes(want))) return no();
+    if (stated !== null) {
+      for (const p of letter ? [2, 3.7] : [K_]) {
+        const plus = (p * p + 1) / (2 * p), minus = (p * p - 1) / (2 * p);
+        const table = kind === "secant" ? { sec: plus, tan: minus, sin: minus / plus, cos: 1 / plus } : { cosec: plus, cot: minus, cos: minus / plus, sin: 1 / plus, tan: 1 / minus };
+        const got = letter ? letterValue(stated, letter, p) : number(stated);
+        if (!Number.isFinite(got)) return no();
+        if (Math.abs(got - table[want]) > 1e-7) return wrong();
+      }
+    }
+    Object.assign(values, { kind, k: K_, find: want });
+    if (letter) values.letter = letter;
+    return done_();
+  }
+  return null;
+}
+conditions.proofs = true;
+
 /* ---------- standard angles ---------- */
 function standard(q) {
   let s = clean(q);
@@ -127,7 +233,7 @@ const LEN = `(${V})\\s*(?:m(?![A-Za-z²])|met(?:re|er)s?(?![A-Za-z]))`;
 const THING = "(?:church|tower|building|lighthouse|light\\s*house|tree|pole|temple|hill|cliff|monument|chimney|wall|house|statue|minar|flagstaff|mast)";
 function heights(q) {
   if (!q.has(/angle|shadow|slide|ladder|string|wire|rope|broke/i) || q.has(/[Δ□⌒∠]|\bcircle|\btriangle|\bchord|\btangent/i)) return null;
-  if (!q.has(/angle\s+of\s+(?:elevation|depression)|(?:makes?|making|made|forms?|forming|inclined)\b[^.?]*\b(?:angle|ground|horizontal)|angle\s+made/i)) return null;
+  if (!q.has(/angles?\s+of\s+(?:elevation|depression)|(?:makes?|making|made|forms?|forming|inclined)\b[^.?]*\b(?:angle|ground|horizontal)|angle\s+made|\bat\s+an\s+angle\s+of\s+\d/i)) return null;
   if (!q.has(/metre|meter|\d\s*m(?![A-Za-z])/i)) return null;
   const s = clean(q).replace(/\s*\(?\s*(?:use|take|given)?\s*,?\s*√\s*[23]\s*=\s*1\.\d+\s*\)?\s*\.?/gi, " ").replace(/degrees?/gi, "°").replace(/(\d)\s+°/g, "$1°");
   const used = [];
@@ -144,9 +250,9 @@ function heights(q) {
   };
   const angles = [...s.matchAll(/(\d+(?:\.\d+)?)\s*°/g)].map(m => +m[1]);
   if (angles.some(a => ![30, 45, 60].includes(a))) return unsure(T`I can solve heights and distances for angles of 30°, 45° and 60° only.`);
-  const elevation = /angle\s+of\s+elevation|elevation\s+of/i.test(s), depression = /depression/i.test(s);
+  const elevation = /angles?\s+of\s+elevation|elevation\s+of/i.test(s), depression = /depression/i.test(s);
   const numbersLeft = () => { let t = s; for (const [a, b] of used) t = t.slice(0, a) + " ".repeat(b - a) + t.slice(b); return /\d/.test(t.replace(/\d+(?:\.\d+)?\s*°/g, " ")); };
-  const asks = (/(?:\b(?:find(?:\s+out)?|calculate|determine|what\s+(?:is|will\s+be|was)|how\s+(?:far|high|tall|long))\b)[^]*$/i.exec(s) || [""])[0];
+  const asks = (/(?:\b(?:find(?:\s+out)?|calculate|determine|what\s+(?:is|will\s+be|was)|how\s+(?:far|high|tall|long)|at\s+what\s+height)\b)[^]*$/i.exec(s) || [""])[0];
   if (!asks) return null;
   const finish = (id, values) => { if (numbersLeft()) return unsure(T`I could not tell what one of the numbers means here, so I have not solved it.`); all(q); return { id, values }; };
   const pack = map => numbers(map);
@@ -159,9 +265,76 @@ function heights(q) {
     if (!/height\s+of\s+(?:the\s+)?(?:second|other)/i.test(asks)) return beyond();
     return finish("ht-buildings", Object.assign(pack({ w, h }), { angle: String(angles[0]) }));
   }
+  /* the shapes that need two right angled triangles */
+  const degrees = angles.map(String);
+  const askHeight = /\bheight|how\s+(?:high|tall)/i.test(asks);
+  /* two equal poles, one on each side of a road */
+  if (/two\s+(?:poles|pillars|posts|towers|buildings)/i.test(s) && /equal\s+heights?|same\s+height/i.test(s)) {
+    const w = take(`(?:road|street)\\s+(?:which\\s+is\\s+|is\\s+|of\\s+width\\s+)?${LEN}(?:\\s+(?:wide|broad))?`) || take(`${LEN}\\s+(?:wide|broad)\\s+(?:road|street)`) || take(`width\\s+of\\s+(?:the\\s+)?(?:road|street)\\s+is\\s+${LEN}`);
+    if (!w || w.clash || angles.length !== 2 || !elevation || depression || !/between|on\s+the\s+road/i.test(s)) return missing();
+    if (!askHeight) return beyond();
+    return finish("ht-pillars", Object.assign(pack({ w }), { a: degrees[0], b: degrees[1] }));
+  }
+  /* something flying level */
+  if (/aeroplane|airplane|\bplane\b|\bjet\b|helicopter/i.test(s) && /speed/i.test(asks)) {
+    const h = take(`height\\s+of\\s+${LEN}`) || take(`${LEN}\\s+above`) || take(`(?:flying|flies)\\s+(?:level\\s+|horizontally\\s+)?(?:at\\s+)?(?:a\\s+height\\s+of\\s+)?${LEN}\\s*(?:high)?`);
+    const time = take(`(\\d+(?:\\.\\d+)?)\\s*(?:seconds|second|secs?\\b)`);
+    if (!h || h.clash || !time || time.clash || angles.length !== 2 || !elevation || depression || !(angles[0] > angles[1])) return missing();
+    return finish("ht-plane", Object.assign(pack({ h, t: time }), { a: degrees[0], b: degrees[1] }));
+  }
+  /* two things seen from a height */
+  if (depression && /(?:two|2)\s+(?:ships|boats|cars|points|objects|stones|buses)|another\s+(?:ship|boat|car)/i.test(s)) {
+    const opposite = /opposite\s+(?:sides|directions)|either\s+side|both\s+sides/i.test(s), same = /same\s+(?:side|direction|straight\s+line)|one\s+behind/i.test(s) && !opposite;
+    const h = take(`(?:lighthouse|light\\s+house|cliff|tower|building|hill)\\s+(?:of\\s+height\\s+|which\\s+is\\s+|is\\s+)?${LEN}(?:\\s+(?:high|tall))?`) || take(`${LEN}\\s+(?:high|tall)\\s+(?:lighthouse|light\\s+house|cliff|tower|building|hill)`) || take(`height\\s+of\\s+(?:the\\s+)?(?:lighthouse|light\\s+house|cliff|tower|building|hill)\\s+is\\s+${LEN}`);
+    if (!h || h.clash || angles.length !== 2 || elevation || opposite === same) return missing();
+    if (!/distance\s+between|how\s+far\s+apart/i.test(asks)) return beyond();
+    return finish("ht-two", Object.assign(pack({ x: h }), { where: opposite ? "opposite" : "same", a: degrees[0], b: degrees[1], known: "height" }));
+  }
+  /* from the top of one building: top of another above, its foot below */
+  if (elevation && depression && /top\s+of/i.test(s) && /foot|base|bottom/i.test(s)) {
+    const h = take(`from\\s+(?:the\\s+)?(?:top|roof|terrace)\\s+of\\s+(?:a\\s+|an\\s+|the\\s+)?${LEN}\\s+(?:high\\s+|tall\\s+)?${THING}`) || take(`from\\s+(?:the\\s+)?(?:top|roof|terrace)\\s+of\\s+(?:a\\s+|an\\s+|the\\s+)?${THING}\\s+(?:of\\s+height\\s+|which\\s+is\\s+)?${LEN}(?:\\s+(?:high|tall))?`) || take(`window\\s+(?:of\\s+(?:a\\s+|the\\s+)?[a-z]+\\s+)?(?:which\\s+is\\s+|is\\s+|at\\s+a\\s+height\\s+of\\s+)?${LEN}\\s+(?:above|high\\s+from)`);
+    if (!h || h.clash || angles.length !== 2) return missing();
+    let up, low;
+    if (/elevation\s+and\s+(?:the\s+)?(?:angle\s+of\s+)?depression/i.test(s)) [up, low] = angles;
+    else if (/depression\s+and\s+(?:the\s+)?(?:angle\s+of\s+)?elevation/i.test(s)) [low, up] = angles;
+    else { up = +(/elevation[^°]*?(\d+)\s*°/i.exec(s) || [])[1]; low = +(/depression[^°]*?(\d+)\s*°/i.exec(s) || [])[1]; }
+    if (!up || !low || !askHeight && !/distance|how\s+far/i.test(asks)) return beyond();
+    return finish("ht-across", Object.assign(pack({ h }), { up: String(up), low: String(low) }));
+  }
+  /* each top seen from the foot of the other */
+  const mutual = [...s.matchAll(/top\s+of\s+(?:a|an|the)\s+([a-z]+)\s+from\s+(?:the\s+)?(?:foot|base|bottom)\s+of\s+(?:a|an|the)\s+([a-z]+)\s+is\s+(\d+)\s*°/gi)];
+  if (mutual.length === 2 && elevation && !depression && angles.length === 2) {
+    const [x, y] = mutual.map(m => ({ top: m[1].toLowerCase(), from: m[2].toLowerCase(), angle: m[3] }));
+    if (x.top === y.top || x.top !== y.from || y.top !== x.from) return missing();
+    let known = null, h = null;
+    for (const one of [x, y]) {
+      const got = take(`(?:height\\s+of\\s+(?:the\\s+)?${one.top}\\s+is\\s+|${one.top}\\s+is\\s+|if\\s+(?:the\\s+)?${one.top}\\s+(?:is\\s+)?)${LEN}(?:\\s+(?:high|tall))?`);
+      if (got) { if (known) return missing(); known = one; h = got; }
+    }
+    if (!known) return missing();
+    const other = known === x ? y : x;
+    if (!new RegExp(`height\\s+of\\s+(?:the\\s+)?${other.top}|how\\s+(?:high|tall)\\s+is\\s+(?:the\\s+)?${other.top}`, "i").test(asks)) return beyond();
+    return finish("ht-mutual", Object.assign(pack({ h }), { a: known.angle, b: other.angle }));
+  }
+  /* something standing on top of a tower */
+  if (/(?:flag\s*-?\s*(?:staff|pole|post)?|mast|antenna|statue)\b[^.]{0,60}?(?:on\s+(?:the\s+)?(?:top\s+of\s+)?(?:a|the)|surmount|mounted|fixed|placed|stands?\s+on)/i.test(s) && angles.length === 2 && elevation && !depression) {
+    const dist = take(`(?:at\\s+a\\s+|the\\s+)?distance\\s+of\\s+${LEN}`) || take(`${LEN}\\s+(?:away\\s+)?from\\s+(?:the\\s+)?(?:foot|base|bottom|tower|building)(?:\\s+of\\s+(?:the\\s+|a\\s+)?(?:tower|building))?`);
+    const tower = take(`height\\s+of\\s+(?:the\\s+)?(?:tower|building)\\s+is\\s+${LEN}`) || take(`${LEN}\\s+(?:high|tall)\\s+(?:tower|building)`) || take(`(?:tower|building)\\s+(?:is\\s+|of\\s+height\\s+)${LEN}(?:\\s+(?:high|tall))?`);
+    const flag = take(`height\\s+of\\s+(?:the\\s+)?(?:flag\\s*-?\\s*(?:staff|pole|post)?|mast|antenna|statue)\\s+is\\s+${LEN}`) || take(`${LEN}\\s+(?:high|tall|long)\\s+(?:flag\\s*-?\\s*(?:staff|pole|post)?|mast|antenna|statue)`) || take(`(?:flag\\s*-?\\s*(?:staff|pole|post)|mast|antenna|statue)\\s+(?:of\\s+(?:height|length)\\s+)${LEN}`);
+    const have = [["dist", dist], ["tower", tower], ["flag", flag]].filter(([, x]) => x);
+    if (have.length !== 1 || have[0][1].clash) return missing();
+    if (!askHeight && !/distance|how\s+far/i.test(asks)) return beyond();
+    return finish("ht-flag", Object.assign(pack({ x: have[0][1] }), { known: have[0][0], a: String(Math.min(...angles)), b: String(Math.max(...angles)) }));
+  }
   /* a tree broken in a storm */
   if (/\bbr(?:oke|oken|eaks?)\b/i.test(s) && /tree/i.test(s)) {
     const d = take(`${LEN}\\s+(?:away\\s+)?from\\s+(?:the\\s+)?(?:base|foot|bottom|root)`) || take(`(?:at\\s+a\\s+)?distance\\s+of\\s+${LEN}`);
+    if (!d && angles.length === 1) {
+      const h = take(`tree\\s+(?:of\\s+height\\s+|which\\s+is\\s+|is\\s+)?${LEN}\\s*(?:high|tall|in\\s+height)?`) || take(`${LEN}\\s+(?:high|tall)\\s+tree`) || take(`height\\s+of\\s+(?:the\\s+|a\\s+)?tree\\s+is\\s+${LEN}`);
+      if (!h || h.clash || angles[0] === 45) return missing();
+      if (!/at\s+what\s+height|height\s+(?:at\s+which|from\s+the\s+ground|where|of\s+the\s+point)|where\s+(?:did\s+)?(?:it|the\s+tree)/i.test(asks) && !/at\s+what\s+height/i.test(s)) return beyond();
+      return finish("ht-tree-total", Object.assign(pack({ h }), { angle: String(angles[0]) }));
+    }
     if (!d || angles.length !== 1) return missing();
     if (!/height\s+of\s+(?:the\s+)?tree|how\s+(?:high|tall)/i.test(asks)) return beyond();
     return finish("ht-tree", Object.assign(pack({ d }), { angle: String(angles[0]) }));
@@ -219,6 +392,6 @@ function heights(q) {
 }
 
 /* "show that" about a number is a proof the other chapters do not take */
-R.RULES.unshift(identity, ratios, standard, heights);
-if (node) module.exports = { identity, ratios, standard, heights };
+R.RULES.unshift(conditions, identity, ratios, standard, heights);
+if (node) module.exports = { conditions, identity, ratios, standard, heights };
 })(this);

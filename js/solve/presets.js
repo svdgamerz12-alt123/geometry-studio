@@ -226,7 +226,21 @@ const PRESETS = {
     ["ht-one", "Two poles of heights 18 m and 7 m are erected on a ground. The length of the wire fastened at their tops is 22 m. Find the angle made by the wire with the horizontal."],
     ["ht-tree", "A storm broke a tree and the treetop rested 20 m from the base of the tree, making an angle of 60° with the horizontal. Find the height of the tree."],
     ["ht-one", "A kite is flying at a height of 60 m above the ground. The string attached to the kite is tied at the ground. It makes an angle of 60° with the ground. Assuming that the string is straight, find the length of the string."],
-    ["ht-two", "From a point on the ground the angle of elevation of the top of a tower is 30°. On walking 40 m towards the tower the angle of elevation becomes 60°. Find the height of the tower."]
+    ["ht-two", "From a point on the ground the angle of elevation of the top of a tower is 30°. On walking 40 m towards the tower the angle of elevation becomes 60°. Find the height of the tower."],
+    ["trig-given", "If sin θ + sin² θ = 1, show that cos² θ + cos⁴ θ = 1."],
+    ["trig-given", "If tan θ + 1/tan θ = 2, then show that tan² θ + 1/tan² θ = 2."],
+    ["trig-given", "If sin θ + cosec θ = 2, find the value of sin² θ + cosec² θ."],
+    ["trig-given", "If sec θ + tan θ = p, show that sin θ = (p² - 1)/(p² + 1)."],
+    ["trig-given", "If sin θ + cos θ = √3, then show that tan θ + cot θ = 1."],
+    ["ht-flag", "A flag post stands on top of a building. From a point on the ground, 40 m away from the foot of the building, the angles of elevation of the top of the building and of the flag post are 45° and 60°. Find the height of the flag post."],
+    ["ht-flag", "From a point on the ground 30 m away from the foot of a tower, the angle of elevation of the top of the tower is 30° and the angle of elevation of the top of a flag staff fixed on the tower is 45°. Find the height of the flag staff."],
+    ["ht-across", "From the top of a building 10 m high, the angle of elevation of the top of a tower is 60° and the angle of depression of its foot is 45°. Find the height of the tower."],
+    ["ht-mutual", "The angle of elevation of the top of a building from the foot of the tower is 30° and the angle of elevation of the top of the tower from the foot of the building is 60°. If the tower is 50 m high, find the height of the building."],
+    ["ht-pillars", "Two poles of equal heights are standing opposite each other on either side of a road which is 80 m wide. From a point between them on the road, the angles of elevation of the top of the poles are 60° and 30°. Find the height of the poles."],
+    ["ht-plane", "An aeroplane flying at a height of 3000 m is observed from a point on the ground at an angle of elevation of 60°. After 30 seconds its angle of elevation is 30°. Find the speed of the aeroplane."],
+    ["ht-two", "From the top of a lighthouse 100 m high, the angles of depression of two ships on opposite sides of it are 30° and 45°. Find the distance between the two ships."],
+    ["ht-two", "From the top of a lighthouse 90 m high, the angles of depression of two ships on the same side are 30° and 60°. Find the distance between the ships."],
+    ["ht-tree-total", "A tree of height 18 m is broken by the wind and its top touches the ground making an angle of 30° with the ground. At what height from the ground did the tree break?"]
   ]
 };
 if (typeof module === "object" && module.exports) module.exports = PRESETS;
