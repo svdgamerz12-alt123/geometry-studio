@@ -80,7 +80,16 @@ const PRESETS = {
     ["x-shade", "A tree casts a shadow 15 m long at the same time when a 3 m high pole casts a shadow 2.5 m long. Find the height of the tree."],
     ["wp-lamp-far", "A street light bulb is fixed on a pole 6 m above the level of the street. If a woman of height 1.5 m casts a shadow of 3 m, find how far she is from the base of the pole."],
     ["wp-lamp-walk", "A boy 90 cm tall is walking away from the base of a lamp post at a speed of 1.2 m/s. If the lamp is 3.6 m above the ground, find the length of his shadow after 4 seconds."],
-    ["wp-lamp-far", "A lamp post is 5 m high. A boy of height 1.25 m casts a shadow of 2 m. How far is he from the foot of the lamp post?"]
+    ["wp-lamp-far", "A lamp post is 5 m high. A boy of height 1.25 m casts a shadow of 2 m. How far is he from the foot of the lamp post?"],
+    ["shadows", "A vertical pole 8 m high casts a shadow 6 m long. At the same time a building casts a shadow 27 m long. Find the height of the building."],
+    ["shadows", "A boy 1.5 m tall casts a shadow 1 m long. At the same time a tree casts a shadow 9 m long. Find the height of the tree."],
+    ["shadows", "A girl 1.5 m tall casts a shadow 0.9 m long. At the same time a flag pole casts a shadow 5.4 m long. Find the height of the flag pole."],
+    ["shadows", "A 2 m long stick casts a shadow 3 m long. At the same time a tower casts a shadow 45 m long. Find the height of the tower."],
+    ["x-lamp", "A boy 1.2 m tall stands 6 m away from a lamp post. The length of his shadow is 2 m. Find the height of the lamp post."],
+    ["x-lamp", "A man 1.8 m tall stands 12 m away from a lamp post. The length of his shadow is 3 m. Find the height of the lamp post."],
+    ["wp-lamp-far", "A street light is fixed on a pole 4.5 m high. A man of height 1.8 m casts a shadow of 4 m. How far is he from the foot of the pole?"],
+    ["wp-lamp-walk", "A girl 1.5 m tall is walking away from the base of a lamp post at a speed of 1 m/s. If the lamp is 4.5 m above the ground, find the length of her shadow after 6 seconds."],
+    ["wp-lamp-walk", "A boy 1.6 m tall is walking away from the base of a lamp post at a speed of 2 m/s. If the lamp is 4.8 m above the ground, find the length of his shadow after 5 seconds."]
   ],
   pythagoras: [
     ["pyth-side", "In ΔPQR, ∠Q = 90°, PQ = 5 and QR = 12. Find PR."],
@@ -150,7 +159,18 @@ const PRESETS = {
     ["pyth-side", "A ladder 15 m long reaches a window 9 m above the ground. Find the distance of the foot of the ladder from the wall."],
     ["wp-legs", "A man goes 10 m due west and then 24 m due north. Find his distance from the starting point."],
     ["wp-saved", "A boy walks along the diagonal of a rectangular field 40 m long and 9 m wide instead of walking along two sides. How much distance does he save?"],
-    ["wp-speeds", "An aeroplane leaves an airport and flies due north at 1000 km/h. At the same time, another aeroplane leaves the same airport and flies due west at 1200 km/h. How far apart will the two planes be after 1.5 hours?"]
+    ["wp-speeds", "An aeroplane leaves an airport and flies due north at 1000 km/h. At the same time, another aeroplane leaves the same airport and flies due west at 1200 km/h. How far apart will the two planes be after 1.5 hours?"],
+    ["pyth-side", "A ladder 17 m long reaches a window 15 m above the ground. Find the distance of the foot of the ladder from the wall."],
+    ["pyth-side", "The foot of a ladder is 7 m from a wall and its top reaches a window 24 m above the ground. Find the length of the ladder."],
+    ["wp-broken", "A tree is broken at a height of 8 m from the ground and its top touches the ground at a distance of 15 m from the foot of the tree. Find the original height of the tree."],
+    ["pyth-side", "A man goes 12 m due north and then 35 m due east. Find his distance from the starting point."],
+    ["wp-legs", "A boy cycles 8 km due south and then 6 km due west. Find his distance from the starting point."],
+    ["wp-legs", "Two ships leave a port at the same time. One sails 9 km due west and the other 40 km due north. How far apart are they?"],
+    ["wp-speeds", "An aeroplane leaves an airport and flies due east at 300 km/h. At the same time, another aeroplane leaves the same airport and flies due south at 400 km/h. How far apart will be the two planes after 2 hours?"],
+    ["wp-saved", "A person walks along the diagonal of a rectangular park 24 m long and 7 m wide instead of walking along two sides. How much distance does he save?"],
+    ["wp-saved", "A boy walks along the diagonal of a rectangular field 12 m long and 5 m wide instead of walking along two sides. Find the distance he saves."],
+    ["x-poles", "Two poles of heights 8 m and 14 m stand on a plane ground. If the distance between their feet is 8 m, find the distance between their tops."],
+    ["pyth-side", "A ladder 2.5 m long reaches a window 2.4 m above the ground. Find the distance of the foot of the ladder from the wall."]
   ],
   circle: [
     ["thm-tangent", "Prove the tangent theorem: a tangent at any point of a circle is perpendicular to the radius at the point of contact."],
@@ -248,7 +268,16 @@ const PRESETS = {
     ["three-touching", "Three circles with centres A, B and C touch each other externally. If AB = 7, BC = 8 and CA = 9, find the radius of each circle."],
     ["x-incircle-right", "The sides of a right angled triangle are 8 cm, 15 cm and 17 cm. Find the radius of its incircle."],
     ["x-tangential", "A quadrilateral ABCD is circumscribed about a circle. If AB = 6, BC = 7 and CD = 4, find AD."],
-    ["x-diameter-chord", "The diameter AB of a circle is 10 cm and chord AC is 8 cm. Find BC."]
+    ["x-diameter-chord", "The diameter AB of a circle is 10 cm and chord AC is 8 cm. Find BC."],
+    ["touching", "Two circular wheels of radii 9 cm and 4 cm touch each other externally. Find the distance between their centres."],
+    ["chord-distance", "In a circular park of radius 25 m, there is a straight path 48 m long joining two points on its boundary. Find the distance of the path from the centre."],
+    ["chord-distance", "A chord of a circular garden of radius 13 m is 24 m long. Find its distance from the centre."],
+    ["touching", "Two gears touch each other externally. The distance between their centres is 18 cm and the radius of one gear is 11 cm. Find the radius of the other gear."],
+    ["touching", "A small circular disc of radius 3 cm touches a circular ring of radius 10 cm internally. Find the distance between their centres."],
+    ["chord-distance", "A circular pond has radius 17 m. A straight bridge joining two points on its edge is 30 m long. Find the distance of the bridge from the centre."],
+    ["chord-distance", "In a circular ground of radius 26 m, a straight path is 10 m away from the centre. Find the length of the path joining two points on its boundary."],
+    ["chord-distance", "A straight path 24 m long joins two points on the boundary of a circular lawn and is 9 m away from the centre. Find the radius of the circular lawn."],
+    ["three-touching", "Three circular coins touch each other externally. The distances between their centres are 5 cm, 6 cm and 7 cm. Find the radius of each coin."]
   ],
   coordinate: [
     ["slopes-all", "If A(1, -1), B(0, 4), C(-5, 3) are vertices of a triangle then find the slope of each side."],
@@ -293,7 +322,16 @@ const PRESETS = {
     ["midpoint", "Find the coordinates of the centre of the circle whose diameter has end points (3, -4) and (5, 2)."],
     ["x-tri", "Find the area of the triangle with vertices (0, 0), (4, 0) and (0, 3)."],
     ["axis-ratio", "In which ratio does the X-axis divide the segment joining (2, -3) and (5, 6)?"],
-    ["collinear", "Show that the points (1, 1), (4, 5) and (7, 9) are collinear."]
+    ["collinear", "Show that the points (1, 1), (4, 5) and (7, 9) are collinear."],
+    ["distance", "On a map, a school is at A(2, 3) and a library is at B(8, 11). Find the distance between them."],
+    ["midpoint", "Two friends are sitting at P(1, 2) and Q(7, 10). Find the coordinates of the point midway between them."],
+    ["distance", "A road joins towns A(-3, 4) and B(5, -2). Find the distance between the two towns."],
+    ["midpoint", "Two houses are at A(-2, 3) and B(6, -5). A lamp is to be placed exactly halfway between them. Find the coordinates of the lamp."],
+    ["centroid", "A water tank is to be built at the centroid of the triangle formed by three houses at A(2, 3), B(4, 7) and C(6, 2). Find the coordinates of the water tank."],
+    ["slope", "Find the slope of the straight road joining the towns A(2, 3) and B(6, 11)."],
+    ["section", "A bus stop P divides the road joining A(1, 2) and B(11, 7) in the ratio 2 : 3. Find the coordinates of the bus stop."],
+    ["collinear", "Three shops are located at A(1, 1), B(3, 3) and C(5, 5). Are the three shops on a straight line?"],
+    ["x-tri", "Three villages are at A(0, 0), B(6, 0) and C(0, 8). Find the perimeter of the triangle formed by the villages."]
   ],
   mensuration: [
     ["men-solid", "Find the volume of a cone if the radius of its base is 1.5 cm and its perpendicular height is 5 cm."],
@@ -381,7 +419,28 @@ const PRESETS = {
     ["wp-flow", "A cylindrical water tank of diameter 1.4 m and height 2.1 m is being fed by a pipe of diameter 3.5 cm through which water flows at the rate of 2 m per second. In how much time will the tank be filled?"],
     ["wp-bucket", "A bucket is in the form of a frustum of a cone. It holds 28.490 litres of water. The radii of the top and bottom are 28 cm and 21 cm respectively. Find the height of the bucket."],
     ["wp-sheet", "A rectangular sheet of paper 44 cm × 18 cm is rolled along its length to form a cylinder. Find the volume of the cylinder."],
-    ["wp-tent", "A conical tent of radius 7 m and height 24 m is made of canvas. Find the cost of the canvas at Rs. 80 per sq.m."]
+    ["wp-tent", "A conical tent of radius 7 m and height 24 m is made of canvas. Find the cost of the canvas at Rs. 80 per sq.m."],
+    ["wp-wheel", "Find the number of revolutions made by a wheel of diameter 84 cm to cover a distance of 1.32 km."],
+    ["wp-wheel", "The radius of a wheel of a cycle is 28 cm. How many revolutions will it make to travel 880 m?"],
+    ["wp-field", "The radius of a circular garden is 21 m. Find the cost of fencing it at Rs. 40 per metre."],
+    ["wp-field", "The circumference of a circular plot is 440 m. Find the cost of ploughing it at Rs. 2 per sq.m."],
+    ["wp-path", "A circular garden of radius 21 m is surrounded by a path 7 m wide. Find the area of the path."],
+    ["wp-graze", "A goat is tied to a peg at one corner of a square field of side 20 m by a rope 14 m long. Find the area of the field it can graze."],
+    ["wp-well", "A well of diameter 4 m is dug 21 m deep. The earth taken out of it is spread evenly all around it to form an embankment of width 3 m. Find the height of the embankment."],
+    ["wp-bricks", "How many bricks of size 20 cm × 10 cm × 5 cm are needed to build a wall 4 m long, 3 m high and 20 cm thick?"],
+    ["wp-coins", "How many coins of diameter 3.5 cm and thickness 2 mm must be melted to form a cuboid of dimensions 11 cm × 10 cm × 7 cm?"],
+    ["wp-rod", "A copper rod of diameter 2 cm and length 10 cm is drawn into a wire of length 10 m of uniform thickness. Find the thickness of the wire."],
+    ["wp-icecream", "A container shaped like a right circular cylinder having diameter 14 cm and height 20 cm is full of ice cream. The ice cream is to be filled into cones of height 13 cm and diameter 7 cm, having a hemispherical shape on the top. Find the number of such cones which can be filled."],
+    ["wp-tent", "A conical tent of radius 14 m and height 48 m is made of canvas. Find the cost of the canvas at Rs. 50 per sq.m."],
+    ["wp-tent", "The radius of a conical tent is 21 m and its height is 28 m. Find the length of the canvas of width 3 m required to make it."],
+    ["wp-empty", "A hemispherical tank of radius 2.1 m is full of water. It is connected with a pipe which empties it at the rate of 7 litres per second. How much time will it take to empty the tank completely? (π = 22/7)"],
+    ["wp-flow", "A cylindrical pipe has inner diameter of 2 cm and water flows through it at the rate of 6 m per minute. How long would it take to fill a conical vessel whose diameter of the base is 20 cm and depth 27 cm?"],
+    ["wp-roll", "The diameter of a road roller is 70 cm and its length is 1.5 m. It takes 200 revolutions to level a playground. Find the area of the playground."],
+    ["wp-bucket", "A bucket is in the form of a frustum of a cone. It holds 14.63 litres of water. The radii of the top and bottom are 21 cm and 14 cm. Find its height."],
+    ["men-recast", "A sphere of radius 6 cm is melted and recast into a cone of radius 6 cm. Find the height of the cone."],
+    ["men-recast", "How many spherical balls of radius 0.5 cm can be made by melting a solid cylinder of radius 3 cm and height 4 cm?"],
+    ["men-solid", "How much milk can a hemispherical bowl of radius 21 cm hold, in litres?"],
+    ["men-solid", "Find the cost of painting the curved surface of a cylindrical pillar of radius 0.35 m and height 4 m at Rs. 20 per sq.m."]
   ],
   trigonometry: [
     ["ht-ladder", "A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.94)"],
@@ -453,7 +512,19 @@ const PRESETS = {
     ["ht-across", "From the top of a 7 m high building, the angle of elevation of the top of a cable tower is 60° and the angle of depression of its foot is 45°. Determine the height of the tower."],
     ["ht-one", "An observer 1.5 m tall is 28.5 m away from a chimney. The angle of elevation of the top of the chimney from her eyes is 45°. What is the height of the chimney?"],
     ["wp-kite", "A kite is flying at a height of 75 m above the ground. The string attached to it is temporarily tied to a point on the ground. The inclination of the string with the ground is 60°. Find the length of the string."],
-    ["ht-one", "The angle of elevation of the top of a tower from a point on the ground, which is 30 m away from the foot of the tower, is 30°. Find the height of the tower."]
+    ["ht-one", "The angle of elevation of the top of a tower from a point on the ground, which is 30 m away from the foot of the tower, is 30°. Find the height of the tower."],
+    ["ht-one", "From a point 40 m away from the foot of a tower, the angle of elevation of its top is 45°. Find the height of the tower."],
+    ["ht-one", "A kite is flying at a height of 90 m above the ground. The string makes an angle of 60° with the ground. Find the length of the string."],
+    ["ht-one", "From the top of a lighthouse 60 m high, the angle of depression of a ship is 30°. Find the distance of the ship from the lighthouse."],
+    ["ht-two", "From a point on the ground the angle of elevation of the top of a tower is 30°. On walking 50 m towards the tower the angle of elevation becomes 60°. Find the height of the tower."],
+    ["ht-tree", "A tree breaks in a storm and its top touches the ground making an angle of 30° with the ground at a distance of 12 m from its foot. Find the original height of the tree."],
+    ["wp-river", "A bridge across a river makes an angle of 30° with the river bank. If the length of the bridge across the river is 80 m, what is the width of the river?"],
+    ["ht-one", "A ladder 10 m long makes an angle of 60° with the ground. Find the height of the point on the wall where the ladder reaches."],
+    ["wp-cliff", "The angles of depression of the top and the bottom of a tower as seen from the top of a 90 m high cliff are 30° and 60°. Find the height of the tower."],
+    ["wp-walkup", "A boy 1.5 m tall stands at some distance from a 31.5 m tall building. The angle of elevation from his eyes to the top of the building increases from 30° to 60° as he walks towards the building. Find the distance he walked."],
+    ["wp-longer", "The shadow of a tower standing on level ground is found to be 20 m longer when the sun's altitude is 30° than when it is 60°. Find the height of the tower."],
+    ["ht-flag", "A flag post stands on top of a building. From a point 20 m away from the foot of the building, the angles of elevation of the bottom and top of the flag post are 45° and 60°. Find the height of the flag post."],
+    ["ht-across", "From the top of a building 12 m high, the angle of elevation of the top of a tower is 60° and the angle of depression of its foot is 45°. Find the height of the tower."]
   ]
 };
 if (typeof module === "object" && module.exports) module.exports = PRESETS;

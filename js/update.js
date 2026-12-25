@@ -5,10 +5,11 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-25-4", date: [2026, 11, 25],
+  id: "2026-12-25-5", date: [2026, 11, 25],
   items: () => [
-    T`This is a small test update, to try the new Update now button.`,
-    T`Nothing else in the app has changed.`
+    T`71 new word problems, in every chapter.`,
+    T`Circle and Coordinate Geometry have word problems now too.`,
+    T`You can type your own questions about coins, wheels, park paths and places on a map.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };

@@ -174,6 +174,110 @@ rule(q => {
   return r <= a ? { id: "wp-graze", values: { a, r } } : null;
 });
 
+/* ---------- round things in daily life ---------- */
+const ROUND = "(?:coins?|wheels?|plates?|discs?|gears?|rings?|pulleys?)";
+const ROUND_WORDS = "two small big circular coin coins wheel wheels plate plates disc discs gear gears ring rings pulley pulleys touch touches touching each one other another externally internally radii radius distance between centres centers centre center them";
+rule(q => {
+  if (!q.has(new RegExp(`\\b${ROUND}\\b`, "i")) || q.has(/\bcircles?\b|three|tangent/i) || !q.has(/touch/i)) return null;
+  const ext = q.has(/externally/i), int = q.has(/internally/i);
+  if (ext === int) return null;
+  const given = grab(q, `distance\\s+between\\s+(?:their|the)\\s+cent(?:res|ers)\\s+is\\s+${NU}`);
+  if (given) {
+    if (!ext) return null; // touching inside, the other one could be bigger or smaller
+    const one = grab(q, `radius\\s+of\\s+(?:one|the\\s+first)\\s+(?:${ROUND}\\s+)?is\\s+${NU}`);
+    if (!one || !q.has(/radius\s+of\s+the\s+(?:other|second)/i) || !tidy(q, ROUND_WORDS + " first second")) return null;
+    const u = unit(given[2]) === "m" ? "m" : "cm";
+    const d = as(given[1], given[2], u), r1 = as(one[1], one[2], u);
+    return d > r1 ? { id: "touching", values: { u, kind: "ext", find: "r2", r1, d, a: "A", b: "B", t: "T" } } : null;
+  }
+  let two = grab(q, `radii\\s+(?:are\\s+|of\\s+)?${NU}\\s+and\\s+${NU}`);
+  if (!two) {
+    const first = grab(q, `${ROUND}\\s+of\\s+radius\\s+${NU}`), second = first && grab(q, `${ROUND}\\s+of\\s+radius\\s+${NU}`);
+    if (second) two = [first[0], first[1], first[2], second[1], second[2]];
+  }
+  if (!two || !q.has(/(?:find|what\s+is|determine)\s+(?:the\s+)?distance\s+between\s+(?:their|the)\s+cent(?:res|ers)/i) || !tidy(q, ROUND_WORDS)) return null;
+  const u = unit(two[2]) === "m" ? "m" : "cm";
+  const r1 = as(two[1], two[2], u), r2 = as(two[3], two[4], u);
+  return { id: "touching", values: { u, kind: ext ? "ext" : "int", find: "d", r1, r2, a: "A", b: "B", t: "T" } };
+});
+/* three round things: named lengths are allowed here, so this one does not use rule() */
+const threeRound = q => {
+  if (q.angles.length || q.arcs.length || !q.has(new RegExp(`\\b(?:three|3)\\s+(?:circular\\s+)?${ROUND}\\b`, "i"))) return null;
+  if (!q.has(/touch\w*\s+(?:each\s+other|one\s+another)\s+externally|externally\s+touch\w*\s+(?:each\s+other|one\s+another)/i) || !q.has(/radius\s+of\s+each|radii\s+of/i)) return null;
+  const used = q.used.length;
+  let ab, bc, ca, u, names = "ABC";
+  const c = q.match(/cent(?:res|ers)\s+(?:are\s+|at\s+)?([A-Z])\s*,\s*([A-Z])\s*(?:and|,|&)\s*([A-Z])(?![A-Za-z])/);
+  if (c) {
+    names = c[1] + c[2] + c[3];
+    const sides = [q.seg(c[1], c[2]), q.seg(c[2], c[3]), q.seg(c[3], c[1])];
+    if (q.lengths.length !== 3 || !sides.every(Boolean)) return null;
+    u = /\d\s*m(?![a-z])/i.test(q.s) && !/cm|mm/i.test(q.s) ? "m" : "cm";
+    [ab, bc, ca] = sides.map(l => l.x);
+    q.take(new RegExp(`(?<![A-Za-z])[A-Z]{2}\\s*=\\s*(?:${V})(?:\\s*(?:cm|m)(?![A-Za-z]))?`, "g"), () => true);
+    q.take(/cent(?:res|ers)\s+(?:are\s+|at\s+)?[A-Z]\s*,\s*[A-Z]\s*(?:and|,|&)\s*[A-Z](?![A-Za-z])/, () => true);
+  } else {
+    if (q.lengths.length) return null;
+    const m = grab(q, `distances?\\s+between\\s+(?:their|the)\\s+cent(?:res|ers)\\s+(?:are|is)\\s+${NU}\\s*,\\s*${NU}\\s*(?:and|,)\\s*${NU}`);
+    if (!m) return null;
+    u = unit(m[2]) === "m" ? "m" : "cm";
+    [ab, bc, ca] = [as(m[1], m[2], u), as(m[3], m[4], u), as(m[5], m[6], u)];
+  }
+  if (!tidy(q, ROUND_WORDS + " three with if distances")) { q.used.length = used; return null; }
+  return { id: "three-touching", values: { u, find: "radii", ab, bc, ca, names } };
+};
+threeRound.mixed = false;
+RULES.push(threeRound);
+/* a straight path or road across a round park is a chord of the circle */
+const GROUND = "(?:park|garden|pond|field|ground|plot|lawn|pool|table|lake)";
+const ACROSS = "(?:chord|path|road|bridge|walkway|walk\\s+way)";
+rule(q => {
+  if (!q.has(new RegExp(`circular\\s+${GROUND}`, "i")) || q.has(/tangent|through|around|surround|outside|two\s+chords|parallel|angle|area|cost/i)) return null;
+  const chordWord = q.has(/\bchord\b/i), joins = q.has(/join(?:s|ing)\s+two\s+points\s+on\s+(?:its|the)\s+(?:boundary|edge|circumference)/i);
+  if (!chordWord && !joins) return null;
+  const k = grab(q, `\\b(radius|diameter)\\s+(?:of\\s+(?:a\\s+|the\\s+)?(?:circular\\s+)?${GROUND}\\s+)?(?:is\\s+|of\\s+)?${NU}`);
+  const far = grab(q, `distance\\s+of\\s+(?:the|this)\\s+${ACROSS}\\s+from\\s+(?:the\\s+)?cent(?:re|er)(?:\\s+of\\s+the\\s+${GROUND})?\\s+is\\s+${NU}`) || grab(q, `${NU}\\s+(?:away\\s+)?from\\s+(?:the\\s+|its\\s+)?cent(?:re|er)`);
+  const chord = grab(q, `${ACROSS}\\s+(?:of\\s+it\\s+)?(?:(?:which\\s+)?is\\s+|of\\s+length\\s+)?${NU}(?:\\s+long)?`) || grab(q, `${NU}\\s+long\\s+(?:straight\\s+)?${ACROSS}`) || ((chordWord || joins) ? grab(q, `is\\s+${NU}\\s+long`) : null);
+  const find = q.has(new RegExp(`(?:find|what\\s+is|determine)\\s+(?:the\\s+)?(?:shortest\\s+|perpendicular\\s+)?distance\\s+of\\s+(?:the|this)\\s+${ACROSS}\\s+from\\s+(?:the\\s+|its\\s+)?cent(?:re|er)`, "i")) || q.has(/(?:find|what\s+is|determine)\s+its\s+distance\s+from\s+the\s+cent/i) ? "dist"
+    : q.has(new RegExp(`(?:find|what\\s+is|determine)\\s+(?:the\\s+)?length\\s+of\\s+(?:the|this)\\s+${ACROSS}`, "i")) ? "chord"
+    : q.has(new RegExp(`(?:find|what\\s+is|determine)\\s+(?:the\\s+)?radius\\s+of\\s+(?:the|this)\\s+(?:circular\\s+)?${GROUND}`, "i")) ? "radius" : null;
+  if (!find || [k, chord, far].filter(Boolean).length !== 2 || (find === "dist" ? far : find === "chord" ? chord : k)) return null;
+  if (!tidy(q, "circular park garden pond field ground plot lawn pool table lake straight chord path road bridge walkway walk way joining joins join two points point on boundary edge circumference radius diameter long length distance from centre center away shortest perpendicular there runs lies across built made which")) return null;
+  const first = chord || k;
+  const u = unit(first[first.length - 1]) === "m" ? "m" : "cm";
+  const values = { u, find, o: "O", ab: "AB", m: "M" };
+  if (k) values.r = as(k[2], k[3], u) / (k[1].toLowerCase() === "diameter" ? 2 : 1);
+  if (chord) values.c = as(chord[1], chord[2], u);
+  if (far) values.h = as(far[1], far[2], u);
+  return { id: "chord-distance", values };
+});
+
+/* ---------- places on a map ---------- */
+const AT = "(?:(?<![A-Za-z])([A-Z])\\s*)?\\(\\s*(-?\\s*\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\s*\\d+(?:\\.\\d+)?)\\s*\\)";
+const PLACES = "house houses school schools library post office bank shop shops town towns village villages friend friends boy boys girl girls tree trees pole poles";
+function places(q, count) {
+  const pts = [];
+  q.take(new RegExp(AT, "g"), m => { pts.push({ name: m[1], x: +m[2].replace(/\s/g, ""), y: +m[3].replace(/\s/g, "") }); });
+  return pts.length === count ? pts : null;
+}
+const MAP_WORDS = PLACES + " two three situated located standing stands sitting seated at point points coordinates map on positions position them between their there is are built to be";
+rule(q => {
+  if (!q.has(/mid\s*-?\s*way|half\s*-?\s*way|exactly\s+(?:in\s+the\s+)?middle|mid\s*-?\s*point/i) || !q.has(/coordinates/i)) return null;
+  const pts = places(q, 2);
+  if (!pts || !tidy(q, MAP_WORDS + " midway halfway half mid middle exactly point lamp placed kept fixed")) return null;
+  const given = pts.map((p, i) => p.name || "AB"[i]);
+  if (new Set(given).size !== 2) return null;
+  const m = [..."MNPQ"].find(c => !given.includes(c));
+  return { id: "midpoint", values: { u: "none", find: "mid", a: given[0], b: given[1], m, x1: pts[0].x, y1: pts[0].y, x2: pts[1].x, y2: pts[1].y } };
+});
+rule(q => {
+  if (!q.has(/triangle/i) || !q.has(/formed/i) || q.has(/centroid|slope|mid|circum|in-?centre|ratio|type|kind/i)) return null;
+  const find = q.has(/perimeter\s+and\s+(?:the\s+)?area|area\s+and\s+(?:the\s+)?perimeter/i) ? "both" : q.has(/perimeter/i) ? "perimeter" : q.has(/\barea\b/i) ? "area" : null;
+  const pts = find && places(q, 3);
+  if (!pts || !tidy(q, MAP_WORDS + " triangle formed by these joining perimeter area")) return null;
+  const given = pts.map(p => p.name), names = given.every(Boolean) && new Set(given).size === 3 ? given.join("") : "ABC";
+  return { id: "x-tri", values: { u: "none", x1: pts[0].x, y1: pts[0].y, x2: pts[1].x, y2: pts[1].y, x3: pts[2].x, y3: pts[2].y, find, names } };
+});
+
 /* ---------- solids in daily life ---------- */
 rule(q => {
   if (!q.has(/\bwell\b/i) || !q.has(/embankment|bank|platform|ring/i) || !q.has(/height\s+of\s+(?:the\s+|this\s+)?(?:embankment|bank|platform)/i)) return null;
@@ -283,8 +387,8 @@ rule(q => {
   const p = grab(q, `pipe\\s+(?:has\\s+|having\\s+|with\\s+|of\\s+)?(?:(?:an?\\s+)?(?:inner\\s+|internal\\s+)?)(diameter|radius)\\s+(?:of\\s+)?${NU}`);
   const s = p && grab(q, `(?:rate|speed)\\s+of\\s+${NU}\\s*(?:per|\\/|a)\\s*(seconds|second|sec|minutes|minute|min|s)\\b\\.?`);
   if (!s) return null;
-  const v = grab(q, `(conical|cylindrical)\\s+(?:water\\s+)?(?:vessel|tank|container)\\s+(?:of\\s+|having\\s+|with\\s+|whose\\s+)?(diameter|radius)\\s+(?:of\\s+|is\\s+)?${NU}\\s+(?:and\\s+)?(?:depth|height)\\s+(?:of\\s+|is\\s+)?${NU}`);
-  if (!v || !tidy(q, "cylindrical conical pipe inner internal diameter radius water flows flowing through it rate speed per second minute long would take fill filled fed being tank vessel container depth height time which empty into")) return null;
+  const v = grab(q, `(conical|cylindrical)\\s+(?:water\\s+)?(?:vessel|tank|container)\\s+(?:of\\s+|having\\s+|with\\s+|whose\\s+)?(diameter|radius)\\s+(?:of\\s+(?:the\\s+|its\\s+)?base\\s+)?(?:of\\s+|is\\s+)?${NU}\\s+(?:and\\s+)?(?:depth|height)\\s+(?:of\\s+|is\\s+)?${NU}`);
+  if (!v || !tidy(q, "cylindrical conical pipe inner internal diameter radius base whose water flows flowing through it rate speed per second minute long would take fill filled fed being tank vessel container depth height time which empty into")) return null;
   const twice = m => (m.toLowerCase() === "radius" ? 2 : 1);
   return { id: "wp-flow", values: { pd: as(p[2], p[3], "cm") * twice(p[1]), v: as(s[1], s[2], "m"), per: /^m/i.test(s[3]) ? "min" : "sec", shape: /^con/i.test(v[1]) ? "cone" : "cyl", vd: as(v[3], v[4], "cm") * twice(v[2]), vh: as(v[5], v[6], "cm") } };
 });
@@ -297,7 +401,7 @@ rule(q => {
   return { id: "wp-roll", values: { d: as(d[1], d[2], "cm"), len: as(len[1], len[2], "cm"), n: +n[1] } };
 });
 rule(q => {
-  if (!q.has(/bucket|frustum/i) || !q.has(/holds?|capacity/i) || !q.has(/(?:find|what\s+is)\s+(?:the\s+)?(?:height|depth)/i)) return null;
+  if (!q.has(/bucket|frustum/i) || !q.has(/holds?|capacity/i) || !q.has(/(?:find|what\s+is)\s+(?:the\s+|its\s+)?(?:height|depth)/i)) return null;
   const V_ = grab(q, `${N}\\s*(?:litres|litre|liters|liter)\\b`);
   const rr = V_ && grab(q, `radii\\s+of\\s+(?:the\\s+|its\\s+)?(?:top\\s+and\\s+(?:the\\s+)?bottom|bottom\\s+and\\s+(?:the\\s+)?top|circular\\s+ends|two\\s+ends|ends)(?:\\s+of\\s+(?:the\\s+)?bucket)?\\s+(?:are|is)\\s+${NU}\\s+and\\s+${NU}`);
   if (!rr || !tidy(q, "bucket form shape shaped like frustum cone holds hold water litres litre capacity radii top bottom circular ends two height depth respectively which")) return null;

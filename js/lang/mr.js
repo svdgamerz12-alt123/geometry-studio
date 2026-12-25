@@ -5531,7 +5531,10 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Two wrong answers are fixed: a ladder's angle with the wall, and one kind of shadow question.":"दोन चुकीची उत्तरे दुरुस्त केली: भिंतीशी शिडीच्या कोनाचे उदाहरण आणि सावलीचा एक प्रकार.",
 "You can tap Update now for a new version, or turn on automatic updates in Settings.":"नवीन आवृत्तीसाठी “आता अपडेट करा” दाबा, किंवा सेटिंग्जमध्ये आपोआप अपडेट चालू करा.",
 "This is a small test update, to try the new Update now button.":"“आता अपडेट करा” बटण वापरून पाहण्यासाठी हे एक छोटे चाचणी अपडेट आहे.",
-"Nothing else in the app has changed.":"अॅपमध्ये इतर काहीही बदललेले नाही."
+"Nothing else in the app has changed.":"अॅपमध्ये इतर काहीही बदललेले नाही.",
+"71 new word problems, in every chapter.":"71 नवीन शाब्दिक उदाहरणे आली आहेत, प्रत्येक प्रकरणात.",
+"Circle and Coordinate Geometry have word problems now too.":"वर्तुळ आणि निर्देशक भूमितीमध्येही आता शाब्दिक उदाहरणे आहेत.",
+"You can type your own questions about coins, wheels, park paths and places on a map.":"नाणी, चाके, बागेतील रस्ते आणि नकाशावरील ठिकाणे यांबद्दलचे स्वतःचे प्रश्नही तुम्ही टाइप करू शकता."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);

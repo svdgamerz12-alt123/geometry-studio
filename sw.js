@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "341e566a6392";
+const VERSION = "9f5bb22a38b7";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -32,7 +32,7 @@ const FILES = {
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "f42297de2162f6a4",
- "js/app.js": "96a1395c0f193771",
+ "js/app.js": "5396d4bb4c4afb9a",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "26f69f2c90f3290e",
  "js/diagram.js": "76812246e2edb862",
@@ -41,9 +41,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "cf90eff3a2496967",
  "js/lang/gu.js": "6d4a3d4766344632",
- "js/lang/hi.js": "2ab0954e5fb4802d",
+ "js/lang/hi.js": "f18fdf1a57dcf56c",
  "js/lang/kn.js": "a4c72ea517ae30be",
- "js/lang/mr.js": "ff27b87c3df3d8a2",
+ "js/lang/mr.js": "90375017d7de14ba",
  "js/lang/ta.js": "814143dc5cba5b04",
  "js/lang/te.js": "64389905da29e0b8",
  "js/menu.js": "a7ce09848d7e0e9f",
@@ -59,7 +59,7 @@ const FILES = {
  "js/solve/extra.js": "8a4548f7850b8542",
  "js/solve/mensuration-more.js": "1e581d0f94f18f3b",
  "js/solve/mensuration.js": "addf038836f29617",
- "js/solve/presets.js": "a8138a91f3b4da30",
+ "js/solve/presets.js": "1d281b33b24ce8b6",
  "js/solve/proof-circle.js": "3a306b2b0a93c392",
  "js/solve/proof-sim.js": "5d42b9882ddecd4b",
  "js/solve/proof.js": "d8f97abc28aeab67",
@@ -78,7 +78,7 @@ const FILES = {
  "js/solve/read-ratio.js": "e5718aaa8264d43d",
  "js/solve/read-similarity.js": "29c0fff75931be01",
  "js/solve/read-trig.js": "ea4e64adf8d70973",
- "js/solve/read-word.js": "65933e7538d7b002",
+ "js/solve/read-word.js": "3010982b9bf654f7",
  "js/solve/read.js": "90d69d6098f43c00",
  "js/solve/show.js": "0ada0db12d87b8ee",
  "js/solve/similarity.js": "dabf6a2bff08c534",
@@ -91,7 +91,7 @@ const FILES = {
  "js/solve/trig.js": "d4ddccb1b44accf2",
  "js/solve/word.js": "238e9abeb21cd4c1",
  "js/steps.js": "cf4ce20386ce48d5",
- "js/update.js": "9def924a679eec2f",
+ "js/update.js": "45cd505b2bb3f036",
  "js/voice.js": "ff05853e16f0af55",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
