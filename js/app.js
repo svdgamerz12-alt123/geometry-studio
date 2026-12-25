@@ -10,7 +10,7 @@ const store = {
 };
 const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
 /* kept in this browser only: one person's choices never change anyone else's copy of the app */
-const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", list: "cards", allSteps: false }, store.get("gs-settings"));
+const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", list: "cards", allSteps: false, ai: false }, store.get("gs-settings"));
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 let solved = null; // the problem on the solver's screen
 let diagrams = []; // what was read from the diagrams of the last photo
@@ -359,6 +359,7 @@ function solve(job, keep) {
   error.textContent = out.error || "";
   if (out.error) return false;
   stale(false);
+  aiOnScreen = null;
   Voice.setLang(voiceLang());
   const worded = voiceLang() === I.lang ? out : aloud(() => S.run(job.id, job.values));
   solved = job;
@@ -455,14 +456,99 @@ function showReply(quiet) {
   markFigure();
   $("drawIt").hidden = answer.status !== "ok" && answer.status !== "switch";
   goWords();
-  if (quiet) return;
+  if (quiet) return aiReword();
+  aiClear(); offerAI();
   again(reply);
   if (answer.status !== "ok" && answer.status !== "switch") { hush(); stale(true); }
   reply.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if (answer.status === "wrong" && settings.voice) say(aloud(() => HEADS.wrong().replace("✗", "") + ". " + understand().message));
 }
 $("solve").onclick = () => { hush(); showReply(); };
-qtext.addEventListener("input", () => { reply.hidden = true; answer = null; markFigure(); store.set(askKey(), qtext.value); if (!qtext.value.trim() && diagrams.length) keepDiagrams([]); });
+qtext.addEventListener("input", () => { reply.hidden = true; answer = null; aiClear(); markFigure(); store.set(askKey(), qtext.value); if (!qtext.value.trim() && diagrams.length) keepDiagrams([]); });
+
+/* ---------- the AI solver (Beta): off until turned on, and nothing is sent until its button is tapped ---------- */
+const AI = window.AIClient;
+let lastPhoto = null;   // the picture the words came from
+let aiOnScreen = null;  // the AI's lesson on the solver's screen
+let aiFound = null, aiTurn = 0, aiTries = 0;
+const aiWanted = () => !!(AI && AI.url && settings.ai && solving());
+/* why there is no answer, in words. A refusal is never worded as a judgement on the question. */
+const AI_WHY = {
+  rate: () => T`Too many tries in a row. Wait a minute, then try again.`,
+  daily: () => T`Today's free AI questions are used up. They come back at 5:30 in the morning, Indian time.`,
+  busy: () => T`The AI could not be reached. Try again in a little while.`,
+  slow: () => T`This is taking too long. Try again.`,
+  offline: () => T`The AI needs the internet.`,
+  unread: () => T`The AI's reading could not be used. Tap "Read it again".`,
+  unsupported: () => T`The AI says this kind of question cannot be solved here yet.`,
+  doubt: () => T`The AI thinks something in the question does not fit. Check it against your book.`,
+  misread: () => T`The AI's reading did not match the words of the question, so no answer is shown. Check the words, then tap "Read it again".`,
+  other: () => T`No answer could be checked surely on a figure, so none is shown. Check the words, then tap "Read it again".`
+};
+function aiClear() {
+  aiTurn++; aiFound = null;
+  $("aiTry").hidden = true; $("aiBox").hidden = true; $("aiBox").classList.remove("busy");
+}
+/* offered only when the app itself cannot answer; never against its "this question is wrong" */
+function offerAI() {
+  const stuck = answer && ["unsupported", "limit", "ask"].includes(answer.status);
+  $("aiTry").hidden = !(aiWanted() && stuck && $("aiBox").hidden);
+}
+function aiList(title, lines) {
+  if (!lines.length) return [];
+  const head = document.createElement("b"); head.textContent = title;
+  const list = document.createElement("ul"); list.replaceChildren(...lines.map(item));
+  return [head, list];
+}
+function aiShowReply() {
+  const box = $("aiBox"), f = aiFound;
+  box.hidden = false; $("aiTry").hidden = true;
+  box.classList.toggle("busy", !!f.stage);
+  box.dataset.kind = f.stage ? "busy" : f.got.ok ? "ok" : "no";
+  $("aiFacts").replaceChildren();
+  $("aiGo").hidden = !(f.got && f.got.ok);
+  $("aiAgain").hidden = !!f.stage || ["daily", "unsupported"].includes(f.got.why);
+  if (f.stage) {
+    $("aiHead").textContent = f.stage === "reading" ? T`Reading with AI…` : T`Checking on an accurate figure…`;
+    $("aiText").textContent = T`This can take up to a minute.`;
+  } else if (!f.got.ok) {
+    $("aiHead").textContent = T`No answer from AI`;
+    $("aiText").textContent = (AI_WHY[f.got.why] || AI_WHY.other)();
+  } else {
+    const made = AI.lesson(f.got.checked, f.got.result);
+    $("aiHead").textContent = T`Check what the AI understood`;
+    $("aiText").textContent = f.got.checked.question;
+    $("aiFacts").replaceChildren(...aiList(T`Given`, made.understood.given), ...aiList(T`Find`, made.understood.find), ...aiList(T`To prove`, made.understood.prove),
+      ...aiList(T`Taken from the figure (check these first)`, f.got.seen));
+  }
+}
+function aiReword() {
+  if (aiFound && !$("aiBox").hidden) aiShowReply(); else offerAI();
+}
+async function askAI() {
+  const turn = ++aiTurn, question = qtext.value.trim();
+  /* the picture goes too when the words are the ones read from it, or when no words could be read */
+  const photo = lastPhoto && (!question || qtext.value === fromPhoto) ? lastPhoto : null;
+  if (!question && !photo) return;
+  aiFound = { stage: "reading" }; aiShowReply(); hush();
+  const got = await AI.solve({ question, photo, attempt: ++aiTries }, stage => { if (turn === aiTurn) { aiFound = { stage }; aiShowReply(); } });
+  if (turn !== aiTurn) return; // the question has changed since
+  aiFound = { got }; aiShowReply(); again($("aiBox"));
+  $("aiBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+/* the AI's lesson on the screen; keep = the same one again in another language */
+function aiPlay(found, keep) {
+  const out = AI.lesson(found.checked, found.result);
+  if (!out) return false;
+  stale(false); Voice.setLang(voiceLang());
+  const worded = voiceLang() === I.lang ? out : aloud(() => AI.lesson(found.checked, found.result)) || out;
+  solved = null; aiOnScreen = found;
+  show.load(out.lesson, worded.lesson, keep, T`AI solver (Beta)`);
+  showTweak();
+  return true;
+}
+$("aiTry").onclick = $("aiAgain").onclick = () => { if (aiWanted()) askAI(); };
+$("aiGo").onclick = () => { if (aiFound && aiFound.got && aiFound.got.ok && aiPlay(aiFound.got)) { show.toggle(); toFigure(); } };
 $("drawIt").onclick = () => {
   if (answer && answer.status === "switch") {
     /* the same question, taken to the other part of the app */
@@ -512,7 +598,8 @@ $("photo").onchange = async e => {
   const file = e.target.files[0], note = $("ocr"), shot = $("shot");
   e.target.value = "";
   if (!file) return;
-  hush(); reply.hidden = true; answer = null; offer([]); keepDiagrams([]);
+  hush(); reply.hidden = true; answer = null; aiClear(); offer([]); keepDiagrams([]);
+  lastPhoto = file; aiTries = 0;
   if (shot.src) URL.revokeObjectURL(shot.src);
   shot.src = URL.createObjectURL(file); shot.hidden = false;
   note.hidden = false; note.textContent = T`Reading the photo…`; note.classList.add("busy");
@@ -520,7 +607,10 @@ $("photo").onchange = async e => {
   try {
     const { text: found, questions, choices, left, figures } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
     keepDiagrams(figures);
-    if (!found) note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
+    if (!found) {
+      note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
+      qtext.value = ""; fromPhoto = null; store.set(askKey(), ""); $("aiTry").hidden = !aiWanted();
+    }
     else if (questions.length > 1 || choices) {
       qtext.value = ""; fromPhoto = null; store.set(askKey(), "");
       offer(choices || questions);
@@ -539,6 +629,7 @@ $("photo").onchange = async e => {
     }
   } catch (err) {
     note.textContent = T`The photo reader could not start. It needs the internet the first time. You can type the question instead.`;
+    $("aiTry").hidden = !aiWanted();
   }
   $("photoBtn").disabled = $("solve").disabled = false; note.classList.remove("busy");
 };
@@ -605,7 +696,7 @@ function putTextLang(code) {
   settings.lang = I.set(code);
   if (voiceLang() !== before) settings.voiceName = "";
   words(); listReady(); relabel(); listLangs(); showDiagram();
-  if (solving()) { if (solved) solve(solved, true); }
+  if (solving()) { if (solved) solve(solved, true); else if (aiOnScreen) aiPlay(aiOnScreen, true); }
   else if (applied) redraw(applied);
   if (!reply.hidden) showReply(true);
   revoice(); listVoices(); apply();
@@ -631,6 +722,7 @@ function putVoiceLang(code) {
   if (voiceLang() !== before) settings.voiceName = "";
   revoice(); listVoices(); apply();
   if (solving() && solved) solve(solved, true);
+  else if (solving() && aiOnScreen) aiPlay(aiOnScreen, true);
   if (settings.voice && !player.info().playing) say(aloud(voiceSample));
 }
 const voiceSample = () => solving() ? T`This is the voice for your solutions.` : T`This is the voice for your constructions.`;
@@ -663,7 +755,8 @@ function apply() {
   b.setAttribute("aria-pressed", on); b.disabled = !Voice.supported;
   $("voiceNote").hidden = speaks;
   $("voiceNote").textContent = !Voice.supported ? T`This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.` : T`This device has no voice for this language. Add it in your phone's text-to-speech settings.`;
-  for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
+  for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"], ["aiOn", "ai"]]) $(id).checked = !!settings[key];
+  $("setAI").hidden = !(AI && AI.url);
   for (const [id, key] of [["fullStyle", "full"], ["listStyle", "list"], ["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"], ["solveAnim", "anim"]]) $(id).value = String(settings[key]);
   $("solved").classList.toggle("nosubs", !settings.subs);
   document.body.classList.toggle("allsteps", !!settings.allSteps);
@@ -688,6 +781,7 @@ $("solveAnim").onchange = e => { settings.anim = e.target.value; apply(); };
 $("fullStyle").onchange = e => { settings.full = e.target.value; apply(); };
 $("listStyle").onchange = e => { settings.list = e.target.value; apply(); listReady(); };
 $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
+$("aiOn").onchange = e => { settings.ai = e.target.checked; apply(); aiClear(); if (!reply.hidden) offerAI(); };
 for (const id of ["voiceRate", "theme", "size", "speed", "skin"]) $(id).onchange = e => { settings[id] = id === "theme" || id === "skin" ? e.target.value : +e.target.value; apply(); };
 $("pace").onchange = e => { settings.speed = +e.target.value; apply(); };
 function listVoices() {
@@ -918,7 +1012,7 @@ function enterMode() {
   I.set(textChoice());
   if (voiceLang() !== before) settings.voiceName = "";
   words(); listLangs(); Voice.setLang(voiceLang()); listVoices();
-  answer = null; fromPhoto = null; reply.hidden = true; offer([]); $("ocr").hidden = true; $("shot").hidden = true; error.textContent = "";
+  answer = null; fromPhoto = null; reply.hidden = true; aiClear(); aiOnScreen = null; lastPhoto = null; offer([]); $("ocr").hidden = true; $("shot").hidden = true; error.textContent = "";
   qtext.value = store.get(askKey()) || "";
   $("find").value = ""; stale(false); modeScreen(); listReady(); openSaved(); showDiagram(); apply();
 }
