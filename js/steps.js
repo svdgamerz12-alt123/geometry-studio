@@ -98,6 +98,16 @@ rule("(?:a|the) circle (?:passing )?through (?:the )?(?:points )?{P:a}, ?{P:b},?
 rule("{DRAW} {A}circle (?:passing through|through|which passes through) (?:the )?(?:point )?{P:p},? (?:and )?(?:touching|which touches|that touches|and touches|touches) (?:the )?{L:line} at (?:the )?(?:point )?{P:at}", q => ({ k: "circleTouch", p: q.p, line: q.line, at: q.at }));
 rule("{DRAW} {A}circle (?:touching|which touches) (?:the )?{L:line} at (?:the )?(?:point )?{P:at},? (?:and )?(?:passing|which passes|passes) through (?:the )?(?:point )?{P:p}", q => ({ k: "circleTouch", p: q.p, line: q.line, at: q.at }));
 
+/* "seg MP intersects the circle at Q" */
+const CUTTER = "(?:(?<k>seg|side|line|ray) )?(?<ab>[A-Z]{2})";
+const CUTS = "(?:meets?|meeting|intersects?|intersecting|cuts?|cutting)";
+const AT = "(?:at|in) (?:(?:the )?points? )?{P:p}(?:,? and {P:p2})?";
+const cutsAt = q => ({ k: "meetsCircle", ab: q.ab, kind: q.k === "ray" || q.k === "line" ? q.k : "seg", p: q.p, p2: q.p2 });
+rule(`(?:let )?${CUTTER} ${CUTS} (?:the |this )?circle ${AT}`, cutsAt);
+rule(`(?:let )?(?:the |this )?circle ${CUTS} ${CUTTER} ${AT}`, cutsAt);
+rule(`{TAKE} {A}point {P:p} where ${CUTTER} ${CUTS} (?:the |this )?circle`, cutsAt);
+rule(`{DRAW} {A}circle(?: (?:with|of|having))? (?:a )?centre {P:o},? (?:and )?(?:with |of )?(?:a )?radius(?: of)?(?: =)? {n:r},? (?:which )?(?:${CUTS}) ${CUTTER} ${AT}`, q => [circle(q), cutsAt(q)]);
+
 /* ----- points ----- */
 const CENTREREF = "(?:(?:the |its )?centre(?: {P:cx})?(?: of (?:the |this )?circle)?|{P:c})";
 const OUTSIDE = "(?:(?:lying )?(?:outside|in the exterior of|in exterior of) (?:of )?(?:the |this |a )?circle)";
@@ -323,6 +333,7 @@ rule("(?:justify|give (?:the |a )?justification (?:for|of)) (?:your |the |this )
 rule("(?:draw )?(?:a )?rough (?:figure|sketch|diagram)(?: first)?", none);
 rule("(?:write|state) your (?:observation|conclusion)s?(?: about [a-z ]+)?", none);
 rule("what do you (?:observe|notice)", none);
+rule("(?:state|write) (?:down )?(?:the )?relation(?:ship)? (?:between|of) [^0-9=]*", none);
 /* a question to think about ("Are they parallel?") draws nothing, as long as it has no number and no instruction in it */
 rule("(?:are|is|do|does|what|why|how)\\b(?![^0-9]*\\b(?:draw|construct|join|bisect|mark|take|measure|extend|produce|divide)\\b)[^0-9=]*", none);
 
@@ -437,6 +448,7 @@ function creates(o) {
     case "perp": return (o.mp || "") + (o.fp || "");
     case "perpBisector": case "bisectAngle": case "bisectIt": return o.mp || o.meets || o.end || "";
     case "circlesMeet": return o.a + o.b;
+    case "meetsCircle": return o.p + (o.p2 || "");
     case "divide": return o.p || "";
     case "cross": case "name": return o.x;
     default: return "";
@@ -819,6 +831,28 @@ const OPS = {
     if (w.lastIt === "seg" && w.lastSeg) return OPS.onAny(w, { p: o.p, line: w.lastSeg });
     throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
   },
+  meetsCircle(w, o) {
+    const S = w.S, [a, b] = o.ab, A = w.pt(a), B = w.pt(b), u = unit(sub(B, A)), len = dist(A, B);
+    if (!w.circles.length) throw unsure(T`No such circle has been drawn before this instruction.`);
+    const along = X => dot(sub(X, A), u);
+    const onIt = X => { const s = along(X); return o.kind === "line" || (s > -1e-6 && (o.kind === "ray" || s < len + 1e-6)); };
+    /* the newest circle that it really meets */
+    let c, found = [];
+    for (let i = w.circles.length - 1; i >= 0 && !found.length; i--) { c = w.circles[i]; found = lineCircle(A, B, c.O, c.r).filter(onIt); }
+    if (found.length === 2 && dist(found[0], found[1]) < 1e-6) found.pop();
+    if (!found.length) throw wrong(T`These measurements cannot make this figure: the construction lines do not meet.`);
+    found.sort((m, n) => along(m) - along(n));
+    const names = o.p2 ? [o.p, o.p2] : [o.p];
+    /* one name for two meeting points does not say which is meant */
+    if (names.length !== found.length) throw unsure(T`Say more clearly which point, line, angle or circle is meant.`);
+    names.forEach((q, i) => {
+      const X = found[i];
+      if (w.has(q)) { if (dist(w.pts[q], X) > 1e-6) throw wrong(T`These measurements cannot make this figure: the construction lines do not meet.`); return; }
+      S.step(T`Take point ${q}`, o.kind === "ray" ? T`Name the point where ray ${a}${b} intersects the circle as ${q}.` : o.kind === "line" ? T`Name the point where line ${a}${b} intersects the circle as ${q}.` : T`Name the point where seg ${a}${b} intersects the circle as ${q}.`, "all");
+      w.join(A, B, { again: true }); w.put(q, X);
+      S.check(`${c.o}${q} (cm)`, dist(c.O, X), c.r);
+    });
+  },
   circlesMeet(w, o) {
     const S = w.S, [c, d] = w.circles.slice(-2), a = o.a, b = o.b;
     if (!d) throw unsure(T`No such circle has been drawn before this instruction.`);
@@ -1113,7 +1147,9 @@ const OPS = {
     if (h < 1e-6) {
       const u = l.u, reachable = Math.max(dist(ends[0], P), dist(ends[1], P)), s = clamp(0.3 * reachable, 0.6, 2);
       const sideOf = Object.values(w.pts).reduce((sum, q) => sum + Math.sign(Math.round(cross(u, sub(q, P)) * 1e6)), 0) < 0 ? -1 : 1;
-      S.step(T`Perpendicular at ${p}`, label.length === 2 ? T`Construct the perpendicular to line ${label[0]}${label[1]} at ${p}.` : T`Construct the perpendicular to line ${label} at ${p}.`, "all");
+      const c = w.circles.find(c => w.pts[c.o] && Math.abs(dist(c.O, P) - c.r) < 1e-6 && Math.abs(cross(u, sub(c.O, l.o))) < 1e-6);
+      if (c) S.step(T`Tangent at ${p}`, T`Construct the perpendicular to ray ${c.o}${p} at ${p}. This line is the tangent at ${p}.`, "all");
+      else S.step(T`Perpendicular at ${p}`, label.length === 2 ? T`Construct the perpendicular to line ${label[0]}${label[1]} at ${p}.` : T`Construct the perpendicular to line ${label} at ${p}.`, "all");
       w.cover(l, sub(P, mul(u, s)), 0.2); w.cover(l, add(P, mul(u, s)), 0.2);
       K.perpAt(S, P, u, s, sideOf);
       const n = mul(perp(u), sideOf);

@@ -4384,7 +4384,10 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "The two parts of a chord do not add up to its length.":"जीवेच्या दोन भागांची बेरीज तिच्या लांबीएवढी होत नाही.",
 "arc":"कंस",
 "chord":"जीवा",
-"cm":"सेमी"};
+"cm":"सेमी",
+"Name the point where ray {0}{1} intersects the circle as {2}.":"किरण {0}{1} वर्तुळाला जिथे छेदतो, त्या बिंदूला {2} हे नाव द्या.",
+"Name the point where line {0}{1} intersects the circle as {2}.":"रेषा {0}{1} वर्तुळाला जिथे छेदते, त्या बिंदूला {2} हे नाव द्या.",
+"Name the point where seg {0}{1} intersects the circle as {2}.":"रेख {0}{1} वर्तुळाला जिथे छेदतो, त्या बिंदूला {2} हे नाव द्या."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

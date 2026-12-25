@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "2902c9a9cecb";
+const VERSION = "1fcc58b319f1";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -39,13 +39,13 @@ const FILES = {
  "js/figure.js": "e9959c8993cf31a4",
  "js/geometry.js": "05be4c2154d60381",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "6f065aa590d4a191",
- "js/lang/gu.js": "9df7e01683c6fd45",
- "js/lang/hi.js": "da75bae809c57ccb",
- "js/lang/kn.js": "541d27f6186acb93",
- "js/lang/mr.js": "d231a58a5e705c86",
- "js/lang/ta.js": "c4c30defd0d9bc63",
- "js/lang/te.js": "9b818b4c27b438ec",
+ "js/lang/bn.js": "1c3f941f397f417c",
+ "js/lang/gu.js": "a480d72159b89e7b",
+ "js/lang/hi.js": "e6b5cf488c9d2feb",
+ "js/lang/kn.js": "81b35647fbd48d0a",
+ "js/lang/mr.js": "f89a67f98e707664",
+ "js/lang/ta.js": "83f82a7cd8a071a4",
+ "js/lang/te.js": "4584571adf43ccec",
  "js/menu.js": "a7ce09848d7e0e9f",
  "js/photo.js": "097f8228c42c6f37",
  "js/player.js": "dd729a1e76590960",
@@ -85,7 +85,7 @@ const FILES = {
  "js/solve/trig-math.js": "34318a6f9cfe29c6",
  "js/solve/trig-more.js": "84ae97053f368e2b",
  "js/solve/trig.js": "d4ddccb1b44accf2",
- "js/steps.js": "6d5d2e303d0ac4b2",
+ "js/steps.js": "cf4ce20386ce48d5",
  "js/voice.js": "ff05853e16f0af55",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",

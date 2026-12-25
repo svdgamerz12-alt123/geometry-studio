@@ -1082,7 +1082,10 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Value of π":"π ಬೆಲೆ",
 "Choose for me":"ನನಗಾಗಿ ಆಯ್ಕೆಮಾಡಿ",
 "Answers":"ಉತ್ತರಗಳು",
-"These are the final answers.":"ಇವು ಅಂತಿಮ ಉತ್ತರಗಳು."};
+"These are the final answers.":"ಇವು ಅಂತಿಮ ಉತ್ತರಗಳು.",
+"Name the point where ray {0}{1} intersects the circle as {2}.":"ಕಿರಣ {0}{1} ವೃತ್ತವನ್ನು ಛೇದಿಸುವ ಬಿಂದುವಿಗೆ {2} ಎಂದು ಹೆಸರಿಸಿ.",
+"Name the point where line {0}{1} intersects the circle as {2}.":"ರೇಖೆ {0}{1} ವೃತ್ತವನ್ನು ಛೇದಿಸುವ ಬಿಂದುವಿಗೆ {2} ಎಂದು ಹೆಸರಿಸಿ.",
+"Name the point where seg {0}{1} intersects the circle as {2}.":"ರೇಖಾಖಂಡ {0}{1} ವೃತ್ತವನ್ನು ಛೇದಿಸುವ ಬಿಂದುವಿಗೆ {2} ಎಂದು ಹೆಸರಿಸಿ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

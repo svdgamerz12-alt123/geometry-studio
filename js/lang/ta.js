@@ -1082,7 +1082,10 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Value of π":"π-இன் மதிப்பு",
 "Choose for me":"எனக்காகத் தேர்ந்தெடு",
 "Answers":"விடைகள்",
-"These are the final answers.":"இவையே இறுதி விடைகள்."};
+"These are the final answers.":"இவையே இறுதி விடைகள்.",
+"Name the point where ray {0}{1} intersects the circle as {2}.":"கதிர் {0}{1} வட்டத்தை வெட்டும் புள்ளிக்கு {2} எனப் பெயரிடுக.",
+"Name the point where line {0}{1} intersects the circle as {2}.":"கோடு {0}{1} வட்டத்தை வெட்டும் புள்ளிக்கு {2} எனப் பெயரிடுக.",
+"Name the point where seg {0}{1} intersects the circle as {2}.":"கோட்டுத்துண்டு {0}{1} வட்டத்தை வெட்டும் புள்ளிக்கு {2} எனப் பெயரிடுக."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

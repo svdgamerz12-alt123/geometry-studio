@@ -1082,7 +1082,10 @@ const table = {"over half":"અડધાથી વધુ",
 "Value of π":"π ની કિંમત",
 "Choose for me":"મારા માટે પસંદ કરો",
 "Answers":"જવાબો",
-"These are the final answers.":"આ અંતિમ જવાબો છે."};
+"These are the final answers.":"આ અંતિમ જવાબો છે.",
+"Name the point where ray {0}{1} intersects the circle as {2}.":"કિરણ {0}{1} વર્તુળને જ્યાં છેદે છે, તે બિંદુને {2} નામ આપો.",
+"Name the point where line {0}{1} intersects the circle as {2}.":"રેખા {0}{1} વર્તુળને જ્યાં છેદે છે, તે બિંદુને {2} નામ આપો.",
+"Name the point where seg {0}{1} intersects the circle as {2}.":"રેખાખંડ {0}{1} વર્તુળને જ્યાં છેદે છે, તે બિંદુને {2} નામ આપો."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

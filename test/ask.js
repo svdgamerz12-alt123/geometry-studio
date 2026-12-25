@@ -58,6 +58,10 @@ const questions = [
   "Draw two concentric circles of radii 3 cm and 5 cm. Draw a chord of the bigger circle which touches the smaller circle.",
   "Draw two parallel tangents to a circle of radius 3.5 cm.",
   "Construct a right angled triangle whose hypotenuse is 7 cm and one side is 5 cm.",
+  "Draw a circle with centre M and radius 3 cm. Take a point P such that MP = 6 cm. Seg MP intersects the circle at Q. Draw a perpendicular to seg MP at Q.",
+  "Draw seg MP = 7 cm. Draw a circle with centre M and radius 3 cm intersecting seg MP at Q. Draw a line perpendicular to seg MP at Q. State the relation between the line and the circle.",
+  "Draw a circle with centre M and radius 3 cm. Draw seg MP = 6.4 cm. Let the circle intersect seg MP at Q. Draw a line through Q perpendicular to seg MP.",
+  "Draw seg MP = 8 cm. Draw a circle with centre M and radius 3.5 cm. Take point Q where seg MP cuts the circle. Draw a perpendicular to seg MP at point Q."
 ];
 
 /* as in app.js, readQuestion */

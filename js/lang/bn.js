@@ -1082,7 +1082,10 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Value of π":"π-এর মান",
 "Choose for me":"আমার জন্য বেছে নিন",
 "Answers":"উত্তরসমূহ",
-"These are the final answers.":"এগুলিই চূড়ান্ত উত্তর।"};
+"These are the final answers.":"এগুলিই চূড়ান্ত উত্তর।",
+"Name the point where ray {0}{1} intersects the circle as {2}.":"রশ্মি {0}{1} যে বিন্দুতে বৃত্তকে ছেদ করে, তার নাম {2} দাও।",
+"Name the point where line {0}{1} intersects the circle as {2}.":"সরলরেখা {0}{1} যে বিন্দুতে বৃত্তকে ছেদ করে, তার নাম {2} দাও।",
+"Name the point where seg {0}{1} intersects the circle as {2}.":"রেখাংশ {0}{1} যে বিন্দুতে বৃত্তকে ছেদ করে, তার নাম {2} দাও।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);
