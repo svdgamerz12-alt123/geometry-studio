@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "49ceaba8579a";
+const VERSION = "21cb93cedf6c";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -69,15 +69,15 @@ const FILES = {
  "js/solve/read-circle.js": "3766e8ef6723f4c7",
  "js/solve/read-circle2.js": "0663cc2753da647f",
  "js/solve/read-coordinate.js": "b9a5b9c9397e07a4",
- "js/solve/read-extra.js": "31134456982edbab",
+ "js/solve/read-extra.js": "ee3002250b4d8b7f",
  "js/solve/read-mensuration-more.js": "740cd30ce7adf616",
  "js/solve/read-mensuration.js": "1dad8b11ca94c4c2",
  "js/solve/read-proof-circle.js": "9c9ecf5b5d4faf67",
  "js/solve/read-proof.js": "e932ba4468ef6dc7",
  "js/solve/read-pythagoras.js": "789967d47b414d6b",
- "js/solve/read-ratio.js": "e6fd3e4e71367f7b",
+ "js/solve/read-ratio.js": "e5718aaa8264d43d",
  "js/solve/read-similarity.js": "29c0fff75931be01",
- "js/solve/read-trig.js": "5959c09defe702d3",
+ "js/solve/read-trig.js": "aae035db37c0a962",
  "js/solve/read.js": "5f58e80c122a6c2d",
  "js/solve/show.js": "0ada0db12d87b8ee",
  "js/solve/similarity.js": "dabf6a2bff08c534",

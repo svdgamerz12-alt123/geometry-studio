@@ -269,9 +269,10 @@ function sightAngle(q) {
   return { id: "sight-angle", values: { dir: up ? "up" : "down" } };
 }
 
+const UPRIGHT_ANGLE = /(?:°|\bangle)\s*(?:with|to)\s+(?:the\s+|a\s+)?(?:vertical\b|wall\b|pole\b)|\bangle\s+between\s+(?:the\s+|a\s+)?(?:ladder|string|rope|wire)\s+and\s+(?:the\s+|a\s+)?(?:wall|vertical|pole)|(?:with|to)\s+(?:the\s+|a\s+)?(?:vertical|wall)(?:\s+wall)?\s+(?:an?\s+angle|is\s+\d|of\s+\d)/i;
 function heights(q) {
   if (!q.has(/angle|shadow|slide|ladder|string|wire|rope|broke/i) || q.has(/[Δ□⌒∠]|\bcircle|\btriangle|\bchord|\btangent/i)) return null;
-  if (!q.has(/angles?\s+of\s+(?:elevation|depression)|(?:makes?|making|made|forms?|forming|inclined)\b[^.?]*\b(?:angle|ground|horizontal)|angle\s+made|\bat\s+an\s+angle\s+of\s+\d/i)) return null;
+  if (!q.has(/angles?\s+of\s+(?:elevation|depression)|(?:makes?|making|made|forms?|forming|inclined)\b[^.?]*\b(?:angle|ground|horizontal)|angle\s+made|\bat\s+an\s+angle\s+of\s+\d/i) && !q.has(UPRIGHT_ANGLE)) return null;
   if (!q.has(/metre|meter|\d\s*m(?![A-Za-z])/i)) return null;
   const s = clean(q).replace(/light[\s-]+house/gi, "lighthouse").replace(/\s*\(?\s*(?:use|take|given)?\s*,?\s*√\s*[23]\s*=\s*1\.\d+\s*\)?\s*\.?/gi, " ").replace(/degrees?/gi, "°").replace(/(\d)\s+°/g, "$1°");
   const used = [];
@@ -305,6 +306,9 @@ function heights(q) {
   }
   /* the shapes that need two right angled triangles */
   const degrees = angles.map(String);
+  /* "makes 60° with the wall": that angle is measured from the upright, not from the ground */
+  const upright = !elevation && !depression && UPRIGHT_ANGLE.test(s) && !/(?:ground|horizontal|bank|level)\b/i.test(s.replace(/from\s+the\s+ground|on\s+the\s+ground|above\s+the\s+ground|level\s+ground/gi, ""));
+  if (UPRIGHT_ANGLE.test(s) && !elevation && !depression && !(upright && angles.length === 1 && /ladder|string|rope|wire|slide/i.test(s) && !/broke|two\b|another|second/i.test(s))) return beyond();
   const askHeight = /\bheight|how\s+(?:high|tall)/i.test(asks);
   /* two equal poles, one on each side of a road */
   if (/two\s+(?:poles|pillars|posts|towers|buildings)/i.test(s) && /equal\s+heights?|same\s+height/i.test(s)) {
@@ -424,8 +428,9 @@ function heights(q) {
   }
   if (angles.length !== 1 || have.length !== 1 || have[0][0] === find) return missing();
   if (eye && (find !== "height" || have[0][0] !== "dist" || !elevation)) return beyond();
-  const values = Object.assign(pack({ x: have[0][1], eye }), { find, known: have[0][0], angle: String(angles[0]) });
+  const values = Object.assign(pack({ x: have[0][1], eye }), { find, known: have[0][0], angle: String(upright ? 90 - angles[0] : angles[0]) });
   if (depression) values.look = "down";
+  if (upright) values.note = T`The angle with the wall is ${angles[0]}°, so the angle with the ground is 90° − ${angles[0]}° = ${90 - angles[0]}°.`;
   return finish("ht-one", values);
 }
 

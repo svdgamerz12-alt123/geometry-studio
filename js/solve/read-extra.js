@@ -199,9 +199,10 @@ const lamp = rule(q => {
 const shade = rule(q => {
   if (!q.has(/shadow/i) || q.has(/lamp|\bangle|elevation|sun's\s+rays\s+at/i)) return null;
   const U = "(ft|feet|foot|m|cm|metres?|meters?)";
-  const h = one(q, new RegExp(`${NUM}\\s*${U}\\s+(?:tall\\s+)?(?:man|woman|boy|girl|person|child|stick|rod|pole|tree)\\b(?:\\s+(?:tall|high))?`, "i"));
-  const s = one(q, new RegExp(`casts\\s+(?:a\\s+)?shadow\\s+(?:of\\s+)?${NUM}\\s*${U}(?:\\s+long)?`, "i"));
+  /* the first object's height and shadow are read together, so they can never be crossed with the other's */
+  const own = one(q, new RegExp(`${NUM}\\s*${U}\\s+(?:tall\\s+|high\\s+)?(?:man|woman|boy|girl|person|child|stick|rod|pole|tree)\\b(?:\\s+(?:tall|high))?\\s+casts\\s+(?:a\\s+)?shadow\\s+(?:of\\s+)?${NUM}\\s*${U}(?:\\s+long)?`, "i"));
   const t = one(q, new RegExp(`(?:flag\\s*pole|flag\\s*staff|pole|tower|tree|building)\\s+casts\\s+(?:a\\s+)?shadow\\s+(?:of\\s+)?${NUM}\\s*${U}(?:\\s+long)?`, "i"));
+  const h = own && [own[0], own[1], own[2]], s = own && [own[0], own[3], own[4]];
   if (!h || !s || !t) return null;
   const unit = w => /^f/i.test(w) ? "ft" : /^c/i.test(w) ? "cm" : "m";
   if (new Set([unit(h[2]), unit(s[2]), unit(t[2])]).size !== 1) return null;

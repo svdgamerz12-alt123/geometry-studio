@@ -352,6 +352,9 @@ function twoPoles(q) {
   const pick = w => (isBig(w) ? Math.max(...hs) : Math.min(...hs));
   return { id: "shadows", values: Object.assign(numbers({ h1: { x: pick(given[1]) }, s1: value(given[2]), h2: { x: pick(asked[1]) } }), { find: "s" }) };
 }
+/* words that turn from the first object to the second */
+const HARD_CUT = /at\s+(?:the\s+)?(?:same|that)\s+(?:time|instant|moment)|\bwhile\b|\bwhereas\b|\bwhen\b|;/gi;
+const OTHER_OBJECT = /[.?](?=\s+[A-Z])|(?:\band\b|,)\s+(?=(?:a|an|another|the)\s+(?:[\d.]+\s*(?:c?m|ft|met\w+)\s+(?:high\s+|tall\s+|long\s+)?)?(?:vertical\s+)?(?:flag\s*)?(?:pole|tower|building|tree|stick|post|man|woman|boy|girl))/gi;
 function shadows(q) {
   if (!q.has(/shadow/i) || q.has(/\barea|ladder|\bangle\s+of\s+(?:elevation|depression)|∠|sun'?s?\s+(?:rays?\s+)?(?:make|altitude|elevation)/i)) return null;
   const two = twoPoles(q);
@@ -367,8 +370,13 @@ function shadows(q) {
   q.take(new RegExp(`\\b(?:of\\s+)?height\\s+(?:is\\s+|of\\s+)?(${V})${M}`, "i"), put("h"));
   if (found.length !== 3) return missing();
   found.sort((a, b) => a.at - b.at);
-  /* the first object has both its height and its shadow; they are said before anything of the second */
-  const first = found.slice(0, 2), third = found[2];
+  /* one object has both its height and its shadow. Which two numbers are its own is told by where the
+     question turns from one object to the other, never by the order alone */
+  const splits = re => { const cuts = [...q.s.matchAll(re)].map(m => m.index); return [0, 1].map(i => cuts.some(c => c > found[i].at && c < found[i + 1].at)); };
+  let [early, late] = splits(HARD_CUT);
+  if (!early && !late) [early, late] = splits(OTHER_OBJECT);
+  if (early === late) return unclear();
+  const first = late ? found.slice(0, 2) : found.slice(1), third = late ? found[2] : found[0];
   if (first[0].kind === first[1].kind) return unclear();
   const h1 = first.find(f => f.kind === "h").v, s1 = first.find(f => f.kind === "s").v;
   const find = third.kind === "s" ? "h" : "s";
