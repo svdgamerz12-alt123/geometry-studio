@@ -4,7 +4,7 @@
 (function (g) {
 "use strict";
 const node = typeof module === "object" && module.exports;
-const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
+const K = node ? require("./core.js") : g.Solve, I = node ? require("../i18n.js") : g.I18N, T = I.T;
 const { def, F, S, Nm } = K;
 const { num, near, exact2, surd, gcd } = K.m;
 const { dist } = K.v;
@@ -478,7 +478,7 @@ def({
     const right = near(sq[big], rest[0] + rest[1], 1e-9);
     const kind = equilateral ? "equilateral" : right && isosceles ? "right-isosceles" : right ? "right" : isosceles ? "isosceles" : "scalene";
     const holds = { ask: true, equilateral, isosceles, right, "right-isosceles": right && isosceles, scalene: !isosceles }[v.claim];
-    if (!holds) L.wrong(T`These points form ${KINDS3[kind]}, so the statement in the question is not true.`);
+    if (!holds) L.wrong(T`These points form ${I.t(KINDS3[kind])}, so the statement in the question is not true.`);
     const corner = sides[big].o;
     const at = graph(L, [A, B, C]);
     L.poly("tri", [at(A), at(B), at(C)], { c: "blue" });
@@ -499,7 +499,7 @@ def({
       const [i, j] = [0, 1, 2].filter(n => n !== big);
       L.beat({ title: T`Test the longest side`, key: right, m: [`${sides[i].n}² + ${sides[j].n}² ${eq(sq[i] + sq[j])} ${sh(sq[i] + sq[j])}`, `${sides[big].n}² ${eq(sq[big])} ${sh(sq[big])}`, `${sides[i].n}² + ${sides[j].n}² ${right ? "=" : "≠"} ${sides[big].n}²`], r: right ? T`converse of Pythagoras theorem` : "", w: right ? T`So the angle at ${corner.name}, opposite the longest side, is 90°.` : T`So the triangle has no right angle.`, on: right ? ["r"] : [], hot: right ? ["r", sides[big].n] : [sides[big].n] });
     }
-    L.answers.push(T`Δ${tri} is ${KINDS3[kind]}.`);
+    L.answers.push(T`Δ${tri} is ${I.t(KINDS3[kind])}.`);
     answerBeat(L, sides.map(s => s.n));
     L.check("figure", dist(at(A), at(B)) / at.k, sides[0].w.len.value, 1e-9);
   }
@@ -530,7 +530,7 @@ def({
     const pgram = par1 && par2, allSides = sides.every(s => equal(s, sides[0])), sameDiag = equal(diagonals[0], diagonals[1]);
     const kind = pgram && allSides && sameDiag ? "square" : pgram && allSides ? "rhombus" : pgram && sameDiag ? "rectangle" : pgram ? "parallelogram" : par1 || par2 ? "trapezium" : "plain";
     const holds = { ask: true, parallelogram: pgram, rectangle: pgram && sameDiag, rhombus: pgram && allSides, square: kind === "square", trapezium: par1 || par2 }[v.claim];
-    if (!holds) L.wrong(T`These points form ${KINDS4[kind]}, so the statement in the question is not true.`);
+    if (!holds) L.wrong(T`These points form ${I.t(KINDS4[kind])}, so the statement in the question is not true.`);
     /* slopes are enough for parallel sides; the rest needs lengths */
     const slopes = v.method === "slope" && (v.claim === "parallelogram" || v.claim === "trapezium" || v.claim === "ask" && (kind === "trapezium" || kind === "plain"));
     const bySlopes = slopes || kind === "trapezium" || kind === "plain";
@@ -561,8 +561,8 @@ def({
       L.beat({ title: T`Compare sides and diagonals`, key: true, m: lines, w: why, hot: sides.map(s => s.n) });
     }
     const asked = v.claim !== "ask" && v.claim !== kind;
-    L.answers.push(T`□${quad} is ${KINDS4[asked ? v.claim : kind]}.`);
-    if (asked) L.answers.push(T`In fact it is ${KINDS4[kind]}.`);
+    L.answers.push(T`□${quad} is ${I.t(KINDS4[asked ? v.claim : kind])}.`);
+    if (asked) L.answers.push(T`In fact it is ${I.t(KINDS4[kind])}.`);
     answerBeat(L, sides.map(s => s.n));
     L.check("figure", dist(at(A), at(B)) / at.k, sides[0].w.len.value, 1e-9);
     if (pgram) L.check("diagonals bisect", Math.hypot(A.x + C.x - B.x - D.x, A.y + C.y - B.y - D.y), 0, 1e-7 * Math.max(1, sides[0].w.len.value));

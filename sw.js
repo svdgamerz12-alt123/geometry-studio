@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "931a4597c3d7";
+const VERSION = "eb11b8f531ee";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -41,9 +41,9 @@ const FILES = {
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "6f065aa590d4a191",
  "js/lang/gu.js": "9df7e01683c6fd45",
- "js/lang/hi.js": "7de0c579f43d3888",
+ "js/lang/hi.js": "451362e3593db528",
  "js/lang/kn.js": "541d27f6186acb93",
- "js/lang/mr.js": "27913237f0cab782",
+ "js/lang/mr.js": "14846befde733a30",
  "js/lang/ta.js": "c4c30defd0d9bc63",
  "js/lang/te.js": "9b818b4c27b438ec",
  "js/menu.js": "f224286a438958bd",
@@ -53,7 +53,7 @@ const FILES = {
  "js/solve/area.js": "4ac4a415ebd817fd",
  "js/solve/circle.js": "78c06d8f040db6dd",
  "js/solve/circle2.js": "c50dd1858adcc406",
- "js/solve/coordinate.js": "bd322d892bb6b0fd",
+ "js/solve/coordinate.js": "24ac666d14bb8942",
  "js/solve/core.js": "fa5cb52a4128ca04",
  "js/solve/mensuration-more.js": "dc81c56eecf60eec",
  "js/solve/mensuration.js": "e122becb2450c1df",
