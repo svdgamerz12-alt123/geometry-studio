@@ -177,11 +177,14 @@ function choose(L, choices) {
 /* ---------- running a type ---------- */
 const byId = id => TYPES.find(t => t.id === id);
 /* lessons are worded in cm; a question in another unit (or in none) gets its own */
+const LOCAL = { m: "मी", km: "किमी", mm: "मिमी" };
 const UNITS = { m: ["m", "m²", "m³"], km: ["km", "km²", "km³"], mm: ["mm", "mm²", "mm³"], none: ["units", "sq. units", "cubic units"] };
 function relabel(x, unitName) {
   const u = UNITS[unitName];
   if (!u) return x;
-  if (typeof x === "string") return x.replace(/(?<![A-Za-z])cm(²|³)?(?![A-Za-z])/g, (m, p) => u[p === "²" ? 1 : p === "³" ? 2 : 0]);
+  /* translated lines write cm as सेमी, so that has to follow the question's unit too */
+  const local = unitName === "none" ? I.t("units") : LOCAL[unitName];
+  if (typeof x === "string") return x.replace(/(?<![A-Za-z])cm(²|³)?(?![A-Za-z])/g, (m, p) => I.t(u[p === "²" ? 1 : p === "³" ? 2 : 0])).replace(/सेमी/g, () => (local === "units" ? "सेमी" : local));
   if (x && typeof x === "object") for (const k in x) x[k] = relabel(x[k], unitName);
   return x;
 }
