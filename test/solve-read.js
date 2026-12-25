@@ -1,8 +1,20 @@
 /* Questions of each chapter as they are written in books and exams. Each must give exactly these answers,
    or be refused (never solved wrongly). */
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
-for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "read-mensuration"]) require(`../js/solve/${f}.js`);
+for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "read-mensuration", "read-mensuration-more"]) require(`../js/solve/${f}.js`);
 const ok = [
+  /* mensuration: the further kinds */
+  ["The outer radius of a hollow cylinder is 6 cm, inner radius is 5 cm and its height is 14 cm. Find the volume of the metal.", "484"],
+  ["The outer diameter of a hollow sphere is 12 cm and inner diameter is 10 cm. Find the volume of the metal and its total surface area.", "381.33|766.86"],
+  ["Metallic spheres of radii 6 cm, 8 cm and 10 cm are melted to form a single solid sphere. Find the radius of the resulting sphere.", "R = 12"],
+  ["A metallic sphere of radius 9 cm is melted and drawn into a wire of diameter 4 mm. Find the length of the wire.", "24300"],
+  ["The radii of two spheres are in the ratio 2 : 3. Find the ratio of their surface areas and volumes.", "4 : 9|8 : 27"],
+  ["If the radius of a sphere is doubled, what happens to its volume?", "8 times"],
+  ["The radius of a circle is 5.6 cm and the perimeter of a sector is 27.2 cm. Find the area of the sector.", "44.8"],
+  ["A hollow cylinder of inner radius 4 cm and outer radius 6 cm and height 10 cm. Find its volume.", "628.57"],
+  ["Metal spheres of radius 6 cm, 8 cm and 10 cm are melted to make a single solid sphere. Find its radius.", "R = 12"],
+  ["The radius of a metallic sphere is 9 cm. It was melted to make a wire of diameter 4 mm. Find the length of the wire.", "24300"],
+  ["A cone and a cylinder have the same radius 7 cm and same height 10 cm. Find the ratio of their volumes.", "1 : 3"],
   /* circle: the proof questions of the exercises */
   ["Seg RM and seg RN are tangent segments of a circle with centre O. Prove that seg OR bisects ∠MRN as well as ∠MON.", "∠MRO ≅ ∠NRO"],
   ["Seg AB and seg AC are tangents to a circle with centre O touching at B and C. The radius is equal to AB. Prove that □ABOC is a square.", "is a square"],
@@ -486,6 +498,11 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "The outer radius of a hollow cylinder is 5 cm, inner radius 6 cm and height 14 cm. Find the volume of the metal.",
+  "Find the radii of two spheres if the ratio of their volumes is 8 : 27.",
+  "A hollow sphere has outer radius 6 cm and inner radius 5 cm and weighs 40 g. Find the volume of the metal.",
+  "The radius of a circle is 5.6 cm and the perimeter of a sector is 27.2 cm. Find the area of the major sector.",
+  "Spheres of radii 6 cm, 8 cm and 10 cm are melted to form 3 cones. Find their radius.",
   "Seg RM and seg RN are tangent segments of a circle with centre O. Prove that seg OR bisects ∠MNR.",
   "Circles with centres P and Q touch each other externally at R. A line passing through R meets the circles at A and B. Prove that seg AP ⊥ seg BQ.",
   "Circles with centres P and Q touch each other at R. A line passing through R meets the circles at A and B. Prove that seg AP ∥ seg BQ.",
@@ -508,11 +525,6 @@ const no = [
   "An aeroplane flying at a height of 3000 m is observed at an angle of elevation of 30°. After 30 seconds its angle of elevation is 60°. Find the speed of the aeroplane.",
   "From the top of a tower 50 m high, the angle of elevation of the top of a building is 30° and the angle of depression of its foot is 45°. The building is 80 m high. Find the distance between them.",
   "A tree of height 18 m is broken by the wind and its top touches the ground making an angle of 45° with the ground. At what height from the ground did the tree break?",
-  "A hollow cylinder of inner radius 4 cm and outer radius 6 cm and height 10 cm. Find its volume.",
-  "Metal spheres of radius 6 cm, 8 cm and 10 cm are melted to make a single solid sphere. Find its radius.",
-  "The radius of a metallic sphere is 9 cm. It was melted to make a wire of diameter 4 mm. Find the length of the wire.",
-  "A cone and a cylinder have the same radius 7 cm and same height 10 cm. Find the ratio of their volumes.",
-  "If the radius of a sphere is doubled, what happens to its volume?",
   "Find the volume of a cylinder of height 10 cm.",
   "Measure of an arc of a circle is 80 cm and its radius is 18 cm. Find the area of the sector.",
   "The perimeter of a sector of a circle of radius 5 cm is 30 cm. Find its area.",

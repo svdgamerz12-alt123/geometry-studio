@@ -180,10 +180,11 @@ function read(text, figures) {
   /* "show that" is taken only by the rules that can check the statement by working it out */
   const proof = /\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(q.s);
   const unproved = { status: "unsupported", message: T`I cannot prove this one yet. Only some textbook proofs are covered so far.` };
-  if (q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (q.odd) return unsure(q.odd);
   let out = null;
-  for (const rule of RULES) if ((!proof || rule.proofs) && (out = rule(q))) break;
+  for (const rule of RULES) if ((!proof || rule.proofs) && (!q.mixed || rule.mixed) && (out = rule(q))) break;
+  /* two units in one question: only the rules that convert them may take it */
+  if (!out && q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (!out && proof) return unproved;
   if (!out && q.has(/\bfig(?:ure)?\b/i) && !q.lengths.length && !q.angles.length && !q.figures.length) return { status: "ask", message: T`This question needs its figure. Add a photo of it, or type the lengths and angles shown in the figure.` };
   if (!out) return { status: "unsupported", message: T`I cannot solve this one surely yet. Check the wording, or choose the kind of question under Presets.` };

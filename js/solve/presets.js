@@ -220,7 +220,14 @@ const PRESETS = {
     ["men-sector", "The area of a sector of a circle of 6 cm radius is 15π sq.cm. Find the measure of the arc and length of the arc corresponding to the sector."],
     ["men-sector", "The area of a minor sector of a circle of radius 10 cm is 100 sq.cm. Find the area of its corresponding major sector. (π = 3.14)"],
     ["men-segment", "In a circle with radius 14 cm, the measure of an arc is 90°. Find the area of the minor segment."],
-    ["men-segment", "A chord PQ of a circle with radius 15 cm subtends an angle of 60° with the centre of the circle. Find the area of the minor as well as the major segment of the circle. (π = 3.14, √3 = 1.73)"]
+    ["men-segment", "A chord PQ of a circle with radius 15 cm subtends an angle of 60° with the centre of the circle. Find the area of the minor as well as the major segment of the circle. (π = 3.14, √3 = 1.73)"],
+    ["men-hollow", "The outer radius of a hollow cylinder is 6 cm, inner radius is 5 cm and its height is 14 cm. Find the volume of the metal."],
+    ["men-hollow", "The outer diameter of a hollow sphere is 12 cm and inner diameter is 10 cm. Find the volume of the metal and its total surface area."],
+    ["men-spheres", "Metallic spheres of radii 6 cm, 8 cm and 10 cm are melted to form a single solid sphere. Find the radius of the resulting sphere."],
+    ["men-wire", "A metallic sphere of radius 9 cm is melted and drawn into a wire of diameter 4 mm. Find the length of the wire."],
+    ["men-ratio", "The radii of two spheres are in the ratio 2 : 3. Find the ratio of their surface areas and volumes."],
+    ["men-ratio", "If the radius of a sphere is doubled, what happens to its volume?"],
+    ["men-perimeter", "The radius of a circle is 5.6 cm and the perimeter of a sector is 27.2 cm. Find the area of the sector."]
   ],
   trigonometry: [
     ["trig-thm-sin", "Prove that sin²θ + cos²θ = 1"],

@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "413efedfd213";
+const VERSION = "545188d10080";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -31,7 +31,7 @@ const FILES = {
  "glass.css": "21883148357e55f1",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
- "index.html": "5139b58aa6b3a97d",
+ "index.html": "6d0e82219ca47fe4",
  "js/app.js": "82b955e604160c6e",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
@@ -54,9 +54,10 @@ const FILES = {
  "js/solve/circle.js": "78c06d8f040db6dd",
  "js/solve/circle2.js": "c50dd1858adcc406",
  "js/solve/coordinate.js": "bd322d892bb6b0fd",
- "js/solve/core.js": "67be572fb739f39e",
+ "js/solve/core.js": "2ab0dd222bddf083",
+ "js/solve/mensuration-more.js": "e74bf1541e1d2ab1",
  "js/solve/mensuration.js": "9733cb0ae11a4f90",
- "js/solve/presets.js": "07209d9a13555ff5",
+ "js/solve/presets.js": "2c5f80c617db56a6",
  "js/solve/proof-circle.js": "64480688d337a70d",
  "js/solve/proof-sim.js": "b00452614ac77a47",
  "js/solve/proof.js": "29782ad9447a1218",
@@ -66,6 +67,7 @@ const FILES = {
  "js/solve/read-circle.js": "3766e8ef6723f4c7",
  "js/solve/read-circle2.js": "8527f0468ef168d0",
  "js/solve/read-coordinate.js": "4c57c466038c3ff2",
+ "js/solve/read-mensuration-more.js": "0dd82c93fa638d36",
  "js/solve/read-mensuration.js": "514bb4e6a42dde0b",
  "js/solve/read-proof-circle.js": "214dc519ecd09fa7",
  "js/solve/read-proof.js": "9e9b19a30532b6ea",
@@ -73,7 +75,7 @@ const FILES = {
  "js/solve/read-ratio.js": "ced72791669e636b",
  "js/solve/read-similarity.js": "60f71472003acb71",
  "js/solve/read-trig.js": "f55d5f5462b8b1f4",
- "js/solve/read.js": "2fa161684275b20a",
+ "js/solve/read.js": "82a01acf55c0cca9",
  "js/solve/show.js": "44ebab7627cd1171",
  "js/solve/similarity.js": "f3714b47cfd668cb",
  "js/solve/theorem-circle.js": "62b14fb6fc1470a0",

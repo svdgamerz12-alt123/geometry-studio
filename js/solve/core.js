@@ -195,7 +195,7 @@ function validate(type, v) {
       names.push(...x);
     } else if (f.type === "number" || f.type === "whole") {
       if (!Number.isFinite(x)) return T`${what}: type a number.`;
-      if (f.signed ? Math.abs(x) > 1000 : !(x > 0)) return f.signed ? T`${what}: keep it between −1000 and 1000.` : T`${what}: it must be more than 0.`;
+      if (f.signed ? Math.abs(x) > 1000 : !(x > 0 || (f.zero && x === 0))) return f.signed ? T`${what}: keep it between −1000 and 1000.` : T`${what}: it must be more than 0.`;
       if (x > (f.max || 100000)) return T`${what}: that is too large.`;
       if (f.type === "whole" && !Number.isInteger(x)) return T`${what}: type a whole number.`;
     }
