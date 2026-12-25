@@ -4415,7 +4415,25 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Only this statement is true.":"फक्त हेच विधान सत्य आहे.",
 "Only this statement is false.":"फक्त हेच विधान असत्य आहे.",
 "Say on which sides the ends of the parallel line lie. Write it like \"A-X-B and A-Y-C\", or add the figure.":"समांतर रेषेची टोके कोणत्या बाजूंवर आहेत ते सांगा. ते \"A-X-B आणि A-Y-C\" असे लिहा, किंवा आकृती जोडा.",
-"I could not match the corners of the two triangles from this question. Check the wording.":"या प्रश्नावरून दोन्ही त्रिकोणांचे शिरोबिंदू जुळवता आले नाहीत. शब्द तपासा."};
+"I could not match the corners of the two triangles from this question. Check the wording.":"या प्रश्नावरून दोन्ही त्रिकोणांचे शिरोबिंदू जुळवता आले नाहीत. शब्द तपासा.",
+"What is given about the lines":"रेषांबद्दल काय दिले आहे",
+"they are parallel":"त्या समांतर आहेत",
+"each is perpendicular to the first line":"प्रत्येक रेषा पहिल्या रेषेवर लंब आहे",
+"{0} cannot be shorter than {1}.":"{0} हा {1} पेक्षा लहान असू शकत नाही.",
+"In the figure, {0} are perpendicular to line {1}.":"आकृतीत, {0} हे रेषा {1} वर लंब आहेत.",
+"Lines perpendicular to one line are parallel":"एकाच रेषेवर लंब असलेल्या रेषा समांतर असतात",
+"each makes 90° with line {0}":"प्रत्येक रेषा {0} बरोबर 90° करते",
+"So parallel lines cut the two lines {0} and {1}.":"म्हणून समांतर रेषा {0} आणि {1} या दोन रेषांना छेदतात.",
+"Proof: an angle bisector and a parallel line":"सिद्धता: कोनदुभाजक आणि समांतर रेषा",
+"Corner above the parallel line":"समांतर रेषेच्या वरचा शिरोबिंदू",
+"Where the bisector meets {x}{y}":"जिथे दुभाजक {x}{y} ला मिळतो",
+"Point on side {x}{v}":"बाजू {x}{v} वरील बिंदू",
+"In Δ{0}, ray {1} bisects ∠{2}, {3}–{4}–{5}. Seg {6} ∥ side {7}, {8}–{9}–{10}. Prove that {11}.":"Δ{0} मध्ये, किरण {1} हा ∠{2} दुभागतो, {3}–{4}–{5}. रेख {6} ∥ बाजू {7}, {8}–{9}–{10}. सिद्ध करा की {11}.",
+"The angle is bisected, and the line through {0} is parallel to {1}.":"कोन दुभागला आहे, आणि {0} मधून जाणारी रेषा {1} ला समांतर आहे.",
+"The parallel line":"समांतर रेषा",
+"Line {0} is parallel to {1} and cuts the other two sides.":"रेषा {0} ही {1} ला समांतर आहे आणि इतर दोन बाजूंना छेदते.",
+"Put the two together":"दोन्ही एकत्र घ्या",
+"If the figure shows heights, type them too, for example: PM ⊥ QS.":"आकृतीत उंची दाखवली असल्यास तीही लिहा, उदाहरणार्थ: PM ⊥ QS."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
 })(this);

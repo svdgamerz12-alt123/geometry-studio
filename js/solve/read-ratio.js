@@ -55,9 +55,23 @@ function roleOf(lay, seg) {
   return null;
 }
 const ORDER = ["top", "bottom", "whole"];
+/* "A-D-C, B-E-C and DE ∥ AB" names the triangle without saying its name */
+function triangles(q) {
+  const named = triNames(q), marks = parallelMarks(q);
+  if (named.length || marks.length !== 1) return named;
+  const [, x, y] = marks[0];
+  const middles = [...q.s.matchAll(/(?<![A-Za-z])([A-Z])\s*-\s*([A-Z])\s*-\s*([A-Z])(?![A-Za-z])/g)].map(m => ({ m: m[2], ends: m[1] + m[3] }));
+  for (const [line, base] of [[x, y], [y, x]]) {
+    const [p, r] = [...line].map(c => middles.find(k => k.m === c));
+    if (!p || !r) continue;
+    const top = [...p.ends].find(c => r.ends.includes(c));
+    if (top && sameSet(base, p.ends.replace(top, "") + r.ends.replace(top, "")) && !base.includes(top)) return [[...top + base].sort().join("")];
+  }
+  return [];
+}
 /* every length in the question must have one place on the two sides */
-function place(q, names) {
-  const tri = triNames(q), marks = parallelMarks(q);
+function place(q, names, known_) {
+  const tri = known_ ? [known_] : triangles(q), marks = parallelMarks(q);
   if (tri.length !== 1 || marks.length !== 1) return null;
   const [, x, y] = marks[0];
   const middles = betweens(q);
@@ -71,7 +85,7 @@ function place(q, names) {
 const FIND_PART = { top: "ae", bottom: "ec", whole: "ac" };
 function parallelLength(q) {
   if (!q.has(/parallel/i) || q.has(/\barea|similar|~|□|trapezium|quadrilateral|bisect|\bprove|whether/i)) return null;
-  if (triNames(q).length !== 1 || parallelMarks(q).length !== 1 || !q.targets) return null;
+  if (triangles(q).length !== 1 || parallelMarks(q).length !== 1 || !q.targets) return null;
   let xSeg = null;
   q.take(/(?<![A-Za-z])([A-Z]{2})\s*=\s*x(?![A-Za-z0-9])(?!\s*[+-])/, m => { xSeg = m[1]; });
   const want = q.want([["seg", SEG], ["var", VAR]]);
@@ -106,7 +120,7 @@ function parallelLength(q) {
 /* "AD = x, DB = x - 2, AE = x + 2, EC = x - 1" with DE ∥ BC */
 function parallelWithX(q) {
   if (!q.has(/parallel/i) || q.has(/\barea|similar|~|□|trapezium|quadrilateral|bisect|\bprove/i) || !q.has(WITH_X)) return null;
-  if (triNames(q).length !== 1 || parallelMarks(q).length !== 1 || !q.targets) return null;
+  if (triangles(q).length !== 1 || parallelMarks(q).length !== 1 || !q.targets) return null;
   const all = [...q.s.matchAll(new RegExp(WITH_X.source, "g"))], names = all.map(m => m[1]);
   /* a single plain "CE = x" is an ordinary unknown length */
   if (all.length === 1 && !all[0][2] && !all[0][4]) return null;
@@ -138,7 +152,7 @@ function parallelCheck(q) {
   const lay = place(q, given);
   if (!lay || q.targets) return null;
   /* name the sides in the order the triangle is named */
-  const tri = triNames(q)[0];
+  const tri = triangles(q)[0];
   if (tri.indexOf(lay.sides[0].e) > tri.indexOf(lay.sides[1].e)) lay.sides.reverse();
   const sides = [0, 1].map(i => {
     const got = {};
@@ -266,10 +280,14 @@ function incentre(q) {
 
 /* ---------- parallel lines cutting two transversals ---------- */
 const CHAIN = /(?<![A-Za-z])[A-Z]{2}(?:\s*(?:is\s+)?parallel\s+(?:to\s+)?(?:line\s+|ray\s+)?[A-Z]{2}){2,3}(?![A-Za-z])/;
+/* "PA, QB, RC and SD are perpendicular to line AD" */
+const UPRIGHT = /(?<![A-Za-z])([A-Z]{2}(?:\s*,\s*[A-Z]{2})*\s*,?\s*and\s+[A-Z]{2})\s+(?:are\s+)?(?:all\s+|each\s+)?(?:(?:are\s+)?perpendiculars?\s+(?:to|on)|⊥)\s*(?:the\s+)?(?:line\s+)?([A-Z]{2})(?![A-Za-z])/;
 function transversals(q) {
-  if (!q.has(/parallel/i) || q.has(/\barea|similar|~|Δ|bisect|\bprove/i) || !q.targets) return null;
-  const chain = q.match(CHAIN);
-  if (!chain) return null;
+  /* not q.match: the word "and" sits inside the list of lines */
+  const upright = q.s.match(UPRIGHT);
+  if (!(q.has(/parallel/i) || upright) || q.has(/\barea|similar|~|Δ|bisect|\bprove/i) || !q.targets) return null;
+  const chain = upright ? [upright[1]] : q.match(CHAIN);
+  if (!chain || (upright && ![3, 4].includes(chain[0].match(/[A-Z]{2}/g).length))) return null;
   const lines = chain[0].match(/[A-Z]{2}/g), n = lines.length;
   if (new Set(lines.join("")).size !== 2 * n) return unclear();
   let xSeg = null;
@@ -293,6 +311,8 @@ function transversals(q) {
       return null;
     };
     if (![...given, ...asked].every(role)) continue;
+    /* the line they are perpendicular to is the one whose parts are all given */
+    if (upright && !sameSet(upright[2], rails[1 - role(asked[0])[0]][0] + rails[1 - role(asked[0])[0]][n - 1])) continue;
     const askRail = role(asked[0])[0];
     if (asked.some(s => role(s)[0] !== askRail) || asked.every(s => role(s)[1] === "total")) continue;
     const first = 1 - askRail;
@@ -311,15 +331,31 @@ function transversals(q) {
   const shape = a => JSON.stringify([a.at.map(sorted), a.k, a.total]);
   if (new Set(answers.map(shape)).size !== 1) return unclear();
   const a = answers[0];
-  q.take(CHAIN, () => true); takeFigureNumber(q);
+  q.take(upright ? UPRIGHT : CHAIN, () => true); takeFigureNumber(q);
   const part = i => q.seg(a.at[i][0], a.at[i][1]);
   return { id: "intercepts", values: Object.assign(numbers({ a: part(0), b: part(1), c: n === 4 ? part(2) : null, g: q.seg(a.g[0], a.g[1]) }),
-    { n: String(n), known: a.k, total: a.total, p1: a.p[0], p2: a.p[1], p3: a.p[2], p4: a.p[3] || "E", q1: a.r[0], q2: a.r[1], q3: a.r[2], q4: a.r[3] || "F" }) };
+    { perp: upright ? "yes" : "no", n: String(n), known: a.k, total: a.total, p1: a.p[0], p2: a.p[1], p3: a.p[2], p4: a.p[3] || "E", q1: a.r[0], q2: a.r[1], q3: a.r[2], q4: a.r[3] || "F" }) };
 }
 
 /* ---------- shadows at the same time ---------- */
+/* both heights are said together, and each pole is then called the smaller or the bigger one */
+function twoPoles(q) {
+  const M = "\\s*(?:m\\b\\.?|metres?|meters?|cm)";
+  const heights = q.s.match(new RegExp(`heights?\\s+(?:of\\s+)?(${V})(?:${M})?\\s+and\\s+(${V})${M}`, "i"));
+  const small = "(?:smaller|shorter)", big = "(?:bigger|taller|longer|larger|greater)";
+  const given = q.s.match(new RegExp(`shadow\\s+of\\s+(?:the\\s+)?(${small}|${big})\\s+(?:pole|one|tree|tower|building|post|stick)\\s+is\\s+(${V})${M}`, "i"));
+  const asked = q.s.match(new RegExp(`(?:find|calculate|determine|what\\s+is)[^.?]*?shadow\\s+of\\s+(?:the\\s+)?(${small}|${big})`, "i"));
+  if (!heights || !given || !asked) return null;
+  for (const m of [heights, given]) q.take(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), () => true);
+  const isBig = w => new RegExp(big, "i").test(w), hs = [value(heights[1]).x, value(heights[2]).x];
+  if (hs[0] === hs[1] || isBig(given[1]) === isBig(asked[1])) return unclear();
+  const pick = w => (isBig(w) ? Math.max(...hs) : Math.min(...hs));
+  return { id: "shadows", values: Object.assign(numbers({ h1: { x: pick(given[1]) }, s1: value(given[2]), h2: { x: pick(asked[1]) } }), { find: "s" }) };
+}
 function shadows(q) {
   if (!q.has(/shadow/i) || q.has(/\barea|ladder|\bangle\s+of\s+(?:elevation|depression)|∠|sun'?s?\s+(?:rays?\s+)?(?:make|altitude|elevation)/i)) return null;
+  const two = twoPoles(q);
+  if (two) return two;
   const found = [];
   const put = kind => m => { found.push({ kind, v: value(m[1]), at: m.index }); };
   const M = "\\s*(?:m\\b\\.?|metres?|meters?|cm)";
@@ -346,7 +382,7 @@ function shadows(q) {
 /* ---------- a line parallel to the base, the side cut in a given ratio ---------- */
 function parallelSides(q) {
   if (!q.has(/parallel/i) || q.has(/\barea|similar|~|□|trapezium|quadrilateral|bisect|\bprove/i)) return null;
-  if (triNames(q).length !== 1 || parallelMarks(q).length !== 1 || !q.targets) return null;
+  if (triNames(q).length > 1 || parallelMarks(q).length !== 1 || !q.targets) return null;
   let ratio = null;
   q.take(/(?<![A-Za-z\d.])(\d+(?:\.\d+)?)\s*([A-Z]{2})\s*=\s*(\d+(?:\.\d+)?)\s*([A-Z]{2})(?![A-Za-z])/, m => { ratio = { s: m[2], x: +m[3], t: m[4], y: +m[1] }; });
   if (!ratio) q.take(/(?<![A-Za-z])([A-Z]{2})\s*(?::|\/)\s*([A-Z]{2})\s*=\s*(\d+(?:\.\d+)?)\s*(?::|\/)\s*(\d+(?:\.\d+)?)/, m => { ratio = { s: m[1], x: +m[3], t: m[2], y: +m[4] }; });
@@ -355,7 +391,17 @@ function parallelSides(q) {
   const want = q.want([["seg", SEG]]);
   if (!want.clean || want.found.length !== 1) return unclear();
   const asked = want.all("seg")[0].g[0];
-  const lay = place(q, [ratio.s, ratio.t]);
+  /* AX and BX share the point X; the end that is not on the base is the corner of the triangle */
+  let tri = triangles(q)[0];
+  if (!tri) {
+    const x = [...ratio.s].find(c => ratio.t.includes(c)), ends = x ? (ratio.s + ratio.t).split(x).join("") : "";
+    for (const base of [one, two]) {
+      const line = base === one ? two : one;
+      if (ends.length === 2 && line.includes(x) && !base.includes(x) && [...ends].filter(c => base.includes(c)).length === 1) tri = [...new Set(base + ends)].join("");
+    }
+    if (!tri || tri.length !== 3) return null;
+  }
+  const lay = place(q, [ratio.s, ratio.t], tri);
   if (!lay) return unclear();
   const [i, p] = roleOf(lay, ratio.s), [j, r] = roleOf(lay, ratio.t);
   if (i !== j || p === r) return unclear();
@@ -363,7 +409,7 @@ function parallelSides(q) {
   const size = { [p]: ratio.x, [r]: ratio.y };
   const top = size.top !== undefined ? size.top : size.whole - size.bottom, bottom = size.bottom !== undefined ? size.bottom : size.whole - size.top;
   if (!(top > 0 && bottom > 0)) return { status: "wrong", message: T`A part of a side must be shorter than the whole side.` };
-  const tri = triNames(q)[0], base = [one, two].find(s => [...s].every(c => tri.includes(c))), line = base === one ? two : one;
+  const base = [one, two].find(s => [...s].every(c => tri.includes(c))), line = base === one ? two : one;
   if (!base) return unclear();
   const find = sameSet(asked, base) ? "base" : sameSet(asked, line) ? "line" : null;
   if (!find) return null;

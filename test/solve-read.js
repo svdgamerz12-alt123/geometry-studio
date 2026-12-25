@@ -3,6 +3,18 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "read-mensuration", "read-mensuration-more"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["In ΔABC, ray BD bisects ∠ABC, A-D-C, side DE ∥ side BC, A-E-B. Prove that AB/BC = AE/EB.", "AB/BC = AE/EB"],
+  /* similarity: textbook questions as they read without the figure */
+  ["In ΔABC, ray BD bisects ∠ABC, A-D-C, side DE ∥ side BC, A-E-B then prove that AB/BC = AE/EB.", "AB/BC = AE/EB"],
+  ["Three parallel lines l, m and n cut transversal t1 at A, B, C and transversal t2 at P, Q, R. Prove that AB/BC = PQ/QR.", "AB/BC = PQ/QR"],
+  ["ABCD is a parallelogram, point E is on side BC. Line DE intersects ray AB in point T. Prove that DE × BE = CE × TE.", "DE × BE = CE × TE"],
+  ["In the figure, BP ⊥ AC, CQ ⊥ AB, A-P-C, A-Q-B, then prove that ΔAPB and ΔAQC are similar.", "ΔAPB ~ ΔAQC"],
+  ["In the figure, the vertices of square DEFG are on the sides of ΔABC, ∠A = 90°. Then prove that DE² = BD × EC.", "DE² = BD × EC"],
+  ["In ΔABC, ∠A = 90°. □DEFG is a square such that D and E are on side BC, G on side AB and F on side AC. Prove that DE² = BD × EC.", "DE² = BD × EC"],
+  ["Two vertical poles of heights 8 m and 4 m are standing on the ground. If the shadow of the smaller pole is 6 m, find the length of the shadow of the bigger pole at the same time.", "12 m"],
+  ["In the figure, A-D-C and B-E-C, seg DE ∥ side AB. If AD = 5, DC = 3, BC = 6.4 then find BE.", "4 units"],
+  ["In the figure, XY ∥ seg AC. If 2AX = 3BX and XY = 9, then find the value of AC.", "AC = 22.5"],
+  ["In the figure, seg PA, seg QB, seg RC and seg SD are perpendicular to line AD. AB = 60, BC = 70, CD = 80, PS = 280, then find PQ, QR and RS.", "PQ = 80 units|93.33|106.67"],
   /* mensuration: the further kinds */
   ["The outer radius of a hollow cylinder is 6 cm, inner radius is 5 cm and its height is 14 cm. Find the volume of the metal.", "484"],
   ["The outer diameter of a hollow sphere is 12 cm and inner diameter is 10 cm. Find the volume of the metal and its total surface area.", "381.33|766.86"],
@@ -504,6 +516,11 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "In ΔABC, ray BD bisects ∠ABC, A-D-C, side DE ∥ side BC, A-E-B then prove that AB/BC = EB/AE.",
+  "In ΔABC, ∠A = 90°. □DEFG is a square such that D and E are on side AB, G on side BC and F on side AC. Prove that DE² = BD × EC.",
+  "In the figure, PM = 10 cm, A(ΔPQS) = 100 sq.cm, A(ΔQRS) = 110 sq.cm then find NR.",
+  "In the figure, seg PA, seg QB, seg RC and seg SD are perpendicular to line AD. AB = 60, BC = 70, CD = 80, PS = 100, then find PQ, QR and RS.",
+  "Three parallel lines l, m and n cut transversal t1 at A, B, C and transversal t2 at P, Q, R. Prove that AB/BC = QR/PQ.",
   "The outer radius of a hollow cylinder is 5 cm, inner radius 6 cm and height 14 cm. Find the volume of the metal.",
   "Find the radii of two spheres if the ratio of their volumes is 8 : 27.",
   "A hollow sphere has outer radius 6 cm and inner radius 5 cm and weighs 40 g. Find the volume of the metal.",

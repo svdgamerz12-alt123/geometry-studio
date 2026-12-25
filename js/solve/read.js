@@ -187,6 +187,8 @@ function read(text, figures) {
   if (!out && q.mixed) return unsure(T`This question mixes two units. Change them to one unit and ask again.`);
   if (!out && proof) return unproved;
   if (!out && q.has(/\bfig(?:ure)?\b/i) && !q.lengths.length && !q.angles.length && !q.figures.length) return { status: "ask", message: T`This question needs its figure. Add a photo of it, or type the lengths and angles shown in the figure.` };
+  /* areas of two triangles and a height: which lines are perpendicular is only in the figure */
+  if (!out && q.has(/A\s*\(\s*Δ/) && q.has(/\bfind\b/i) && q.lengths.length && !q.has(/⊥|perpendicular|altitude|height/i)) return { status: "ask", message: T`If the figure shows heights, type them too, for example: PM ⊥ QS.` };
   if (!out) return { status: "unsupported", message: T`I cannot solve this one surely yet. Check the wording, or choose the kind of question under Presets.` };
   /* q.shown says which of the photo's diagrams the rule took, so that the screen can show it */
   const done = r => q.shown === undefined ? r : Object.assign({}, r, { figure: q.shown });

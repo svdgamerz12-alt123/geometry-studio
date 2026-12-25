@@ -4415,7 +4415,25 @@ const table = {"over half":"आधे से अधिक",
 "Only this statement is true.":"केवल यही कथन सत्य है।",
 "Only this statement is false.":"केवल यही कथन असत्य है।",
 "Say on which sides the ends of the parallel line lie. Write it like \"A-X-B and A-Y-C\", or add the figure.":"बताइए कि समांतर रेखा के सिरे किन भुजाओं पर हैं। इसे \"A-X-B और A-Y-C\" की तरह लिखिए, या आकृति जोड़िए।",
-"I could not match the corners of the two triangles from this question. Check the wording.":"इस प्रश्न से मैं दोनों त्रिभुजों के कोनों का मिलान नहीं कर सका। शब्द जाँचिए।"};
+"I could not match the corners of the two triangles from this question. Check the wording.":"इस प्रश्न से मैं दोनों त्रिभुजों के कोनों का मिलान नहीं कर सका। शब्द जाँचिए।",
+"What is given about the lines":"रेखाओं के बारे में क्या दिया है",
+"they are parallel":"वे समांतर हैं",
+"each is perpendicular to the first line":"हर एक पहली रेखा पर लंब है",
+"{0} cannot be shorter than {1}.":"{0}, {1} से छोटा नहीं हो सकता।",
+"In the figure, {0} are perpendicular to line {1}.":"आकृति में, {0} रेखा {1} पर लंब हैं।",
+"Lines perpendicular to one line are parallel":"एक ही रेखा पर लंब रेखाएँ समांतर होती हैं",
+"each makes 90° with line {0}":"हर एक रेखा {0} के साथ 90° बनाती है",
+"So parallel lines cut the two lines {0} and {1}.":"इसलिए समांतर रेखाएँ दोनों रेखाओं {0} और {1} को काटती हैं।",
+"Proof: an angle bisector and a parallel line":"उपपत्ति: एक कोण समद्विभाजक और एक समांतर रेखा",
+"Corner above the parallel line":"समांतर रेखा के ऊपर वाला कोना",
+"Where the bisector meets {x}{y}":"जहाँ समद्विभाजक {x}{y} से मिलता है",
+"Point on side {x}{v}":"भुजा {x}{v} पर बिंदु",
+"In Δ{0}, ray {1} bisects ∠{2}, {3}–{4}–{5}. Seg {6} ∥ side {7}, {8}–{9}–{10}. Prove that {11}.":"Δ{0} में, किरण {1}, ∠{2} को समद्विभाजित करती है, {3}–{4}–{5}. रेखाखंड {6} ∥ भुजा {7}, {8}–{9}–{10}. सिद्ध कीजिए कि {11}.",
+"The angle is bisected, and the line through {0} is parallel to {1}.":"कोण को समद्विभाजित किया गया है, और {0} से जाने वाली रेखा {1} के समांतर है।",
+"The parallel line":"समांतर रेखा",
+"Line {0} is parallel to {1} and cuts the other two sides.":"रेखा {0}, {1} के समांतर है और बाकी दो भुजाओं को काटती है।",
+"Put the two together":"दोनों को साथ रखें",
+"If the figure shows heights, type them too, for example: PM ⊥ QS.":"अगर आकृति में ऊँचाइयाँ दिखाई गई हैं, तो उन्हें भी लिखिए, जैसे: PM ⊥ QS."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
 })(this);

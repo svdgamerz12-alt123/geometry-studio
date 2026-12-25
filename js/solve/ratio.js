@@ -386,6 +386,7 @@ def({
   id: "intercepts", chapter, name: T`Parallel lines cutting two transversals`,
   fields: [
     S("n", T`Number of parallel lines`, "3", [["3", "3"], ["4", "4"]]),
+    S("perp", T`What is given about the lines`, "no", [["no", T`they are parallel`], ["yes", T`each is perpendicular to the first line`]]),
     F("a", T`1st part on the first line`, 15), F("b", T`2nd part on the first line`, 12), F("c", T`3rd part on the first line`, 8, { show: v => v.n === "4" }),
     S("known", T`Given on the second line`, "1", [["total", T`the whole length`], ["0", T`the 1st part`], ["1", T`the 2nd part`], ["2", T`the 3rd part`]]),
     F("g", T`Its length`, 14),
@@ -399,20 +400,23 @@ def({
     if (v.known === "2" && n === 3) L.wrong(T`With three parallel lines there are only two parts.`);
     const total = parts.reduce((s, x) => s + x, 0), k = v.known === "total" ? v.g / total : v.g / parts[+v.known];
     const other = parts.map(x => x * k), whole2 = total * k;
+    const perp = v.perp === "yes";
+    if (perp && k < 1 - 1e-9) L.wrong(T`${Q[0] + Q[n - 1]} cannot be shorter than ${P[0] + P[n - 1]}.`);
     /* the lines are horizontal; a longer transversal leans more */
-    const shownK = clamp(k, 0.65, 1.55), heights = [0];
+    const shownK = perp ? clamp(k, 1, 1.55) : clamp(k, 0.65, 1.55), heights = [0];
     const tall = 4.4;
     for (const x of parts) heights.push(heights[heights.length - 1] + Math.max(x / total, 0.14));
     const sum = heights[heights.length - 1], ys = heights.map(h => tall * (1 - h / sum));
     const even = parts.every((x, i) => near((heights[i + 1] - heights[i]) / sum, x / total));
     L.notToScale = !even || !near(shownK, k);
-    const s1 = 0.98 * Math.min(1, shownK), s2 = s1 / shownK, lean = s => Math.sqrt(Math.max(0, 1 - s * s)) / s;
+    const s1 = perp ? 1 : 0.98 * Math.min(1, shownK), s2 = s1 / shownK, lean = s => Math.sqrt(Math.max(0, 1 - s * s)) / s;
     const t1 = lean(s1) * tall, t2 = lean(s2) * tall;
     const x1 = y => t1 * (y / tall), x2 = y => 3 + t1 + t2 * (1 - y / tall);
     const A = ys.map(y => [x1(y), y]), B = ys.map(y => [x2(y), y]);
     ys.forEach((y, i) => { L.seg("h" + i, [A[i][0] - 0.7, y], [B[i][0] + 0.7, y], { c: "blue" }); });
     L.seg("T1", A[0], A[n - 1]); L.seg("T2", B[0], B[n - 1]);
     for (let i = 0; i < n; i++) { L.pt(P[i], A[i]); L.pt(Q[i], B[i]); }
+    if (perp) A.forEach((p, i) => L.right("r" + i, p, A[i ? i - 1 : 1], B[i]));
     const n1 = parts.map((_, i) => P[i] + P[i + 1]), n2 = parts.map((_, i) => Q[i] + Q[i + 1]), all1 = P[0] + P[n - 1], all2 = Q[0] + Q[n - 1];
     const keys = ["a", "b", "c"];
     parts.forEach((_, i) => L.len("l" + i, A[i], A[i + 1], val(v, keys[i]), { c: "gold", away: B[i] }));
@@ -427,9 +431,11 @@ def({
     const givens = [...parts.map((_, i) => `${n1[i]} = ${val(v, keys[i])}`), v.known === "total" ? `${all2} = ${val(v, "g")}` : `${n2[+v.known]} = ${val(v, "g")}`].join(", ");
     const whole = v.total === "yes" && v.known !== "total";
     const wanted = [...unknown.map(i => n2[i]), ...(whole ? [all2] : [])].join(", ");
-    L.question = [T`In the figure, line ${lines}.`, T`If ${givens}, find ${wanted}.`];
+    const each = P.map((p, i) => p + Q[i]).join(", ");
+    L.question = [perp ? T`In the figure, ${each} are perpendicular to line ${all1}.` : T`In the figure, line ${lines}.`, T`If ${givens}, find ${wanted}.`];
     L.chips = [T`Property of three parallel lines and their transversals`];
     L.beat({ kind: "given", title: T`Read the question`, m: [`${lines}`, givens], w: T`The parallel lines cut both slanting lines.`, hot: ys.map((_, i) => "h" + i) });
+    if (perp) L.beat({ title: T`Lines perpendicular to one line are parallel`, m: [`${lines}`], r: T`each makes 90° with line ${all1}`, w: T`So parallel lines cut the two lines ${all1} and ${all2}.`, hot: ys.map((_, i) => "h" + i) });
     L.beat({ kind: "theorem", title: T`Parallel lines cut transversals in the same ratio`, key: true, m: n1.map((s, i) => `${s}/${n2[i]}`).join(" = ") + (v.known === "total" ? ` = ${all1}/${all2}` : ""), r: T`property of parallel lines and transversals`, w: T`Each part on one line matches the part between the same two parallels on the other.`, hot: ["T1", "T2"] });
     const base1 = v.known === "total" ? total : parts[+v.known], base2 = v.g;
     if (v.known === "total") {

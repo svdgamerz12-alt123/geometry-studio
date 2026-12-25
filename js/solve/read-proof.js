@@ -99,8 +99,9 @@ function statement(q) {
   return eqs.length ? { eqs, segs, letter, from, to } : null;
 }
 /* true when every equation holds on this figure */
+let unseen = false;
 function holds(st, points, a) {
-  const env = { a, len: n => points[n[0]] && points[n[1]] ? Math.hypot(points[n[0]][0] - points[n[1]][0], points[n[0]][1] - points[n[1]][1]) : NaN };
+  const env = { a, len: n => points[n[0]] && points[n[1]] ? Math.hypot(points[n[0]][0] - points[n[1]][0], points[n[0]][1] - points[n[1]][1]) : (unseen = true, NaN) };
   return st.eqs.every(e => {
     const v = e.sides.map(f => f(env));
     return v.every(x => Number.isFinite(x) && Math.abs(x - v[0]) <= 1e-7 * Math.max(1, Math.abs(v[0])));
@@ -721,19 +722,23 @@ const proofOk = (q, id, values) => { tidy(q); taken(q); return { id, values }; }
 function proofAltitudes(q) {
   if (!q.has(ASKED) || !q.has(/⊥|perpendicular|altitude/i)) return null;
   const perp = `${N2}\\s*(?:⊥|is\\s+perpendicular\\s+to)\\s*${N2}`;
-  const f = clauses(q, [perp, perp, `${PV}Δ\\s*${N3}\\s*~\\s*Δ\\s*${N3}`, `Δ\\s*${N3}`], [
-    `[A-Z]\\s*-\\s*[A-Z]\\s*-\\s*[A-Z]`, `${N2}\\s*=\\s*\\d+(?:\\.\\d+)?(?:\\s*cm)?`, `find\\s+${N2}`]);
+  const pair = `${PV}Δ\\s*${N3}\\s*(?:~\\s*Δ\\s*${N3}|and\\s+Δ\\s*${N3}\\s+are\\s+similar)`;
+  const more = [`[A-Z]\\s*-\\s*[A-Z]\\s*-\\s*[A-Z]`, `${N2}\\s*=\\s*\\d+(?:\\.\\d+)?(?:\\s*cm)?`, `find\\s+${N2}`];
+  const f = clauses(q, [perp, perp, pair, `Δ\\s*${N3}`], more) || clauses(q, [perp, perp, pair], more);
   if (!f) return null;
-  const tri = f[3][1], [h1, h2, claim] = f;
+  const [h1, h2, claim] = f;
   const [AP, BC] = [h1[1], h1[2]], [BQ, AC] = [h2[1], h2[2]];
-  if (!distinct(tri)) return null;
+  /* "BP ⊥ AC, CQ ⊥ AB": the two corners the heights start from, and the corner both sides share */
+  const third = common(BC, AC), feet = [[AP, BC], [BQ, AC]].map(([h, side]) => [...h].find(c_ => !side.includes(c_)));
+  const tri = f[3] ? f[3][1] : [...AP].find(c_ => AC.includes(c_)) + [...BQ].find(c_ => BC.includes(c_)) + third;
+  if (tri.length !== 3 || !distinct(tri) || (!f[3] && (!third || feet.some(x => !x)))) return null;
   /* the two heights: from a corner of the triangle to the side facing it */
   const end = (h, side) => { const from = [...h].filter(c_ => tri.includes(c_) && !side.includes(c_)); return from.length === 1 && [...side].every(c_ => tri.includes(c_)) && !tri.includes(h.replace(from[0], "")) ? [from[0], h.replace(from[0], "")] : null; };
   const a = end(AP, BC), b = end(BQ, AC);
   if (!a || !b) return null;
   const [A, P] = a, [B, Qn] = b, C = [...tri].find(c_ => c_ !== A && c_ !== B);
   if (!C || A === B || P === Qn || !isSeg(BC, B + C) || !isSeg(AC, A + C) || !placed(q, { [P]: B + C, [Qn]: A + C })) return null;
-  const one = claim[1], two = claim[2];
+  const one = claim[1], two = claim[2] || claim[3];
   if (!similarAs(one, two, C + P + A, C + Qn + B) && !similarAs(one, two, C + Qn + B, C + P + A)) return isTri(one, C + P + A) && isTri(two, C + Qn + B) || isTri(one, C + Qn + B) && isTri(two, C + P + A) ? wrong() : null;
   const values = { a: A, b: B, c: C, p: P, q: Qn, as: `Δ${one} ~ Δ${two}`, calc: "no" };
   const ap = q.seg(A, P), bq = q.seg(B, Qn), bc = q.seg(B, C);
@@ -777,7 +782,7 @@ function proofDiagonalsTimes(q) {
 
 function proofParallelogramLine(q) {
   if (!q.has(PROVE) || !q.has(/parallelogram/i) || !q.has(/ray/i)) return null;
-  const f = clauses(q, [`(?:parallelogram\\s+(?:${SQ})?${N4}|${SQ}${N4}\\s+is\\s+a\\s+parallelogram)`,
+  const f = clauses(q, [`(?:parallelogram\\s+(?:${SQ})?${N4}|(?:${SQ})?${N4}\\s+is\\s+a\\s+parallelogram)`,
     `point\\s+${N1}\\s+is\\s+(?:a\\s+point\\s+)?on\\s+${N2}`,
     `line\\s+${N2}\\s+(?:intersects|meets)\\s+(?:the\\s+)?ray\\s+${N2}\\s+(?:in|at)\\s+(?:the\\s+)?(?:point\\s+)?${N1}(?![A-Za-z])`,
     `${PV}${N2}\\s*[x*]\\s*${N2}\\s*=\\s*${N2}\\s*[x*]\\s*${N2}`]);
@@ -1005,15 +1010,69 @@ function proofDiagonalsRatio(q) {
   return proofOk(q, "proof-diagonals-ratio", { a: A, b: B, c: C, d: D, p: P, as: `${claim[0]}/${claim[1]} = ${claim[2]}/${claim[3]}` });
 }
 
+function proofBisectorParallel(q) {
+  if (!q.has(PROVE) || !q.has(/bisect/i) || !q.has(/parallel/i)) return null;
+  const f = clauses(q, [`Δ\\s*${N3}`, `(?:ray\\s+)?${N2}\\s+(?:is\\s+(?:the\\s+)?bisector\\s+of|bisects)\\s+∠\\s*${N3}`,
+    `${N2}\\s*${PAR}\\s*(?:side\\s+|seg\\s+)?${N2}`, `${PV}${N2}\\s*\\/\\s*${N2}\\s*=\\s*${N2}\\s*\\/\\s*${N2}`], [`[A-Z]\\s*-\\s*[A-Z]\\s*-\\s*[A-Z]`]);
+  if (!f) return null;
+  const tri = f[0][1], [ray, angle] = [f[1][1], f[1][2]], par = [f[2][1], f[2][2]], claim = f[3].slice(1);
+  const V = ray[0], D = ray[1];
+  if (!distinct(tri) || !tri.includes(V) || tri.includes(D) || angle[1] !== V || !isSeg(angle[0] + angle[2], tri.replace(V, ""))) return null;
+  /* the line through D is parallel to one arm VY of the angle and ends at E on the other arm VX */
+  const hit = par.map((line, i) => ({ line, arm: par[1 - i] })).find(p => p.line.includes(D) && !tri.includes(other(p.line, D)) && p.arm.includes(V) && tri.includes(other(p.arm, V)));
+  if (!hit) return null;
+  const E = other(hit.line, D), Y = other(hit.arm, V), X = [...tri].find(c_ => c_ !== V && c_ !== Y);
+  if (!X || !distinct(tri + D + E) || !placed(q, { [D]: X + Y, [E]: V + X })) return null;
+  const st = statement(q);
+  if (!st || st.letter) return null;
+  const figure = roll => {
+    const x = [-1 + 6 * roll(), 2 + 3 * roll()], v = [0, 0], y = [3 + 3 * roll(), 0];
+    const vx = Math.hypot(x[0], x[1]), vy = y[0], t = vx / (vx + vy);
+    const d = [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t], e = [x[0] + (v[0] - x[0]) * t, x[1] + (v[1] - x[1]) * t];
+    return { points: { [X]: x, [V]: v, [Y]: y, [D]: d, [E]: e }, a: 1 };
+  };
+  if (!always(st, figure)) return wrong();
+  /* XV/VY = XE/EV, either way up */
+  const forms = [[X + V, V + Y, X + E, E + V], [V + Y, X + V, E + V, X + E]];
+  const is = d => d.every((s, k) => isSeg(s, claim[k]));
+  if (![...forms, ...forms.map(d => [d[2], d[3], d[0], d[1]])].some(is)) return null;
+  return proofOk(q, "proof-bisector-parallel", { v: V, x: X, y: Y, d: D, e: E, as: `${claim[0]}/${claim[1]} = ${claim[2]}/${claim[3]}` });
+}
+
+/* "three parallel lines cut one transversal at A, B, C and another at P, Q, R: prove AB/BC = PQ/QR" */
+function parallelLinesClaim(q) {
+  if (!q.has(PROVE) || !q.has(/parallel\s+lines/i) || !q.has(/transversal/i)) return null;
+  const at = "(?:at|in)\\s+(?:the\\s+)?(?:points?\\s+)?([A-Z])\\s*,\\s*([A-Z])\\s*(?:,|and)\\s*([A-Z])(?:\\s+respectively)?";
+  const tr = "(?:(?:the\\s+|a\\s+)?(?:transversal|line)\\s+(?:[a-z](?:_?\\d)?\\s+)?)?";
+  const m = q.s.match(new RegExp(`^\\s*(?:if\\s+)?(?:three\\s+)?parallel\\s+lines\\s+(?:[a-z]\\s*,\\s*[a-z]\\s*(?:,|and)\\s*[a-z]\\s+)?(?:cut|cuts|intersect|intersects|meet)\\s+${tr}${at}\\s+and\\s+${tr}${at}\\s*[,.]?\\s*(?:then\\s+)?(?:prove|show)(?:\\s+that)?\\s*,?\\s*([A-Z]{2})\\s*\\/\\s*([A-Z]{2})\\s*=\\s*([A-Z]{2})\\s*\\/\\s*([A-Z]{2})\\s*\\.?\\s*$`, "i"));
+  /* the letters of the points are capitals */
+  if (!m || !m.slice(1).every(x => x === x.toUpperCase())) return null;
+  const [, a, b, c, p, r2, r, ...claim] = m;
+  if (!distinct(a + b + c + p + r2 + r)) return null;
+  const want = [a + b, b + c, p + r2, r2 + r];
+  if (!want.every((s, k) => isSeg(s, claim[k]))) return null;
+  taken(q);
+  return { id: "thm-parallel-lines", values: { a, b, c, p, q: r2, r, d: spare([a + b + c + p + r2 + r], "D", "S")[0] } };
+}
+
 function proofSquare(q) {
   if (!q.has(PROVE) || !q.has(/square/i)) return null;
   const sim = `Δ\\s*${N3}\\s*~\\s*Δ\\s*${N3}`;
-  const f = clauses(q, [`(?:□|▭)\\s*${N4}\\s+is\\s+a\\s+square`, `∠\\s*${N3}\\s*=\\s*90\\s*°?`, PV], [sim, `${N2}\\s*\\^\\s*2\\s*=\\s*${N2}\\s*[x*]\\s*${N2}`, `\\(\\s*(?:\\d|[ivx]+)\\s*\\)`]);
+  const on = `${N1}\\s+and\\s+${N1}\\s+are\\s+on\\s+(?:side\\s+)?${N2}`;
+  const f = clauses(q, [`(?:(?:□|▭)\\s*${N4}\\s+is\\s+a\\s+square|(?:the\\s+)?vertices\\s+of\\s+(?:a\\s+|the\\s+)?square\\s+(?:□|▭)?\\s*${N4}\\s+are\\s+on\\s+(?:the\\s+)?sides\\s+of\\s+Δ\\s*${N3})`, `∠\\s*([A-Z]{1,3})\\s*=\\s*90\\s*°?`, PV], [sim, `${N2}\\s*\\^\\s*2\\s*=\\s*${N2}\\s*[x*]\\s*${N2}`, `\\(\\s*(?:\\d|[ivx]+)\\s*\\)`, on, `(?<![A-Za-z])${N1}\\s+(?:is\\s+)?on\\s+(?:side\\s+)?${N2}`, `Δ\\s*${N3}`]);
   if (!f) return null;
-  const sq = f[0][1], right = f[1][1], A = right[1], B = right[0], C = right[2];
-  if (!distinct(sq + right)) return null;
+  /* "∠A = 90°" in ΔABC means the same as "∠BAC = 90°" */
+  const tri_ = f[0][3] || (q.s.match(TRI) || [])[1], right = f[1][1].length === 3 ? f[1][1] : tri_ && tri_.includes(f[1][1]) ? tri_.replace(f[1][1], "").replace(/^(.)/, "$1" + f[1][1]) : "";
+  if (right.length !== 3) return null;
+  const sq = f[0][1] || f[0][2], A = right[1], B = right[0], C = right[2];
+  if (!distinct(sq + right) || (f[0][3] && !isTri(f[0][3], right))) return null;
   /* DE lies on BC with D nearer B, F on AC and G on AB: the textbook's figure names the square DEFG */
   const [D, E, F_, G] = sq;
+  /* where the question says the corners are, it must be that same figure */
+  const sits = { [D]: B + C, [E]: B + C, [F_]: A + C, [G]: A + B };
+  const said = [...q.s.matchAll(/(?<![A-Za-z])([A-Z])\s+and\s+([A-Z])\s+are\s+on\s+(?:side\s+)?([A-Z]{2})(?![A-Za-z])/g)].flatMap(m => [[m[1], m[3]], [m[2], m[3]]])
+    .concat([...q.s.matchAll(/(?<![A-Za-z])([A-Z])\s+(?:is\s+)?on\s+(?:side\s+)?([A-Z]{2})(?![A-Za-z])/g)].map(m => [m[1], m[2]]));
+  if (!said.every(([point, side]) => sits[point] && isSeg(sits[point], side))) return null;
   const claims_ = [...q.s.matchAll(/Δ\s*([A-Z]{3})\s*~\s*Δ\s*([A-Z]{3})/g)].map(m => [m[1], m[2]]);
   const prod = q.s.match(/(?<![A-Za-z])([A-Z]{2})\s*\^\s*2\s*=\s*([A-Z]{2})\s*[x*]\s*([A-Z]{2})/);
   if (!claims_.length && !prod) return null;
@@ -1051,11 +1110,14 @@ const CIRCLE_THEOREMS = [
 const circleTheorems = CIRCLE_THEOREMS.map(([id, list]) => q => named(q, id, list.map(x => re(ANY_P + x)).concat(list.map(x => re(x))), {}, CIRCLE_WORDS));
 
 const rules = [...circleTheorems, theoremBptConverse, theoremBpt, theoremBisector, theoremParallelLines, theoremAreas, areasClaim, bptClaim, bisectorClaim, theoremConverse, theoremPythagoras, theoremApollonius, theoremGeomean, theoremSimilar, similarClaim, rightClaim, theorem30, theorem45, theoremEquilateral, apex, parallelogram, medians, footRatio, third, midLeg, medianFoot, rectangle,
-  proofAltitudes, proofDiagonalsTimes, proofParallelogramLine, proofCrossing, proofCommonAngle, proofEqualAngles, proofInnerPoint, proofIsoscelesBisectors, proofMedianBisectors, proofDiagonalsRatio, proofSquare];
+  proofAltitudes, proofDiagonalsTimes, proofParallelogramLine, proofCrossing, proofCommonAngle, proofEqualAngles, proofInnerPoint, proofIsoscelesBisectors, proofMedianBisectors, proofDiagonalsRatio, proofSquare, proofBisectorParallel, parallelLinesClaim];
 /* a rule that did not take the question must not leave its marks on it */
 R.RULES.push(...rules.map(rule => Object.assign(q => {
   const marks = q.used.length, angles = q.angles.map(a => a.ok), shown = q.shown;
-  const out = rule(q);
+  unseen = false;
+  let out = rule(q);
+  /* a statement about a point this rule does not know is left to the rule that does */
+  if (unseen && out && out.status === "wrong") out = null;
   if (!out) { q.used.length = marks; q.angles.forEach((a, i) => { a.ok = angles[i]; }); q.shown = shown; }
   return out;
 }, { proofs: true })));

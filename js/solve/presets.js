@@ -55,6 +55,8 @@ const PRESETS = {
     ["proof-isosceles-bisectors", "In ΔABC, ray BD bisects ∠ABC and ray CE bisects ∠ACB. If seg AB ≅ seg AC then prove that ED ∥ BC."],
     ["proof-median-bisectors", "In ΔPQR, seg PM is a median. The bisectors of ∠PMQ and ∠PMR intersect side PQ and side PR in points X and Y respectively. Prove that XY ∥ QR."],
     ["proof-diagonals-ratio", "In □ABCD, seg AD ∥ seg BC. Diagonal AC and diagonal BD intersect each other in point P. Then show that AP/PD = PC/BP."],
+    ["proof-bisector-parallel", "In ΔABC, ray BD bisects ∠ABC, A-D-C, side DE ∥ side BC, A-E-B. Prove that AB/BC = AE/EB."],
+    ["intercepts", "In the figure, seg PA, seg QB, seg RC and seg SD are perpendicular to line AD. AB = 60, BC = 70, CD = 80, PS = 280, then find PQ, QR and RS."],
     ["proof-square", "□DEFG is a square and ∠BAC = 90°. Prove that (i) ΔAGF ~ ΔDBG (ii) ΔAGF ~ ΔEFC (iii) ΔDBG ~ ΔEFC (iv) DE² = BD × EC."]
   ],
   pythagoras: [

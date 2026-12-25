@@ -283,6 +283,33 @@ def({
   }
 });
 
+/* ---------- a bisector, then a parallel through the point where it meets the far side ---------- */
+def({
+  id: "proof-bisector-parallel", chapter, name: T`Proof: an angle bisector and a parallel line`,
+  fields: corners([["v", T`Corner whose angle is bisected`, "B"], ["x", T`Corner above the parallel line`, "A"], ["y", T`Third corner`, "C"], ["d", T`Where the bisector meets {x}{y}`, "D"], ["e", T`Point on side {x}{v}`, "E"]]),
+  build(L, v) {
+    const { v: V, x: X, y: Y, d: D, e: E } = v, XV = X + V, VY = V + Y, XD = X + D, DY = D + Y, XE = X + E, EV = E + V, VD = V + D, DE = D + E, tri = X + V + Y;
+    const px = [2, 4.6], pv = [0, 0], py = [6.2, 0], t = dist(px, pv) / (dist(px, pv) + dist(pv, py)), pd = lerp(px, py, t), pe = lerp(px, pv, t);
+    L.seg("XV", px, pv, { c: "blue" }); L.seg("VY", pv, py, { c: "blue" }); L.seg("YX", py, px, { c: "blue" });
+    L.seg("VD", pv, pd, { c: "mint" }); L.seg("DE", pd, pe, { c: "gold" });
+    L.ang("b1", pv, px, pd, "", { c: "mint", radius: 0.65 }); L.ang("b2", pv, pd, py, "", { c: "mint", radius: 0.82 });
+    L.pt(X, px); L.pt(V, pv); L.pt(Y, py); L.pt(D, pd); L.pt(E, pe);
+    const claim = `${XV}/${VY} = ${XE}/${EV}`;
+    open(L, {
+      statement: T`In Δ${tri}, ray ${VD} bisects ∠${X + V + Y}, ${X}–${D}–${Y}. Seg ${DE} ∥ side ${VY}, ${X}–${E}–${V}. Prove that ${v.as || claim}.`,
+      chips: [T`Theorem of an angle bisector`],
+      given: [`∠${X + V + D} ≅ ∠${D + V + Y}`, `seg ${DE} ∥ seg ${VY}`], why: T`The angle is bisected, and the line through ${D} is parallel to ${VY}.`,
+      claim: [claim], hot: ["VD", "DE"]
+    });
+    L.beat({ head: T`Proof`, title: T`The bisector from ${V}`, m: `${XD}/${DY} = ${XV}/${VY} … (1)`, r: T`theorem of an angle bisector`, w: T`In Δ${tri}, ${VD} bisects the angle at ${V}.`, hot: ["VD", "XV", "VY"] });
+    L.beat({ title: T`The parallel line`, m: `${XE}/${EV} = ${XD}/${DY} … (2)`, r: BPT(), w: T`Line ${DE} is parallel to ${VY} and cuts the other two sides.`, hot: ["DE", "VY"] });
+    L.beat({ title: T`Put the two together`, key: true, m: claim, r: T`from (1) and (2)`, w: T`Both ratios are equal to ${XD}/${DY}.`, hot: ["XV", "VY", "DE"] });
+    done(L, [claim], ["XV", "VY"], v);
+    L.check("bisector", angleAt(pv, px, pd), angleAt(pv, pd, py)); L.check("parallel", slant(pe, pd, pv, py), 0);
+    L.check("ratio", dist(px, pv) / dist(pv, py), dist(px, pe) / dist(pe, pv));
+  }
+});
+
 /* ---------- median and the bisectors of the two angles beside it: XY ∥ QR ---------- */
 def({
   id: "proof-median-bisectors", chapter, name: T`Proof: angle bisectors on the two sides of a median`,
