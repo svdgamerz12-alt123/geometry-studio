@@ -11,7 +11,6 @@ const store = {
 const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
 /* kept in this browser only: one person's choices never change anyone else's copy of the app */
 const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", list: "cards", allSteps: false }, store.get("gs-settings"));
-I.set(settings.lang || deviceLang());
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 let solved = null; // the problem on the solver's screen
 let diagrams = []; // what was read from the diagrams of the last photo
@@ -19,9 +18,15 @@ let diagrams = []; // what was read from the diagrams of the last photo
 const solving = () => settings.mode === "solve";
 const lib = () => solving() ? S : C;
 const askKey = () => solving() ? "gs-ask-solve" : "gs-ask";
+/* each part offers only the languages its wording is made in: the Problem solver has these so far.
+   The saved choice is kept, so it comes back in the part that has it. */
+const SOLVER_LANGS = ["en", "hi", "mr"];
+const offered = code => I.has(code) && (!solving() || SOLVER_LANGS.includes(code));
+const textChoice = () => { const code = settings.lang || deviceLang(); return offered(code) ? code : "en"; };
+I.set(textChoice());
 
 /* ---------- the voice's own language ("" = the same as the screen) ---------- */
-const voiceLang = () => settings.voiceLang && I.has(settings.voiceLang) ? settings.voiceLang : I.lang;
+const voiceLang = () => settings.voiceLang && offered(settings.voiceLang) ? settings.voiceLang : I.lang;
 const aloud = fn => I.use(voiceLang(), fn);
 /* the voice keeps step with the animation speed, within what still sounds clear */
 const say = text => Voice.say(text, settings.voiceRate * ({ 0.5: 0.8, 1.6: 1.3, 2.5: 1.6 }[settings.speed] || 1), settings.voiceName);
@@ -579,7 +584,7 @@ function fullLabel(on) {
 }
 /* two separate choices: the language on the screen and the language of the voice */
 function listLangs() {
-  const options = () => Object.keys(I.NAMES).filter(I.has).map(code => new Option(I.NAMES[code], code));
+  const options = () => Object.keys(I.NAMES).filter(offered).map(code => new Option(I.NAMES[code], code));
   for (const id of ["lang", "textLang"]) { $(id).replaceChildren(...options()); $(id).value = I.lang; }
   $("voiceLang").replaceChildren(new Option(T`Same as the text`, ""), ...options());
   $("voiceLang").value = settings.voiceLang; if ($("voiceLang").selectedIndex < 0) $("voiceLang").value = "";
@@ -867,6 +872,15 @@ function setMode(mode) {
   hush(); show.close(); setFull(false);
   if (player.info().playing) player.toggle();
   settings.mode = mode; store.set("gs-settings", settings);
+  /* the other part may offer other languages; fetch theirs before anything is worded */
+  const next = textChoice(), spokenIn = settings.voiceLang && offered(settings.voiceLang) ? settings.voiceLang : next;
+  if (I.loaded(next) && I.loaded(spokenIn)) enterMode(); else Promise.all([I.need(next), I.need(spokenIn)]).then(() => { if (settings.mode === mode) enterMode(); });
+}
+function enterMode() {
+  const before = voiceLang();
+  I.set(textChoice());
+  if (voiceLang() !== before) settings.voiceName = "";
+  words(); listLangs(); Voice.setLang(voiceLang()); listVoices();
   answer = null; fromPhoto = null; reply.hidden = true; offer([]); $("ocr").hidden = true; $("shot").hidden = true; error.textContent = "";
   qtext.value = store.get(askKey()) || "";
   $("find").value = ""; stale(false); modeScreen(); listReady(); openSaved(); showDiagram(); apply();

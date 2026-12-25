@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 const node = typeof module === "object" && module.exports;
-const R = node ? require("./read.js") : g.SolveReader, T = (node ? require("../i18n.js") : g.I18N).T;
+const R = node ? require("./read.js") : g.SolveReader, I = node ? require("../i18n.js") : g.I18N, T = I.T;
 const { unsure, value, V } = R;
 const beyond = () => ({ status: "unsupported", message: T`I cannot find all the parts this question asks for yet, so I have not solved it.` });
 const missing = () => unsure(T`The question does not give enough to find what it asks, or I could not read all of it.`);
@@ -108,7 +108,7 @@ const CHANGED = /\b(?:hollow|cavity|scooped|cut\s+(?:out|off|from)|remaining|lef
 
 /* ---------- solids ---------- */
 const RECAST = /\b(?:melted|melting|recast|re-cast|remou?ld(?:ed)?|reshaped|drawn\s+into|poured|pouring|emptied|transferred|made\s+(?:in)?to|converted\s+into|formed\s+(?:in)?to|moulded\s+into)\b|\bare\s+made\s+(?:by\s+melting|from|out\s+of)\b/i;
-const NOUN = { cuboid: "cuboid", cube: "cube", cylinder: "cylinder", cone: "cone", sphere: "sphere", hemisphere: "hemisphere", frustum: "frustum" };
+const NOUN = { cuboid: "cuboid", cube: "cube", cylinder: "cylinder", cone: "cone", sphere: "sphere", hemisphere: "hemisphere", frustum: "frustum of a cone" };
 const clean = q => q.take(/\b(?:fig(?:ure)?\.?\s*(?:no\.?\s*)?\d+(?:\.\d+)?)/i, () => true);
 const onlyNumbers = d => Object.values(d).every(x => x > 0);
 const piValue = q => ({ pi: q.pi });
@@ -145,7 +145,7 @@ function solids(q) {
   });
   if (q.odd) return unsure(q.odd);
   const d = shaped(q, shape, got);
-  if (!d) return got.total !== undefined ? beyond() : unsure(T`Some measurement in this question does not belong to a ${NOUN[shape]}, so I have not solved it.`);
+  if (!d) return got.total !== undefined ? beyond() : unsure(T`Some measurement in this question does not belong to a ${I.t(NOUN[shape])}, so I have not solved it.`);
   const text = asking(q), want = wanted(text);
   if (!want.size) return missing();
   let from = null;

@@ -2,7 +2,7 @@
    A new version is noticed by this file changing; it is fetched in the background while the old one runs.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "763eba16dc4b";
+const VERSION = "54127b4a8d3c";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -32,7 +32,7 @@ const FILES = {
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "6d0e82219ca47fe4",
- "js/app.js": "82b955e604160c6e",
+ "js/app.js": "b39914408511d094",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "b36c6011870a8c43",
  "js/diagram.js": "76812246e2edb862",
@@ -43,7 +43,7 @@ const FILES = {
  "js/lang/gu.js": "9df7e01683c6fd45",
  "js/lang/hi.js": "31a3e5be6ece5dfc",
  "js/lang/kn.js": "541d27f6186acb93",
- "js/lang/mr.js": "ba6612a62e735cd7",
+ "js/lang/mr.js": "2b4e0dfe24231342",
  "js/lang/ta.js": "c4c30defd0d9bc63",
  "js/lang/te.js": "9b818b4c27b438ec",
  "js/menu.js": "f224286a438958bd",
@@ -55,8 +55,8 @@ const FILES = {
  "js/solve/circle2.js": "c50dd1858adcc406",
  "js/solve/coordinate.js": "bd322d892bb6b0fd",
  "js/solve/core.js": "fa5cb52a4128ca04",
- "js/solve/mensuration-more.js": "e74bf1541e1d2ab1",
- "js/solve/mensuration.js": "9733cb0ae11a4f90",
+ "js/solve/mensuration-more.js": "dc81c56eecf60eec",
+ "js/solve/mensuration.js": "e122becb2450c1df",
  "js/solve/presets.js": "2c5f80c617db56a6",
  "js/solve/proof-circle.js": "64480688d337a70d",
  "js/solve/proof-sim.js": "b00452614ac77a47",
@@ -68,7 +68,7 @@ const FILES = {
  "js/solve/read-circle2.js": "8527f0468ef168d0",
  "js/solve/read-coordinate.js": "4c57c466038c3ff2",
  "js/solve/read-mensuration-more.js": "0dd82c93fa638d36",
- "js/solve/read-mensuration.js": "514bb4e6a42dde0b",
+ "js/solve/read-mensuration.js": "6b3d36eabce61004",
  "js/solve/read-proof-circle.js": "214dc519ecd09fa7",
  "js/solve/read-proof.js": "9e9b19a30532b6ea",
  "js/solve/read-pythagoras.js": "bdaeb503ab83bf63",

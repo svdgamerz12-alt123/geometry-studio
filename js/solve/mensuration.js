@@ -16,11 +16,14 @@ const eq = x => `${sg(x)} ${num(x)}`;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- the shapes ---------- */
-const NAMES = { cuboid: T`cuboid`, cube: T`cube`, cylinder: T`cylinder`, cone: T`cone`, sphere: T`sphere`, hemisphere: T`hemisphere`, frustum: T`frustum of a cone` };
+/* names fixed when the file loads, worded at the moment they are used */
+const I = node ? require("../i18n.js") : g.I18N;
+const worded = o => new Proxy(o, { get: (t, k) => typeof t[k] === "string" ? I.t(t[k]) : t[k] });
+const NAMES = worded({ cuboid: T`cuboid`, cube: T`cube`, cylinder: T`cylinder`, cone: T`cone`, sphere: T`sphere`, hemisphere: T`hemisphere`, frustum: T`frustum of a cone` });
 const SHAPES = [["cuboid", T`Cuboid`], ["cube", T`Cube`], ["cylinder", T`Cylinder`], ["cone", T`Cone`], ["sphere", T`Sphere`], ["hemisphere", T`Hemisphere`], ["frustum", T`Frustum of a cone`]];
 const DIMS = { cuboid: ["l", "b", "h"], cube: ["a"], cylinder: ["r", "h"], cone: ["r", "h"], sphere: ["r"], hemisphere: ["r"], frustum: ["r", "r2", "h"] };
-const SYM = { l: "l", b: "b", h: "h", a: "side", r: "r", r2: "r₂", s: "l" };
-const WORD = { l: T`length`, b: T`breadth`, h: T`height`, a: T`side`, r: T`radius`, r2: T`smaller radius`, s: T`slant height` };
+const SYM = { l: "l", b: "b", h: "h", a: "a", r: "r", r2: "r₂", s: "l" };
+const WORD = worded({ l: T`length`, b: T`breadth`, h: T`height`, a: T`side`, r: T`radius`, r2: T`smaller radius`, s: T`slant height` });
 const round_ = s => !["cuboid", "cube"].includes(s);
 /* volume = coefficient × (π) × the product; these are the pieces, so that a sum can be written with letters or numbers */
 const VOLUME = {
@@ -148,7 +151,7 @@ def({
       const Q = +v.q, x = v.miss, by = shape === "sphere" && v.by === "csa" ? "tsa" : v.by, pi_ = piFor(v).v, p_ = piFor(v).text;
       const unit_ = by === "volume" ? "cm³" : "cm²", what = { volume: T`Volume`, csa: T`Curved surface area`, tsa: T`Total surface area` }[by];
       let value, m;
-      if (shape === "cube") { const k = by === "volume" ? 0 : by === "csa" ? 4 : 6; value = k ? Math.sqrt(Q / k) : Math.cbrt(Q); m = [k ? `${num(Q)} = ${k} × side²` : `${num(Q)} = side³`]; }
+      if (shape === "cube") { const k = by === "volume" ? 0 : by === "csa" ? 4 : 6; value = k ? Math.sqrt(Q / k) : Math.cbrt(Q); m = [k ? `${num(Q)} = ${k} × a²` : `${num(Q)} = a³`]; }
       else if (shape === "sphere" || shape === "hemisphere") {
         const k = by === "volume" ? (shape === "sphere" ? 4 / 3 : 2 / 3) : shape === "sphere" ? 4 : by === "csa" ? 2 : 3;
         value = by === "volume" ? Math.cbrt(Q / (k * pi_)) : Math.sqrt(Q / (k * pi_));
@@ -218,7 +221,7 @@ def({
     const l = num(slant), R = D.r, r2 = D.r2, p = P.text;
     const AREA = {
       cuboid: { csa: [`2(l + b) × h`, `2 × (${D.l} + ${D.b}) × ${D.h}`, 2 * (d.l + d.b) * d.h], tsa: [`2(lb + bh + lh)`, `2 × (${D.l} × ${D.b} + ${D.b} × ${D.h} + ${D.l} × ${D.h})`, 2 * (d.l * d.b + d.b * d.h + d.l * d.h)] },
-      cube: { csa: [`4 × side²`, `4 × ${D.a}²`, 4 * d.a * d.a], tsa: [`6 × side²`, `6 × ${D.a}²`, 6 * d.a * d.a] },
+      cube: { csa: [`4 × a²`, `4 × ${D.a}²`, 4 * d.a * d.a], tsa: [`6 × a²`, `6 × ${D.a}²`, 6 * d.a * d.a] },
       cylinder: { csa: [`2πrh`, `2 × ${p} × ${R} × ${D.h}`, 2 * pi * d.r * d.h], tsa: [`2πr(r + h)`, `2 × ${p} × ${R} × (${R} + ${D.h})`, 2 * pi * d.r * (d.r + d.h)] },
       cone: { csa: [`πrl`, `${p} × ${R} × ${l}`, pi * d.r * slant], tsa: [`πr(r + l)`, `${p} × ${R} × (${R} + ${l})`, pi * d.r * (d.r + slant)] },
       sphere: { tsa: [`4πr²`, `4 × ${p} × ${R}²`, 4 * pi * d.r * d.r] },
@@ -227,7 +230,7 @@ def({
     };
     const vol = volumeOf(shape, d, pi);
     if (want.includes("volume") || capacity) {
-      const letters = VOLUME[shape].form({ l: "l", b: "b", h: "h", a: "side", r: "r", r2: "r₂", pi: "π" });
+      const letters = VOLUME[shape].form({ l: "l", b: "b", h: "h", a: "a", r: "r", r2: "r₂", pi: "π" });
       step(L, T`Volume`, [`V = ${letters}`, `V = ${VOLUME[shape].form(Object.assign({ pi: p }, D))}`, `V ${eq(vol)} cm³`], T`Put the measurements in the formula of volume.`, fig.ids, { key: true });
       if (want.includes("volume")) L.answers.push(`${cap(names.volume)} ${eq(vol)} cm³`);
     }
@@ -304,7 +307,7 @@ def({
       letters = `${T`Area`} = πl(r + r₂)`; numbers = `${num(Q)} = ${p} × l × (${R} + ${num(known.r2)})`; value = Q / (pi * (known.r + known.r2)); solveLines = [`l ${eq(value)} cm`];
       if (value <= Math.abs(known.r - known.r2)) L.wrong(T`The slant height must be longer than the difference of the radii (or the radius).`);
     } else if (by === "volume") {
-      if (shape === "cube") { letters = "V = side³"; numbers = `${num(Q)} = side³`; value = root3(Q); solveLines = [`side ${eq(value)} cm`]; }
+      if (shape === "cube") { letters = "V = a³"; numbers = `${num(Q)} = a³`; value = root3(Q); solveLines = [`a ${eq(value)} cm`]; }
       else if (shape === "cuboid") { letters = "V = l × b × h"; numbers = `${num(Q)} = ${num(known.l)} × ${num(known.b)} × h`; value = Q / (known.l * known.b); solveLines = [`h = ${num(Q)}/${num(known.l * known.b)}`, `h ${eq(value)} cm`]; }
       else if (shape === "sphere" || shape === "hemisphere") { const k = shape === "sphere" ? 4 / 3 : 2 / 3, t = shape === "sphere" ? "4/3" : "2/3"; letters = `V = ${t} × π × r³`; numbers = `${num(Q)} = ${t} × ${p} × r³`; const c = Q / (k * pi); value = root3(c); solveLines = cubed("r", c); }
       else {
@@ -316,7 +319,7 @@ def({
       }
     } else {
       const total = by === "tsa";
-      if (shape === "cube") { const k = total ? 6 : 4; letters = `${T`Area`} = ${k} × side²`; numbers = `${num(Q)} = ${k} × side²`; value = root2(Q / k); solveLines = squared("side", Q / k); }
+      if (shape === "cube") { const k = total ? 6 : 4; letters = `${T`Area`} = ${k} × a²`; numbers = `${num(Q)} = ${k} × a²`; value = root2(Q / k); solveLines = squared("a", Q / k); }
       else if (shape === "sphere" || shape === "hemisphere") { const k = shape === "sphere" ? 4 : total ? 3 : 2; letters = `${T`Area`} = ${k}πr²`; numbers = `${num(Q)} = ${k} × ${p} × r²`; value = root2(Q / (k * pi)); solveLines = squared("r", Q / (k * pi)); }
       else if (shape === "cylinder" && !total) { letters = `${T`Area`} = 2πrh`; if (x === "h") { numbers = `${num(Q)} = 2 × ${p} × ${R} × h`; value = Q / (2 * pi * known.r); solveLines = [`h ${eq(value)} cm`]; } else if (x === "r") { numbers = `${num(Q)} = 2 × ${p} × r × ${H}`; value = Q / (2 * pi * known.h); solveLines = [`r ${eq(value)} cm`]; } else L.cannot(T`Choose the radius or the height.`); }
       else if (shape === "cylinder" && total && x === "h") { letters = `${T`Area`} = 2πr(r + h)`; numbers = `${num(Q)} = 2 × ${p} × ${R} × (${R} + h)`; const sum = Q / (2 * pi * known.r); value = sum - known.r; solveLines = [`${R} + h ${eq(sum)}`, `h ${eq(value)} cm`]; }
@@ -393,7 +396,7 @@ def({
       const need = total / made, k = VOLUME[B].k * (round_(B) ? pi : 1);
       const rhs = `${times(made, VOLUME[B].form(nums(B, b, x)))} = ${left}`;
       lines = cancels ? [rhs, strip(rhs)] : [rhs];
-      if (x === "a") { value = Math.cbrt(need); lines.push(`side³ ${eq(need)}`); }
+      if (x === "a") { value = Math.cbrt(need); lines.push(`a³ ${eq(need)}`); }
       else if (B === "sphere" || B === "hemisphere") { value = Math.cbrt(need / k); lines.push(`r³ ${eq(need / k)}`); }
       else if (x === "r") { value = Math.sqrt(need / (k * b.h)); lines.push(`r² ${eq(need / (k * b.h))}`); }
       else if (B === "cuboid") value = need / (b.l * b.b);
@@ -470,7 +473,7 @@ def({
     if (cyl && fromTotal !== "cyl") facts.push(`${T`height of the cylinder`} = ${u(hc)}`);
     if (cone && fromTotal !== "cone") facts.push(`${T`height of the cone`} = ${u(hk)}`);
     if (v.total > 0) facts.push(`${T`total height`} = ${u(+v.total)}`);
-    const title = JOINED.find(j => j[0] === kind)[1];
+    const title = I.t(JOINED.find(j => j[0] === kind)[1]);
     L.question = [`${title}: ${facts.join(", ")}.`, `${T`Find`}: ${want.map(k => k === "volume" ? T`volume` : T`outer surface area`).join(", ")}.`, `π = ${p}`];
     L.chips = [T`Add the parts`];
     read(L, [...facts, `π = ${p}`], T`All the parts have the same radius.`, ids);

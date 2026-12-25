@@ -147,8 +147,8 @@ def({
       L.question = [T`A cone and a cylinder have the same radius and the same height.`, T`Find the ratio of their volumes.`];
       L.chips = [T`Volume of a cone`, T`Volume of a cylinder`];
       read(L, [T`radius r, height h for both`], T`Only the shapes differ.`);
-      step(L, T`Write both volumes`, [`V(cone) = 1/3 πr²h`, `V(cylinder) = πr²h`], T`Use the two formulas.`, [], true);
-      step(L, T`Take the ratio`, `V(cone) : V(cylinder) = 1/3 : 1 = 1 : 3`, T`πr²h cancels.`, [], true);
+      step(L, T`Write both volumes`, [`V(${T`cone`}) = 1/3 πr²h`, `V(${T`cylinder`}) = πr²h`], T`Use the two formulas.`, [], true);
+      step(L, T`Take the ratio`, `V(${T`cone`}) : V(${T`cylinder`}) = 1/3 : 1 = 1 : 3`, T`πr²h cancels.`, [], true);
       L.answers.push(T`Ratio of the volumes` + " = 1 : 3");
       done(L);
       L.check("ratio", (1 / 3) / 1, 1 / 3);
