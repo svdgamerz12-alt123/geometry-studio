@@ -146,9 +146,12 @@ class Lesson {
 /* ---------- multiple choice ---------- */
 /* a written value as a number: "30 cm", "40√2 cm", "6°" */
 function amount(text) {
-  const m = /^\s*[-−]?\s*(\d+(?:\.\d+)?)?\s*(√\s*(\d+))?\s*(?:°|(?:sq\.?\s*)?(?:cm|mm|km|m|units?)\s*(?:\^\s*2|²)?)?\s*[.,;]?\s*$/.exec(text);
-  if (!m || (!m[1] && !m[2])) return null;
-  const x = (m[1] ? +m[1] : 1) * (m[2] ? Math.sqrt(+m[3]) : 1);
+  /* a number, a surd, or one of them over another: 5, 3√2, 7/3, 1/√3, √3/2 */
+  const term = "(\\d+(?:\\.\\d+)?)?\\s*(?:√\\s*(\\d+))?";
+  const m = new RegExp("^\\s*[-−]?\\s*" + term + "(?:\\s*\\/\\s*" + term + ")?\\s*(?:°|(?:sq\\.?\\s*)?(?:cm|mm|km|m|units?)\\s*(?:\\^\\s*2|²)?)?\\s*[.,;]?\\s*$").exec(text);
+  if (!m || (!m[1] && !m[2]) || (/\//.test(text) && !m[3] && !m[4])) return null;
+  const part = (n, root) => (n ? +n : 1) * (root ? Math.sqrt(+root) : 1);
+  const x = part(m[1], m[2]) / (m[3] || m[4] ? part(m[3], m[4]) : 1);
   return /^\s*[-−]/.test(text) ? -x : x;
 }
 const plainWords = text => String(text).toLowerCase().replace(/[^a-z]+/g, " ").trim();
@@ -157,7 +160,8 @@ function choose(L, choices) {
   const asked = L.question.join(" "), per = T`Perimeter`, area = T`Area`;
   /* a chapter still worded in English is matched by the English words too */
   const relevant = L.answers.filter(a => new RegExp(`${per}|perimeter`, "i").test(asked) ? a.includes(per) || /perimeter/i.test(a) : /\barea\b/i.test(asked) ? a.includes(area) || /\barea\b/i.test(a) || /^A\(/.test(a) : true);
-  const values = relevant.flatMap(a => a.split(/=|≈/).slice(1).map(amount)).filter(x => x !== null);
+  /* "m: 1/√3" gives its value after a colon */
+  const values = relevant.flatMap(a => /[=≈]/.test(a) ? a.split(/=|≈/).slice(1).map(amount) : [amount(a.split(":").pop())]).filter(x => x !== null);
   const numeric = choices.map(amount);
   const hits = choices.map((c, i) => numeric[i] !== null ? values.some(v => Math.abs(v - numeric[i]) <= 0.006 + 1e-9 * Math.abs(v))
     : plainWords(c).length > 3 && relevant.some(a => ` ${plainWords(a)} `.includes(` ${plainWords(c)} `)));

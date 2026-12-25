@@ -55,13 +55,15 @@ function nameAll(q, list) {
   const taken = list.filter(p => p.name).map(p => p.name);
   let letters = null;
   const figure = q.match(/(?:Δ|□|\b(?:parallelogram|rectangle|rhombus|square|trapezium)\s+)\s*([A-Z]{3,4})\b/);
-  const row = q.match(/\b([A-Z])\s*,\s*([A-Z])\s*(?:,\s*([A-Z])\s*)?(?:,\s*([A-Z])\s*)?(?:and|&)\s+([A-Z])\b(?!\s*\()/) || q.match(/\bpoints\s+([A-Z])\s+and\s+([A-Z])\b(?!\s*\()/);
+  const row = q.match(/\b([A-Z])\s*,\s*([A-Z])\s*(?:,\s*([A-Z])\s*)?(?:,\s*([A-Z])\s*)?(?:and|&)\s+([A-Z])\b(?!\s*\()/) || q.match(/\b(?:points?|co-?ordinates\s+of)\s+(?:points?\s+)?([A-Z])\s+and\s+(?:point\s+)?([A-Z])\b(?!\s*\()/);
   const seg = q.match(/\b(?:joining|segment|seg|line|d\()\s*([A-Z])([A-Z])\b/i);
   for (const found of [figure && [...figure[1]], row && row.slice(1).filter(Boolean), seg && [seg[1], seg[2]]]) {
     if (!found) continue;
     const rest = found.filter(c => !taken.includes(c));
     if (rest.length === free.length && new Set(found).size === found.length) { letters = rest; break; }
   }
+  /* "… are (2, −3) and (−2, 0) respectively" says which is which: guessing letters would swap points */
+  if (!letters && /respectively/i.test(q.s)) return false;
   if (!letters) letters = R.spare(taken, ...["A", "B", "C", "D", "E", "F"].slice(0, free.length));
   free.forEach((p, i) => { p.name = letters[i]; p.given = false; });
   return true;
@@ -117,12 +119,124 @@ function inclination(q) {
   return { id: "slope-angle", values: { find: "angle", m: m.x, text: m.text ? { m: m.text } : {} } };
 }
 
+/* "A(a, 0), B(0, a)": every coordinate is a number times one letter */
+function lettered(q) {
+  const s = q.s;
+  if (!/\bdistances?\b|how\s+far|\blength\b/i.test(s) || /(?:\bis|=)\s*\d/i.test(s)) return null;
+  const all = /(?<![A-Za-z])([A-Z])(?![A-Za-z])\s*\(\s*(-?\s*\d*(?:\.\d+)?\s*[a-z]|0)\s*,\s*(-?\s*\d*(?:\.\d+)?\s*[a-z]|0)\s*\)/g;
+  const list = [...q.open().matchAll(all)];
+  if (list.length !== 2 || (q.open().match(/\(\s*[^()]*,[^()]*\)/g) || []).length !== 2) return null;
+  const letters = new Set(), values = { text: {} };
+  const amount = t => {
+    const m = /^(-?)(\d*(?:\.\d+)?)([a-z])?$/.exec(t.replace(/\s+/g, ""));
+    if (m[3]) letters.add(m[3]);
+    return m[3] ? (m[1] ? -1 : 1) * (m[2] ? +m[2] : 1) : 0;
+  };
+  list.forEach((m, i) => { values["ab"[i]] = m[1]; values["x" + (i + 1)] = amount(m[2]); values["y" + (i + 1)] = amount(m[3]); });
+  if (letters.size !== 1 || !"abkmp".includes([...letters][0])) return null;
+  values.letter = [...letters][0];
+  for (const m of list) q.used.push([m.index, m.index + m[0].length]);
+  return { id: "distance-letter", values };
+}
+
+/* a question answered by picking one of four points */
+function picked(q) {
+  const options = q.options;
+  if (!options || options.length !== 4) return null;
+  const pair = new RegExp("^\\s*\\(\\s*(" + COORD + ")\\s*,\\s*(" + COORD + ")\\s*\\)\\s*[.,;]?\\s*$");
+  const values = { text: {} };
+  for (let i = 0; i < 4; i++) {
+    const m = pair.exec(options[i]), x = m && coordinate(m[1]), y = m && coordinate(m[2]);
+    if (!x || !y || x.sym || y.sym) return null;
+    values["px" + (i + 1)] = x.x; values["py" + (i + 1)] = y.x;
+    if (x.text) values.text["px" + (i + 1)] = x.text;
+    if (y.text) values.text["py" + (i + 1)] = y.text;
+  }
+  const s = q.s;
+  const par = /\b([A-Z])([A-Z])\s+is\s+parallel\s+to\s+(?:the\s+)?([XY])[\s-]*ax[ie]s/i.exec(s);
+  if (par) {
+    const all = [...q.open().matchAll(new RegExp(PAIR, "g"))];
+    const given = all.length === 1 ? all[0] : new RegExp("\\b([A-Z])\\s+(?:are|is)\\s*\\(\\s*(" + COORD + ")\\s*,\\s*(" + COORD + ")\\s*\\)").exec(q.open());
+    if (!given) return null;
+    const x = coordinate(given[2]), y = coordinate(given[3]);
+    const named = q.match(/point\s+([A-Z])\s+(?:are|is)\b/), a = given[1] || (named && named[1]) || par[1];
+    if (!x || !y || x.sym || y.sym || (a !== par[1] && a !== par[2])) return null;
+    q.used.push([given.index, given.index + given[0].length]);
+    Object.assign(values, { cond: par[3].toUpperCase() === "Y" ? "parY" : "parX", a, b: a === par[1] ? par[2] : par[1], x1: x.x, y1: y.x });
+    q.chosen = true;
+    return { id: "pick-point", values };
+  }
+  const side = /(right|left)\s+(?:side\s+)?of\s+(?:the\s+)?origin\b[^.?]*?x[\s-]*ax[ie]s|(above|below)\s+(?:the\s+)?origin\b[^.?]*?y[\s-]*ax[ie]s/i.exec(s);
+  if (!side || new RegExp(PAIR).test(q.open())) return null;
+  values.cond = (side[1] || side[2]).toLowerCase();
+  q.chosen = true;
+  return { id: "pick-point", values };
+}
+
+/* "divided … at P, Q, R and S such that A-P-Q-R-S-B. If Q(…) and S(…) are given" */
+function fromTwo(q) {
+  const s = q.s;
+  if (!/(?:equal|congruent)\s+parts/i.test(s)) return null;
+  /* the order of the points: written as a chain, or as "seg AB … at P, Q, R and S" */
+  let chain = /(?<![A-Za-z])[A-Z](?:\s*-\s*[A-Z]){3,6}(?![A-Za-z])/.exec(s), names = chain && chain[0].split("-").map(c => c.trim());
+  if (!chain) {
+    const ends = /(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+divided|(?:[Ss]egment|[Ss]eg|[Dd]ivides?)\s+([A-Z])([A-Z])\b/.exec(s);
+    chain = /\bat\s+(?:the\s+)?(?:points?\s+)?([A-Z](?:\s*,\s*[A-Z])*\s*(?:and|&)\s*[A-Z])(?![A-Za-z(])/.exec(s);
+    if (!ends || !chain) return null;
+    names = [ends[1] || ends[3], ...chain[1].split(/\s*(?:,|and|&)\s*/), ends[2] || ends[4]];
+  }
+  const n = names.length - 1;
+  const said = /(\d+|two|three|four|five|six)\s+(?:equal|congruent)\s+parts/i.exec(s);
+  if (new Set(names).size !== n + 1 || (said && two(said[1]) !== n)) return null;
+  const found = [...q.open().matchAll(new RegExp(PAIR, "g"))];
+  if (found.length !== 2) return null;
+  const [p, r] = found.map(m => ({ name: m[1], x: coordinate(m[2]), y: coordinate(m[3]), at: m.index, end: m.index + m[0].length }));
+  const i = names.indexOf(p.name), j = names.indexOf(r.name);
+  /* with both ends given it is the ordinary division */
+  if (i < 0 || j < 0 || i === j || (Math.min(i, j) === 0 && Math.max(i, j) === n) || [p.x, p.y, r.x, r.y].some(c => !c || c.sym)) return null;
+  for (const o of [p, r]) q.used.push([o.at, o.end]);
+  q.used.push([chain.index, chain.index + chain[0].length]);
+  const values = { parts: n, i, j, x1: p.x.x, y1: p.y.x, x2: r.x.x, y2: r.y.x, names, text: {} };
+  for (const [k, c] of [["x1", p.x], ["y1", p.y], ["x2", r.x], ["y2", r.y]]) if (c.text) values.text[k] = c.text;
+  return { id: "parts-from-two", values };
+}
+
+/* "slope of each side", "slopes of the diagonals" */
+function slopesAll(q) {
+  const s = q.s;
+  const diag = /slopes?\s+of\s+(?:the\s+|both\s+(?:the\s+)?)?diagonals/i.test(s), sides = /slopes?\s+of\s+(?:each|all|every|the)\s+(?:of\s+the\s+|the\s+)?(?:three\s+|four\s+)?sides?\b/i.test(s);
+  if (!diag && !sides) return null;
+  const list = points(q);
+  if (!nameAll(q, list) || symbols(list).length || new Set(list.map(p => p.name)).size !== list.length) return null;
+  if (diag ? list.length !== 4 : list.length !== 3 && list.length !== 4) return null;
+  const figure = q.match(/(?:Δ|□|\b(?:triangle|parallelogram|rectangle|rhombus|square|trapezium|quadrilateral)\s+)\s*([A-Z]{3,4})\b/);
+  let ordered = list;
+  if (figure && figure[1].length === list.length && [...figure[1]].every(c => list.some(p => p.name === c))) ordered = [...figure[1]].map(c => list.find(p => p.name === c));
+  return { id: "slopes-all", values: into({ kind: diag ? "diagonals" : list.length === 3 ? "sides3" : "sides4" }, ordered) };
+}
+
+/* "find the slopes of these lines: 45°, 60°, 90°" */
+function manyAngles(q) {
+  const s = q.s;
+  if (!/slopes?\b/i.test(s) || !/angle|inclination/i.test(s) || new RegExp(PAIR).test(q.open())) return null;
+  const found = [...q.open().matchAll(/(\d+(?:\.\d+)?)\s*°/g)];
+  const list = found.length ? found.map(m => +m[1]) : q.angles.filter(a => !a.expr).map(a => a.x);
+  if (list.length < 2 || list.length > 3 || list.some(a => !(a >= 0 && a < 180))) return null;
+  for (const m of found) q.used.push([m.index, m.index + m[0].length]);
+  for (const a of q.angles) a.ok = true;
+  /* "(1) 45° (2) 60°": the item numbers are not part of the question */
+  for (const m of q.open().matchAll(/\(\s*(?:[1-3]|i{1,3})\s*\)/g)) q.used.push([m.index, m.index + m[0].length]);
+  return { id: "slope-angles", values: { count: String(list.length), a1: list[0], a2: list[1], a3: list[2] === undefined ? 90 : list[2], text: {} } };
+}
+
 function read(q) {
   const s = q.s;
+  const special = picked(q) || lettered(q) || fromTwo(q) || slopesAll(q) || manyAngles(q);
+  if (special) return special;
   if (!new RegExp(PAIR).test(q.open())) return inclination(q);
   const list = points(q);
   if (/\borigin\b/i.test(s) && !list.some(p => p.name === "O" || p.x.x === 0 && p.y.x === 0)) list.push({ name: "O", x: { x: 0 }, y: { x: 0 }, at: s.search(/\borigin\b/i), end: 0, origin: true });
-  nameAll(q, list);
+  if (!nameAll(q, list)) return unsure(T`I could not match the points to what is asked. Check the wording, or use Presets.`);
   /* the same point written twice counts once; one letter for two different points is a mistake */
   const pts = [];
   for (const p of list) {
@@ -258,6 +372,8 @@ function read(q) {
     const count = parts[1] ? two(parts[1]) : 3;
     q.take(/(\d+)\s+(?:equal|congruent)\s+parts/i);
     if (n !== 2 || syms.length || count < 2 || count > 6) return help();
+    const whole = q.match(/(?<![A-Za-z])([A-Z])([A-Z])\s+is\s+divided|(?:[Ss]egment|[Ss]eg|[Dd]ivides?)\s+([A-Z])([A-Z])\b/), ab = whole && [whole[1] || whole[3], whole[2] || whole[4]];
+    if (ab && pts.some(p => p.given !== false) && !pts.every(p => ab.includes(p.name))) return help();
     const named = q.match(/\bpoints?\s+([A-Z])\s*(?:,|and)\s/);
     const first = named && !pts.some(p => p.name === named[1]) ? named[1] : "P";
     return done("equal-parts", into({ parts: count, p: first }, pts));
@@ -381,6 +497,10 @@ function read(q) {
     if (n === 3 && /parallelogram|fourth/i.test(s)) {
       if (syms.length) return help();
       if (!/parallelogram/i.test(s)) return help();
+      if (/\bpossible\b/i.test(s)) {
+        const asks = q.match(/(?:fourth\s+vertex|vertex)\s+([A-Z])\b(?!\s*\()/);
+        return done("fourth-any", into({ d: asks && !pts.some(p => p.name === asks[1]) ? asks[1] : R.spare(pts.map(p => p.name), "D")[0] }, pts));
+      }
       let ordered = pts, fourth;
       const missing = names ? names.filter(c => !pts.some(p => p.name === c)) : [];
       if (names && missing.length === 1) {
@@ -415,6 +535,12 @@ function read(q) {
   }
 
   /* ---- triangles ---- */
+  if (n === 3 && !syms.length && !proof && /can\b[^?]*?\bform(?:s|ed)?\s+(?:a\s+)?triangle|is\s+a\s+triangle\s+formed|do\s+(?:they|these)\b[^?]*?form\s+a\s+triangle/i.test(s)) {
+    const [a, b, c] = pts, area = (b.x.x - a.x.x) * (c.y.x - a.y.x) - (b.y.x - a.y.x) * (c.x.x - a.x.x);
+    const size = Math.hypot(b.x.x - a.x.x, b.y.x - a.y.x) * Math.hypot(c.x.x - a.x.x, c.y.x - a.y.x);
+    if (Math.abs(area) <= 1e-9 * Math.max(1e-9, size)) return done("collinear", into({ method: "distance", claim: "ask", triangle: true }, pts));
+    return done("triangle-type", into({ claim: "ask" }, pts));
+  }
   if (n === 3 && /equilateral|isosceles|scalene|right[\s-]*angled|right\s+triangle|(?:type|kind)\s+of\s+(?:the\s+)?(?:triangle|Δ)|which\s+type|(?:vertices|sides?)\s+of\s+(?:a\s+|an\s+|the\s+)?(?:triangle|Δ)/i.test(s)) {
     if (syms.length) return help();
     const right = /right/i.test(s), iso = /isosceles/i.test(s);

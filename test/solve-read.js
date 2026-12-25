@@ -3,6 +3,21 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "read-mensuration", "read-mensuration-more"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["If A(1, -1), B(0, 4), C(-5, 3) are vertices of a triangle then find the slope of each side.", "slope of AC: −2/3"],
+  ["Angles made by the line with the positive direction of X-axis are given. Find the slope of these lines. (1) 45° (2) 60° (3) 90°", "60°: m = √3"],
+  ["Seg AB is parallel to Y-axis and coordinates of point A are (1, 3) then co-ordinates of point B can be (A) (3, 1) (B) (5, 3) (C) (3, 0) (D) (1, -3)", "Correct option: (D) (1, −3)"],
+  ["Find the distances between the following points. R(-3a, a), S(a, -2a)", "d(R, S) = 5a"],
+  ["Find the possible pairs of coordinates of the fourth vertex D of the parallelogram, if three of its vertices are A(5, 6), B(1, -2) and C(3, -2).", "D₃(−1, −10)"],
+  ["The line segment AB is divided into five congruent parts at P, Q, R and S such that A-P-Q-R-S-B. If point Q(12, 14) and S(4, 18) are given find the coordinates of A, P, R, B.", "A(20, 10)"],
+  ["Point P is the centre of the circle and AB is a diameter. Find the coordinates of point B if coordinates of point A and P are (2, -3) and (-2, 0) respectively.", "B(−6, 3)"],
+  ["Seg AB is divided into five congruent parts at P, Q, R and S. Q(12, 14) and S(4, 18). Find A.", "A(20, 10)"],
+  ["Out of the following, point ........ lies to the right of the origin on X-axis. (A) (-2, 0) (B) (0, 2) (C) (2, 3) (D) (2, 0)", "Correct option: (D) (2, 0)"],
+  ["Find the distances between the following points. A(a, 0), B(0, a)", "d(A, B) = a√2"],
+  ["In the following examples, can the segment joining the given points form a triangle? If triangle is formed, state the type of the triangle considering sides of the triangle. P(-2, -6), Q(-4, -2), R(-5, 0)", "So the segments joining them do not form a triangle."],
+  ["Can the segment joining the points A(√2, √2), B(-√2, -√2), C(-√6, √6) form a triangle? State its type.", "ΔABC is an equilateral triangle."],
+  ["Find k, if B(k, -5), C(1, 2) and slope of the line is 7.", "k = 0"],
+  ["Find the slope of the diagonals of a quadrilateral with vertices A(1, 7), B(6, 3), C(0, -3) and D(-3, 3).", "slope of BD: 0"],
+  ["A line makes an angle of 30° with the positive direction of X-axis. So the slope of the line is (A) 1/2 (B) √3/2 (C) 1/√3 (D) √3", "Correct option: (C) 1/√3"],
   ["Maximum number of tangents that can be drawn to a circle from a point outside it is (A) 2 (B) 1 (C) one and only one (D) 0", "2"],
   ["If ΔABC ~ ΔPQR and AB/PQ = 7/5, then (A) ΔABC is bigger (B) ΔPQR is bigger (C) both triangles will be equal (D) cannot be decided", "ΔABC is bigger"],
   ["How many tangents can be drawn to a circle from a point on the circle?", "1"],
@@ -551,6 +566,8 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "Seg AB is parallel to Y-axis and A is (1, 3). B can be (A) (1, 3) (B) (5, 3) (C) (1, 0) (D) (1, -3)",
+  "Seg AB is divided into five congruent parts. Q(12, 14) and S(4, 18). Find A.",
   "Chords AB and CD of a circle intersect at point E inside the circle. Prove that AE × EC = BE × ED.",
   "Chords AB and CD of a circle intersect at point E inside the circle. Prove that ∠AEC = 1/2 [m(arc AC) − m(arc BD)].",
   "Chords AB and CD of a circle intersect each other at point E in the exterior of the circle. Prove that ∠AEC = 1/2 [m(arc AD) − m(arc BC)].",

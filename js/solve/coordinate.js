@@ -351,7 +351,7 @@ def({
     S("unknown", T`The unknown coordinate`, "y3", UNKNOWN),
     ...slot(1, "a", 1, 2), ...slot(2, "b", 3, 6), ...slot(3, "c", 5, 10), ...slot(4, "d", 7, 9),
     F("m", T`Slope`, 2, { signed: true, show: v => v.cond === "slope" }),
-    Nm("a", T`First point`, "A"), Nm("b", T`Second point`, "B"), Nm("c", T`Third point`, "C"), Nm("d", T`Fourth point`, "D")
+    Nm("a", T`First point`, "A"), Nm("b", T`Second point`, "B"), Nm("c", T`Third point`, "C", { show: v => v.cond !== "slope" }), Nm("d", T`Fourth point`, "D", { show: v => v.cond === "parallel" })
   ],
   build(L, v) {
     const u = v.unknown, iu = +u[1], count = v.cond === "slope" ? 2 : v.cond === "collinear" ? 3 : 4;
@@ -451,6 +451,8 @@ def({
       L.beat({ title: T`Compare the lengths`, key: true, m: [`${p.n} + ${q.n} = ${p.w.len.text} + ${q.w.len.text} ${alike ? "= " + sumText : sumText}`, `${big.n} ${alike ? "=" : "≈"} ${alike ? big.w.len.text : num(big.w.len.value)}`, `${p.n} + ${q.n} ${yes ? "=" : "≠"} ${big.n}`], w: yes ? T`The two shorter lengths add up to the longest, so the three points lie on one line.` : T`The two shorter lengths do not add up to the longest, so the points form a triangle.`, hot: list.map(s => s.n) });
     }
     L.answers.push(verdict);
+    /* "can these points form a triangle?" */
+    if (v.triangle && yes) L.answers.push(T`So the segments joining them do not form a triangle.`);
     answerBeat(L, [AB, BC]);
     const lens = [sqDist(A, B), sqDist(B, C), sqDist(A, C)].map(Math.sqrt).sort((x, y) => x - y);
     L.check("collinear", yes ? 1 : 0, lens[0] + lens[1] - lens[2] < 1e-7 * lens[2] ? 1 : 0);
@@ -993,6 +995,195 @@ def({
     answerBeat(L, ["cir", "p" + v.p]);
     L.check("B on the circle", Math.sqrt(sqDist(P, B)), rv, 1e-6);
     L.check("C on the circle", Math.sqrt(sqDist(P, C)), rv, 1e-6);
+  }
+});
+/* ---------- slopes of all the sides, or of both diagonals ---------- */
+def({
+  id: "slopes-all", chapter, name: T`Slopes of the sides or diagonals`,
+  fields: [S("kind", T`Find the slopes of`, "sides3", [["sides3", T`the sides of a triangle`], ["sides4", T`the sides of a quadrilateral`], ["diagonals", T`the diagonals of a quadrilateral`]]),
+    ...XY(1, "a", 1, -1), ...XY(2, "b", 0, 4), ...XY(3, "c", -5, 3), ...XY(4, "d", -3, 3, { show: v => v.kind !== "sides3" }),
+    Nm("a", T`First vertex`, "A"), Nm("b", T`Second vertex`, "B"), Nm("c", T`Third vertex`, "C"), Nm("d", T`Fourth vertex`, "D", { show: v => v.kind !== "sides3" })],
+  build(L, v) {
+    const n = v.kind === "sides3" ? 3 : 4, names = [v.a, v.b, v.c, v.d].slice(0, n);
+    const pts = names.map((name, i) => point(v, name, "x" + (i + 1), "y" + (i + 1)));
+    distinct(L, pts);
+    const pairs = v.kind === "diagonals" ? [[0, 2], [1, 3]] : n === 3 ? [[0, 1], [1, 2], [0, 2]] : [[0, 1], [1, 2], [2, 3], [3, 0]];
+    const at = graph(L, pts), figure = names.join("");
+    if (v.kind === "diagonals") for (let i = 0; i < 4; i++) line(L, at, pts[i], pts[(i + 1) % 4], { c: "helper" });
+    for (const [i, j] of pairs) line(L, at, pts[i], pts[j], v.kind === "diagonals" ? { c: "mint", dash: true } : {});
+    for (const p of pts) plot(L, at, p);
+    const list = pts.map(p => p.label).join(", ");
+    L.question = [v.kind === "diagonals" ? T`Find the slopes of the diagonals of the quadrilateral with vertices ${list}.` : T`Find the slope of each side of ${figure} with vertices ${list}.`];
+    L.chips = [T`Slope of a line`];
+    given(L, pts);
+    slopeFormula(L);
+    for (const [i, j] of pairs) {
+      const P = pts[i], Q = pts[j], name = P.name + Q.name, s = slopeOf(slopeName(name), P, Q);
+      L.beat({ title: T`Slope of line ${name}`, m: s.lines, w: s.value === null ? T`We cannot divide by 0: the line is parallel to the Y-axis, so its slope is not defined.` : T`Use the points ${P.name} and ${Q.name}.`, hot: [name, "p" + P.name, "p" + Q.name] });
+      L.answers.push(`${slopeName(name)}: ${s.text}`);
+      if (s.value !== null) L.check("slope " + name, (at(Q)[1] - at(P)[1]) / (at(Q)[0] - at(P)[0]), s.value, 1e-7);
+      else L.check("vertical " + name, at(Q)[0], at(P)[0], 1e-9);
+    }
+    answerBeat(L, pairs.map(([i, j]) => pts[i].name + pts[j].name));
+  }
+});
+
+/* ---------- several angles with the X-axis, one after another ---------- */
+def({
+  id: "slope-angles", chapter, name: T`Slopes of lines from their angles`,
+  fields: [S("count", T`Number of angles`, "3", [["2", "2"], ["3", "3"]]),
+    F("a1", T`First angle (°)`, 45, { signed: true }), F("a2", T`Second angle (°)`, 60, { signed: true }), F("a3", T`Third angle (°)`, 90, { signed: true, show: v => v.count === "3" })],
+  build(L, v) {
+    const angles = [v.a1, v.a2, v.a3].slice(0, +v.count), R_ = 3, ids = [];
+    for (const a of angles) if (!(a >= 0 && a < 180)) L.cannot(T`The inclination of a line is from 0° up to, but not including, 180°.`);
+    L.axes("axes", -4, 4, -1.5, 4, { step: 1, sx: 1, sy: 1 });
+    L.seg("xpos", [0, 0], [3.5, 0], { c: "ink" });
+    L.pt("O", [0, 0]);
+    L.question = [T`Find the slopes of the lines which make these angles with the positive direction of the X-axis: ${angles.map(a => sh(a) + "°").join(", ")}.`];
+    L.chips = [T`Slope of a line`];
+    L.beat({ kind: "given", title: T`Read the question`, m: angles.map((a, i) => `θ${"₁₂₃"[i]} = ${sh(a)}°`), w: T`θ is the angle from the positive X-axis to the line, measured anticlockwise.` });
+    L.beat({ kind: "theorem", title: T`Slope and inclination`, m: "m = tan θ", w: T`The slope of a line is the tangent ratio of the angle it makes with the positive X-axis.` });
+    angles.forEach((a, i) => {
+      const id = "line" + i, rad = a * Math.PI / 180, tip = [R_ * Math.cos(rad), R_ * Math.sin(rad)], col = ["blue", "mint", "gold"][i];
+      L.seg(id, [-tip[0] * 0.3, -tip[1] * 0.3], tip, { c: col, hidden: true });
+      const on = [id];
+      if (a > 0.5) { L.ang("th" + i, [0, 0], [1, 0], tip, sh(a) + "°", { radius: 0.6 + 0.35 * i, c: col, hidden: true }); on.push("th" + i); }
+      const special = SPECIAL[a], vertical = near(a, 90, 1e-9);
+      const text = vertical ? T`not defined` : special !== undefined ? special : num(Math.tan(rad));
+      const rel = vertical ? " =" : special !== undefined ? " =" : " ≈";
+      L.beat({ title: T`Slope for ${sh(a) + "°"}`, key: true, m: vertical ? [`m = tan 90°`] : [`m = tan ${sh(a)}°`, `m${rel} ${text}`], w: vertical ? T`tan 90° is not defined: the line is parallel to the Y-axis.` : a > 90 ? T`For an obtuse angle, tan θ = −tan (180° − θ).` : special !== undefined ? T`This is a standard value of tan from the table.` : T`This value of tan is taken from a calculator or tables.`, on, hot: on });
+      L.answers.push(`${sh(a)}°: m${rel} ${text}`);
+      ids.push(id);
+    });
+    answerBeat(L, ids);
+    L.check("angles", angles.length, +v.count, 0);
+  }
+});
+
+/* ---------- which of four points fits ---------- */
+const PICK = { parY: T`seg {a}{b} is parallel to the Y-axis`, parX: T`seg {a}{b} is parallel to the X-axis`, right: T`right of the origin on the X-axis`, left: T`left of the origin on the X-axis`, above: T`above the origin on the Y-axis`, below: T`below the origin on the Y-axis` };
+def({
+  id: "pick-point", chapter, name: T`Choose the point that fits`,
+  fields: [S("cond", T`The point is`, "right", Object.entries(PICK)),
+    ...XY(1, "a", 1, 3, { show: v => v.cond === "parY" || v.cond === "parX" }),
+    ...[[T`x of option A`, T`y of option A`, -2, 0], [T`x of option B`, T`y of option B`, 0, 2], [T`x of option C`, T`y of option C`, 2, 3], [T`x of option D`, T`y of option D`, 2, 0]].flatMap(([lx, ly, x, y], i) => [F("px" + (i + 1), lx, x, { signed: true }), F("py" + (i + 1), ly, y, { signed: true })]),
+    Nm("a", T`Given point`, "A", { show: v => v.cond === "parY" || v.cond === "parX" }), Nm("b", T`Point to choose`, "B", { show: v => v.cond === "parY" || v.cond === "parX" })],
+  build(L, v) {
+    const par = v.cond === "parY" || v.cond === "parX", A = par ? point(v, v.a, "x1", "y1") : null;
+    const opts = [1, 2, 3, 4].map(i => { const x = v["px" + i], y = v["py" + i], tx = val(v, "px" + i), ty = val(v, "py" + i), o = "ABCD"[i - 1]; return { o, x, y, tx, ty, shown: `(${tx}, ${ty})` }; });
+    const tests = { parY: p => near(p.x, A.x, 1e-9) && !near(p.y, A.y, 1e-9), parX: p => near(p.y, A.y, 1e-9) && !near(p.x, A.x, 1e-9), right: p => near(p.y, 0, 1e-9) && p.x > 1e-9, left: p => near(p.y, 0, 1e-9) && p.x < -1e-9, above: p => near(p.x, 0, 1e-9) && p.y > 1e-9, below: p => near(p.x, 0, 1e-9) && p.y < -1e-9 };
+    const hits = opts.filter(tests[v.cond]);
+    if (hits.length !== 1) L.wrong(hits.length ? T`More than one option fits, so check the question.` : T`None of the four options fits. Check the question.`);
+    const hit = hits[0], at = graph(L, [...opts, ...(par ? [A] : []), { x: 0, y: 0 }]);
+    for (const p of opts) L.pt("o" + p.o, at(p), { name: `(${p.o})`, hidden: true });
+    if (par) { plot(L, at, A); L.seg("guide", at(A), at(hit), { c: "mint", hidden: true }); }
+    L.pt("Origin", at({ x: 0, y: 0 }), { name: "O" });
+    const what = I.t(PICK[v.cond]).replace("{a}", v.a).replace("{b}", v.b), list = opts.map(p => `(${p.o}) ${p.shown}`).join("    ");
+    L.question = [par ? T`${A.label} is given and ${what}. Which point can ${v.b} be?` : T`Which point lies ${what}?`, list];
+    L.chips = [T`Co-ordinates of a point`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [...(par ? [A.label] : []), ...opts.map(p => `(${p.o}) ${p.shown}`)], w: T`The four options are marked on the graph.`, on: opts.map(p => "po" + p.o) });
+    const rule = { parY: `x = ${par ? A.tx : ""}`, parX: `y = ${par ? A.ty : ""}`, right: "y = 0, x > 0", left: "y = 0, x < 0", above: "x = 0, y > 0", below: "x = 0, y < 0" }[v.cond];
+    const why = { parY: T`Every point on a line parallel to the Y-axis has the same x co-ordinate.`, parX: T`Every point on a line parallel to the X-axis has the same y co-ordinate.`, right: T`On the X-axis y is 0, and to the right of the origin x is positive.`, left: T`On the X-axis y is 0, and to the left of the origin x is negative.`, above: T`On the Y-axis x is 0, and above the origin y is positive.`, below: T`On the Y-axis x is 0, and below the origin y is negative.` }[v.cond];
+    L.beat({ kind: "theorem", title: T`What the point needs`, m: rule, w: why });
+    L.beat({ title: T`Check the options`, key: true, m: [`(${hit.o}) ${hit.shown}: ${rule}`], w: T`Only this option satisfies the condition.`, on: par ? ["guide"] : [], hot: ["po" + hit.o] });
+    L.answers.push(T`Correct option: ${`(${hit.o}) ${hit.shown}`}`);
+    answerBeat(L, ["po" + hit.o]);
+    L.check("fits", tests[v.cond](hit) ? 1 : 0, 1, 0);
+  }
+});
+
+/* ---------- distance between points written with a letter, such as (a, 0) and (0, a) ---------- */
+const times = (k, s) => near(k, 0, 1e-12) ? "0" : (near(k, 1, 1e-12) ? "" : near(k, -1, 1e-12) ? "−" : sh(k)) + s;
+def({
+  id: "distance-letter", chapter, name: T`Distance between points written with a letter`,
+  fields: [F("x1", T`x of the first point (times the letter)`, -3, { signed: true }), F("y1", T`y of the first point (times the letter)`, 1, { signed: true }),
+    F("x2", T`x of the second point (times the letter)`, 1, { signed: true }), F("y2", T`y of the second point (times the letter)`, -2, { signed: true }),
+    S("letter", T`The letter`, "a", [["a", "a"], ["b", "b"], ["k", "k"], ["m", "m"], ["p", "p"]]), Nm("a", T`First point`, "R"), Nm("b", T`Second point`, "S")],
+  build(L, v) {
+    const s = v.letter, P = { name: v.a, x: v.x1, y: v.y1 }, Q = { name: v.b, x: v.x2, y: v.y2 };
+    for (const p of [P, Q]) { p.tx = times(p.x, s); p.ty = times(p.y, s); p.label = `${p.name}(${p.tx}, ${p.ty})`; }
+    distinct(L, [P, Q]);
+    const dx = Q.x - P.x, dy = Q.y - P.y, sq = dx * dx + dy * dy, len = lengthOf(sq);
+    if (!len.exact && !len.rest) L.cannot(T`This question cannot be solved with these values.`);
+    const answer = len.exact ? times(len.value, s) : `${len.k === 1 ? "" : len.k}${s}√${len.rest}${len.den === 1 ? "" : "/" + len.den}`;
+    const at = graph(L, [P, Q]), name = `d(${v.a}, ${v.b})`;
+    line(L, at, P, Q); plot(L, at, P); plot(L, at, Q);
+    L.question = [T`Find the distance between the points ${P.label} and ${Q.label}.`];
+    L.chips = [T`Distance formula`];
+    given(L, [P, Q], [], T`The figure is drawn taking ${s} as 1 unit.`);
+    formulaBeat(L, [v.a + v.b]);
+    const wx = times(dx, s), wy = times(dy, s);
+    L.beat({ title: T`Put in the coordinates`, m: [`${name} = √[(${Q.tx} − ${wrap(P.tx)})² + (${Q.ty} − ${wrap(P.ty)})²]`, `= √[(${wx})² + (${wy})²]`], w: T`Subtract the coordinates of ${v.a} from those of ${v.b}.`, hot: ["p" + v.a, "p" + v.b] });
+    L.beat({ title: T`Simplify`, key: true, m: [`= √(${times(sq, s + "²")})`, `${name} = ${answer}`], w: T`Take ${s} as a positive number, so that √(${s}²) = ${s}.`, hot: [v.a + v.b] });
+    L.answers.push(`${name} = ${answer}`);
+    answerBeat(L, [v.a + v.b]);
+    L.check("distance", dist(at(P), at(Q)) / at.k, len.value, 1e-9);
+  }
+});
+
+/* ---------- all the places the fourth vertex can be ---------- */
+def({
+  id: "fourth-any", chapter, name: T`All possible fourth vertices of a parallelogram`,
+  fields: [...XY(1, "a", 5, 6), ...XY(2, "b", 1, -2), ...XY(3, "c", 3, -2), Nm("a", T`First vertex`, "A"), Nm("b", T`Second vertex`, "B"), Nm("c", T`Third vertex`, "C"), Nm("d", T`Fourth vertex`, "D")],
+  build(L, v) {
+    const A = point(v, v.a, "x1", "y1"), B = point(v, v.b, "x2", "y2"), C = point(v, v.c, "x3", "y3");
+    distinct(L, [A, B, C]);
+    if (inLine(A, B, C)) L.wrong(T`${v.a}, ${v.b} and ${v.c} lie on one line, so they cannot be corners of a parallelogram.`);
+    /* each of the three sides of the triangle can be the diagonal of the parallelogram */
+    const cases = [[A, C, B], [A, B, C], [B, C, A]].map(([p, q, o], i) => ({ p, q, o, D: made(v.d + "₁₂₃"[i], p.x + q.x - o.x, p.y + q.y - o.y) }));
+    const at = graph(L, [A, B, C, ...cases.map(c => c.D)]);
+    line(L, at, A, B); line(L, at, B, C); line(L, at, A, C);
+    for (const p of [A, B, C]) plot(L, at, p);
+    cases.forEach((c, i) => {
+      L.seg("e" + i, at(c.p), at(c.D), { c: ["mint", "gold", "violet"][i], dash: true, hidden: true });
+      L.seg("f" + i, at(c.q), at(c.D), { c: ["mint", "gold", "violet"][i], dash: true, hidden: true });
+      L.pt(c.D.name, at(c.D), { name: c.D.label, hidden: true });
+    });
+    L.question = [T`Three vertices of a parallelogram are ${A.label}, ${B.label} and ${C.label}.`, T`Find the possible coordinates of the fourth vertex ${v.d}.`];
+    L.chips = [T`Midpoint formula`];
+    given(L, [A, B, C], [], T`The order of the vertices is not stated, so any side of triangle ${v.a + v.b + v.c} can be a diagonal.`);
+    L.beat({ kind: "theorem", title: T`Diagonals of a parallelogram`, m: T`the diagonals have the same midpoint`, r: T`property of a parallelogram`, w: T`The diagonals of a parallelogram bisect each other.` });
+    cases.forEach((c, i) => {
+      const diag = c.p.name + c.q.name;
+      L.beat({ title: T`When ${diag} is a diagonal`, key: true, m: [`x = ${sumText([c.p.tx, c.q.tx])} − ${wrap(c.o.tx)} ${eq(c.D.x)} ${c.D.tx}`, `y = ${sumText([c.p.ty, c.q.ty])} − ${wrap(c.o.ty)} ${eq(c.D.y)} ${c.D.ty}`], w: T`The midpoint of ${diag} is also the midpoint of the other diagonal, which joins ${c.o.name} and ${v.d}.`, on: ["e" + i, "f" + i, "p" + c.D.name], hot: ["e" + i, "f" + i, diag] });
+      L.answers.push(c.D.label);
+      L.check("midpoints " + i, (c.p.x + c.q.x) / 2, (c.o.x + c.D.x) / 2, 1e-9);
+      L.check("midpoints y " + i, (c.p.y + c.q.y) / 2, (c.o.y + c.D.y) / 2, 1e-9);
+    });
+    answerBeat(L, cases.map(c => "p" + c.D.name));
+  }
+});
+
+/* ---------- a segment in equal parts, when two of the dividing points are known ---------- */
+def({
+  id: "parts-from-two", chapter, name: T`Equal parts when two points are known`,
+  fields: [F("parts", T`Number of equal parts`, 5, { type: "whole", max: 6 }), F("i", T`First known point is number`, 2, { type: "whole", zero: true, max: 6 }), F("j", T`Second known point is number`, 4, { type: "whole", zero: true, max: 6 }),
+    F("x1", T`x of the first known point`, 12, { signed: true }), F("y1", T`y of the first known point`, 14, { signed: true }), F("x2", T`x of the second known point`, 4, { signed: true }), F("y2", T`y of the second known point`, 18, { signed: true })],
+  build(L, v) {
+    const n = v.parts, i = v.i, j = v.j;
+    if (n < 2 || i > n || j > n || i === j) L.cannot(T`This question cannot be solved with these values.`);
+    const names = v.names && v.names.length === n + 1 ? [...v.names] : ["A", ..."PQRSTU".slice(0, n - 1), "B"];
+    const I1 = { name: names[i], x: v.x1, y: v.y1 }, J1 = { name: names[j], x: v.x2, y: v.y2 };
+    if (same(I1, J1)) L.cannot(T`${I1.name} and ${J1.name} are the same point.`);
+    const sx = (J1.x - I1.x) / (j - i), sy = (J1.y - I1.y) / (j - i);
+    const pts = names.map((name, k) => made(name, I1.x + (k - i) * sx, I1.y + (k - i) * sy));
+    const known = [pts[i], pts[j]], at = graph(L, pts), A = pts[0], B = pts[n];
+    L.seg("AB", at(A), at(B), { c: "blue" });
+    pts.forEach((p, k) => L.pt(p.name, at(p), { name: k === i || k === j ? p.label : p.name, hidden: !(k === i || k === j) }));
+    const chain = names.join("–");
+    L.question = [T`Seg ${A.name}${B.name} is divided into ${n} equal parts, ${chain}.`, T`${known[0].label} and ${known[1].label} are given. Find the other points.`];
+    L.chips = [T`Midpoint formula`];
+    L.beat({ kind: "given", title: T`Read the question`, m: [chain, known[0].label, known[1].label], w: T`All the parts are equal, so from one point to the next x and y change by the same amounts.` });
+    const gap = j - i;
+    L.beat({ title: T`Change in one part`, m: [`x: (${known[1].tx} − ${wrap(known[0].tx)}) ÷ ${gap < 0 ? "(" + sh(gap) + ")" : gap} ${eq(sx)} ${sh(sx)}`, `y: (${known[1].ty} − ${wrap(known[0].ty)}) ÷ ${gap < 0 ? "(" + sh(gap) + ")" : gap} ${eq(sy)} ${sh(sy)}`], w: T`From ${known[0].name} to ${known[1].name} the number of parts is ${Math.abs(gap)}.`, hot: ["p" + known[0].name, "p" + known[1].name] });
+    const rest = pts.map((p, k) => k).filter(k => k !== i && k !== j);
+    for (const k of rest) {
+      const p = pts[k], steps = k - i;
+      L.beat({ title: T`Find ${p.name}`, key: true, m: [`x = ${known[0].tx} + ${wrap(sh(steps))} × ${wrap(sh(sx))} ${eq(p.x)} ${p.tx}`, `y = ${known[0].ty} + ${wrap(sh(steps))} × ${wrap(sh(sy))} ${eq(p.y)} ${p.ty}`], w: steps > 0 ? T`Count the parts forward from ${known[0].name}.` : T`Count the parts backward from ${known[0].name}.`, on: ["p" + p.name], hot: ["p" + p.name] });
+      L.answers.push(p.label);
+    }
+    answerBeat(L, rest.map(k => "p" + pts[k].name));
+    for (let k = 1; k <= n; k++) L.check("part " + k, Math.sqrt(sqDist(pts[k - 1], pts[k])), Math.sqrt(sx * sx + sy * sy), 1e-7);
   }
 });
 })(this);

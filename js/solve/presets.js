@@ -190,6 +190,12 @@ const PRESETS = {
     ["cp-equal-chords-diameter", "Seg AB is a diameter of a circle with centre M. Seg MS ⊥ chord AD and seg MT ⊥ chord AC, ∠DAB ≅ ∠CAB. Prove that AD = AC."]
   ],
   coordinate: [
+    ["slopes-all", "If A(1, -1), B(0, 4), C(-5, 3) are vertices of a triangle then find the slope of each side."],
+    ["slope-angles", "Angles made by the line with the positive direction of X-axis are given. Find the slope of these lines. (1) 45° (2) 60° (3) 90°"],
+    ["pick-point", "Seg AB is parallel to Y-axis and coordinates of point A are (1, 3) then co-ordinates of point B can be (A) (3, 1) (B) (5, 3) (C) (3, 0) (D) (1, -3)"],
+    ["distance-letter", "Find the distances between the following points. R(-3a, a), S(a, -2a)"],
+    ["fourth-any", "Find the possible pairs of coordinates of the fourth vertex D of the parallelogram, if three of its vertices are A(5, 6), B(1, -2) and C(3, -2)."],
+    ["parts-from-two", "The line segment AB is divided into five congruent parts at P, Q, R and S such that A-P-Q-R-S-B. If point Q(12, 14) and S(4, 18) are given find the coordinates of A, P, R, B."],
     ["distance", "Find the distance between the points A(2, 3) and B(4, 1)."],
     ["distance-k", "The distance between points A(1, 15) and B(k, 7) is 10 units. Find k."],
     ["midpoint", "Find the coordinates of the midpoint of seg joining A(22, 20) and B(0, 16)."],
