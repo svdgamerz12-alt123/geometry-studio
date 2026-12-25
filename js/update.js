@@ -5,12 +5,12 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-25", date: [2026, 11, 25],
+  id: "2026-12-25-2", date: [2026, 11, 25],
   items: () => [
-    T`Maths 2: more textbook questions are solved, in all 7 chapters.`,
-    T`Some wrong answers in Co-ordinate Geometry and Mensuration are fixed.`,
-    T`Settings now slide open and closed.`,
-    T`The app now shows when it updates, and what changed.`
+    T`At least 16 new preset questions for each of the 7 chapters.`,
+    T`More kinds of geometry problems can be solved now.`,
+    T`Typed questions are understood in more wordings.`,
+    T`Tangents at the ends of a diameter or a chord are now handled correctly.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };

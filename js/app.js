@@ -143,9 +143,18 @@ const player = window.Player($("cv"), {
 /* ---------- ready questions ---------- */
 /* each part of the app has its own: the figures to construct there, ready problems in the solver.
    The constructions of the Std X textbook come first. */
-const TOPICS = ["Similar triangles", "Circles and tangents", "Combined and board questions", "Triangles", "Circles of a triangle", "Basics"];
+const TOPICS = ["Similar triangles", "Circles and tangents", "Combined and board questions", "More questions", "Triangles", "Circles of a triangle", "Basics"];
+/* the worded constructions are read once, the first time the list is shown */
+let worded = null;
+function wordedItems() {
+  if (!worded) worded = (window.ConstructPresets || []).map(text => Object.assign({ text }, window.Reader.read(text))).filter(got => got.status === "ok");
+  return worded.map(({ type: id, text, values }) => {
+    const t = C.TYPES.find(x => x.id === id);
+    return { group: "More questions", key: text, id, text, values, name: I.t(t.name), source: t.name };
+  });
+}
 function readyItems() {
-  if (!solving()) return C.TYPES.filter(t => !t.hidden).map(t => ({ group: t.group, key: t.id, id: t.id, text: t.text(C.defaults(t)), name: I.t(t.name), source: t.name }));
+  if (!solving()) return C.TYPES.filter(t => !t.hidden).map(t => ({ group: t.group, key: t.id, id: t.id, text: t.text(C.defaults(t)), name: I.t(t.name), source: t.name })).concat(wordedItems());
   return Object.entries(window.SolvePresets).flatMap(([chapter, items]) => items.map(([id, text]) => ({ group: S.CHAPTERS[chapter], key: text, id, text, name: I.t(S.byId(id).name), source: S.byId(id).name, proof: isProof(id, text) })));
 }
 let ready = null; /* the ready question on the screen */
@@ -203,13 +212,14 @@ function listReady() {
   list.replaceChildren(...order.flatMap(({ head, items }) => {
     const h = document.createElement("h3"); h.textContent = head;
     const row = document.createElement("div"); row.className = "ready-row";
-    row.append(...items.map(({ id, key, text, name }) => {
+    row.append(...items.map(picked => {
+      const { id, key, text, name } = picked;
       const b = document.createElement("button"), title = document.createElement("b"), q = document.createElement("span");
       b.type = "button"; b.dataset.key = key; b.setAttribute("aria-pressed", key === ready);
-      title.textContent = name; q.textContent = text; q.lang = solving() ? "en" : I.lang;
+      title.textContent = name; q.textContent = text; q.lang = solving() || picked.values ? "en" : I.lang;
       const short = shortName(id);
       if (short) { const tag = document.createElement("em"); tag.textContent = short; b.append(tag); }
-      b.append(title, q); b.onclick = () => solving() ? solveReady(text) : drawReady(id);
+      b.append(title, q); b.onclick = () => solving() ? solveReady(text) : drawReady(picked);
       return b;
     }));
     return [h, row];
@@ -230,15 +240,16 @@ function showPicked() {
 }
 $("pick").onchange = () => {
   const item = readyItems().find(p => p.key === $("pick").value);
-  if (item) solving() ? solveReady(item.text) : drawReady(item.id);
+  if (item) solving() ? solveReady(item.text) : drawReady(item);
 };
 function markReady(key) {
   ready = key; showPicked();
   for (const b of $("readyList").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.key === key);
 }
-function drawReady(id) {
-  hush(); choose(id, {}); markReady(id); openTweak(false);
-  if (draw({ play: true })) toFigure();
+/* a figure with its usual sizes, or a worded question with the sizes it gives */
+function drawReady({ id, key, text, values }) {
+  hush(); choose(id, values || {}); markReady(key); openTweak(false);
+  if (draw({ play: true, asked: values ? text : "" })) toFigure();
 }
 function solveReady(text) {
   /* a ready problem that comes with a diagram brings its own */

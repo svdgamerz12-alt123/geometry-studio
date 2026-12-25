@@ -288,5 +288,12 @@ for (const [text, want] of cases) {
   const miss = got.status !== want.status ? "status" : want.type && got.type !== want.type ? "type" : Object.entries(want.values || {}).filter(([k, v]) => got.values[k] !== v).map(([k]) => k).join(",");
   if (miss) { bad++; console.log(`FAIL [${miss}] ${text.slice(0, 90)}\n     got ${got.status} ${got.type || ""} ${got.message || ""} ${got.values ? JSON.stringify(got.values) : ""}`); }
 }
+/* every worded construction on the Presets tab is read, drawn, and leaves no instruction out */
+const C = require("../js/constructions.js"), Steps = require("../js/steps.js");
+for (const text of require("../js/presets-construct.js")) {
+  const got = read(text);
+  const type = C.TYPES.find(t => t.id === got.type && !t.hidden);
+  if (got.status !== "ok" || !type || C.run(got.type, got.values).error || Steps.unused(text, got, read)) { bad++; console.log("FAIL ready construction:", got.status, got.type, text); }
+}
 console.log(`${cases.length - bad} of ${cases.length} questions read correctly.`);
 process.exit(bad ? 1 : 0);

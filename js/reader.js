@@ -73,6 +73,8 @@ const MORE = {
   mutual: words(["each\\s+other", "one\\s+another", "mutually", "perpendicular\\s+tangents", "tangents?\\s+(?:(?:which|that)\\s+are\\s+)?(?:at\\s+right\\s+angles|perpendicular)",
     "परस्पर", "एक[\\s-]?दूसरे", "एकमेक", "પરસ્પર", "એકબીજા", "পরস্পর", "একে\\s?অপর", "ஒன்றுக்கொன்று", "పరస్పర", "ఒకదానికొకటి", "ಪರಸ್ಪರ", "ಒಂದಕ್ಕೊಂದು"]),
   diameterEnds: words(["(?:ends?|extremit(?:y|ies)|end[\\s-]?points?)\\s+of\\s+(?:a\\s+|the\\s+|its\\s+|any\\s+|one\\s+)?diameter(?:\\s+[A-Z]{2})?", "diametrically\\s+opposite",
+    "\\bdiameter(?:\\s+[A-Z]{2})?\\b[^.?!]{0,80}?\\btangents?\\b[^.?!]{0,40}?\\bat\\s+(?:its|the(?:ir)?|both(?:\\s+(?:its|the))?)\\s+(?:two\\s+)?(?:ends\\b|extremit|end[\\s-]?points\\b)",
+    "\\bdiameter(?:\\s+[A-Z]{2})?\\s*[.;,]\\s*(?:and\\s+|then\\s+|now\\s+)?(?:draw|construct)\\s+(?:the\\s+)?tangents?[^.?!]{0,40}?\\bat\\s+(?:its|the(?:ir)?|both(?:\\s+(?:its|the))?)\\s+(?:two\\s+)?(?:ends\\b|extremit|end[\\s-]?points\\b)",
     "व्यास\\s+के\\s+(?:दोनों\\s+)?(?:सिरों|अंत\\s?बिंदु\\S*)", "व्यासाच्या\\s+(?:दोन्ही\\s+)?(?:टोक\\S*|अंत्यबिंदू\\S*)", "વ્યાસના\\s+(?:બંને\\s+)?(?:છેડા\\S*|અંત્યબિંદુ\\S*)", "ব্যাসের\\s+(?:দুই\\s+)?প্রান্ত\\S*",
     "விட்டத்தின்\\s+(?:இரு\\s+)?முனை\\S*", "వ్యాసం?\\s+(?:యొక్క\\s+)?(?:రెండు\\s+)?చివర\\S*", "ವ್ಯಾಸದ\\s+(?:ಎರಡೂ\\s+)?ತುದಿ\\S*"]),
   twoPoints: words(["(?:two|2)\\s+(?:external\\s+|outside\\s+)?points", "\\bpoint\\s+[A-Z]\\s*(?:and|&)\\s*(?:the\\s+|a\\s+)?point\\s+[A-Z](?![A-Za-z])", "from\\s+(?:the\\s+)?points?\\s+[A-Z]\\s*(?:and|&)\\s*(?:from\\s+)?(?:point\\s+)?[A-Z](?![A-Za-z])", "दो\\s+(?:बाहरी\\s+|बाह्य\\s+)?बिंदु\\S*", "दोन\\s+बिंदू\\S*", "બે\\s+બિંદુ\\S*", "দুটি\\s+বিন্দু\\S*", "இரு\\s+புள்ளி\\S*", "రెండు\\s+బిందువు\\S*", "ಎರಡು\\s+ಬಿಂದು\\S*"]),
@@ -643,7 +645,7 @@ function tangents(f, s, notes) {
   if (dist === undefined && has(s, K.equalTo)) { dist = 2 * r; notes.push(T`The distance equals the diameter: ${2 * r} cm.`); }
   if (f.seg.size) return ask(T`I could not tell what ${[...f.seg.values()][0].name} is in this question.`);
 
-  const bothEnds = !!pair || !!through || /both\s+ends|ends\s+of|दोनों\s+सिरों|दोन्ही\s+टोक/.test(s);
+  const bothEnds = !!pair || !!through || /both\s+ends|ends\s+of|\bat\s+(?:its|the|their|these|both(?:\s+(?:its|the))?)\s+(?:two\s+)?(?:ends\b|extremit|end[\s-]?points\b)|\bend[\s-]?points\s+of\s+(?:the\s+|this\s+|that\s+)?chord|दोनों\s+सिरों|दोन्ही\s+टोक/i.test(s);
   if (hasChord && dist === undefined) {
     const letters = chordName || pairName || "PQ";
     if (bothEnds || !without) {
@@ -1126,7 +1128,30 @@ function radiusWithin({ lo, hi }, chord) {
   return round > low && round < high ? round : Math.round(r * 1000) / 1000;
 }
 
+/* other ways of saying a construction, tried only when the question is refused as written */
+function usual(raw, notes) {
+  let s = String(raw || "");
+  if (!/Δ|\btriangle\s+[A-Z]{3}\b/.test(s)) s = s.replace(/\ba\s+right[\s-]?angled?\s+triangle\s+(?:whose|in\s+which\s+the)\s+(?:perpendicular\s+sides|sides\s+(?:containing|forming|making)\s+the\s+right\s+angle|legs)\s+(?:are|measure)\s+(\d+(?:\.\d+)?)\s*cm\s+and\s+(\d+(?:\.\d+)?)\s*cm\b\s*,?\s*(?:and\s+)?/i, "ΔABC with AB = $1 cm, ∠B = 90° and BC = $2 cm. ");
+  const out = /\ba\s+point\s+(?:which\s+is\s+)?(\d+(?:\.\d+)?)\s*cm\s+outside\s+the\s+circle\b/i.exec(s);
+  const radius = /\bradius\s+(?:is\s+|of\s+|=\s*)?(\d+(?:\.\d+)?)\s*cm/i.exec(s), diameter = /\bdiameter\s+(?:is\s+|of\s+|=\s*)?(\d+(?:\.\d+)?)\s*cm/i.exec(s);
+  if (out && (radius || diameter)) {
+    const r = radius ? +radius[1] : +diameter[1] / 2, d = Math.round((r + +out[1]) * 1000) / 1000;
+    s = s.slice(0, out.index) + `a point at a distance of ${d} cm from the centre` + s.slice(out.index + out[0].length);
+    notes.push(T`A point ${out[1]} cm outside the circle is ${r} + ${out[1]} = ${d} cm from the centre.`);
+  }
+  return s;
+}
 function read(raw) {
+  const first = readAs(raw);
+  if (first.status !== "ask" && first.status !== "unsupported") return first;
+  const notes = [], again = usual(raw, notes);
+  if (again === String(raw || "")) return first;
+  const second = readAs(again);
+  if (second.status !== "ok" && second.status !== "wrong") return first;
+  if (notes.length) second.notes = [...notes, ...(second.notes || [])];
+  return second;
+}
+function readAs(raw) {
   const notes = [];
   let s = tidy(raw, notes);
   if (!s) return ask(T`Type or photograph a question first.`);

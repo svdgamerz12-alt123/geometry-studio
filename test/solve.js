@@ -2,7 +2,7 @@
    gives an answer its own numeric checks must have passed. */
 const K = require("../js/solve/core.js");
 require("../js/solve/circle.js"); require("../js/solve/circle2.js"); require("../js/solve/theorem-circle.js"); require("../js/solve/area.js"); require("../js/solve/ratio.js");
-require("../js/solve/similarity.js"); require("../js/solve/pythagoras.js"); require("../js/solve/coordinate.js"); require("../js/solve/proof.js"); require("../js/solve/theorem.js"); require("../js/solve/theorem-sim.js"); require("../js/solve/proof-sim.js"); require("../js/solve/proof-circle.js"); require("../js/solve/trig.js"); require("../js/solve/trig-heights.js"); require("../js/solve/trig-more.js"); require("../js/solve/mensuration.js"); require("../js/solve/mensuration-more.js");
+require("../js/solve/similarity.js"); require("../js/solve/pythagoras.js"); require("../js/solve/coordinate.js"); require("../js/solve/proof.js"); require("../js/solve/theorem.js"); require("../js/solve/theorem-sim.js"); require("../js/solve/proof-sim.js"); require("../js/solve/proof-circle.js"); require("../js/solve/trig.js"); require("../js/solve/trig-heights.js"); require("../js/solve/trig-more.js"); require("../js/solve/mensuration.js"); require("../js/solve/mensuration-more.js"); require("../js/solve/extra.js");
 let seed = 7;
 const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
