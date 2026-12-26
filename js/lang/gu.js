@@ -1133,8 +1133,14 @@ const table = {"over half":"અડધાથી વધુ",
 "Tap the paper if it looks blurry.":"ઝાંખું દેખાય તો કાગળ પર ટૅપ કરો.",
 "No drawn line was found under the hologram. Draw it, then tap Realign.":"હોલોગ્રામની નીચે દોરેલી રેખા મળી નહીં. રેખા દોરો, પછી 'ફરી ગોઠવો' દબાવો.",
 "The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.":"આખી આકૃતિ દૃશ્યમાં સમાતી નથી. ફોન ઊંચો કરો અથવા કાગળ ખસેડો, પછી 'ફરી ગોઠવો' દબાવો.",
-"The hologram now plays right on the live camera picture, in full screen.":"હોલોગ્રામ હવે સીધો કૅમેરાના લાઇવ દૃશ્ય પર, પૂર્ણ સ્ક્રીનમાં ચાલે છે.",
-"The camera picture is sharper. On phones that allow it, tap the paper to focus.":"કૅમેરાનું ચિત્ર હવે વધુ સ્પષ્ટ છે. જે ફોનમાં સુવિધા હોય, ત્યાં ફોકસ માટે કાગળ પર ટૅપ કરો."};
+"Advanced 3D":"ઍડવાન્સ 3D",
+"This device cannot show the 3D hologram.":"આ ડિવાઇસ 3D હોલોગ્રામ બતાવી શકતું નથી.",
+"Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"કાગળની કિનારીઓ દૃશ્યમાં રાખો. પછી ફોન ખસેડો તોપણ હોલોગ્રામ કાગળ પર જ રહે છે.",
+"Point the camera at your paper again.":"કૅમેરાને ફરી તમારા કાગળ તરફ રાખો.",
+"Too little to hold on to. Keep the edges of the paper or some print in view.":"ટકી રહેવા માટે પૂરતાં નિશાન દેખાતાં નથી. કાગળની કિનારીઓ કે કંઈક છાપેલું દૃશ્યમાં રાખો.",
+"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"હોલોગ્રામમાં નવું: ઍડવાન્સ 3D. ફોન ફેરવો તોપણ માપપટ્ટી, પરિકર અને પેન્સિલ તમારા કાગળ પર જ રહે છે.",
+"The hologram now opens with a button below the animation.":"હોલોગ્રામ હવે એનિમેશનની નીચેના બટનથી ખૂલે છે.",
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"આ ફોન ઍડવાન્સ 3D માટે ધીમો છે, તેથી સામાન્ય હોલોગ્રામ બતાવાય છે."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

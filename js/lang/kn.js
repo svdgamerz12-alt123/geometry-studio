@@ -1133,8 +1133,14 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Tap the paper if it looks blurry.":"ಮಸುಕಾಗಿ ಕಂಡರೆ ಕಾಗದದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
 "No drawn line was found under the hologram. Draw it, then tap Realign.":"ಹೋಲೋಗ್ರಾಮ್ ಕೆಳಗೆ ರಚಿಸಿದ ರೇಖೆ ಕಂಡುಬಂದಿಲ್ಲ. ರೇಖೆ ರಚಿಸಿ, ನಂತರ 'ಮತ್ತೆ ಹೊಂದಿಸಿ' ಒತ್ತಿ.",
 "The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.":"ಇಡೀ ಚಿತ್ರ ನೋಟದಲ್ಲಿ ಹಿಡಿಸುತ್ತಿಲ್ಲ. ಫೋನ್ ಮೇಲಕ್ಕೆತ್ತಿ ಅಥವಾ ಕಾಗದ ಸರಿಸಿ, ನಂತರ 'ಮತ್ತೆ ಹೊಂದಿಸಿ' ಒತ್ತಿ.",
-"The hologram now plays right on the live camera picture, in full screen.":"ಹೋಲೋಗ್ರಾಮ್ ಈಗ ನೇರವಾಗಿ ಕ್ಯಾಮೆರಾ ನೋಟದ ಮೇಲೆಯೇ, ಪೂರ್ಣ ಪರದೆಯಲ್ಲಿ ಚಲಿಸುತ್ತದೆ.",
-"The camera picture is sharper. On phones that allow it, tap the paper to focus.":"ಕ್ಯಾಮೆರಾ ಚಿತ್ರ ಈಗ ಇನ್ನಷ್ಟು ಸ್ಪಷ್ಟವಾಗಿದೆ. ಸೌಲಭ್ಯವಿರುವ ಫೋನ್‌ಗಳಲ್ಲಿ ಫೋಕಸ್‌ಗಾಗಿ ಕಾಗದದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ."};
+"Advanced 3D":"ಅಡ್ವಾನ್ಸ್ಡ್ 3D",
+"This device cannot show the 3D hologram.":"ಈ ಸಾಧನಕ್ಕೆ 3D ಹೋಲೋಗ್ರಾಮ್ ತೋರಿಸಲು ಆಗುವುದಿಲ್ಲ.",
+"Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"ಕಾಗದದ ಅಂಚುಗಳು ನೋಟದಲ್ಲಿರಲಿ. ಆಗ ಫೋನ್ ಸರಿಸಿದರೂ ಹೋಲೋಗ್ರಾಮ್ ಕಾಗದದ ಮೇಲೆಯೇ ಇರುತ್ತದೆ.",
+"Point the camera at your paper again.":"ಕ್ಯಾಮೆರಾವನ್ನು ಮತ್ತೆ ನಿಮ್ಮ ಕಾಗದದ ಕಡೆಗೆ ಹಿಡಿಯಿರಿ.",
+"Too little to hold on to. Keep the edges of the paper or some print in view.":"ಹಿಡಿದುಕೊಳ್ಳಲು ಸಾಕಷ್ಟು ಗುರುತುಗಳು ಕಾಣುತ್ತಿಲ್ಲ. ಕಾಗದದ ಅಂಚುಗಳು ಅಥವಾ ಸ್ವಲ್ಪ ಮುದ್ರಿತ ಭಾಗ ನೋಟದಲ್ಲಿರಲಿ.",
+"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"ಹೋಲೋಗ್ರಾಮ್‌ನಲ್ಲಿ ಹೊಸದು: ಅಡ್ವಾನ್ಸ್ಡ್ 3D. ಫೋನ್ ಸರಿಸಿದರೂ ಅಳತೆಪಟ್ಟಿ, ಕೈವಾರ ಮತ್ತು ಪೆನ್ಸಿಲ್ ನಿಮ್ಮ ಕಾಗದದ ಮೇಲೆಯೇ ಇರುತ್ತವೆ.",
+"The hologram now opens with a button below the animation.":"ಹೋಲೋಗ್ರಾಮ್ ಈಗ ಅನಿಮೇಷನ್ ಕೆಳಗಿನ ಬಟನ್‌ನಿಂದ ತೆರೆಯುತ್ತದೆ.",
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"ಈ ಫೋನ್ ಅಡ್ವಾನ್ಸ್ಡ್ 3Dಗೆ ನಿಧಾನವಾಗಿದೆ, ಆದ್ದರಿಂದ ಸಾಮಾನ್ಯ ಹೋಲೋಗ್ರಾಮ್ ತೋರಿಸಲಾಗಿದೆ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

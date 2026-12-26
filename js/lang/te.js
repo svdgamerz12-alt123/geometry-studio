@@ -1133,8 +1133,14 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Tap the paper if it looks blurry.":"మసకగా కనిపిస్తే కాగితంపై నొక్కండి.",
 "No drawn line was found under the hologram. Draw it, then tap Realign.":"హోలోగ్రామ్ కింద గీసిన రేఖ కనబడలేదు. రేఖ గీసి, 'మళ్ళీ సరిచేయండి' నొక్కండి.",
 "The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.":"మొత్తం చిత్రం దృశ్యంలో పట్టడం లేదు. ఫోన్‌ను పైకి ఎత్తండి లేదా కాగితాన్ని జరిపి, 'మళ్ళీ సరిచేయండి' నొక్కండి.",
-"The hologram now plays right on the live camera picture, in full screen.":"హోలోగ్రామ్ ఇప్పుడు నేరుగా కెమెరా దృశ్యంపైనే, పూర్తి తెరలో నడుస్తుంది.",
-"The camera picture is sharper. On phones that allow it, tap the paper to focus.":"కెమెరా చిత్రం ఇప్పుడు మరింత స్పష్టంగా ఉంటుంది. సౌకర్యం ఉన్న ఫోన్‌లలో ఫోకస్ కోసం కాగితంపై నొక్కండి."};
+"Advanced 3D":"అడ్వాన్స్‌డ్ 3D",
+"This device cannot show the 3D hologram.":"ఈ పరికరం 3D హోలోగ్రామ్‌ను చూపలేదు.",
+"Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"కాగితం అంచులు దృశ్యంలో ఉంచండి. అప్పుడు ఫోన్ కదిపినా హోలోగ్రామ్ కాగితంపైనే ఉంటుంది.",
+"Point the camera at your paper again.":"కెమెరాను మళ్ళీ మీ కాగితం వైపు చూపండి.",
+"Too little to hold on to. Keep the edges of the paper or some print in view.":"పట్టుకోవడానికి తగినన్ని గుర్తులు కనిపించడం లేదు. కాగితం అంచులు లేదా కొంత ముద్రణ దృశ్యంలో ఉంచండి.",
+"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"హోలోగ్రామ్‌లో కొత్తది: అడ్వాన్స్‌డ్ 3D. ఫోన్ కదిపినా స్కేలు, వృత్తలేఖిని, పెన్సిల్ మీ కాగితంపైనే ఉంటాయి.",
+"The hologram now opens with a button below the animation.":"హోలోగ్రామ్ ఇప్పుడు యానిమేషన్ కింద ఉన్న బటన్‌తో తెరుచుకుంటుంది.",
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"ఈ ఫోన్ అడ్వాన్స్‌డ్ 3Dకి నెమ్మదిగా ఉంది, కాబట్టి సాధారణ హోలోగ్రామ్ చూపబడుతోంది."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

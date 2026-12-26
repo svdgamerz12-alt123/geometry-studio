@@ -666,13 +666,14 @@ holo.onclick = () => {
   if (solving() || !scene) return;
   if (player.info().playing) toggle();
   hush();
-  holo.setAttribute("aria-checked", true);
+  holo.setAttribute("aria-pressed", true);
   window.Hologram.open({
     scene, lend: player.lend, look: "premium-paper",
+    advanced: !!settings.holo3d, setAdvanced: on => { settings.holo3d = on; store.set("gs-settings", settings); },
     voiceOn: () => settings.voice && Voice.supported, setVoice, hush, busy: () => settings.voice && Voice.busy(),
     speak: words => { if (settings.voice) say(aloud(words)); },
     line: i => { const s = voiced.steps[i]; return (s.note ? s.note.say + ". " : "") + s.text; },
-    closed: () => holo.setAttribute("aria-checked", false)
+    closed: () => holo.setAttribute("aria-pressed", false)
   });
 };
 

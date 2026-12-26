@@ -1133,8 +1133,14 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Tap the paper if it looks blurry.":"மங்கலாகத் தெரிந்தால் காகிதத்தைத் தொடு.",
 "No drawn line was found under the hologram. Draw it, then tap Realign.":"ஹோலோகிராமின் கீழ் வரைந்த கோடு எதுவும் இல்லை. கோட்டை வரைந்து, 'மீண்டும் பொருத்து' என்பதைத் தொடு.",
 "The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.":"முழுப் படமும் காட்சியில் அடங்கவில்லை. தொலைபேசியை உயர்த்து அல்லது காகிதத்தை நகர்த்தி, 'மீண்டும் பொருத்து' என்பதைத் தொடு.",
-"The hologram now plays right on the live camera picture, in full screen.":"ஹோலோகிராம் இப்போது நேரடி கேமரா காட்சியின் மேலேயே, முழுத் திரையில் இயங்கும்.",
-"The camera picture is sharper. On phones that allow it, tap the paper to focus.":"கேமரா படம் இப்போது மேலும் தெளிவாக உள்ளது. வசதி உள்ள தொலைபேசிகளில் குவியத்துக்கு காகிதத்தைத் தொடு."};
+"Advanced 3D":"மேம்பட்ட 3D",
+"This device cannot show the 3D hologram.":"இந்த சாதனத்தால் 3D ஹோலோகிராமைக் காட்ட முடியாது.",
+"Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"காகிதத்தின் ஓரங்கள் காட்சியில் இருக்கட்டும். அப்போது தொலைபேசியை நகர்த்தினாலும் ஹோலோகிராம் காகிதத்தின் மேலேயே இருக்கும்.",
+"Point the camera at your paper again.":"கேமராவை மீண்டும் உன் காகிதத்தை நோக்கிக் காட்டு.",
+"Too little to hold on to. Keep the edges of the paper or some print in view.":"பற்றிக்கொள்ள போதிய அடையாளங்கள் இல்லை. காகிதத்தின் ஓரங்கள் அல்லது அச்சிட்ட பகுதி காட்சியில் இருக்கட்டும்.",
+"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"ஹோலோகிராமில் புதியது: மேம்பட்ட 3D. தொலைபேசியை நகர்த்தினாலும் அளவுகோல், கவராயம், பென்சில் உன் காகிதத்தின் மேலேயே இருக்கும்.",
+"The hologram now opens with a button below the animation.":"ஹோலோகிராம் இப்போது அசைவூட்டத்தின் கீழுள்ள பொத்தானால் திறக்கும்.",
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"இந்தத் தொலைபேசி மேம்பட்ட 3D-க்கு மெதுவானது, எனவே சாதாரண ஹோலோகிராம் காட்டப்படுகிறது."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

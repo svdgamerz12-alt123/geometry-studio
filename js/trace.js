@@ -238,6 +238,18 @@ function refine(I, T, strokes, tau, hold, wide) {
   return best;
 }
 
-const api = { plan, transform, nudge, grey, threshold, inked, seen, besides, paper, disturbed, fitScore, refine, at, lengthOf, distTo, dist };
+/* where a drawn line really stops, near the end it should have (end 0 or 1): the student's own point, as a place
+   in the picture. null if it runs on, or stops short, by more than `reach` centimetres */
+function endOf(I, T, stroke, end, tau, reach = 0.5) {
+  if (stroke.k !== "line") return null;
+  const p = end ? stroke.q : stroke.p, o = end ? stroke.p : stroke.q, d = dist(p, o) || 1, u = [(p[0] - o[0]) / d, (p[1] - o[1]) / d], n = T.normal([-u[1], u[0]]), gap = Math.max(3, Math.round(0.12 * T.s));
+  let last = null, bare = 0;
+  for (let t = -reach - 0.1; t <= reach + 0.35; t += 0.02) {
+    const q = T.map([p[0] + u[0] * t, p[1] + u[1] * t]), r = ridge(I, q[0], q[1], n[0], n[1], 2, gap);
+    if (r.c > 0.8 * tau) { if (bare > 9 && last !== null) break; last = t; bare = 0; } else bare++;
+  }
+  return last === null || last < -reach || last > reach ? null : T.map([p[0] + u[0] * last, p[1] + u[1] * last]);
+}
+const api = { plan, transform, nudge, grey, threshold, inked, seen, besides, paper, disturbed, fitScore, refine, endOf, at, lengthOf, distTo, dist };
 if (node) module.exports = api; else g.Trace = api;
 })(this);

@@ -1133,8 +1133,14 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Tap the paper if it looks blurry.":"ঝাপসা দেখালে কাগজের ওপর ট্যাপ করো।",
 "No drawn line was found under the hologram. Draw it, then tap Realign.":"হলোগ্রামের নিচে আঁকা কোনো রেখা পাওয়া যায়নি। রেখাটি আঁকো, তারপর 'আবার মিলিয়ে নাও' চাপো।",
 "The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.":"পুরো চিত্রটি দৃশ্যে ধরছে না। ফোন উঁচু করো বা কাগজ সরাও, তারপর 'আবার মিলিয়ে নাও' চাপো।",
-"The hologram now plays right on the live camera picture, in full screen.":"হলোগ্রাম এখন সরাসরি ক্যামেরার দৃশ্যের ওপর, পূর্ণ পর্দায় চলে।",
-"The camera picture is sharper. On phones that allow it, tap the paper to focus.":"ক্যামেরার ছবি এখন আরও স্পষ্ট। যে ফোনে সুবিধা আছে, সেখানে ফোকাসের জন্য কাগজে ট্যাপ করো।"};
+"Advanced 3D":"অ্যাডভান্সড 3D",
+"This device cannot show the 3D hologram.":"এই ডিভাইস 3D হলোগ্রাম দেখাতে পারে না।",
+"Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"কাগজের ধারগুলো দৃশ্যে রাখো। তাহলে ফোন নাড়ালেও হলোগ্রাম কাগজের ওপরেই থাকে।",
+"Point the camera at your paper again.":"ক্যামেরাটি আবার তোমার কাগজের দিকে ধরো।",
+"Too little to hold on to. Keep the edges of the paper or some print in view.":"ধরে রাখার মতো যথেষ্ট চিহ্ন দেখা যাচ্ছে না। কাগজের ধার বা কিছু ছাপা অংশ দৃশ্যে রাখো।",
+"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"হলোগ্রামে নতুন: অ্যাডভান্সড 3D। ফোন ঘোরালেও স্কেল, কম্পাস ও পেনসিল তোমার কাগজের ওপরেই থাকে।",
+"The hologram now opens with a button below the animation.":"হলোগ্রাম এখন অ্যানিমেশনের নিচের বোতাম দিয়ে খোলে।",
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"এই ফোনটি অ্যাডভান্সড 3D-এর জন্য ধীর, তাই সাধারণ হলোগ্রাম দেখানো হচ্ছে।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

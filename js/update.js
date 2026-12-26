@@ -5,10 +5,10 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-26-3", date: [2026, 11, 26],
+  id: "2026-12-26-4", date: [2026, 11, 26],
   items: () => [
-    T`The hologram now plays right on the live camera picture, in full screen.`,
-    T`The camera picture is sharper. On phones that allow it, tap the paper to focus.`
+    T`New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.`,
+    T`The hologram now opens with a button below the animation.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };

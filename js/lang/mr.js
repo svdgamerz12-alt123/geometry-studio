@@ -5562,8 +5562,14 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Tap the paper if it looks blurry.":"अस्पष्ट दिसल्यास कागदावर टॅप करा.",
 "No drawn line was found under the hologram. Draw it, then tap Realign.":"होलोग्रामखाली काढलेली रेषा सापडली नाही. रेषा काढा, मग 'पुन्हा जुळवा' दाबा.",
 "The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.":"संपूर्ण आकृती दृश्यात मावत नाही. फोन वर उचला किंवा कागद सरकवा, मग 'पुन्हा जुळवा' दाबा.",
-"The hologram now plays right on the live camera picture, in full screen.":"होलोग्राम आता थेट कॅमेऱ्याच्या दृश्यावर, पूर्ण स्क्रीनवर चालतो.",
-"The camera picture is sharper. On phones that allow it, tap the paper to focus.":"कॅमेऱ्याचे चित्र आता अधिक स्पष्ट आहे. सुविधा असलेल्या फोनवर फोकससाठी कागदावर टॅप करा."
+"Advanced 3D":"ॲडव्हान्स 3D",
+"This device cannot show the 3D hologram.":"हे डिव्हाइस 3D होलोग्राम दाखवू शकत नाही.",
+"Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"कागदाच्या कडा दृश्यात ठेवा. मग फोन हलवला तरी होलोग्राम कागदावरच राहतो.",
+"Point the camera at your paper again.":"कॅमेरा पुन्हा तुमच्या कागदाकडे धरा.",
+"Too little to hold on to. Keep the edges of the paper or some print in view.":"टिकून राहण्यासाठी पुरेशा खुणा दिसत नाहीत. कागदाच्या कडा किंवा काही छापील मजकूर दृश्यात ठेवा.",
+"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"होलोग्राममध्ये नवीन: ॲडव्हान्स 3D. फोन फिरवला तरी पट्टी, कंपास आणि पेन्सिल तुमच्या कागदावरच राहतात.",
+"The hologram now opens with a button below the animation.":"होलोग्राम आता ॲनिमेशनखालील बटणाने उघडतो.",
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"हा फोन ॲडव्हान्स 3D साठी मंद आहे, म्हणून साधा होलोग्राम दाखवला आहे."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);

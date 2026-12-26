@@ -1,32 +1,38 @@
-/* The Hologram switch under the animation, and the camera view it opens (js/hologram.js). */
-.holo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
-[data-skin] .holo-row button{position:relative;flex:0 0 auto;width:56px;min-height:32px;height:32px;padding:0;border-radius:99px;border:1px solid var(--rule);background:var(--panel)}
-[data-skin] .holo-row button i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:transform .22s cubic-bezier(.22,.9,.24,1),background .22s}
-[data-skin] .holo-row button[aria-checked="true"]{border-color:var(--gold)}
-[data-skin] .holo-row button[aria-checked="true"] i{transform:translateX(24px);background:var(--gold)}
+/* The Hologram button under the animation, and the camera view it opens (js/hologram.js). */
+.holo-row{display:flex;justify-content:center;margin-top:8px}
+[data-skin] .holo-row button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 18px;border-radius:99px;font-size:13px}
+.holo-row svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+[data-skin] .holo-row button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);font-weight:700}
 @media print{.holo-row,#holo-view{display:none!important}}
 
 body.holo-on{overflow:hidden}
 /* the live camera picture fills the screen; the hologram is drawn over it, the words and buttons float on glass */
-#holo-view{position:fixed;inset:0;z-index:80;overflow:hidden;background:#05070d;color:#eef2ff}
+#holo-view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;z-index:80;overflow:hidden;background:#05070d;color:#eef2ff}
 #holo-view[hidden]{display:none}
 #holo-view [hidden]{display:none!important}
 #holo-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#holo-solid,#holo-solid canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#holo-view:not(.solid) #holo-solid{display:none}
 #holo-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .holo-glass{background:rgba(10,15,30,.6);border:1px solid rgba(170,205,255,.3);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:#eef2ff}
 .holo-top{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;justify-content:flex-end;pointer-events:none;padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
 .holo-top button{pointer-events:auto}
-#holo-realign{margin-right:auto!important}
+#holo-view #holo-advanced{margin-right:auto;font-size:14px;white-space:nowrap}
+#holo-view #holo-advanced[aria-pressed="true"]{background:#ffd66e;border-color:#ffd66e;color:#1a1405;font-weight:700}
+.holo-head{flex:none;display:flex;align-items:center;gap:8px}
+#holo-view #holo-realign{flex:none;min-height:36px;margin:-3px -2px 0 auto;padding:4px 12px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.12)}
 #holo-view button{min-width:44px;min-height:44px;width:auto;margin:0;padding:8px 14px;border-radius:14px;border:1px solid rgba(170,205,255,.3);color:#eef2ff;font:inherit;box-shadow:none}
 #holo-view .holo-top button{background:rgba(10,15,30,.6)}
 #holo-view .holo-btns button{flex:1;background:rgba(255,255,255,.12)}
 #holo-view button.main{background:#37c8ff;border-color:#37c8ff;color:#05131f;font-weight:600}
 #holo-view #holo-light[aria-pressed="true"]{background:#ffd66e;border-color:#ffd66e}
 #holo-view button:disabled{opacity:.4}
+/* a small phone: plain dark glass, not blurred */
+#holo-view.lite .holo-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,15,30,.82)}
 #holo-toast{position:absolute;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-radius:18px;padding:8px 16px;font-size:14px;font-weight:600;line-height:1.4;text-align:center;pointer-events:none}
-#holo-toast.good{background:rgba(20,120,75,.92);border-color:#7ff0b4}
+#holo-toast.good,#holo-view.lite #holo-toast.good{background:rgba(20,120,75,.92);border-color:#7ff0b4}
 .holo-panel{position:absolute;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:640px;max-height:40%;margin:0 auto;overflow:hidden;padding:10px 12px 12px;border-radius:22px}
-#holo-title{flex:none;margin:0 0 2px;font-size:calc(13px * var(--big,1));font-weight:700;color:#ffd66e}
+#holo-title{min-width:0;margin:0 0 2px;font-size:calc(13px * var(--big,1));font-weight:700;color:#ffd66e}
 /* the buttons always stay in sight: a very long step scrolls */
 #holo-text{flex:0 1 auto;min-height:1.4em;overflow-y:auto;margin:0 0 8px;font-size:calc(14.5px * var(--big,1));line-height:1.4}
 #holo-meter{flex:none;height:5px;margin-bottom:8px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
@@ -36,6 +42,6 @@ body.holo-on{overflow:hidden}
 @media (orientation:landscape) and (max-height:600px){
   .holo-panel{left:auto;top:calc(60px + env(safe-area-inset-top));bottom:auto;width:min(34%,300px);max-height:calc(100% - 68px)}
   .holo-panel .holo-btns{flex-wrap:wrap}
-  #holo-toast{left:33%;top:8px;max-width:50%}
+  #holo-toast{left:33%;max-width:58%}
 }
-@media (prefers-reduced-motion:reduce){[data-skin] .holo-row button i,#holo-meter i{transition:none}}
+@media (prefers-reduced-motion:reduce){#holo-meter i{transition:none}}
