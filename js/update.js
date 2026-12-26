@@ -5,10 +5,10 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-25-6", date: [2026, 11, 25],
+  id: "2026-12-26-1", date: [2026, 11, 26],
   items: () => [
-    T`Updates now download only after you tap Update now, unless automatic updates are on.`,
-    T`71 new word problems, in every chapter.`
+    T`Every ready question was checked again, and rounding slips in some written steps are fixed.`,
+    T`Labels on several figures are clearer, and the bonus circle now shows with the whole drawing.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };

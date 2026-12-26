@@ -5,7 +5,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, PI } = K;
-const { num, sg, near, gcd, round } = K.m;
+const { num, sg, near, gcd, round, exact4, long, frac } = K.m;
 const { polar } = K.v;
 const chapter = "mensuration";
 
@@ -118,7 +118,7 @@ def({
     L.question = [sphere ? T`A metal sphere of radius ${num(r)} cm is melted and drawn into a wire of diameter ${num(d)} cm.` : T`A metal cylinder of radius ${num(r)} cm and height ${num(h)} cm is melted and drawn into a wire of diameter ${num(d)} cm.`, T`Find the length of the wire.`];
     L.chips = [T`Volume of a cylinder`];
     read(L, [`${solidName}: r = ${num(r)} cm` + (sphere ? "" : `, h = ${num(h)} cm`), `${T`radius of the wire`} = ${num(d)} ÷ 2 = ${num(w)} cm`], T`A wire is a long thin cylinder.`, ["w1", "w2"]);
-    step(L, T`The volumes are equal`, [sphere ? `π × ${num(w)}² × l = 4/3 × π × ${num(r)}³` : `π × ${num(w)}² × l = π × ${num(r)}² × ${num(h)}`, `${num(w * w, 4)} × l = ${num(sphere ? 4 / 3 * r ** 3 : r * r * h)}`], T`π is on both sides, so it cancels.`, ["w1", "w2"], true);
+    step(L, T`The volumes are equal`, [sphere ? `π × ${num(w)}² × l = 4/3 × π × ${num(r)}³` : `π × ${num(w)}² × l = π × ${num(r)}² × ${num(h)}`, `${long(w * w)} × l = ${num(sphere ? 4 / 3 * r ** 3 : r * r * h)}`], T`π is on both sides, so it cancels.`, ["w1", "w2"], true);
     step(L, T`Length of the wire`, [`l ${eq(len)} cm`, `l ${sg(len / 100)} ${num(len / 100)} m`], T`100 cm make 1 m.`, ["w1", "w2"], true);
     L.answers.push(`${T`Length of the wire`} ${eq(len)} cm = ${num(len / 100)} m`);
     done(L);
@@ -206,7 +206,7 @@ def({
 });
 
 /* ---------- a whole circle from a ratio or from one of its arcs ---------- */
-const piWords = k => near(k, 1, 1e-9) ? "π" : `${num(k)}π`;
+const piWords = k => near(k, 1, 1e-9) ? "π" : `${K.m.fine(k)}π`;
 def({
   id: "men-circle", chapter, name: T`Circumference of a circle`,
   fields: [
@@ -227,8 +227,8 @@ def({
       L.question = [T`The circumference and the area of a circle are in the ratio ${num(v.a)} : ${num(v.b)}.`, T`Find its circumference.`];
       L.chips = [T`Circle`];
       read(L, [`${T`circumference`} : ${T`area`} = ${num(v.a)} : ${num(v.b)}`], T`The circumference is 2πr and the area is πr².`, ["c"]);
-      step(L, T`Find the radius`, [`2πr / πr² = ${num(v.a)}/${num(v.b)}`, `2/r = ${num(v.a)}/${num(v.b)}`, `r = ${num(r)}`], T`π and one r cancel.`, ["r"], true);
-      step(L, T`Circumference`, [`C = 2πr = 2 × π × ${num(r)}`, `C = ${piWords(2 * r)} ${sg(C)} ${num(C)}`], T`Put the radius back.`, ["c"], true);
+      step(L, T`Find the radius`, [`2πr / πr² = ${num(v.a)}/${num(v.b)}`, `2/r = ${num(v.a)}/${num(v.b)}`, `r ${exact4(r) ? "=" : "≈"} ${long(r)}`], T`π and one r cancel.`, ["r"], true);
+      step(L, T`Circumference`, [`C = 2πr = 2 × π × ${K.m.fine(r)}`, `C = ${piWords(2 * r)} ${sg(C)} ${num(C)}`], T`Put the radius back.`, ["c"], true);
       L.answers.push(`${T`Circumference`} = ${piWords(2 * r)} ${sg(C)} ${num(C)} ${T`units`}`);
     } else {
       L.question = [T`An arc of measure ${num(t)}° of a circle is ${num(v.l)} cm long.`, T`Find the circumference of the circle.`];
@@ -308,9 +308,10 @@ def({
     L.chips = [T`Take the sphere away`];
     read(L, [`R = ${num(R)} cm, H = ${num(H)} cm`, `r = ${num(r)} cm`, `π = ${p}`], T`The space up to the water level holds the water and the sphere.`, [...g, "s"]);
     step(L, T`Up to the water level`, [`πR²H = π × ${num(R)}² × ${num(H)}`, `= ${num(all)}π cm³`], T`This is a cylinder.`, g);
-    step(L, T`Volume of the sphere`, [`4/3 πr³ = 4/3 × π × ${num(r)}³`, `= ${num(ball)}π cm³`], T`The sphere takes up this much of that space.`, ["s"]);
-    step(L, T`Volume of the water`, [`${num(all)}π − ${num(ball)}π = ${num(k)}π cm³`, `= ${num(k)} × ${p} ${sg(value)} ${num(value)} cm³`], T`Take the sphere away.`, [...g, "s"], true);
-    L.answers.push(`${T`Volume of the water`} = ${num(k)}π cm³ ≈ ${num(value)} cm³`);
+    const third = x => exact4(x) ? long(x) : `(${frac(Math.round(x * 3e6) / 1e6, 3)})`;
+    step(L, T`Volume of the sphere`, [`4/3 πr³ = 4/3 × π × ${num(r)}³`, `= ${third(ball)}π cm³`], T`The sphere takes up this much of that space.`, ["s"]);
+    step(L, T`Volume of the water`, [`${num(all)}π − ${third(ball)}π = ${third(k)}π cm³`, `${exact4(k) ? "=" : "≈"} ${long(k)} × ${p} cm³`, `${sg(value)} ${num(value)} cm³`], T`Take the sphere away.`, [...g, "s"], true);
+    L.answers.push(`${T`Volume of the water`} ${exact4(k) ? "=" : "≈"} ${long(k)}π cm³ ≈ ${num(value)} cm³`);
     done(L);
     L.check("volume", value + P.v * 4 / 3 * r ** 3, P.v * R * R * H, 1e-6 * value);
   }
@@ -361,7 +362,7 @@ def({
     step(L, T`Area of the ground`, [`${num(one)} × ${num(n)} = ${num(one * n)} cm²`, `${eq(all)} m²`], T`10000 cm² make 1 m².`, ["gr"], true);
     L.answers.push(`${T`Area of the ground`} ${eq(all)} m²`);
     if (rate) {
-      step(L, T`Cost`, [`${num(all)} × ${num(rate)}`, `${sg(cost)} ₹${num(cost)}`], T`Multiply by the rate for one square metre.`, ["gr"], true);
+      step(L, T`Cost`, [`${K.m.fine(all)} × ${num(rate)}`, `${sg(cost)} ₹${num(cost)}`], T`Multiply by the rate for one square metre.`, ["gr"], true);
       L.answers.push(`${T`Cost`} ${sg(cost)} ₹${num(cost)}`);
     }
     done(L);
@@ -496,7 +497,7 @@ def({
     L.question = [T`A chord of a circle subtends ${t}° at the centre, and the area of the minor segment is ${num(A)} cm².`, T`Find the radius of the circle.`, `π = ${p}`];
     L.chips = [T`Segment of a circle`];
     read(L, [`θ = ${t}°`, `${T`area of the segment`} = ${num(A)} cm²`, `π = ${p}`, ...(t === 60 ? [`√3 = ${K.m.BOOK[3]}`] : [])], T`The segment is the sector without the triangle.`, ["seg"]);
-    step(L, T`Write it with r`, [`A = θ/360 × πr² − 1/2 × r² sin θ`, `${num(A)} = r² × (${t}/360 × ${p} − ${t === 90 ? "1/2" : "√3/4"})`, `${num(A)} = r² × ${num(k, 4)}`], T`r² is common to both parts.`, ["OA", "OB"], true);
+    step(L, T`Write it with r`, [`A = θ/360 × πr² − 1/2 × r² sin θ`, `${num(A)} = r² × (${t}/360 × ${p} − ${t === 90 ? "1/2" : "√3/4"})`, `${num(A)} = r² × ${long(k)}`], T`r² is common to both parts.`, ["OA", "OB"], true);
     step(L, T`Work out r`, [`r² ${eq(sq)}`, `r ${eq(r)} cm`], T`Take the square root.`, ["lr"], true);
     L.answers.push(`${T`Radius`} ${eq(r)} cm`);
     done(L);
@@ -546,7 +547,7 @@ def({
     read(L, [`${T`side`} = ${num(a)} cm, r = ${num(r)} cm`, `π = ${p}, √3 = ${v.root}`], T`Each angle of an equilateral triangle is 60°.`, ["LM", "MN", "NL"]);
     step(L, T`Area of the triangle`, [`√3/4 × ${num(a)}²`, `= ${v.root}/4 × ${num(a * a)}`, `${eq(tri)} cm²`], T`This is the formula for an equilateral triangle.`, ["LM", "MN", "NL"], true);
     step(L, T`Area of one sector`, [`60/360 × πr²`, `= 1/6 × ${p} × ${num(r)}²`, `${eq(one)} cm²`], T`Its angle is one angle of the triangle.`, ["s1"], true);
-    step(L, T`Area of the three sectors`, [`3 × ${num(one)}`, `${eq(three)} cm²`], T`The three sectors are equal.`, ["s1", "s2", "s3"], true);
+    step(L, T`Area of the three sectors`, [`3 × (1/6 × ${p} × ${num(r)}²)`, `${eq(three)} cm²`], T`The three sectors are equal.`, ["s1", "s2", "s3"], true);
     step(L, T`Area of the shaded part`, [`${num(tri)} − ${num(three)}`, `${eq(rest)} cm²`], T`Take the sectors away from the triangle.`, ["LM", "MN", "NL"], true);
     const rounded = round(tri) - 3 * round(one);
     if (num(rounded) !== num(rest)) step(L, T`If each part is rounded first`, [`${num(tri)} − 3 × ${num(one)} = ${num(rounded)} cm²`], T`Some books round every part before subtracting, so their last digit differs.`, []);

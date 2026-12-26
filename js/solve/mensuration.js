@@ -5,7 +5,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, PI } = K;
-const { num, sg, near, surd, exact2 } = K.m;
+const { num, sg, near, surd, exact2, long } = K.m;
 const { polar } = K.v;
 const chapter = "mensuration";
 
@@ -259,7 +259,7 @@ def({
       const which = v.on === "volume" ? vol : v.on === "open" ? sheet : AREA[shape][v.on] ? AREA[shape][v.on][2] : 0;
       needs(L, which);
       const cost = which * v.rate;
-      step(L, T`Cost`, [`${T`cost`} = ${v.on === "volume" ? T`volume` : T`area`} × ${T`rate`}`, `= ${num(which)} × ${num(v.rate)}`, `${sg(cost)} ₹${num(cost)}`], T`Multiply by the rate for one unit.`, fig.ids, { key: true });
+      step(L, T`Cost`, [`${T`cost`} = ${v.on === "volume" ? T`volume` : T`area`} × ${T`rate`}`, `= ${K.m.fine(which)} × ${num(v.rate)}`, `${sg(cost)} ₹${num(cost)}`], T`Multiply by the rate for one unit.`, fig.ids, { key: true });
       L.answers.push(`${T`Cost`} ${sg(cost)} ₹${num(cost)}`);
     }
     done(L);
@@ -534,9 +534,9 @@ def({
     const lines = [];
     if (t > 360) L.wrong(T`The angle of an arc cannot be more than 360°.`);
     const key = v.have;
-    if (key === "t,l") { r = l * 360 / (t * 2 * pi); lines.push([T`Find the radius`, [`l = θ/360 × 2πr`, `${num(l)} = ${num(t)}/360 × 2 × ${p} × r`, `r ${eq(r)} cm`]]); }
-    if (key === "t,A") { const sq = A * 360 / (t * pi); r = Math.sqrt(sq); lines.push([T`Find the radius`, [`A = θ/360 × πr²`, `${num(A)} = ${num(t)}/360 × ${p} × r²`, `r² ${eq(sq)}`, `r ${eq(r)} cm`]]); }
-    if (key === "l,A") { r = 2 * A / l; lines.push([T`Find the radius`, [`A = l × r/2`, `${num(A)} = ${num(l)} × r/2`, `r ${eq(r)} cm`]]); }
+    if (key === "t,l") { r = l * 360 / (t * 2 * pi); lines.push([T`Find the radius`, [`l = θ/360 × 2πr`, `${num(l)} = ${num(t)}/360 × 2 × ${p} × r`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
+    if (key === "t,A") { const sq = A * 360 / (t * pi); r = Math.sqrt(sq); lines.push([T`Find the radius`, [`A = θ/360 × πr²`, `${num(A)} = ${num(t)}/360 × ${p} × r²`, `r² ${eq(sq)}`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
+    if (key === "l,A") { r = 2 * A / l; lines.push([T`Find the radius`, [`A = l × r/2`, `${num(A)} = ${num(l)} × r/2`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
     if (key === "r,l") { t = l * 360 / (2 * pi * r); A = l * r / 2; }
     if (key === "r,A") { l = 2 * A / r; t = A * 360 / (pi * r * r); }
     needs(L, r);
@@ -564,19 +564,19 @@ def({
     for (const [title, m] of lines) step(L, title, m, T`Use the formula which has the radius in it.`, ["OA", "lr"], { key: true });
     const needT = want.some(k => k === "angle") || (!have.includes("t") && want.some(k => k === "major"));
     if (!have.includes("t") && needT) {
-      const m = have.includes("A") && !have.includes("l") ? [`A = θ/360 × πr²`, `${num(A0)} = θ/360 × ${p} × ${num(r)}²`, `θ ${eq(t)}°`] : [`l = θ/360 × 2πr`, `${num(l0)} = θ/360 × 2 × ${p} × ${num(r)}`, `θ ${eq(t)}°`];
+      const m = have.includes("A") && !have.includes("l") ? [`A = θ/360 × πr²`, `${num(A0)} = θ/360 × ${p} × ${K.m.fine(r)}²`, `θ ${eq(t)}°`] : [`l = θ/360 × 2πr`, `${num(l0)} = θ/360 × 2 × ${p} × ${K.m.fine(r)}`, `θ ${eq(t)}°`];
       step(L, T`Find the angle`, m, T`The arc is the same part of the circle as θ is of 360°.`, ["aO", "arc"], { key: true });
     }
     if (!have.includes("l") && want.some(k => k === "arc" || k === "perimeter")) {
-      const m = have.includes("A") && have.includes("r") ? [`A = l × r/2`, `${num(A0)} = l × ${num(r)}/2`, `l ${eq(l0)} cm`] : [`l = θ/360 × 2πr`, `l = ${num(t)}/360 × 2 × ${p} × ${num(r)}`, `l ${eq(l0)} cm`];
+      const m = have.includes("A") && have.includes("r") ? [`A = l × r/2`, `${num(A0)} = l × ${K.m.fine(r)}/2`, `l ${eq(l0)} cm`] : [`l = θ/360 × 2πr`, `l = ${num(t)}/360 × 2 × ${p} × ${K.m.fine(r)}`, `l ${eq(l0)} cm`];
       step(L, T`Length of the arc`, m, T`The arc is θ/360 of the circumference.`, ["arc"], { key: true });
     }
     if (!have.includes("A") && want.some(k => k === "area" || k === "major")) {
-      const m = have.includes("l") && !have.includes("t") ? [`A = l × r/2`, `A = ${num(l0)} × ${num(r)}/2`, `A ${eq(A0)} cm²`] : [`A = θ/360 × πr²`, `A = ${num(t)}/360 × ${p} × ${num(r)}²`, `A ${eq(A0)} cm²`];
+      const m = have.includes("l") && !have.includes("t") ? [`A = l × r/2`, `A = ${num(l0)} × ${K.m.fine(r)}/2`, `A ${eq(A0)} cm²`] : [`A = θ/360 × πr²`, `A = ${num(t)}/360 × ${p} × ${K.m.fine(r)}²`, `A ${eq(A0)} cm²`];
       step(L, T`Area of the sector`, m, T`The sector is θ/360 of the circle.`, ["sec", "OA", "OB"], { key: true });
     }
     const whole = pi * r * r;
-    if (want.includes("circle") || want.includes("major")) step(L, T`Area of the circle`, [`πr² = ${p} × ${num(r)}²`, `${eq(whole)} cm²`], T`This is the whole circle.`, ["c"]);
+    if (want.includes("circle") || want.includes("major")) step(L, T`Area of the circle`, [`πr² = ${p} × ${K.m.fine(r)}²`, `${eq(whole)} cm²`], T`This is the whole circle.`, ["c"]);
     if (want.includes("major")) step(L, T`Area of the major sector`, [`${num(whole)} − ${num(A0)}`, `${eq(whole - A0)} cm²`], T`Take the minor sector away from the circle.`, ["c"], { key: true });
     if (want.includes("perimeter")) step(L, T`Perimeter of the sector`, [`${T`Perimeter`} = l + 2r`, `= ${num(l0)} + 2 × ${num(r)}`, `${eq(l0 + 2 * r)} cm`], T`The boundary is the arc and the two radii.`, ["arc", "OA", "OB"], { key: true });
     const out = { radius: [r, "cm"], angle: [t, "°"], arc: [l0, "cm"], area: [A0, "cm²"], perimeter: [l0 + 2 * r, "cm"], major: [whole - A0, "cm²"], circle: [whole, "cm²"] };
@@ -623,7 +623,7 @@ def({
     const facts = [rText ? `r = ${rText} cm` : `r = ${u(r)}`, `θ = ${t}°`, `π = ${p}`, ...(root ? [`√${root} = ${K.m.BOOK[root]}`] : [])];
     read(L, facts, T`The segment is the part between the chord AB and the arc.`, ["AB", "arc"]);
     step(L, T`Area of the sector`, [`A = θ/360 × πr²`, `= ${t}/360 × ${p} × ${rs}`, `${eq(sector)} cm²`], T`First take the whole sector O-AB.`, ["OA", "OB", "arc"]);
-    step(L, T`Area of the triangle`, [`A(ΔOAB) = 1/2 × r² × sin θ`, `= 1/2 × ${rs} × ${root ? num(s) : sinText}`, `${eq(tri)} cm²`], T`The triangle between the two radii is inside the sector.`, ["OA", "OB", "AB"]);
+    step(L, T`Area of the triangle`, [`A(ΔOAB) = 1/2 × r² × sin θ`, `= 1/2 × ${rs} × ${root ? long(s) : sinText}`, `${eq(tri)} cm²`], T`The triangle between the two radii is inside the sector.`, ["OA", "OB", "AB"]);
     step(L, T`Area of the minor segment`, [`${T`sector`} − ${T`triangle`}`, `= ${num(sector)} − ${num(tri)}`, `${eq(minor)} cm²`], T`Take the triangle away from the sector.`, ["seg", "AB", "arc"], { key: true });
     if (want.includes("minor")) L.answers.push(`${T`Area of the minor segment`} ${eq(minor)} cm²`);
     if (want.includes("major")) {

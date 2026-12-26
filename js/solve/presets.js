@@ -368,7 +368,7 @@ const PRESETS = {
     ["men-ratio", "If the radius of a sphere is doubled, what happens to its volume?"],
     ["men-perimeter", "The radius of a circle is 5.6 cm and the perimeter of a sector is 27.2 cm. Find the area of the sector."],
     ["men-stack", "A cylinder and a cone have equal bases. The height of the cylinder is 3 cm and the area of its base is 100 cm². The cone is placed upon the cylinder. Volume of the solid figure so formed is 500 cm³. Find the total height of the figure."],
-    ["men-immersed", "A cylindrical glass of diameter 14 cm contains water up to a height of 30 cm. A metal sphere of diameter 2 cm is immersed in it. Find the volume of the water."],
+    ["men-immersed", "A cylindrical glass of diameter 14 cm holds water. A metal sphere of diameter 2 cm is immersed in it, and this takes the water up to a height of 30 cm. Find the volume of the water."],
     ["men-circle", "The ratio of circumference and area of a circle is 2:7. Find its circumference. (A) 14π (B) 7/π (C) 7π (D) 14/π"],
     ["men-same", "A cone was melted and cast into a cylinder of the same radius as that of the base of the cone. If the height of the cylinder is 5 cm, find the height of the cone. (A) 15 cm (B) 10 cm (C) 18 cm (D) 5 cm"],
     ["men-sectors", "Radius of a sector of a circle is 7 cm. If measure of arc of the sector is (1) 30° (2) 210° (3) three right angles; find the area of the sector in each case."],

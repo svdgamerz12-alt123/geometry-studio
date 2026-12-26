@@ -6,7 +6,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, Nm } = K;
-const { num, round, near, exact2, rootOf, ratio, BOOK } = K.m;
+const { num, round, near, exact2, rootOf, ratio, BOOK, fine } = K.m;
 const { add, sub, mul, dist, unit, mid, polar, angleAt, triangle } = K.v;
 const chapter = "pythagoras";
 
@@ -16,7 +16,7 @@ const sq2 = t => /[√/]/.test(t) ? `(${t})²` : `${t}²`;
 const n4 = x => String(round(x, 4));
 const cm = s => T`${s} cm`;
 /* the text of a given value: a surd typed in the question stays a surd */
-const val = (v, k) => (v.text && v.text[k]) || num(v[k]);
+const val = (v, k) => (v.text && v.text[k]) || (v.worked === k ? K.m.fine(v[k]) : num(v[k]));
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
 /* ---------- exact lengths: c√r ÷ d ---------- */
@@ -483,7 +483,7 @@ def({
     const byArea = v.find === "area" && v.shape === "rect";
     if (byArea) {
       /* the area gives the other side first */
-      v.b = round(v.s / v.l, 8);
+      v.b = round(v.s / v.l, 8); v.worked = "b";
       v.find = "diag";
     }
     const [A, B, C, D] = v.abcd, quad = v.abcd, AB = A + B, BC = B + C, AC = A + C, square = v.shape === "square", byDiag = v.find === "side";
@@ -523,7 +523,7 @@ def({
     const also = per && area ? T`Also find its perimeter and area.` : per ? T`Also find its perimeter.` : area ? T`Also find its area.` : "";
     L.question = [byArea ? T`In rectangle ${quad}, one side is ${val(v, "l")} cm and the area is ${val(v, "s")} cm².` : head, T`Find ${want}.`, ...(also ? [also] : [])];
     L.chips = [T`Pythagoras theorem`];
-    if (byArea) L.beat({ title: T`Find the breadth from the area`, key: true, m: [`${T`Area`} = ${BC} × ${AB}`, `${val(v, "s")} = ${val(v, "l")} × ${AB}`, `${AB} = ${val(v, "s")}/${val(v, "l")} ${exact2(v.s / v.l) ? "=" : "≈"} ${num(v.b)} cm`], w: T`The area of a rectangle is length multiplied by breadth.`, hot: ["AB", "BC"] });
+    if (byArea) L.beat({ title: T`Find the breadth from the area`, key: true, m: [`${T`Area`} = ${BC} × ${AB}`, `${val(v, "s")} = ${val(v, "l")} × ${AB}`, `${AB} = ${val(v, "s")}/${val(v, "l")} ${exact2(v.s / v.l) ? "=" : "≈"} ${fine(v.b)} cm`], w: T`The area of a rectangle is length multiplied by breadth.`, hot: ["AB", "BC"] });
     L.beat({ kind: "given", title: T`Read the question`, m: square ? [byDiag ? `${AC} = ${val(v, "d")} cm` : `${AB} = ${BC} = ${val(v, "a")} cm`] : byDiag ? [`${BC} = ${val(v, "l")} cm`, `${AC} = ${val(v, "d")} cm`] : [`${BC} = ${val(v, "l")} cm`, `${AB} = ${val(v, "b")} cm`], w: square ? T`A square has all sides equal and every corner is 90°.` : T`A rectangle has every corner equal to 90°.`, hot: ["rB"] });
     L.beat({ kind: "theorem", title: T`Use Pythagoras theorem in Δ${A + B + C}`, m: `${AC}² = ${AB}² + ${BC}²`, r: T`Pythagoras theorem`, w: T`The diagonal is the hypotenuse of a right angled triangle.`, on: ["triangle"], hot: ["triangle", "AC"] });
     const unknown = byDiag ? (square ? T`Side` : AB) : AC;
@@ -963,8 +963,10 @@ def({
     L.chips = [T`Converse of Pythagoras theorem`];
     const found = [];
     list.forEach((t, i) => L.txt("t" + i, [0, -i * 1.1], `${tag(i)} ${written(i)}`, { c: "blue" }));
-    L.seg("frame", [-3.2, 0.9], [3.2, 0.9], { c: "faint" }); L.seg("foot", [-3.2, -(list.length - 1) * 1.1 - 0.9], [3.2, -(list.length - 1) * 1.1 - 0.9], { c: "faint" });
-    list.forEach((t, i) => { L.txt("y" + i, [2.6, -i * 1.1], "✓", { c: "mint", hidden: true }); L.txt("n" + i, [2.6, -i * 1.1], "✗", { c: "coral", hidden: true }); });
+    /* the ticks and crosses stand in one column, clear of the longest row */
+    const mark = Math.max(2.8, 0.17 * Math.max(...list.map((t, i) => `${tag(i)} ${written(i)}`.length)) + 0.7), side = mark + 0.6;
+    L.seg("frame", [-side, 0.9], [side, 0.9], { c: "faint" }); L.seg("foot", [-side, -(list.length - 1) * 1.1 - 0.9], [side, -(list.length - 1) * 1.1 - 0.9], { c: "faint" });
+    list.forEach((t, i) => { L.txt("y" + i, [mark, -i * 1.1], "✓", { c: "mint", hidden: true }); L.txt("n" + i, [mark, -i * 1.1], "✗", { c: "coral", hidden: true }); });
     L.beat({ kind: "given", title: T`The rule`, m: [`c² = a² + b²`], w: T`Three natural numbers make a Pythagorean triplet when the square of the biggest is equal to the sum of the squares of the other two.`, hot: ["t0"] });
     list.forEach((t, i) => {
       const [a, b, c] = [...t].sort((p, q) => p - q), sum = a * a + b * b, yes = sum === c * c;

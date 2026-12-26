@@ -1267,7 +1267,7 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "The minor segment":"लघु वृत्तखंड",
 "The major segment":"विशाल वृत्तखंड",
 "Both segments":"दोन्ही वृत्तखंड",
-"The angle must be one whose sine is in the textbook: 30°, 45°, 60°, 90°, 120°, 135° or 150°.":"कोन पाठ्यपुस्तकात sine दिलेल्यांपैकी असावा: 30°, 45°, 60°, 90°, 120°, 135° किंवा 150°.",
+"The angle must be one whose sine is in the textbook: 30°, 45°, 60°, 90°, 120°, 135° or 150°.":"कोन पाठ्यपुस्तकात sin दिलेल्यांपैकी असावा: 30°, 45°, 60°, 90°, 120°, 135° किंवा 150°.",
 "area of the minor segment":"लघु वृत्तखंडाचे क्षेत्रफळ",
 "area of the major segment":"विशाल वृत्तखंडाचे क्षेत्रफळ",
 "Segment of a circle":"वृत्तखंड",
@@ -1652,7 +1652,7 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "A tree {0} m high breaks, and its top touches the ground making an angle of {1}° with it.":"{0} मी उंच झाड मोडते आणि त्याचा शेंडा जमिनीशी {1}° कोन करून टेकतो.",
 "At what height did it break?":"ते किती उंचीवर मोडले?",
 "AC is the broken part, so the two parts add up to the whole tree.":"AC हा मोडका भाग आहे, म्हणून दोन्ही भाग मिळून पूर्ण झाड होते.",
-"Use sine":"sine वापरा",
+"Use sine":"sin वापरा",
 "sin is the opposite side over the hypotenuse.":"sin म्हणजे समोरील बाजू भागिले कर्ण.",
 "The broken part and the foot":"मोडका भाग आणि बुंधा",
 "The rest of the tree lies from A to the ground.":"झाडाचा उरलेला भाग A पासून जमिनीपर्यंत पडला आहे.",
@@ -4519,7 +4519,7 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Divide a segment into equal parts":"रेषाखंडाचे समान भाग करणे",
 "Draw seg {0} = {1} cm and divide it into {2} equal parts.":"रेख {0} = {1} सेमी काढा आणि त्याचे {2} समान भाग करा.",
 "Each of the {0} parts is:":"{0} भागांपैकी प्रत्येक भाग आहे:",
-"seg {0}{1} is divided into {2} equal parts at {3}.":"रेख {0}{1} चे बिंदू {3} येथे {2} समान भाग झाले आहेत.",
+"Seg {0}{1} is divided into {2} equal parts at {3}.":"रेख {0}{1} चे बिंदू {3} येथे {2} समान भाग झाले आहेत.",
 "Parallel lines that cut equal parts on one line also cut equal parts on seg {0}{1}.":"ज्या समांतर रेषा एका रेषेवर समान भाग कापतात, त्या रेख {0}{1} वरही समान भाग कापतात.",
 "Number of tangents through a point":"एका बिंदूतून जाणाऱ्या स्पर्शिकांची संख्या",
 "The point is":"बिंदूचे स्थान",
@@ -4631,7 +4631,7 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Length of the ladder (m)":"शिडीची लांबी (m)",
 "Height of the platform (m)":"चबुतऱ्याची उंची (m)",
 "Angle with the horizontal (°)":"क्षितिजसमांतर पातळीशी कोन (°)",
-"Value of the sine of the angle":"कोनाच्या sine ची किंमत",
+"Value of the sine of the angle":"कोनाच्या sin ची किंमत",
 "A ladder {0} m long stands on a platform {1} m above the ground and is raised at {2}° to the horizontal.":"{0} m लांबीची एक शिडी जमिनीपासून {1} m उंचीच्या चबुतऱ्यावर ठेवली असून क्षितिजसमांतर पातळीशी {2}° कोनात उचलली आहे.",
 "Find the maximum height from the ground up to which it can reach. (sin {0}° = {1})":"ती जमिनीपासून जास्तीत जास्त किती उंचीपर्यंत पोहोचू शकेल ते काढा. (sin {0}° = {1})",
 "AC is the ladder, AB is level and AE is the height of the platform.":"AC ही शिडी आहे, AB क्षितिजसमांतर आहे आणि AE ही चबुतऱ्याची उंची आहे.",
@@ -5535,7 +5535,9 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "71 new word problems, in every chapter.":"71 नवीन शाब्दिक उदाहरणे आली आहेत, प्रत्येक प्रकरणात.",
 "Circle and Coordinate Geometry have word problems now too.":"वर्तुळ आणि निर्देशक भूमितीमध्येही आता शाब्दिक उदाहरणे आहेत.",
 "You can type your own questions about coins, wheels, park paths and places on a map.":"नाणी, चाके, बागेतील रस्ते आणि नकाशावरील ठिकाणे यांबद्दलचे स्वतःचे प्रश्नही तुम्ही टाइप करू शकता.",
-"Updates now download only after you tap Update now, unless automatic updates are on.":"आता अपडेट “आता अपडेट करा” दाबल्यानंतरच डाउनलोड होते, आपोआप अपडेट चालू नसेल तर."
+"Updates now download only after you tap Update now, unless automatic updates are on.":"आता अपडेट “आता अपडेट करा” दाबल्यानंतरच डाउनलोड होते, आपोआप अपडेट चालू नसेल तर.",
+"Every ready question was checked again, and rounding slips in some written steps are fixed.":"प्रत्येक तयार प्रश्न पुन्हा तपासला आहे आणि काही लिहिलेल्या पायऱ्यांमधील आसन्न किमतींच्या चुका दुरुस्त केल्या आहेत.",
+"Labels on several figures are clearer, and the bonus circle now shows with the whole drawing.":"अनेक आकृत्यांमधील नावे व मापे आता स्पष्ट दिसतात आणि बोनस वर्तुळ आता संपूर्ण आकृतीसह दिसते."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);

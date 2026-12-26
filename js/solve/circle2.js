@@ -4,13 +4,13 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, I = node ? require("../i18n.js") : g.I18N, T = I.T;
 const { def, F, S, Nm } = K;
-const { num, sg, rootOf, round, near, ratio } = K.m;
+const { num, sg, rootOf, round, near, ratio, exact4, long } = K.m;
 const { add, sub, mul, dist, unit, mid, polar, dirOf, angleAt, foot, cut, circumcentre } = K.v;
 const chapter = "circle";
 const val = (v, k) => (v.text && v.text[k]) || num(v[k]);
 const cm = x => T`${x} cm`;
 const O0 = [0, 0];
-const deg = x => `${num(x)}°`;
+const deg = x => `${long(x)}°`;
 /* the closing line of every lesson */
 const done = (L, hot) => L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.`, hot: hot || [] });
 const read = (L, m, w, hot, on) => L.beat({ kind: "given", title: T`Read the question`, m, w, hot: hot || [], on: on || [] });
@@ -441,9 +441,9 @@ def({
     L.chips = [T`Cyclic quadrilateral theorem`];
     read(L, `${num(m)}∠${A} = ${num(n)}∠${C}`, T`The relation joins the two opposite angles.`, ["aA", "aC"]);
     L.beat({ kind: "theorem", title: T`Opposite angles`, m: `∠${A} + ∠${C} = 180°`, r: T`cyclic quadrilateral theorem`, w: T`Opposite angles of a cyclic quadrilateral are supplementary.`, hot: ["aA", "aC"] });
-    L.beat({ title: T`Solve the two equations`, key: true, m: [`∠${A} = ${num(n)}/${num(m)} ∠${C}`, `${num(n)}/${num(m)} ∠${C} + ∠${C} = 180°`, `∠${C} = ${num(m)} × 180° ÷ ${num(m + n)} ${sg(y)} ${deg(y)}`, `∠${A} = 180° − ${deg(y)} = ${deg(x)}`], w: T`Write one angle in terms of the other, then use the sum.`, on: ["vA", "vC"], off: ["aA", "aC"], hot: ["vA", "vC"] });
-    if (v.find !== "c") L.answers.push(`∠${A} ${sg(x)} ${deg(x)}`);
-    if (v.find !== "a") L.answers.push(`∠${C} ${sg(y)} ${deg(y)}`);
+    L.beat({ title: T`Solve the two equations`, key: true, m: [`∠${A} = ${num(n)}/${num(m)} ∠${C}`, `${num(n)}/${num(m)} ∠${C} + ∠${C} = 180°`, `∠${C} = ${num(m)} × 180° ÷ ${num(m + n)} ${exact4(y) ? "=" : "≈"} ${deg(y)}`, `∠${A} = 180° − ${deg(y)} = ${deg(x)}`], w: T`Write one angle in terms of the other, then use the sum.`, on: ["vA", "vC"], off: ["aA", "aC"], hot: ["vA", "vC"] });
+    if (v.find !== "c") L.answers.push(`∠${A} ${exact4(x) ? "=" : "≈"} ${deg(x)}`);
+    if (v.find !== "a") L.answers.push(`∠${C} ${exact4(y) ? "=" : "≈"} ${deg(y)}`);
     done(L, ["aC"]);
     L.check("relation", m * x, n * y); L.check("supplement", angleAt(a, b, d) + angleAt(c, b, d), 180);
   }

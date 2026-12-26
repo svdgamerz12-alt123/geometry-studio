@@ -27,9 +27,12 @@ function text(x) {
   return `${A[0] < 0 ? "−" : ""}${whole(...A)} ${B[0] < 0 ? "−" : "+"} ${root(...B)}`;
 }
 const exactly = x => Math.abs(x.b) < 1e-9 && Math.abs(x.a - round(x.a)) < 1e-9;
+const over = t => t.includes("/") ? `(${t})` : t;
 /* "20√3 ≈ 34.6", with the book's √3 = 1.73 */
 const approx = x => round(x.a + x.b * 1.73);
-const shown = (x, unit = "m") => exactly(x) ? `${text(x)} ${unit}` : `${text(x)} ${unit} ≈ ${num(approx(x))} ${unit}`;
+const untidy = x => Math.abs(x.b) > 1e-9 && !text(x).includes("√");
+const decimal = (x, unit = "m") => `${K.m.ROUNDED}${num(value(x))} ${unit}`;
+const shown = (x, unit = "m") => exactly(x) ? `${text(x)} ${unit}` : untidy(x) ? decimal(x, unit) : `${text(x)} ${unit} ≈ ${num(approx(x))} ${unit}`;
 /* a typed length: 80, 10√3 */
 function given(v, k) { const t = v.text && v.text[k], m = t && /^(\d+(?:\.\d+)?)?√3$/.exec(t); return m ? n(0, m[1] ? +m[1] : 1) : n(v[k]); }
 const TAN = { 30: n(0, 1 / 3), 45: n(1), 60: n(0, 1) }, TAN_TEXT = { 30: "1/√3", 45: "1", 60: "√3" };
@@ -106,7 +109,7 @@ def({
       const val = { tan: TAN_TEXT, sin: SIN_TEXT, cos: COS_TEXT }[r][deg];
       const found = want === "line" ? (hypText ? `${hypText.text} m ≈ ${num(hypText.approx)} m` : shown(hyp)) : shown({ height: H, dist: D }[want]);
       const top = sides[0] === want;
-      const solve = top ? `${name[want]} = ${name[sides[1]]} × ${val}` : `${name[want]} = ${name[sides[0]]} ÷ ${val}`;
+      const solve = top ? `${name[want]} = ${name[sides[1]]} × ${val}` : `${name[want]} = ${name[sides[0]]} ÷ ${over(val)}`;
       L.beat({ title: T`Choose the ratio`, m: [`${r} C = ${name[sides[0]]}/${name[sides[1]]}`, `${r} ${deg}° = ${val}`], w: T`Pick the ratio that joins the known side and the wanted side.`, hot: [sides[0] === "height" ? "AB" : sides[0] === "dist" ? "BC" : "AC", "aC"] });
       const id = label[want][0] + "2";
       L.beat({ title: T`Find ${what[want]}`, key: true, m: [`${val} = ${name[sides[0]]}/${name[sides[1]]}`, solve, `${name[want]} = ${found}`], w: T`Put in the known length and work it out.`, on: [id], off: [label[want][0]], hot: [id] });
@@ -205,9 +208,9 @@ def({
       v.known === "height" ? T`The tower is ${text(H)} m high. Find CD.` : T`CD = ${text(x)} m. Find the height of the tower.`];
     L.chips = [T`Trigonometric ratios`];
     read(L, [`∠C = ${a}°, ∠D = ${b}°`, v.known === "height" ? `AB = ${text(H)} m` : `CD = ${text(x)} m`], T`Both lines of sight go to the top A.`, ["AC", "AD"]);
-    const hh = v.known === "height" ? text(H) : "h", wrap = t => /[+−]/.test(t) ? `(${t})` : t;
-    L.beat({ title: T`Triangle ABC`, m: [`tan ${a}° = AB/BC`, `BC = ${hh} ÷ ${TAN_TEXT[a]}${v.known === "height" ? ` = ${text(far)}` : ` = ${text(mul(n(1), cotA))} h`}`], w: T`Write the level distance with the height.`, hot: ["AB", "AC", "aC"] });
-    L.beat({ title: T`Triangle ABD`, m: [`tan ${b}° = AB/BD`, `BD = ${hh} ÷ ${TAN_TEXT[b]}${v.known === "height" ? ` = ${text(near_)}` : ` = ${text(cotB)} h`}`], w: T`Do the same from the other point.`, hot: ["AB", "AD", "aD"] });
+    const hh = v.known === "height" ? text(H) : "h", wrap = t => /[+−\/]/.test(t) ? `(${t})` : t;
+    L.beat({ title: T`Triangle ABC`, m: [`tan ${a}° = AB/BC`, `BC = ${hh} ÷ ${over(TAN_TEXT[a])}${v.known === "height" ? ` = ${text(far)}` : ` = ${text(mul(n(1), cotA))} h`}`], w: T`Write the level distance with the height.`, hot: ["AB", "AC", "aC"] });
+    L.beat({ title: T`Triangle ABD`, m: [`tan ${b}° = AB/BD`, `BD = ${hh} ÷ ${over(TAN_TEXT[b])}${v.known === "height" ? ` = ${text(near_)}` : ` = ${text(cotB)} h`}`], w: T`Do the same from the other point.`, hot: ["AB", "AD", "aD"] });
     const join = same ? "CD = BC − BD" : "CD = BC + BD";
     if (v.known === "height") {
       L.beat({ title: T`Distance between the points`, key: true, m: [join, `= ${wrap(text(far))} ${same ? "−" : "+"} ${wrap(text(near_))}`, `CD = ${shown(between)}`], w: same ? T`The points are on the same side, so subtract.` : T`The points are on opposite sides, so add.`, hot: ["lx"] });
@@ -300,6 +303,6 @@ def({
     L.check("side", Math.sign(Q[1] - E[1]), up ? 1 : -1, 0);
   }
 });
-const api = { n, value, add, sub, mul, div, text, shown, approx, given, TAN, TAN_TEXT, SIN, ANGLES, read, done, picture, ground, scaleTo };
+const api = { n, value, add, sub, mul, div, text, shown, over, untidy, decimal, approx, given, TAN, TAN_TEXT, SIN, ANGLES, read, done, picture, ground, scaleTo };
 if (node) module.exports = api; else g.TrigHeights = api;
 })(this);

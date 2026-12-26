@@ -6,7 +6,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, Nm, PI } = K;
-const { num, sg, near, round, surd, rootOf, gcd, ratio } = K.m;
+const { num, sg, near, round, surd, rootOf, gcd, ratio, exact4, fine } = K.m;
 const { add, sub, mul, dist, unit, mid, polar, dirOf, foot } = K.v;
 
 const eq = x => `${sg(x)} ${num(x)}`;
@@ -716,8 +716,8 @@ def({
     L.question = [`${T`A wire of length`} ${num(l)} cm ${T`is bent into a circle.`}`, T`Find the area of the circle.`, `π = ${p.text}`];
     L.chips = [T`Circle`];
     given(L, [`${T`Length of the wire`} = ${num(l)} cm`, `π = ${p.text}`], T`The wire becomes the circumference.`, ["c"]);
-    step(L, T`The radius`, [`2πr = ${num(l)}`, `r = ${num(l)} ÷ (2 × ${p.text})`, `r ${eq(r)} cm`], T`Circumference of the circle equals the length of the wire.`, ["r"]);
-    step(L, T`The area`, [`A = πr²`, `= ${p.text} × ${num(r)}²`, `${eq(A)} cm²`], T`Area of a circle.`, ["c"], true);
+    step(L, T`The radius`, [`2πr = ${num(l)}`, `r = ${num(l)} ÷ (2 × ${p.text})`, `r ${exact4(r) ? "=" : "≈"} ${fine(r)} cm`], T`Circumference of the circle equals the length of the wire.`, ["r"]);
+    step(L, T`The area`, [`A = πr²`, `= ${p.text} × ${fine(r)}²`, `${eq(A)} cm²`], T`Area of a circle.`, ["c"], true);
     L.answers.push(`${T`Area of the circle`} ${eq(A)} cm²`);
     L.check("circumference", 2 * p.v * r, l, 1e-9);
     done(L);

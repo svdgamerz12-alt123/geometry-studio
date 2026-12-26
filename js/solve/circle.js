@@ -4,7 +4,7 @@
 const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 const { def, F, S, Nm, PI } = K;
-const { num, sg, br, rootOf, pi, round, near, BOOK } = K.m;
+const { num, sg, br, rootOf, pi, round, near, BOOK, exact4, long } = K.m;
 const { add, sub, mul, dist, unit, mid, polar, angleAt, cut, circumcentre, foot, dirOf, triangle } = K.v;
 const chapter = "circle";
 /* the text of a given value: a surd typed in the question stays a surd */
@@ -421,9 +421,10 @@ def({
     L.beat({ kind: "given", title: T`Read the question`, m: [`${name(i)} = (${expr(a, b)})°`, `${name(j)} = (${expr(c, d)})°`], w: T`The two angles are opposite corners of a cyclic quadrilateral.`, hot: ["a1", "a2"] });
     L.beat({ kind: "theorem", title: T`Opposite angles`, m: `${name(i)} + ${name(j)} = 180°`, r: T`cyclic quadrilateral theorem`, w: T`Opposite angles of a cyclic quadrilateral are supplementary: together they make 180°.`, hot: ["a1", "a2"] });
     L.beat({ title: T`Form the equation`, m: [`(${expr(a, b)}) + (${expr(c, d)}) = 180`, `${expr(a + c, b + d)} = 180`], w: T`Add the two expressions. Join the x terms, then join the plain numbers.`, hot: ["a1", "a2"] });
-    L.beat({ title: T`Solve for x`, m: [`${expr(a + c, 0)} = 180 ${b + d < 0 ? "+" : "−"} ${num(Math.abs(b + d))} = ${num(180 - b - d)}`, `x = ${num(180 - b - d)} ÷ ${br(a + c)} ${sg(x)} ${num(x)}`], w: T`Move the number to the other side and divide by the number with x.` });
-    L.beat({ title: T`Put x back`, key: true, m: [`${name(i)} = ${br(a)} × ${br(round(x))} + ${br(b)} ${sg(p)} ${num(p)}°`, `${name(j)} = ${br(c)} × ${br(round(x))} + ${br(d)} ${sg(q)} ${num(q)}°`], w: T`Check: the two answers must add up to 180°.`, on: ["b1", "b2"], off: ["a1", "a2"], hot: ["b1", "b2"] });
-    L.answers.push(`x = ${num(x)}`, `${name(i)} = ${num(p)}°`, `${name(j)} = ${num(q)}°`);
+    L.beat({ title: T`Solve for x`, m: [`${expr(a + c, 0)} = 180 ${b + d < 0 ? "+" : "−"} ${num(Math.abs(b + d))} = ${num(180 - b - d)}`, `x = ${num(180 - b - d)} ÷ ${br(a + c)} ${exact4(x) ? "=" : "≈"} ${long(x)}`], w: T`Move the number to the other side and divide by the number with x.` });
+    const xIn = x < 0 ? `(${long(x)})` : long(x);
+    L.beat({ title: T`Put x back`, key: true, m: [`${name(i)} = ${br(a)} × ${xIn} + ${br(b)} ${sg(p)} ${num(p)}°`, `${name(j)} = ${br(c)} × ${xIn} + ${br(d)} ${sg(q)} ${num(q)}°`], w: T`Check: the two answers must add up to 180°.`, on: ["b1", "b2"], off: ["a1", "a2"], hot: ["b1", "b2"] });
+    L.answers.push(`x ${exact4(x) ? "=" : "≈"} ${long(x)}`, `${name(i)} = ${num(p)}°`, `${name(j)} = ${num(q)}°`);
     L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.`, hot: ["b1", "b2"] });
     L.check("sum", p + q, 180);
     L.check("figure", angleAt(V[i], V[(i + 1) % 4], V[(i + 3) % 4]) + angleAt(V[j % 4], V[(j + 1) % 4], V[(j + 3) % 4]), 180);

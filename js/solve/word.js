@@ -7,7 +7,7 @@ const node = typeof module === "object" && module.exports;
 const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js") : g.I18N).T;
 if (node) require("./mensuration.js");
 const { def, F, S, PI } = K;
-const { num, sg, near, round, rootOf } = K.m;
+const { num, sg, near, round, rootOf, exact4, fine, long, ratio } = K.m;
 const { add, mul, polar } = K.v;
 
 const eq = x => `${sg(x)} ${num(x)}`;
@@ -208,10 +208,10 @@ def({
     L.question = [T`A circular field has ${{ r: T`radius`, d: T`diameter`, C: T`circumference` }[know]} ${num(x)} m.`, fence ? T`Find the cost of fencing it at Rs. ${num(rate)} per metre.` : T`Find the cost of ploughing it at Rs. ${num(rate)} per sq.m.`];
     L.chips = [fence ? T`Circumference` : T`Area of a circle`];
     given(L, [`${know === "r" ? "r" : know === "d" ? "d" : "C"} = ${num(x)} m`, `${T`Rate`} = Rs. ${num(rate)}`, `π = ${pi.text}`], fence ? T`A fence goes round the edge, so the circumference is needed.` : T`Ploughing covers the ground, so the area is needed.`, ["c"]);
-    if (know !== "r") step(L, T`The radius`, know === "d" ? [`r = ${num(x)} ÷ 2 ${eq(r)} m`] : [`2πr = ${num(x)}`, `r = ${num(x)} ÷ (2 × ${pi.text})`, `r ${eq(r)} m`], know === "d" ? T`The radius is half the diameter.` : T`Circumference = 2πr.`, ["r"]);
-    if (fence) step(L, T`Length of the fence`, [`2πr = 2 × ${pi.text} × ${num(r)}`, `${eq(C)} m`], T`The fence is as long as the circumference.`, ["c"], true);
-    else step(L, T`Area of the field`, [`πr² = ${pi.text} × ${num(r)}²`, `${eq(A)} m²`], T`The whole circle is ploughed.`, ["c"], true);
-    step(L, T`The cost`, [`${T`Cost`} = ${num(amount)} × ${num(rate)}`, `${sg(cost)} Rs. ${num(cost)}`], T`Multiply by the rate.`, ["c"], true);
+    if (know !== "r") step(L, T`The radius`, know === "d" ? [`r = ${num(x)} ÷ 2 ${eq(r)} m`] : [`2πr = ${num(x)}`, `r = ${num(x)} ÷ (2 × ${pi.text})`, `r ${exact4(r) ? "=" : "≈"} ${fine(r)} m`], know === "d" ? T`The radius is half the diameter.` : T`Circumference = 2πr.`, ["r"]);
+    if (fence) step(L, T`Length of the fence`, [`2πr = 2 × ${pi.text} × ${fine(r)}`, `${eq(C)} m`], T`The fence is as long as the circumference.`, ["c"], true);
+    else step(L, T`Area of the field`, [`πr² = ${pi.text} × ${fine(r)}²`, `${eq(A)} m²`], T`The whole circle is ploughed.`, ["c"], true);
+    step(L, T`The cost`, [`${T`Cost`} = ${fine(amount)} × ${num(rate)}`, `${sg(cost)} Rs. ${num(cost)}`], T`Multiply by the rate.`, ["c"], true);
     L.answers.push(`${T`Cost`} ${sg(cost)} Rs. ${num(cost)}`);
     done(L);
   }
@@ -357,7 +357,7 @@ def({
   fields: [F("D", T`Diameter of the container (cm)`, 12), F("H", T`Height of the container (cm)`, 15), F("d", T`Diameter of a cone (cm)`, 6), F("h", T`Height of a cone (cm)`, 12)],
   build(L, v) {
     const D = +v.D, H = +v.H, d = +v.d, h = +v.h, R = D / 2, r = d / 2;
-    const big = R * R * H, cone = r * r * h / 3, top = 2 * r * r * r / 3, one = cone + top, n = big / one;
+    const big = R * R * H, one = r * r * h / 3 + 2 * r * r * r / 3, n = big / one;
     if (!near(n, Math.round(n), 1e-7)) L.cannot(T`A whole number of cones does not come out. Check the measurements.`);
     const N = Math.round(n), zc = K.sized(L, "cylinder", { r: R, h: H }, [2.4, 3]), zk = K.sized(L, "cone", { r, h }, [1.4, 2.6]);
     const can = K.solid(L, "a", "cylinder", zc.q, { s: zc.s, x: -1.6, label: { r: `${exact(R)}`, h: `${num(H)}` } });
@@ -368,8 +368,10 @@ def({
     L.chips = [T`The volume does not change`];
     given(L, [`R = ${exact(R)} cm, H = ${num(H)} cm`, `r = ${exact(r)} cm, h = ${num(h)} cm`], T`Each filled cone is a cone with a hemisphere on it.`, [...can.ids, ...k.ids, ...cap.ids]);
     step(L, T`Ice cream in the container`, [`πR²H = π × ${exact(R)}² × ${num(H)}`, `= ${num(big)}π cm³`], T`The container is a cylinder.`, can.ids);
-    step(L, T`Ice cream in one cone`, [`⅓πr²h + ⅔πr³`, `= ⅓ × π × ${num(r * r)} × ${num(h)} + ⅔ × π × ${num(r ** 3)}`, `= ${num(cone)}π + ${num(top)}π = ${num(one)}π cm³`], T`Cone plus hemisphere.`, [...k.ids, ...cap.ids]);
-    step(L, T`Number of cones`, [`n = ${num(big)}π ÷ ${num(one)}π`, `n = ${N}`], T`π cancels.`, [...k.ids, ...cap.ids], true);
+    /* the cone holds a third of r²h, the dome two thirds of r³: written as one fraction */
+    const [top3, bottom3] = ratio(r * r * (h + 2 * r), 3), whole = exact4(one) ? long(one) : `(${top3}/${bottom3})`;
+    step(L, T`Ice cream in one cone`, [`⅓πr²h + ⅔πr³ = ⅓πr²(h + 2r)`, `= ⅓ × π × ${long(r * r)} × ${long(h + 2 * r)}`, `= ${whole}π cm³`], T`Cone plus hemisphere.`, [...k.ids, ...cap.ids]);
+    step(L, T`Number of cones`, [`n = ${num(big)}π ÷ ${whole}π`, `n = ${N}`], T`π cancels.`, [...k.ids, ...cap.ids], true);
     L.answers.push(`${T`Number of cones`} = ${N}`);
     done(L);
   }
@@ -380,14 +382,14 @@ def({
   build(L, v) {
     const r = +v.r, h = +v.h, x = +v.x, mode = v.mode, sq = r * r + h * h, l = Math.sqrt(sq), root = rootOf(sq, "m");
     const pi = piFor(v, r), area = pi.v * r * l;
-    const z = K.sized(L, "cone", { r, h }, [5, 3.6]), c = K.solid(L, "c", "cone", z.q, { s: z.s, label: { r: `${num(r)} m`, h: `${num(h)} m`, s: "l" } });
+    const z = K.sized(L, "cone", { r, h }, [5, 3.6]), c = K.solid(L, "c", "cone", z.q, { s: z.s, label: { r: `${num(r)} m`, h: `${num(h)} m`, s: "l = ?" } });
     L.question = [T`A conical tent has radius ${num(r)} m and height ${num(h)} m.`, mode === "cost" ? T`Find the cost of its canvas at Rs. ${num(x)} per sq.m.` : mode === "width" ? T`Find the length of canvas ${num(x)} m wide needed to make it.` : T`Find the area of canvas needed to make it.`];
     L.chips = [T`Curved surface area of a cone`];
     given(L, [`r = ${num(r)} m`, `h = ${num(h)} m`, `π = ${pi.text}`], T`A tent has no floor of canvas, so only the curved surface is made.`, c.ids);
     step(L, T`Slant height`, [`l² = r² + h²`, `l² = ${num(r * r)} + ${num(h * h)} = ${num(sq)}`, ...root.lines.map((s, i) => i ? s : `l = ${s}`)], T`Pythagoras theorem.`, c.ids);
-    step(L, T`Area of the canvas`, [`πrl = ${pi.text} × ${num(r)} × ${num(l)}`, `${eq(area)} m²`], T`Curved surface area of a cone.`, c.ids, true);
-    if (mode === "cost") { const cost = area * x; step(L, T`The cost`, [`${T`Cost`} = ${num(area)} × ${num(x)}`, `${sg(cost)} Rs. ${num(cost)}`], T`Multiply by the rate.`, c.ids, true); L.answers.push(`${T`Cost`} ${sg(cost)} Rs. ${num(cost)}`); }
-    else if (mode === "width") { const len = area / x; step(L, T`Length of the canvas`, [`${T`length`} × ${num(x)} = ${num(area)}`, `${T`length`} ${eq(len)} m`], T`The canvas is a long rectangle with the same area.`, c.ids, true); L.answers.push(`${T`Length of canvas`} ${eq(len)} m`); }
+    step(L, T`Area of the canvas`, [`πrl = ${pi.text} × ${num(r)} × ${fine(l)}`, `${eq(area)} m²`], T`Curved surface area of a cone.`, c.ids, true);
+    if (mode === "cost") { const cost = area * x; step(L, T`The cost`, [`${T`Cost`} = ${fine(area)} × ${num(x)}`, `${sg(cost)} Rs. ${num(cost)}`], T`Multiply by the rate.`, c.ids, true); L.answers.push(`${T`Cost`} ${sg(cost)} Rs. ${num(cost)}`); }
+    else if (mode === "width") { const len = area / x; step(L, T`Length of the canvas`, [`${T`length`} × ${num(x)} = ${fine(area)}`, `${T`length`} ${eq(len)} m`], T`The canvas is a long rectangle with the same area.`, c.ids, true); L.answers.push(`${T`Length of canvas`} ${eq(len)} m`); }
     else L.answers.push(`${T`Area of the canvas`} ${eq(area)} m²`);
     done(L);
   }
@@ -421,10 +423,10 @@ def({
     L.notToScale = true;
     L.question = [T`Water flows through a pipe of diameter ${num(pd)} cm at ${num(speed)} m per ${sec ? T`second` : T`minute`}.`, cone ? T`How long will it take to fill a conical vessel of diameter ${num(vd)} cm and depth ${num(vh)} cm?` : T`How long will it take to fill a cylindrical tank of diameter ${num(vd)} cm and height ${num(vh)} cm?`];
     L.chips = [T`Volume of a cylinder`];
-    given(L, [`${T`Pipe`}: r = ${exact(r)} cm`, `${T`speed`} = ${num(speed)} m = ${num(speed * 100)} cm ${sec ? "/s" : "/min"}`, `${T`Vessel`}: R = ${exact(R)} cm, h = ${num(vh)} cm`], T`All lengths are in cm.`, [...vessel.ids, "p1", "p2"]);
-    step(L, T`Water needed`, cone ? [`⅓πR²h = ⅓ × π × ${exact(R)}² × ${num(vh)}`, `= ${num(vol)}π cm³`] : [`πR²h = π × ${exact(R)}² × ${num(vh)}`, `= ${num(vol)}π cm³`], cone ? T`Volume of a cone.` : T`Volume of a cylinder.`, vessel.ids);
-    step(L, sec ? T`Water from the pipe in one second` : T`Water from the pipe in one minute`, [`πr² × ${num(speed * 100)}`, `= π × ${exact(r)}² × ${num(speed * 100)}`, `= ${num(flow)}π cm³`], T`The water leaving the pipe forms a long cylinder.`, ["p1", "p2"]);
-    step(L, T`The time`, [`t = ${num(vol)}π ÷ ${num(flow)}π`, `t ${eq(t)} ${sec ? "s" : "min"}`, ...(sec ? (t >= 60 ? [`= ${clock(seconds)}`] : []) : [`= ${clock(seconds)}`])], T`π cancels.`, vessel.ids, true);
+    given(L, [`${T`Pipe`}: r = ${exact(r)} cm`, `${T`speed`} = ${num(speed)} m/${sec ? "s" : "min"} = ${num(speed * 100)} cm/${sec ? "s" : "min"}`, `${T`Vessel`}: R = ${exact(R)} cm, h = ${num(vh)} cm`], T`All lengths are in cm.`, [...vessel.ids, "p1", "p2"]);
+    step(L, T`Water needed`, cone ? [`⅓πR²h = ⅓ × π × ${exact(R)}² × ${num(vh)}`, `${exact4(vol) ? "=" : "≈"} ${fine(vol)}π cm³`] : [`πR²h = π × ${exact(R)}² × ${num(vh)}`, `${exact4(vol) ? "=" : "≈"} ${fine(vol)}π cm³`], cone ? T`Volume of a cone.` : T`Volume of a cylinder.`, vessel.ids);
+    step(L, sec ? T`Water from the pipe in one second` : T`Water from the pipe in one minute`, [`πr² × ${num(speed * 100)}`, `= π × ${exact(r)}² × ${num(speed * 100)}`, `${exact4(flow) ? "=" : "≈"} ${fine(flow)}π cm³`], T`The water leaving the pipe forms a long cylinder.`, ["p1", "p2"]);
+    step(L, T`The time`, [`t = ${fine(vol)}π ÷ ${fine(flow)}π`, `t ${eq(t)} ${sec ? "s" : "min"}`, ...(sec ? (t >= 60 ? [`= ${clock(seconds)}`] : []) : [`= ${clock(seconds)}`])], T`π cancels.`, vessel.ids, true);
     L.answers.push(`${T`Time taken`} = ${clock(seconds)}`);
     done(L);
   }
@@ -437,9 +439,9 @@ def({
     const z = K.sized(L, "cylinder", { r: d / 2, h: len }, [4, 3.2]), c = K.solid(L, "c", "cylinder", z.q, { s: z.s, label: { r: `${num(d / 2)}`, h: `${num(len)}` } });
     L.question = [T`A road roller of diameter ${num(d)} cm and length ${num(len)} cm makes ${num(n)} revolutions to level a ground.`, T`Find the area of the ground.`];
     L.chips = [T`Curved surface area of a cylinder`];
-    given(L, [`d = ${num(d)} cm = ${num(d / 100)} m`, `h = ${num(len)} cm = ${num(len / 100)} m`, `n = ${num(n)}`, `π = ${pi.text}`], T`In one revolution the roller covers its curved surface.`, c.ids);
-    step(L, T`Area in one revolution`, [`πdh = ${pi.text} × ${num(d / 100)} × ${num(len / 100)}`, `${eq(one)} m²`], T`Curved surface area of a cylinder.`, c.ids);
-    step(L, T`The whole ground`, [`${num(one)} × ${num(n)}`, `${eq(area)} m²`], T`Multiply by the number of revolutions.`, c.ids, true);
+    given(L, [`d = ${num(d)} cm = ${fine(d / 100)} m`, `h = ${num(len)} cm = ${fine(len / 100)} m`, `n = ${num(n)}`, `π = ${pi.text}`], T`In one revolution the roller covers its curved surface.`, c.ids);
+    step(L, T`Area in one revolution`, [`πdh = ${pi.text} × ${fine(d / 100)} × ${fine(len / 100)}`, `${exact4(one) ? "=" : "≈"} ${fine(one)} m²`], T`Curved surface area of a cylinder.`, c.ids);
+    step(L, T`The whole ground`, [`${fine(one)} × ${num(n)}`, `${eq(area)} m²`], T`Multiply by the number of revolutions.`, c.ids, true);
     L.answers.push(`${T`Area of the ground`} ${eq(area)} m²`);
     done(L);
   }
@@ -472,8 +474,8 @@ def({
     L.question = [T`A rectangular sheet ${num(a)} cm × ${num(b)} cm is rolled along its ${num(a)} cm side into a cylinder.`, T`Find the volume of the cylinder.`];
     L.chips = [T`Volume of a cylinder`];
     given(L, [`2πr = ${num(a)} cm`, `h = ${num(b)} cm`, `π = ${pi.text}`], T`The side that goes around becomes the circumference.`, ["s1", "s2"]);
-    step(L, T`The radius`, [`2 × ${pi.text} × r = ${num(a)}`, `r ${eq(r)} cm`], T`Circumference = 2πr.`, c.ids);
-    step(L, T`Volume of the cylinder`, [`πr²h = ${pi.text} × ${num(r)}² × ${num(b)}`, `${eq(V)} cm³`], T`Put the radius and the height in.`, c.ids, true);
+    step(L, T`The radius`, [`2 × ${pi.text} × r = ${num(a)}`, `r ${exact4(r) ? "=" : "≈"} ${fine(r)} cm`], T`Circumference = 2πr.`, c.ids);
+    step(L, T`Volume of the cylinder`, [`πr²h = ${pi.text} × ${fine(r)}² × ${num(b)}`, `${eq(V)} cm³`], T`Put the radius and the height in.`, c.ids, true);
     L.answers.push(`${T`Volume`} ${eq(V)} cm³`);
     done(L);
   }

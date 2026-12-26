@@ -242,7 +242,9 @@ function immersed(q) {
   if (!D || !H || !d || numbersIn(q).length !== 3) return null;
   const rad = m => /^d/i.test(m[0]) ? +m[1] / 2 : +m[1];
   const R = rad(D), h = +H[0];
-  return give(q, "men-immersed", { R, H: h, r: rad(d) }, T`As in the textbook figure, the water level is taken with the sphere already inside. If it was measured before the sphere was put in, the water is ${K.m.num(R * R * h)}π cm³.`);
+  /* the note is only for wording that leaves open when the water was measured */
+  const settled = /(?:takes|raises|brings) the water up ?to/i.test(s);
+  return give(q, "men-immersed", { R, H: h, r: rad(d) }, settled ? null : T`As in the textbook figure, the water level is taken with the sphere already inside. If it was measured before the sphere was put in, the water is ${K.m.num(R * R * h)}π cm³.`);
 }
 function arcsPair(q) {
   const s = flat(q);

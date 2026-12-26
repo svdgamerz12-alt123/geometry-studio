@@ -31,7 +31,7 @@ function speakable(s) {
     .replace(/[₀-₉]+/g, m => " " + [...m].map(c => SUBS.indexOf(c)).join(""))
     .replace(/(\d) cm\b/g, "$1" + w("cm"));
   if (CM[lang]) out = out.replace(new RegExp(`(\\d\\s*)${CM[lang]}`, "g"), "$1" + w("cm"));
-  if (lang === "en") out = out.replace(/\bseg\b/g, "segment");
+  if (lang === "en") out = out.replace(/\b([Ss])eg\b/g, "$1egment");
   return out.replace(/\b[A-Z]{2,4}\b/g, w => w.split("").join(" ")).replace(/\s+/g, " ").replace(/ ([.,;।])/g, "$1").trim();
 }
 /* false only when the device lists its voices and none speaks this language */

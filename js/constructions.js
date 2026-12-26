@@ -256,7 +256,7 @@ def({
     const { M, P, Ap, Bp, Ae, Be, names } = S.ctx, { m, p } = names, Q2 = V(-r, 0);
     const n = namer([v.centre, v.point, "A", "B", "O", "Q", "C", "D", "N"]), q2 = n("E"), w2 = n("F");
     const C2 = lineLine(Q2, add(Q2, V(0, 1)), P, Ap), D2 = lineLine(Q2, add(Q2, V(0, 1)), P, Bp);
-    S.step(T`Bonus: a bigger circle`, T`This is extra. Extend the tangents, and draw the tangent to the first circle at the other end, ${q2}.`, "new",
+    S.step(T`Bonus: a bigger circle`, T`This is extra. Extend the tangents, and draw the tangent to the first circle at the other end, ${q2}.`, "all",
       { kind: "bonus", text: T`BONUS · not part of your question`, say: T`Bonus. This part is extra. It is not part of your question, so do not draw it in your answer` });
     const far = dist(P, C2) * 1.75, Af = toward(P, Ap, far), Bf = toward(P, Bp, far);
     S.line(Ae, Af, { st: "bonus", role: "result" }); S.line(Be, Bf, { st: "bonus", role: "result" });
@@ -266,7 +266,7 @@ def({
     const K = bisectAngle(S, C2, D2, Af, 0.5 * dist(C2, D2)), N2 = lineLine(C2, K, M, P), rho = dist(N2, Q2);
     S.line(C2, toward(C2, N2, dist(C2, N2) * 1.05), { st: "build2", role: "aid", d: 1.1 });
     S.line(Q2, N2, { role: "aid", st: "build2", d: 0.5 }); S.point(w2, N2, { st: "violet" });
-    S.step(T`Bonus circle`, T`With centre ${w2} and radius ${w2}${q2}, this bigger circle also touches both tangents and the first circle. For your answer, keep only the smaller one.`, "new",
+    S.step(T`Bonus circle`, T`With centre ${w2} and radius ${w2}${q2}, this bigger circle also touches both tangents and the first circle. For your answer, keep only the smaller one.`, "all",
       { kind: "bonus", text: T`BONUS · not part of your question`, say: T`Still the bonus` });
     S.circle(N2, rho, { st: "bonus", role: "result", lab: `${w2}${q2}`, d: 3 });
     S.tag(N2, Q2, `★ ≈ ${fmt(rho)} cm`, { st: "violet", keep: true }); S.wait(3);
@@ -1511,7 +1511,7 @@ def({
     });
     found.push(Y);
     S.need(X, Y); S.need(X, last); S.need(last, Y); S.wait(2.4);
-    S.answer = T`seg ${a}${b} is divided into ${k} equal parts at ${names.join(", ")}.`;
+    S.answer = T`Seg ${a}${b} is divided into ${k} equal parts at ${names.join(", ")}.`;
     S.why.push(T`Parallel lines that cut equal parts on one line also cut equal parts on seg ${a}${b}.`);
     const ends = [a, ...names, b];
     for (let i = 1; i <= k; i++) S.check(`${ends[i - 1]}${ends[i]} (cm)`, dist(found[i - 1], found[i]), v.a / k);

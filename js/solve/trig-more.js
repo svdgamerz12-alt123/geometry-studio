@@ -7,7 +7,7 @@ const K = node ? require("./core.js") : g.Solve, T = (node ? require("../i18n.js
 const H = node ? require("./trig-heights.js") : g.TrigHeights;
 const { def, F, S } = K;
 const { num, near, gcd } = K.m;
-const { n, value, add, sub, mul, div, text, shown, approx, given, TAN, TAN_TEXT, SIN, ANGLES, read, done, picture, ground, scaleTo } = H;
+const { n, value, add, sub, mul, div, text, shown, approx, given, TAN, TAN_TEXT, SIN, ANGLES, read, done, picture, ground, scaleTo, over, untidy, decimal } = H;
 const chapter = "trigonometry";
 
 /* ---------- a condition about the angle ---------- */
@@ -226,7 +226,7 @@ def({
     L.question = [T`Two poles AB and CD of equal height stand on the two sides of a road ${text(w)} m wide. From a point P on the road the angles of elevation of their tops are ${a}° and ${b}°.`, T`Find the height of the poles and the place of P.`];
     L.chips = [T`Trigonometric ratios`];
     read(L, [`BD = ${text(w)} m, AB = CD = h`, `∠APB = ${a}°, ∠CPD = ${b}°`], T`P is between the two poles.`, ["AB", "CD", "BD"]);
-    find(L, T`The two distances`, [`BP = h ÷ tan ${a}° = h ÷ ${TAN_TEXT[a]}`, `PD = h ÷ tan ${b}° = h ÷ ${TAN_TEXT[b]}`], T`Write both distances with h.`, ["PA", "PC"]);
+    find(L, T`The two distances`, [`BP = h ÷ tan ${a}° = h ÷ ${over(TAN_TEXT[a])}`, `PD = h ÷ tan ${b}° = h ÷ ${over(TAN_TEXT[b])}`], T`Write both distances with h.`, ["PA", "PC"]);
     find(L, T`Join them`, [`BP + PD = ${text(w)}`, `${wrap(sum)} h = ${text(w)}`, `h = ${shown(h)}`], T`The two distances make the whole road.`, ["BD"]);
     find(L, T`Place of the point`, [`BP = ${shown(d1)}`, `PD = ${shown(d2)}`], T`Put h back.`, ["BD"]);
     answer(L, T`Height of each pole`, h); answer(L, "BP", d1); answer(L, "PD", d2);
@@ -255,7 +255,7 @@ def({
     find(L, T`Distances along the ground`, [`OM = PM ÷ tan ${a}° = ${shown(near_)}`, `ON = QN ÷ tan ${b}° = ${shown(far)}`], T`Each position gives a right angled triangle.`, ["OP", "OQ"]);
     find(L, T`Distance flown`, [`PQ = ON − OM`, `= ${text(far)} − ${wrap(near_)}`, `PQ = ${shown(gone)}`], T`PQ is as long as MN.`, ["PQ"]);
     const speed = div(gone, n(t)), kmh = mul(speed, n(3.6));
-    find(L, T`Speed`, [`${T`speed`} = ${T`distance`} ÷ ${T`time`}`, `= ${text(gone)} ÷ ${num(t)} = ${shown(speed, "m/s")}`, `= ${shown(kmh, "km/h")}`], T`1 m/s is 3.6 km/h.`, ["PQ"]);
+    find(L, T`Speed`, [`${T`speed`} = ${T`distance`} ÷ ${T`time`}`, `= ${wrap(gone)} ÷ ${num(t)} = ${shown(speed, "m/s")}`, `${untidy(speed) ? K.m.fine(value(speed)) : wrap(speed)} × 3.6 = ${shown(kmh, "km/h")}`], T`1 m/s is 3.6 km/h.`, ["PQ"]);
     answer(L, T`Speed`, speed, "m/s"); answer(L, T`Speed`, kmh, "km/h");
     done(L, ["PQ"]);
     L.check("a", Math.atan(value(h) / value(near_)) * 180 / Math.PI, a); L.check("b", Math.atan(value(h) / value(far)) * 180 / Math.PI, b);

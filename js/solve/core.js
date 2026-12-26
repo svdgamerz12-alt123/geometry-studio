@@ -14,11 +14,20 @@ const round = (x, d = 2) => { const f = 10 ** d; return Math.round(x * f + Math.
 const near = (a, b, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 const exact2 = x => Math.abs(x) < 0.005 && Math.abs(x) > 1e-10 ? Math.abs(x - Number(x.toPrecision(4))) < 1e-9 * Math.abs(x) : Math.abs(x - round(x)) < 1e-9;
 /* a number as written by hand, at most two decimals */
+/* a number typed into the question is never rounded when it is written out (sin 20° = 0.342) */
+let typed = new Set();
+const own = x => typed.has(Math.abs(x)) && Math.abs(x - round(x, 6)) < 1e-12;
 /* something very small, such as the volume of a cube of side 0.01 cm, is not written as 0 */
 const tiny = x => Math.abs(x) < 0.005 && Math.abs(x) > 1e-10;
 const small = x => Number(x.toPrecision(4)).toFixed(12).replace(/\.?0+$/, "");
-const num = x => { const r = round(x); return (tiny(x) ? small(x) : String(Object.is(r, -0) ? 0 : r)).replace("-", "−"); };
-const sg = x => exact2(x) ? "=" : "≈";
+const num = x => { const r = own(x) ? x : round(x); return (tiny(x) ? small(x) : String(Object.is(r, -0) ? 0 : r)).replace("-", "−"); };
+const sg = x => exact2(x) || own(x) ? "=" : "≈";
+/* for a value that later sums use: up to four decimals (fine), in full only when it ends there (long) */
+const exact4 = x => Math.abs(x - round(x, 4)) < 1e-9;
+const fine = x => tiny(x) ? num(x) : String(round(x, 4) || 0).replace("-", "−");
+const long = x => exact4(x) ? fine(x) : num(x);
+/* the number under a root sign */
+const under = x => Math.abs(x) < 1 ? fine(x) : long(x);
 /* a signed number inside a sum: (−3) */
 const br = x => x < 0 ? `(${num(x)})` : num(x);
 /* k√m for the square root of a whole number: √108 = 6√3 */
@@ -32,13 +41,13 @@ function surd(n) {
   }
   const r = Math.sqrt(n);
   if (near(r, round(r), 1e-10)) return { k: round(r), rest: 1, exact: true, text: num(r) };
-  return { k: 1, rest: n, exact: false, text: "√" + num(n) };
+  return { k: 1, rest: n, exact: false, text: "√" + under(n) };
 }
 /* the books' values of the common square roots */
 const BOOK = { 2: 1.41, 3: 1.73 };
 /* "√108 = 6√3" and then the decimal, the way a student writes it. value is what the later sums use. */
 function rootOf(n, unit = "") {
-  const s = surd(n), u = unit ? " " + unit : "", first = "√" + num(n);
+  const s = surd(n), u = unit ? " " + unit : "", first = "√" + under(n);
   if (s.exact) return { s, value: s.k, lines: [`${first} = ${s.text}${u}`], short: s.text + u };
   const chain = s.text === first ? first : `${first} = ${s.text}`;
   if (BOOK[s.rest]) {
@@ -101,6 +110,85 @@ function triangle(a, b, c) {
   return { A: [x, y], B: [0, 0], C: [a, 0] };
 }
 
+/* ---------- "=" only between equal things ---------- */
+/* the value of a written sum such as "22/7 × 0.84 × 1.2" or "√(3² + 4²)"; null when it holds anything else */
+const PARTS = { "½": 1 / 2, "⅓": 1 / 3, "⅔": 2 / 3, "¼": 1 / 4, "¾": 3 / 4 };
+function sumValue(text, pi = Math.PI) {
+  const s = String(text).replace(/\s+/g, "");
+  if (!s || !/^[0-9.+\-−×÷/()[\]{}√²³π½⅓⅔¼¾]+$/.test(s)) return null;
+  let i = 0;
+  const more = () => i < s.length && /[0-9([{√π½⅓⅔¼¾]/.test(s[i]);
+  const primary = () => {
+    const c = s[i];
+    if (c === "−" || c === "-") { i++; return -power(); }
+    if (c === "√") { i++; return Math.sqrt(primary()); }
+    if (c === "π") { i++; return pi; }
+    if (c in PARTS) { i++; return PARTS[c]; }
+    if (c === "(" || c === "[" || c === "{") { i++; const x = total(); i++; return x; }
+    const m = /^\d+(\.\d+)?/.exec(s.slice(i));
+    if (!m) { i = s.length + 1; return NaN; }
+    i += m[0].length; return +m[0];
+  };
+  const power = () => { let x = primary(); while (s[i] === "²" || s[i] === "³") x **= s[i++] === "²" ? 2 : 3; return x; };
+  const product = () => {
+    let x = power();
+    for (;;) {
+      if (s[i] === "×") { i++; x *= power(); }
+      else if (s[i] === "/" || s[i] === "÷") { i++; x /= power(); }
+      else if (more()) x *= power();
+      else return x;
+    }
+  };
+  const total = () => {
+    let x = product();
+    while (s[i] === "+" || s[i] === "-" || s[i] === "−") x += (s[i++] === "+" ? 1 : -1) * product();
+    return x;
+  };
+  const x = total();
+  return i === s.length && Number.isFinite(x) ? x : null;
+}
+/* a side of an equation without the unit written after it */
+function bare(written) {
+  const text = String(written).replace(/^\s*(?:₹|Rs\.?)\s*/, "");
+  const m = /(°|\s+(?!π)\p{L}[\p{L}\p{M}. /]*[²³]?)\s*$/u.exec(text);
+  return m ? { sum: text.slice(0, m.index), unit: m[1].replace(/[\s.]/g, "") } : { sum: text, unit: "" };
+}
+/* "≈" wherever the numbers written do not give exactly the number written after them */
+const ROUNDED = "⟦≈⟧";
+function honest(lines) {
+  let carry = null;
+  return lines.map(line => {
+    const marked = String(line).replace(/=\s*⟦≈⟧/g, "≈ ").replace(/⟦≈⟧/g, "").replace(/(\d*√\d+(?:\.\d+)?)²/g, "($1)²");
+    const parts = marked.split(/(\s*[=≈]\s*)/);
+    for (let i = 1; i < parts.length; i += 2) {
+      if (parts[i].trim() !== "=") continue;
+      const left = i === 1 && !parts[0].trim() ? carry : parts[i - 1];
+      /* "√3 = 1.73" is the value the question gives to use */
+      if (left === null || /^\s*√\d+\s*$/.test(left)) continue;
+      const a = bare(left), b = bare(parts[i + 1]);
+      if (a.unit && b.unit && a.unit !== b.unit) continue;
+      let seen = false, exact = false, close = false;
+      for (const pi of [Math.PI, 22 / 7, 3.14]) {
+        const x = sumValue(a.sum, pi), y = sumValue(b.sum, pi);
+        if (x === null || y === null) break;
+        const off = Math.abs(x - y);
+        seen = true;
+        exact = exact || off <= 1e-9 * Math.max(1, Math.abs(x));
+        close = close || off <= 0.01 * Math.max(Math.abs(x), Math.abs(y)) + 0.01;
+      }
+      if (seen && !exact && close) parts[i] = parts[i].replace("=", "≈");
+    }
+    carry = parts.length > 1 ? parts[parts.length - 1] : marked;
+    return parts.join("");
+  });
+}
+/* the mark on a value that was rounded where it was written, taken out of every other text */
+function unmark(x) {
+  if (typeof x === "string") return x.replace(/⟦≈⟧/g, "");
+  if (x && typeof x === "object") for (const k in x) x[k] = unmark(x[k]);
+  return x;
+}
+
 /* ---------- the lesson ---------- */
 const stop = (kind, message) => { const e = new Error(message); e.stop = kind; throw e; };
 class Lesson {
@@ -138,10 +226,12 @@ class Lesson {
   cannot(message) { stop("limit", message); }
   finish() {
     for (const b of this.beats) {
-      b.m = [].concat(b.m || []);
+      b.m = honest([].concat(b.m || []));
       for (const list of [b.on, b.off, b.hot, Object.keys(b.move || {})])
         for (const id of list || []) if (!this.ids.has(id)) throw new Error("no element " + id);
     }
+    this.answers = this.answers.map(a => honest([a])[0]);
+    for (const part of ["els", "beats", "question", "chips"]) unmark(this[part]);
     return this;
   }
 }
@@ -261,6 +351,7 @@ function run(id, values) {
   const v = Object.assign(defaults(type), values), bad = validate(type, v);
   if (bad) return { error: bad };
   const L = new Lesson();
+  typed = new Set(Object.values(v).filter(x => typeof x === "number").map(Math.abs));
   try {
     type.build(L, v);
     const offered = Array.isArray(v.choices) && v.choices.length === 4 ? choose(L, v.choices, v.u) : null;
@@ -274,7 +365,7 @@ function run(id, values) {
     if (e.stop) return { error: e.message, wrong: e.stop === "wrong" };
     if (node && process.env.SOLVE_DEBUG) console.error(e);
     return { error: T`This question cannot be solved with these values.` };
-  }
+  } finally { typed = new Set(); }
   if (L.checks.some(c => !c.ok)) return { error: T`The accuracy check failed for these values, so no answer is shown.`, lesson: L };
   if (!L.answers.length || !L.beats.length) return { error: T`This question cannot be solved with these values.` };
   L.banner = T`✓ PROBLEM SOLVED`; L.closing = T`Your problem is solved`;
@@ -291,7 +382,7 @@ const PI = () => S("pi", T`Value of π`, "auto", [["auto", T`Choose for me`], ["
 
 const api = {
   CHAPTERS, TYPES, def, byId, run, validate, defaults, fill, shows, relabel, Lesson, F, S, Nm, PI,
-  m: { round, near, exact2, num, sg, br, surd, rootOf, gcd, ratio, frac, pi, BOOK },
+  m: { round, near, exact2, exact4, num, fine, long, sg, br, surd, rootOf, gcd, ratio, frac, pi, BOOK, sumValue, ROUNDED },
   v: { add, sub, mul, size, dist, unit, mid, lerp, polar, dirOf, cross, angleAt, foot, cut, circumcentre, triangle }
 };
 if (node) module.exports = api; else g.Solve = api;

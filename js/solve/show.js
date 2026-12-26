@@ -181,7 +181,14 @@ function labels(els, seen, moved, view, W) {
     for (const [along, far, flip] of [[0.5, 1, 1], [0.66, 1, 1], [0.34, 1, 1], [0.5, 1, -1], [0.75, 1, 1], [0.25, 1, 1], [0.5, 1.7, 1], [0.8, 1, 1], [0.66, 1, -1], [0.34, 1, -1], [0.75, 1, -1], [0.25, 1, -1], [0.5, 2.5, 1], [0.5, 2.5, -1], [1.3, 1.5, 1], [-0.3, 1.5, 1], [0.5, 4, 1]]) spots.push(add(lerp(a, b, along), mul(n, d * far * flip)));
     /* words nearer to another line than to their own would be read as that line's */
     const others = lines.filter(([c, f]) => apart(c, a, b) > 2 || apart(f, a, b) > 2);
-    place(e.id, e.text, 13, spots, p => others.some(([c, f]) => apart(p, c, f) < apart(p, a, b) + 2) ? 45 : 0);
+    /* and words that drift far from their line, to dodge a circle, look like nobody's */
+    /* a number lying on an axis of the graph would read as one of the axis's own */
+    const onAxis = p => vis("axes").some(g => {
+      const o = px([Math.max(g.x0, Math.min(g.x1, 0)) * g.sx, Math.max(g.y0, Math.min(g.y1, 0)) * g.sy]), half = String(e.text).length * 4 + 2;
+      /* the axis's numbers run just under the x-axis and just left of the y-axis */
+      return (p[1] > o[1] - 8 && p[1] < o[1] + 18) || (p[0] + half > o[0] - 14 && p[0] - half < o[0] + 4);
+    });
+    place(e.id, e.text, 13, spots, p => (others.some(([c, f]) => apart(p, c, f) < apart(p, a, b) + 2) ? 45 : 0) + 1.5 * Math.max(0, apart(p, a, b) - d * 1.8) + (onAxis(p) ? 30 : 0));
   }
   for (const e of vis("txt")) {
     if (!e.text) continue;
