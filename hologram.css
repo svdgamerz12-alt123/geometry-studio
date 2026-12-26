@@ -26,6 +26,8 @@ body.holo-on{overflow:hidden}
 #holo-view .holo-btns button{flex:1;background:rgba(255,255,255,.12)}
 #holo-view button.main{background:#37c8ff;border-color:#37c8ff;color:#05131f;font-weight:600}
 #holo-view #holo-light[aria-pressed="true"]{background:#ffd66e;border-color:#ffd66e}
+#holo-view .holo-btns #holo-move{flex:0 0 auto}
+#holo-view .holo-btns #holo-move[aria-pressed="true"]{background:#ffd66e;border-color:#ffd66e;color:#1a1405;font-weight:700}
 #holo-view button:disabled{opacity:.4}
 /* a small phone: plain dark glass, not blurred */
 #holo-view.lite .holo-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,15,30,.82)}

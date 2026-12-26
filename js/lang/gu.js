@@ -1127,7 +1127,6 @@ const table = {"over half":"અડધાથી વધુ",
 "No camera was found on this device.":"આ ડિવાઇસ પર કોઈ કૅમેરા મળ્યો નથી.",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"કૅમેરા ખૂલ્યો નહીં. બ્રાઉઝરની સેટિંગ્સમાં આ સાઇટને કૅમેરાની મંજૂરી આપો, પછી હોલોગ્રામ ફરી ચાલુ કરો.",
 "Place the hologram":"હોલોગ્રામ યોગ્ય જગ્યાએ મૂકો",
-"Drag the gold rings onto {0} and {1} of your drawing.":"સોનેરી વલયોને તમારી આકૃતિના બિંદુ {0} અને {1} પર સરકાવો.",
 "Fix it on my drawing":"તેને મારી આકૃતિ પર સ્થિર કરો",
 "Light":"લાઇટ",
 "Tap the paper if it looks blurry.":"ઝાંખું દેખાય તો કાગળ પર ટૅપ કરો.",
@@ -1138,9 +1137,12 @@ const table = {"over half":"અડધાથી વધુ",
 "Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"કાગળની કિનારીઓ દૃશ્યમાં રાખો. પછી ફોન ખસેડો તોપણ હોલોગ્રામ કાગળ પર જ રહે છે.",
 "Point the camera at your paper again.":"કૅમેરાને ફરી તમારા કાગળ તરફ રાખો.",
 "Too little to hold on to. Keep the edges of the paper or some print in view.":"ટકી રહેવા માટે પૂરતાં નિશાન દેખાતાં નથી. કાગળની કિનારીઓ કે કંઈક છાપેલું દૃશ્યમાં રાખો.",
-"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"હોલોગ્રામમાં નવું: ઍડવાન્સ 3D. ફોન ફેરવો તોપણ માપપટ્ટી, પરિકર અને પેન્સિલ તમારા કાગળ પર જ રહે છે.",
-"The hologram now opens with a button below the animation.":"હોલોગ્રામ હવે એનિમેશનની નીચેના બટનથી ખૂલે છે.",
-"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"આ ફોન ઍડવાન્સ 3D માટે ધીમો છે, તેથી સામાન્ય હોલોગ્રામ બતાવાય છે."};
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"આ ફોન ઍડવાન્સ 3D માટે ધીમો છે, તેથી સામાન્ય હોલોગ્રામ બતાવાય છે.",
+"Move":"ખસેડો",
+"Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'ખસેડો' દબાવો, પછી સોનેરી વલયોને તમારી આકૃતિના બિંદુ {0} અને {1} પર સરકાવો.",
+"The hologram is locked. Tap Move to move it.":"હોલોગ્રામ લૉક છે. ખસેડવા માટે 'ખસેડો' દબાવો.",
+"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"હોલોગ્રામમાં હવે 'ખસેડો' બટન છે: ભૂલથી અડવાથી તે ખસતો નથી.",
+"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"સુધાર્યું: ઍડવાન્સ 3Dમાં 'તેને મારી આકૃતિ પર સ્થિર કરો' હવે હંમેશાં કામ કરે છે."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

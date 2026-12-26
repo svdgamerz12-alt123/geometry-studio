@@ -5556,7 +5556,6 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "No camera was found on this device.":"या डिव्हाइसवर कॅमेरा सापडला नाही.",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"कॅमेरा उघडला नाही. ब्राउझरच्या सेटिंग्जमध्ये या साइटला कॅमेऱ्याची परवानगी द्या, मग होलोग्राम पुन्हा सुरू करा.",
 "Place the hologram":"होलोग्राम योग्य जागी ठेवा",
-"Drag the gold rings onto {0} and {1} of your drawing.":"सोनेरी कड्या तुमच्या आकृतीतील बिंदू {0} आणि {1} वर सरकवा.",
 "Fix it on my drawing":"हे माझ्या आकृतीवर स्थिर करा",
 "Light":"लाइट",
 "Tap the paper if it looks blurry.":"अस्पष्ट दिसल्यास कागदावर टॅप करा.",
@@ -5567,9 +5566,12 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"कागदाच्या कडा दृश्यात ठेवा. मग फोन हलवला तरी होलोग्राम कागदावरच राहतो.",
 "Point the camera at your paper again.":"कॅमेरा पुन्हा तुमच्या कागदाकडे धरा.",
 "Too little to hold on to. Keep the edges of the paper or some print in view.":"टिकून राहण्यासाठी पुरेशा खुणा दिसत नाहीत. कागदाच्या कडा किंवा काही छापील मजकूर दृश्यात ठेवा.",
-"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"होलोग्राममध्ये नवीन: ॲडव्हान्स 3D. फोन फिरवला तरी पट्टी, कंपास आणि पेन्सिल तुमच्या कागदावरच राहतात.",
-"The hologram now opens with a button below the animation.":"होलोग्राम आता ॲनिमेशनखालील बटणाने उघडतो.",
-"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"हा फोन ॲडव्हान्स 3D साठी मंद आहे, म्हणून साधा होलोग्राम दाखवला आहे."
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"हा फोन ॲडव्हान्स 3D साठी मंद आहे, म्हणून साधा होलोग्राम दाखवला आहे.",
+"Move":"हलवा",
+"Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'हलवा' दाबा, मग सोनेरी कड्या तुमच्या आकृतीतील बिंदू {0} आणि {1} वर सरकवा.",
+"The hologram is locked. Tap Move to move it.":"होलोग्राम लॉक आहे. हलवण्यासाठी 'हलवा' दाबा.",
+"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"होलोग्राममध्ये आता 'हलवा' बटण आहे: चुकून स्पर्श झाला तरी तो जागचा हलत नाही.",
+"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"दुरुस्त केले: ॲडव्हान्स 3D मध्ये 'हे माझ्या आकृतीवर स्थिर करा' आता नेहमी चालते."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);

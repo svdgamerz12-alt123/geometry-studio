@@ -5556,7 +5556,6 @@ const table = {"over half":"आधे से अधिक",
 "No camera was found on this device.":"इस डिवाइस पर कोई कैमरा नहीं मिला।",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"कैमरा नहीं खुला। ब्राउज़र की सेटिंग्स में इस साइट को कैमरे की अनुमति दें, फिर होलोग्राम दोबारा चालू करें।",
 "Place the hologram":"होलोग्राम सही जगह रखें",
-"Drag the gold rings onto {0} and {1} of your drawing.":"सुनहरे छल्लों को अपनी आकृति के बिंदु {0} और {1} पर खिसकाएँ।",
 "Fix it on my drawing":"इसे मेरी आकृति पर जमाएँ",
 "Light":"लाइट",
 "Tap the paper if it looks blurry.":"धुंधला दिखे तो कागज़ पर टैप करें।",
@@ -5567,9 +5566,12 @@ const table = {"over half":"आधे से अधिक",
 "Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"कागज़ के किनारे दृश्य में रखें। तब फ़ोन हिलाने पर भी होलोग्राम कागज़ पर ही रहता है।",
 "Point the camera at your paper again.":"कैमरे को फिर से अपने कागज़ की ओर करें।",
 "Too little to hold on to. Keep the edges of the paper or some print in view.":"टिकने के लिए पर्याप्त चिह्न नहीं दिख रहे। कागज़ के किनारे या कुछ छपा हुआ दृश्य में रखें।",
-"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"होलोग्राम में नया: एडवांस 3D। फ़ोन घुमाने पर भी पटरी, परकार और पेंसिल आपके कागज़ पर टिके रहते हैं।",
-"The hologram now opens with a button below the animation.":"होलोग्राम अब एनिमेशन के नीचे दिए बटन से खुलता है।",
-"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"यह फ़ोन एडवांस 3D के लिए धीमा है, इसलिए सामान्य होलोग्राम दिखाया जा रहा है।"
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"यह फ़ोन एडवांस 3D के लिए धीमा है, इसलिए सामान्य होलोग्राम दिखाया जा रहा है।",
+"Move":"खिसकाएँ",
+"Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'खिसकाएँ' दबाएँ, फिर सुनहरे छल्लों को अपनी आकृति के बिंदु {0} और {1} पर ले जाएँ।",
+"The hologram is locked. Tap Move to move it.":"होलोग्राम लॉक है। हिलाने के लिए 'खिसकाएँ' दबाएँ।",
+"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"होलोग्राम में अब 'खिसकाएँ' बटन है: गलती से छूने पर वह अपनी जगह से नहीं हटता।",
+"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"ठीक किया गया: एडवांस 3D में 'इसे मेरी आकृति पर जमाएँ' अब हमेशा काम करता है।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);

@@ -1127,7 +1127,6 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "No camera was found on this device.":"ಈ ಸಾಧನದಲ್ಲಿ ಕ್ಯಾಮೆರಾ ಕಂಡುಬಂದಿಲ್ಲ.",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"ಕ್ಯಾಮೆರಾ ತೆರೆಯಲಿಲ್ಲ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಈ ಸೈಟ್‌ಗೆ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನೀಡಿ, ನಂತರ ಹೋಲೋಗ್ರಾಮ್ ಮತ್ತೆ ಆನ್ ಮಾಡಿ.",
 "Place the hologram":"ಹೋಲೋಗ್ರಾಮ್ ಅನ್ನು ಸರಿಯಾದ ಜಾಗದಲ್ಲಿ ಇರಿಸಿ",
-"Drag the gold rings onto {0} and {1} of your drawing.":"ಚಿನ್ನದ ಬಣ್ಣದ ಉಂಗುರಗಳನ್ನು ನಿಮ್ಮ ಚಿತ್ರದ ಬಿಂದು {0} ಮತ್ತು {1} ಮೇಲೆ ಸರಿಸಿ.",
 "Fix it on my drawing":"ಇದನ್ನು ನನ್ನ ಚಿತ್ರದ ಮೇಲೆ ಸ್ಥಿರಗೊಳಿಸಿ",
 "Light":"ಬೆಳಕು",
 "Tap the paper if it looks blurry.":"ಮಸುಕಾಗಿ ಕಂಡರೆ ಕಾಗದದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
@@ -1138,9 +1137,12 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"ಕಾಗದದ ಅಂಚುಗಳು ನೋಟದಲ್ಲಿರಲಿ. ಆಗ ಫೋನ್ ಸರಿಸಿದರೂ ಹೋಲೋಗ್ರಾಮ್ ಕಾಗದದ ಮೇಲೆಯೇ ಇರುತ್ತದೆ.",
 "Point the camera at your paper again.":"ಕ್ಯಾಮೆರಾವನ್ನು ಮತ್ತೆ ನಿಮ್ಮ ಕಾಗದದ ಕಡೆಗೆ ಹಿಡಿಯಿರಿ.",
 "Too little to hold on to. Keep the edges of the paper or some print in view.":"ಹಿಡಿದುಕೊಳ್ಳಲು ಸಾಕಷ್ಟು ಗುರುತುಗಳು ಕಾಣುತ್ತಿಲ್ಲ. ಕಾಗದದ ಅಂಚುಗಳು ಅಥವಾ ಸ್ವಲ್ಪ ಮುದ್ರಿತ ಭಾಗ ನೋಟದಲ್ಲಿರಲಿ.",
-"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"ಹೋಲೋಗ್ರಾಮ್‌ನಲ್ಲಿ ಹೊಸದು: ಅಡ್ವಾನ್ಸ್ಡ್ 3D. ಫೋನ್ ಸರಿಸಿದರೂ ಅಳತೆಪಟ್ಟಿ, ಕೈವಾರ ಮತ್ತು ಪೆನ್ಸಿಲ್ ನಿಮ್ಮ ಕಾಗದದ ಮೇಲೆಯೇ ಇರುತ್ತವೆ.",
-"The hologram now opens with a button below the animation.":"ಹೋಲೋಗ್ರಾಮ್ ಈಗ ಅನಿಮೇಷನ್ ಕೆಳಗಿನ ಬಟನ್‌ನಿಂದ ತೆರೆಯುತ್ತದೆ.",
-"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"ಈ ಫೋನ್ ಅಡ್ವಾನ್ಸ್ಡ್ 3Dಗೆ ನಿಧಾನವಾಗಿದೆ, ಆದ್ದರಿಂದ ಸಾಮಾನ್ಯ ಹೋಲೋಗ್ರಾಮ್ ತೋರಿಸಲಾಗಿದೆ."};
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"ಈ ಫೋನ್ ಅಡ್ವಾನ್ಸ್ಡ್ 3Dಗೆ ನಿಧಾನವಾಗಿದೆ, ಆದ್ದರಿಂದ ಸಾಮಾನ್ಯ ಹೋಲೋಗ್ರಾಮ್ ತೋರಿಸಲಾಗಿದೆ.",
+"Move":"ಸರಿಸಿ",
+"Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'ಸರಿಸಿ' ಒತ್ತಿ, ನಂತರ ಚಿನ್ನದ ಬಣ್ಣದ ಉಂಗುರಗಳನ್ನು ನಿಮ್ಮ ಚಿತ್ರದ ಬಿಂದು {0} ಮತ್ತು {1} ಮೇಲೆ ತನ್ನಿ.",
+"The hologram is locked. Tap Move to move it.":"ಹೋಲೋಗ್ರಾಮ್ ಲಾಕ್ ಆಗಿದೆ. ಸರಿಸಲು 'ಸರಿಸಿ' ಒತ್ತಿ.",
+"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"ಹೋಲೋಗ್ರಾಮ್‌ನಲ್ಲಿ ಈಗ 'ಸರಿಸಿ' ಬಟನ್ ಇದೆ: ತಪ್ಪಾಗಿ ಮುಟ್ಟಿದರೂ ಅದು ಜರುಗುವುದಿಲ್ಲ.",
+"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"ಸರಿಪಡಿಸಲಾಗಿದೆ: ಅಡ್ವಾನ್ಸ್ಡ್ 3Dಯಲ್ಲಿ 'ಇದನ್ನು ನನ್ನ ಚಿತ್ರದ ಮೇಲೆ ಸ್ಥಿರಗೊಳಿಸಿ' ಈಗ ಯಾವಾಗಲೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

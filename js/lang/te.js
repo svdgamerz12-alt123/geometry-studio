@@ -1127,7 +1127,6 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "No camera was found on this device.":"ఈ పరికరంలో కెమెరా కనబడలేదు.",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"కెమెరా తెరవలేదు. బ్రౌజర్ సెట్టింగ్స్‌లో ఈ సైట్‌కు కెమెరా అనుమతి ఇచ్చి, హోలోగ్రామ్‌ను మళ్ళీ ఆన్ చేయండి.",
 "Place the hologram":"హోలోగ్రామ్‌ను సరైన చోట ఉంచండి",
-"Drag the gold rings onto {0} and {1} of your drawing.":"బంగారు వలయాలను మీ చిత్రంలోని బిందువులు {0}, {1} పైకి జరపండి.",
 "Fix it on my drawing":"దీన్ని నా చిత్రంపై స్థిరపరచండి",
 "Light":"లైట్",
 "Tap the paper if it looks blurry.":"మసకగా కనిపిస్తే కాగితంపై నొక్కండి.",
@@ -1138,9 +1137,12 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"కాగితం అంచులు దృశ్యంలో ఉంచండి. అప్పుడు ఫోన్ కదిపినా హోలోగ్రామ్ కాగితంపైనే ఉంటుంది.",
 "Point the camera at your paper again.":"కెమెరాను మళ్ళీ మీ కాగితం వైపు చూపండి.",
 "Too little to hold on to. Keep the edges of the paper or some print in view.":"పట్టుకోవడానికి తగినన్ని గుర్తులు కనిపించడం లేదు. కాగితం అంచులు లేదా కొంత ముద్రణ దృశ్యంలో ఉంచండి.",
-"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"హోలోగ్రామ్‌లో కొత్తది: అడ్వాన్స్‌డ్ 3D. ఫోన్ కదిపినా స్కేలు, వృత్తలేఖిని, పెన్సిల్ మీ కాగితంపైనే ఉంటాయి.",
-"The hologram now opens with a button below the animation.":"హోలోగ్రామ్ ఇప్పుడు యానిమేషన్ కింద ఉన్న బటన్‌తో తెరుచుకుంటుంది.",
-"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"ఈ ఫోన్ అడ్వాన్స్‌డ్ 3Dకి నెమ్మదిగా ఉంది, కాబట్టి సాధారణ హోలోగ్రామ్ చూపబడుతోంది."};
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"ఈ ఫోన్ అడ్వాన్స్‌డ్ 3Dకి నెమ్మదిగా ఉంది, కాబట్టి సాధారణ హోలోగ్రామ్ చూపబడుతోంది.",
+"Move":"జరపండి",
+"Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'జరపండి' నొక్కి, బంగారు వలయాలను మీ చిత్రంలోని బిందువులు {0}, {1} పైకి తెండి.",
+"The hologram is locked. Tap Move to move it.":"హోలోగ్రామ్ లాక్ అయి ఉంది. జరపడానికి 'జరపండి' నొక్కండి.",
+"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"హోలోగ్రామ్‌లో ఇప్పుడు 'జరపండి' బటన్ ఉంది: పొరపాటున తాకినా అది జరగదు.",
+"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"సరిచేయబడింది: అడ్వాన్స్‌డ్ 3Dలో 'దీన్ని నా చిత్రంపై స్థిరపరచండి' ఇప్పుడు ఎల్లప్పుడూ పనిచేస్తుంది."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

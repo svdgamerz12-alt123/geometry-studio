@@ -315,8 +315,8 @@ function follower(size, F) {
       const key = remember(pyr, look), l = judge(pyr);
       self.detail = key.levels[l].X.length; self.doubt = self.detail < 45 ? 99 : doubt(pyr[l], [key.levels[l]], self.pose);
       self.weak = self.doubt > 4; last = { look, pose: self.pose };
-      if (self.weak) return self; // too little to hold on to yet
-      self.keys = [key]; self.state = "held"; self.quality = 1;
+      if (self.weak && !self.anyway) return self; // too little to hold on to yet, unless it is asked for all the same
+      self.keys = [key]; self.state = "held"; self.quality = 1; self.blind = self.weak; // on a bare surface the sensor alone carries the picture
       return self;
     }
     const was = self.pose, by = look && last && last.look ? mul(look, flip(last.look)) : null, starts = [was];
@@ -360,8 +360,8 @@ function follower(size, F) {
     const leap = !lost && !got.told && got.sure < 0.9 && starts.every(p => { const m = unproject([cx, cy], p), q = m && project(m, 0, got.pose); return !q || Math.hypot(q[0] - cx, q[1] - cy) > 0.022 * size[0]; });
     if (leap || (lost ? !(got.told ? got.sure > 0.8 && got.doubt < 13 : got.sure > 0.7 && got.doubt < 4) : got.quality < 0.38)) {
       /* the sensor alone carries the picture for a moment */
-      if (by && bad < 45) self.pose = starts[1];
-      if (++bad > 4) self.state = "lost";
+      if (by && (bad < 45 || self.blind)) self.pose = starts[1];
+      if (++bad > 4 && !self.blind) self.state = "lost";
       last = { look, pose: self.pose };
       return self;
     }

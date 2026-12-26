@@ -1127,7 +1127,6 @@ const table = {"over half":"অর্ধেকের বেশি",
 "No camera was found on this device.":"এই ডিভাইসে কোনো ক্যামেরা পাওয়া যায়নি।",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"ক্যামেরা খোলেনি। ব্রাউজারের সেটিংসে এই সাইটকে ক্যামেরার অনুমতি দাও, তারপর হলোগ্রাম আবার চালু করো।",
 "Place the hologram":"হলোগ্রাম ঠিক জায়গায় রাখো",
-"Drag the gold rings onto {0} and {1} of your drawing.":"সোনালি বলয় দুটি তোমার চিত্রের বিন্দু {0} ও {1}-এর ওপর সরাও।",
 "Fix it on my drawing":"এটি আমার চিত্রের ওপর স্থির করো",
 "Light":"আলো",
 "Tap the paper if it looks blurry.":"ঝাপসা দেখালে কাগজের ওপর ট্যাপ করো।",
@@ -1138,9 +1137,12 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"কাগজের ধারগুলো দৃশ্যে রাখো। তাহলে ফোন নাড়ালেও হলোগ্রাম কাগজের ওপরেই থাকে।",
 "Point the camera at your paper again.":"ক্যামেরাটি আবার তোমার কাগজের দিকে ধরো।",
 "Too little to hold on to. Keep the edges of the paper or some print in view.":"ধরে রাখার মতো যথেষ্ট চিহ্ন দেখা যাচ্ছে না। কাগজের ধার বা কিছু ছাপা অংশ দৃশ্যে রাখো।",
-"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"হলোগ্রামে নতুন: অ্যাডভান্সড 3D। ফোন ঘোরালেও স্কেল, কম্পাস ও পেনসিল তোমার কাগজের ওপরেই থাকে।",
-"The hologram now opens with a button below the animation.":"হলোগ্রাম এখন অ্যানিমেশনের নিচের বোতাম দিয়ে খোলে।",
-"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"এই ফোনটি অ্যাডভান্সড 3D-এর জন্য ধীর, তাই সাধারণ হলোগ্রাম দেখানো হচ্ছে।"};
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"এই ফোনটি অ্যাডভান্সড 3D-এর জন্য ধীর, তাই সাধারণ হলোগ্রাম দেখানো হচ্ছে।",
+"Move":"সরাও",
+"Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'সরাও' চাপো, তারপর সোনালি বলয় দুটি তোমার চিত্রের বিন্দু {0} ও {1}-এর ওপর আনো।",
+"The hologram is locked. Tap Move to move it.":"হলোগ্রাম লক করা আছে। সরাতে 'সরাও' চাপো।",
+"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"হলোগ্রামে এখন 'সরাও' বোতাম আছে: ভুল করে ছুঁলেও তা আর সরে না।",
+"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"ঠিক করা হয়েছে: অ্যাডভান্সড 3D-তে 'এটি আমার চিত্রের ওপর স্থির করো' এখন সব সময় কাজ করে।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

@@ -1127,7 +1127,6 @@ const table = {"over half":"பாதிக்கு மேல்",
 "No camera was found on this device.":"இந்த சாதனத்தில் கேமரா எதுவும் இல்லை.",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"கேமரா திறக்கவில்லை. உலாவி அமைப்புகளில் இந்தத் தளத்துக்கு கேமரா அனுமதி கொடுத்து, ஹோலோகிராமை மீண்டும் இயக்கு.",
 "Place the hologram":"ஹோலோகிராமைச் சரியான இடத்தில் வை",
-"Drag the gold rings onto {0} and {1} of your drawing.":"தங்க வளையங்களை உன் படத்தின் புள்ளிகள் {0}, {1} மேல் நகர்த்து.",
 "Fix it on my drawing":"என் படத்தின் மேல் நிலைநிறுத்து",
 "Light":"விளக்கு",
 "Tap the paper if it looks blurry.":"மங்கலாகத் தெரிந்தால் காகிதத்தைத் தொடு.",
@@ -1138,9 +1137,12 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Keep the edges of the paper in view. The hologram then stays on it when you move the phone.":"காகிதத்தின் ஓரங்கள் காட்சியில் இருக்கட்டும். அப்போது தொலைபேசியை நகர்த்தினாலும் ஹோலோகிராம் காகிதத்தின் மேலேயே இருக்கும்.",
 "Point the camera at your paper again.":"கேமராவை மீண்டும் உன் காகிதத்தை நோக்கிக் காட்டு.",
 "Too little to hold on to. Keep the edges of the paper or some print in view.":"பற்றிக்கொள்ள போதிய அடையாளங்கள் இல்லை. காகிதத்தின் ஓரங்கள் அல்லது அச்சிட்ட பகுதி காட்சியில் இருக்கட்டும்.",
-"New in the hologram: Advanced 3D. The ruler, compass and pencil stand on your paper while you move the phone.":"ஹோலோகிராமில் புதியது: மேம்பட்ட 3D. தொலைபேசியை நகர்த்தினாலும் அளவுகோல், கவராயம், பென்சில் உன் காகிதத்தின் மேலேயே இருக்கும்.",
-"The hologram now opens with a button below the animation.":"ஹோலோகிராம் இப்போது அசைவூட்டத்தின் கீழுள்ள பொத்தானால் திறக்கும்.",
-"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"இந்தத் தொலைபேசி மேம்பட்ட 3D-க்கு மெதுவானது, எனவே சாதாரண ஹோலோகிராம் காட்டப்படுகிறது."};
+"This phone is too slow for Advanced 3D, so the normal hologram is shown.":"இந்தத் தொலைபேசி மேம்பட்ட 3D-க்கு மெதுவானது, எனவே சாதாரண ஹோலோகிராம் காட்டப்படுகிறது.",
+"Move":"நகர்த்து",
+"Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'நகர்த்து' என்பதைத் தொட்டு, தங்க வளையங்களை உன் படத்தின் புள்ளிகள் {0}, {1} மேல் கொண்டு வா.",
+"The hologram is locked. Tap Move to move it.":"ஹோலோகிராம் பூட்டப்பட்டுள்ளது. நகர்த்த 'நகர்த்து' என்பதைத் தொடு.",
+"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"ஹோலோகிராமில் இப்போது 'நகர்த்து' பொத்தான் உள்ளது: தவறுதலாகத் தொட்டாலும் அது நகராது.",
+"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"சரிசெய்யப்பட்டது: மேம்பட்ட 3D-இல் 'என் படத்தின் மேல் நிலைநிறுத்து' இப்போது எப்போதும் வேலை செய்யும்."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

@@ -25,7 +25,7 @@ function build() {
   const row = (name, ...inside) => ui[name] = make("div", { className: "holo-btns" }, ...inside);
   ui.panel = make("div", { className: "holo-panel holo-glass" }, make("div", { className: "holo-head" }, ui.chip, button("realign")), ui.text, ui.meter,
     row("moves", button("prev"), button("replay"), button("next", "main")),
-    row("places", button("lock", "main")),
+    row("places", button("move"), button("lock", "main")),
     row("fails", button("preview", "main"), button("leave")));
   /* the camera's own picture fills the screen, as sharp as the camera gives it; the hologram is drawn over it */
   video = make("video", { id: "holo-video", playsInline: true, muted: true, autoplay: true });
@@ -46,7 +46,8 @@ function build() {
   };
   ui.preview.onclick = preview;
   ui.lock.onclick = lock;
-  ui.realign.onclick = () => { L.back = L.i; if (L.ar && L.ar.me.state !== "held") afresh(view()); place(); };
+  ui.move.onclick = () => { freed(!L.free); };
+  ui.realign.onclick = () => { L.back = L.i; if (L.ar && L.ar.me.state !== "held") afresh(view()); place(); freed(true); };
   ui.advanced.onclick = () => { const on = !L.advanced; app.setAdvanced(on); advanced(on); };
   ui.light.onclick = () => { lens.on = !lens.on; ui.light.setAttribute("aria-pressed", lens.on); setLens(); };
   ui.next.onclick = () => { if (L.phase === "done") return close(); advance(false); };
@@ -63,7 +64,7 @@ function words() {
   cv.setAttribute("aria-label", T`Camera view with the drawing guide`);
   ui.close.setAttribute("aria-label", T`Close`); ui.leave.textContent = T`Close`;
   ui.advanced.textContent = T`Advanced 3D`; ui.realign.textContent = T`Realign`; ui.prev.textContent = T`Back`; ui.replay.textContent = T`Replay`;
-  ui.lock.textContent = T`Fix it on my drawing`; ui.light.textContent = "🔦"; ui.light.setAttribute("aria-label", T`Light`);
+  ui.lock.textContent = T`Fix it on my drawing`; ui.move.textContent = "✋ " + T`Move`; ui.light.textContent = "🔦"; ui.light.setAttribute("aria-label", T`Light`);
   ui.preview.textContent = T`Watch without camera`;
 }
 function voiceButton() {
@@ -276,11 +277,11 @@ function brackets(V, Tm) {
 }
 /* the two rings that hold the hologram: they are put on two points of the student's drawing */
 function rings(V, now) {
-  const a = L.plan.anchor, beat = 1.5 * Math.sin(now / 260);
+  const a = L.plan.anchor, beat = L.free ? 1.5 * Math.sin(now / 260) : 0;
   [a.a, a.b].forEach((q, i) => {
     const p = toCanvas(V, L.rings[i]), held = L.drag && L.drag.ring === i;
     x.beginPath(); x.arc(p[0], p[1], 15 + (held ? 0 : beat), 0, 7); x.fillStyle = "rgba(255,205,90,.16)"; x.fill();
-    x.strokeStyle = "#ffd66e"; x.lineWidth = 3; x.stroke();
+    x.strokeStyle = "#ffd66e"; x.lineWidth = L.free ? 3 : 1.6; x.stroke();
     write(q.label, [p[0] + (p[0] > V.W - 44 ? -24 : 24), p[1] - 20], "#ffd66e", 18);
   });
 }
@@ -349,13 +350,15 @@ function panel(phase) {
   ui.advanced.hidden = phase === "wait" || phase === "fail";
 }
 const firstSteps = () => L.plan.steps.slice(0, L.plan.anchor.upTo + 1);
-const ringText = () => T`Drag the gold rings onto ${L.plan.anchor.a.label} and ${L.plan.anchor.b.label} of your drawing.`;
+const ringText = () => T`Tap Move, then drag the gold rings onto ${L.plan.anchor.a.label} and ${L.plan.anchor.b.label} of your drawing.`;
 const placeText = () => [...(L.drawn.length ? [] : [T`Draw this first:`, ...firstSteps().map(s => s.text)]), ringText()].join(" ");
 function setT(t) { const a = L.plan.anchor; L.T = t; L.rings = [t.map(a.a.p), t.map(a.b.p)]; }
 /* the hologram is on the camera picture from the start: the first lines are acted out there, and it can be
    moved about, turned and resized until it lies on the student's own first lines */
+/* The hologram only follows the fingers while Move is on: an accidental touch must not spoil the alignment */
+function freed(on) { L.free = on; L.drag = null; ui.move.setAttribute("aria-pressed", on); }
 function place() {
-  panel("place"); toast("");
+  panel("place"); toast(""); freed(false);
   L.since = performance.now(); L.drag = null; L.seen = null;
   L.play = script(L.drawn.length ? [] : firstSteps());
   if (L.T) setT(L.T);
@@ -374,10 +377,10 @@ function ends(P, Tm, drawn, tau) {
   return Trace.transform(a.a.p, a.b.p, on[0] || Tm.map(a.a.p), on[1] || Tm.map(a.b.p));
 }
 function lock() {
-  if (L.ar) L.ar.anew = true; // the paper as it is seen now is what the hologram is fixed to
+  freed(false);
+  if (L.ar) L.ar.anew = L.ar.me.anyway = true; // the paper as it is seen now is what the hologram is fixed to
   const frame_ = L.ar ? follow(true) : grab();
   if (!frame_) return toast(T`The camera is still starting.`);
-  if (L.ar && L.ar.me.state !== "held") return; // the message about the lost paper is up
   setArea(L.T);
   const { P, into, out } = sight(frame_), a = L.plan.anchor, [ra, rb] = L.rings.map(into.at), tau = Trace.threshold(P), rough = Trace.transform(a.a.p, a.b.p, ra, rb);
   const drawn = L.drawn.length ? L.drawn : firstSteps().flatMap(s => s.strokes);
@@ -558,7 +561,7 @@ function touching() {
     e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* a touch still works without it */ }
     const s = local(e); alive();
     fingers.set(e.pointerId, { at: s, from: s, since: performance.now(), far: 0 });
-    if (L.phase !== "place") return;
+    if (L.phase !== "place" || !L.free) return;
     if (fingers.size > 1) { L.drag = null; return; }
     const V = view(), d = L.rings.map(r => { const p = toCanvas(V, r); return Math.hypot(p[0] - s[0], p[1] - s[1]); }), i = d[0] <= d[1] ? 0 : 1;
     L.drag = { ring: d[i] < 46 ? i : -1, at: s, since: performance.now() };
@@ -570,6 +573,7 @@ function touching() {
     f.at = s; f.far = Math.max(f.far, Math.hypot(s[0] - f.from[0], s[1] - f.from[1]));
     if (L.demo) { if (L.ar) { const o = L.ar.orbit; o.round += (s[0] - was[0]) * 0.006; o.tilt = Math.max(0.05, Math.min(1.15, o.tilt - (s[1] - was[1]) * 0.005)); o.still = true; } return; }
     if (L.phase !== "place") return;
+    if (!L.free) { if (f.far > 24 && !f.told) { f.told = true; toast(T`The hologram is locked. Tap Move to move it.`, false, false, 2500); } return; }
     const on = L.rings.map(r => toCanvas(V, r)), back = list => hold(V, list.map(p => toFrame(V, p)));
     const old = toFrame(V, was), now_ = toFrame(V, s);
     if (fingers.size > 1) { // two fingers: move, turn and resize the whole hologram
@@ -594,7 +598,7 @@ function touching() {
     fingers.delete(e.pointerId);
     if (!L || !f) return;
     L.drag = null;
-    if (e.type === "pointerup" && !fingers.size && f.far < 8 && performance.now() - f.since < 400) focusAt(view(), f.at);
+    if (e.type === "pointerup" && L.phase === "place" && !fingers.size && f.far < 8 && performance.now() - f.since < 400) focusAt(view(), f.at);
   };
   cv.addEventListener("pointerup", up);
   cv.addEventListener("pointercancel", up);
@@ -879,7 +883,7 @@ async function open(hooks) {
   const plan = Trace.plan(app.scene);
   const all = plan.steps.flatMap(s => s.strokes.flatMap(k => Array.from({ length: 13 }, (_, i) => Trace.at(k, i / 12).p)).concat(s.points.map(q => q.p))), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
   const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-  const lesson = L = { plan, box, source: null, demo: false, i: 0, drawn: [], far: [], lost: 0, since: performance.now(), T: null, rings: null, moved: false, back: null, tall: 0, advanced: false, ar: null };
+  const lesson = L = { plan, box, source: null, demo: false, i: 0, drawn: [], far: [], lost: 0, since: performance.now(), T: null, rings: null, moved: false, back: null, tall: 0, free: false, advanced: false, ar: null };
   alive();
   root.hidden = false; root.classList.toggle("lite", modest());
   document.body.classList.add("holo-on");

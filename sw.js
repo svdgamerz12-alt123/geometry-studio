@@ -3,7 +3,7 @@
    or by the page itself if "update automatically" is on. Until then the version on the device is served.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "004e78f9f547";
+const VERSION = "0a122834ff90";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -30,7 +30,7 @@ const FILES = {
  "fonts/plus-jakarta-sans-latin-ext-600-normal.woff2": "080a1fea8589c2bd",
  "fonts/plus-jakarta-sans-latin-ext-700-normal.woff2": "b202ec87899e7882",
  "glass.css": "21883148357e55f1",
- "hologram.css": "169f37b99b7d601a",
+ "hologram.css": "c706a0024318b948",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "398db164628f46c3",
@@ -40,16 +40,16 @@ const FILES = {
  "js/diagram.js": "76812246e2edb862",
  "js/figure.js": "e9959c8993cf31a4",
  "js/geometry.js": "05be4c2154d60381",
- "js/hologram.js": "37548c7e14f56976",
+ "js/hologram.js": "ecce1524a9df3089",
  "js/hologram3d.js": "a411723544a2338c",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "b0a7a63e29bef17f",
- "js/lang/gu.js": "09234946ef34ed25",
- "js/lang/hi.js": "fdaedfe635e9be2d",
- "js/lang/kn.js": "5c1abcdeb5720ad8",
- "js/lang/mr.js": "e4459f326ff2bfbc",
- "js/lang/ta.js": "8e723314429fbaac",
- "js/lang/te.js": "7168174797cef34c",
+ "js/lang/bn.js": "1f33c5ce405da69c",
+ "js/lang/gu.js": "4851736d554c1f52",
+ "js/lang/hi.js": "e3de1ce7856f78ec",
+ "js/lang/kn.js": "4b6db536e49739f1",
+ "js/lang/mr.js": "0baeeb6596fabe00",
+ "js/lang/ta.js": "368ba8f896e5655e",
+ "js/lang/te.js": "fa2c334cecee636f",
  "js/menu.js": "a7ce09848d7e0e9f",
  "js/photo.js": "097f8228c42c6f37",
  "js/player.js": "6a442f8bb2de7ddc",
@@ -96,8 +96,8 @@ const FILES = {
  "js/solve/word.js": "9ad72174a69ea0e6",
  "js/steps.js": "cf4ce20386ce48d5",
  "js/trace.js": "2d8d799d510c7576",
- "js/track.js": "67bd7db223b927a1",
- "js/update.js": "691a74a466c13703",
+ "js/track.js": "c7fda92c8cb0beac",
+ "js/update.js": "6040d1cf5d34dd4e",
  "js/voice.js": "3c55ca745decd666",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
