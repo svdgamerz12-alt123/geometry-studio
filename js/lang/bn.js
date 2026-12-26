@@ -1141,8 +1141,9 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Move":"সরাও",
 "Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'সরাও' চাপো, তারপর সোনালি বলয় দুটি তোমার চিত্রের বিন্দু {0} ও {1}-এর ওপর আনো।",
 "The hologram is locked. Tap Move to move it.":"হলোগ্রাম লক করা আছে। সরাতে 'সরাও' চাপো।",
-"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"হলোগ্রামে এখন 'সরাও' বোতাম আছে: ভুল করে ছুঁলেও তা আর সরে না।",
-"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"ঠিক করা হয়েছে: অ্যাডভান্সড 3D-তে 'এটি আমার চিত্রের ওপর স্থির করো' এখন সব সময় কাজ করে।"};
+"The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.":"3D হলোগ্রাম এখন যেখানে স্থির করা হয় ঠিক সেখানেই থাকে, রুলটানা ও বাঁকা খাতার পাতাতেও।",
+"The hologram runs more smoothly.":"হলোগ্রাম এখন আরও মসৃণভাবে চলে।",
+"Coloured notebook lines are no longer mistaken for pencil lines.":"খাতার রঙিন দাগকে এখন আর পেনসিলের রেখা বলে ভুল করা হয় না।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

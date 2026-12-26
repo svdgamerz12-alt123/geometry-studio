@@ -5,10 +5,11 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-26-5", date: [2026, 11, 26],
+  id: "2026-12-27-1", date: [2026, 11, 27],
   items: () => [
-    T`Fixed: “Fix it on my drawing” now always works in Advanced 3D.`,
-    T`In the hologram, Move is a button now: an accidental touch no longer shifts it.`
+    T`The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.`,
+    T`The hologram runs more smoothly.`,
+    T`Coloured notebook lines are no longer mistaken for pencil lines.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };

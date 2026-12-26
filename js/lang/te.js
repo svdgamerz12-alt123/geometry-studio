@@ -1141,8 +1141,9 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Move":"జరపండి",
 "Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'జరపండి' నొక్కి, బంగారు వలయాలను మీ చిత్రంలోని బిందువులు {0}, {1} పైకి తెండి.",
 "The hologram is locked. Tap Move to move it.":"హోలోగ్రామ్ లాక్ అయి ఉంది. జరపడానికి 'జరపండి' నొక్కండి.",
-"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"హోలోగ్రామ్‌లో ఇప్పుడు 'జరపండి' బటన్ ఉంది: పొరపాటున తాకినా అది జరగదు.",
-"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"సరిచేయబడింది: అడ్వాన్స్‌డ్ 3Dలో 'దీన్ని నా చిత్రంపై స్థిరపరచండి' ఇప్పుడు ఎల్లప్పుడూ పనిచేస్తుంది."};
+"The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.":"3D హోలోగ్రామ్ ఇప్పుడు స్థిరపరచిన చోటే ఉంటుంది, గీతలున్న మరియు వంగిన నోట్‌బుక్ పేజీలపై కూడా.",
+"The hologram runs more smoothly.":"హోలోగ్రామ్ ఇప్పుడు మరింత సాఫీగా నడుస్తుంది.",
+"Coloured notebook lines are no longer mistaken for pencil lines.":"నోట్‌బుక్‌లోని రంగు గీతలను ఇకపై పెన్సిల్ గీతలుగా పొరబడదు."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

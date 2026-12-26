@@ -1141,8 +1141,9 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Move":"ಸರಿಸಿ",
 "Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'ಸರಿಸಿ' ಒತ್ತಿ, ನಂತರ ಚಿನ್ನದ ಬಣ್ಣದ ಉಂಗುರಗಳನ್ನು ನಿಮ್ಮ ಚಿತ್ರದ ಬಿಂದು {0} ಮತ್ತು {1} ಮೇಲೆ ತನ್ನಿ.",
 "The hologram is locked. Tap Move to move it.":"ಹೋಲೋಗ್ರಾಮ್ ಲಾಕ್ ಆಗಿದೆ. ಸರಿಸಲು 'ಸರಿಸಿ' ಒತ್ತಿ.",
-"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"ಹೋಲೋಗ್ರಾಮ್‌ನಲ್ಲಿ ಈಗ 'ಸರಿಸಿ' ಬಟನ್ ಇದೆ: ತಪ್ಪಾಗಿ ಮುಟ್ಟಿದರೂ ಅದು ಜರುಗುವುದಿಲ್ಲ.",
-"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"ಸರಿಪಡಿಸಲಾಗಿದೆ: ಅಡ್ವಾನ್ಸ್ಡ್ 3Dಯಲ್ಲಿ 'ಇದನ್ನು ನನ್ನ ಚಿತ್ರದ ಮೇಲೆ ಸ್ಥಿರಗೊಳಿಸಿ' ಈಗ ಯಾವಾಗಲೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ."};
+"The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.":"3D ಹೋಲೋಗ್ರಾಮ್ ಈಗ ಸ್ಥಿರಗೊಳಿಸಿದ ಜಾಗದಲ್ಲೇ ಇರುತ್ತದೆ, ಗೆರೆ ಇರುವ ಮತ್ತು ಬಾಗಿದ ನೋಟ್‌ಬುಕ್ ಪುಟಗಳ ಮೇಲೂ.",
+"The hologram runs more smoothly.":"ಹೋಲೋಗ್ರಾಮ್ ಈಗ ಇನ್ನಷ್ಟು ಸರಾಗವಾಗಿ ನಡೆಯುತ್ತದೆ.",
+"Coloured notebook lines are no longer mistaken for pencil lines.":"ನೋಟ್‌ಬುಕ್‌ನ ಬಣ್ಣದ ಗೆರೆಗಳನ್ನು ಇನ್ನು ಮುಂದೆ ಪೆನ್ಸಿಲ್ ಗೆರೆಗಳೆಂದು ತಪ್ಪಾಗಿ ತಿಳಿಯುವುದಿಲ್ಲ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

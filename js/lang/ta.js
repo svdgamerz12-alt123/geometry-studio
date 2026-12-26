@@ -1141,8 +1141,9 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Move":"நகர்த்து",
 "Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'நகர்த்து' என்பதைத் தொட்டு, தங்க வளையங்களை உன் படத்தின் புள்ளிகள் {0}, {1} மேல் கொண்டு வா.",
 "The hologram is locked. Tap Move to move it.":"ஹோலோகிராம் பூட்டப்பட்டுள்ளது. நகர்த்த 'நகர்த்து' என்பதைத் தொடு.",
-"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"ஹோலோகிராமில் இப்போது 'நகர்த்து' பொத்தான் உள்ளது: தவறுதலாகத் தொட்டாலும் அது நகராது.",
-"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"சரிசெய்யப்பட்டது: மேம்பட்ட 3D-இல் 'என் படத்தின் மேல் நிலைநிறுத்து' இப்போது எப்போதும் வேலை செய்யும்."};
+"The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.":"3D ஹோலோகிராம் இப்போது நிலைநிறுத்திய இடத்திலேயே இருக்கும், கோடு போட்ட மற்றும் வளைந்த நோட்டுப் பக்கங்களிலும் கூட.",
+"The hologram runs more smoothly.":"ஹோலோகிராம் இப்போது இன்னும் சீராக இயங்குகிறது.",
+"Coloured notebook lines are no longer mistaken for pencil lines.":"நோட்டின் வண்ணக் கோடுகள் இனி பென்சில் கோடுகளாகத் தவறாக எடுத்துக்கொள்ளப்படாது."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

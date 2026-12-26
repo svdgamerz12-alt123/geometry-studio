@@ -1141,8 +1141,9 @@ const table = {"over half":"અડધાથી વધુ",
 "Move":"ખસેડો",
 "Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'ખસેડો' દબાવો, પછી સોનેરી વલયોને તમારી આકૃતિના બિંદુ {0} અને {1} પર સરકાવો.",
 "The hologram is locked. Tap Move to move it.":"હોલોગ્રામ લૉક છે. ખસેડવા માટે 'ખસેડો' દબાવો.",
-"In the hologram, Move is a button now: an accidental touch no longer shifts it.":"હોલોગ્રામમાં હવે 'ખસેડો' બટન છે: ભૂલથી અડવાથી તે ખસતો નથી.",
-"Fixed: “Fix it on my drawing” now always works in Advanced 3D.":"સુધાર્યું: ઍડવાન્સ 3Dમાં 'તેને મારી આકૃતિ પર સ્થિર કરો' હવે હંમેશાં કામ કરે છે."};
+"The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.":"3D હોલોગ્રામ હવે જ્યાં સ્થિર કરો ત્યાં જ રહે છે, લીટીવાળાં અને વળેલાં નોટબુકનાં પાનાં પર પણ.",
+"The hologram runs more smoothly.":"હોલોગ્રામ હવે વધુ સરળતાથી ચાલે છે.",
+"Coloured notebook lines are no longer mistaken for pencil lines.":"નોટબુકની રંગીન લીટીઓને હવે પેન્સિલની રેખા સમજવામાં આવતી નથી."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

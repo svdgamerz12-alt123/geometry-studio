@@ -102,9 +102,21 @@ function nudge(T, dx, dy, turn, grow, about) {
 
 /* ---------- looking for pencil ---------- */
 /* grey picture, softened a little so that grain does not look like lines */
-function grey(rgba, w, h) {
+/* The lines of a notebook are printed in colour, blue or red, and pencil is grey: it takes away all colours alike. So each dot
+   is measured by the colour that is left most of, as against the paper: there printed lines nearly vanish, and pencil stays dark.
+   `tone`: what the colours are to be multiplied by for the paper to look white, whatever the light in the room */
+function tone(rgba) {
+  const seen = [], step = 4 * Math.max(1, Math.floor(rgba.length / 4 / 1500));
+  for (let j = 0; j + 2 < rgba.length; j += step) seen.push([rgba[j], rgba[j + 1], rgba[j + 2]]);
+  seen.sort((a, b) => b[1] - a[1]); // the paper is the light part of the picture
+  const half = seen.slice(Math.floor(seen.length * 0.1), Math.max(1, Math.floor(seen.length * 0.5))), mid = c => half.map(p => p[c]).sort((a, b) => a - b)[half.length >> 1] || 1, m = [mid(0), mid(1), mid(2)], to = Math.min(...m) * 1.08;
+  return m[1] < 40 ? [1, 1, 1] : m.map(v => Math.max(0.6, Math.min(1.25, to / v)));
+}
+/* `plain`: by brightness alone */
+function grey(rgba, w, h, plain) {
   const a = new Uint8Array(w * h), b = new Uint8Array(w * h);
-  for (let i = 0, j = 0; i < a.length; i++, j += 4) a[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8;
+  if (plain) for (let i = 0, j = 0; i < a.length; i++, j += 4) a[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8;
+  else { const [p, q, r] = tone(rgba); for (let i = 0, j = 0; i < a.length; i++, j += 4) { const x = rgba[j] * p, y = rgba[j + 1] * q, z = rgba[j + 2] * r, m = x > y ? (x > z ? x : z) : y > z ? y : z; a[i] = m > 255 ? 255 : m; } }
   b.set(a);
   for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++)
     b[i] = (4 * a[i] + 2 * (a[i - 1] + a[i + 1] + a[i - w] + a[i + w]) + a[i - w - 1] + a[i - w + 1] + a[i + w - 1] + a[i + w + 1]) >> 4;
@@ -250,6 +262,6 @@ function endOf(I, T, stroke, end, tau, reach = 0.5) {
   }
   return last === null || last < -reach || last > reach ? null : T.map([p[0] + u[0] * last, p[1] + u[1] * last]);
 }
-const api = { plan, transform, nudge, grey, threshold, inked, seen, besides, paper, disturbed, fitScore, refine, endOf, at, lengthOf, distTo, dist };
+const api = { plan, transform, nudge, grey, tone, threshold, inked, seen, besides, paper, disturbed, fitScore, refine, endOf, at, lengthOf, distTo, dist };
 if (node) module.exports = api; else g.Trace = api;
 })(this);
