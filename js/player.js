@@ -183,7 +183,7 @@ function settle(els, view, big, centre, upto, width, from = 0) {
 
 /* hooks.onChange(info) after every frame; hooks.busy() true while the voice is still speaking */
 g.Player = function (cv, hooks) {
-  const x = cv.getContext("2d");
+  let x = cv.getContext("2d"); // lent to another canvas by lend()
   const still = g.matchMedia && g.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let scene = null, els = [], steps = [], arcs = [], cams = [], centre = V(0, 0), END = 0, posterT = 0;
   let W = 0, H = 0, head = 0, foot = 0, aside = 0, cam = { x: 0, y: 0, s: 40 }, COL = THEMES.dark, big = 1;
@@ -205,7 +205,7 @@ g.Player = function (cv, hooks) {
   /* full screen keeps strips at the top and bottom for the title and the subtitles: the figure stays between them */
   const clear = () => H - head - foot;
   const across = () => W - aside; // a panel may stand on the right
-  const S = p => V(across() / 2 + (p.x - cam.x) * cam.s, head + (clear() - reserve()) / 2 - (p.y - cam.y) * cam.s);
+  let S = p => V(across() / 2 + (p.x - cam.x) * cam.s, head + (clear() - reserve()) / 2 - (p.y - cam.y) * cam.s);
   const stepAt = time => { let i = 0; while (i + 1 < steps.length && steps[i + 1].t <= time) i++; return i; };
   /* the clear space left and right of the figure, for letters: less on a narrow screen */
   const margin = () => (across() < 520 ? 52 : 76) * big;
@@ -321,6 +321,7 @@ g.Player = function (cv, hooks) {
     }
     const every = s >= 14 * big ? 1 : s >= 7 * big ? 2 : 5;
     for (let i = 0; i <= Math.floor(e.value + 0.4) && i * s <= L - 3; i += every) { const p = at(i * s, 24); text(String(i), p.x, p.y, COL.toolInk, a, mono(10)); }
+    if (e.plain) return; // a ruler that only joins two points has no measured length to point out
     x.globalAlpha = a; x.fillStyle = COL.gold; poly([at(e.value * s, 3), at(e.value * s - 6, -9), at(e.value * s + 6, -9)]); x.fill();
     const lab = at(e.value * s / 2, 52); text(Math.round(e.value * 100) / 100 + " cm", lab.x, lab.y, COL.gold, a, mono(13, 600));
   }
@@ -450,6 +451,14 @@ g.Player = function (cv, hooks) {
     x.globalAlpha = 1;
   }
 
+  /* the camera guide borrows the ruler, compass, protractor and pencil: the same drawing code on its own
+     canvas, placed by its own mapping; everything is handed back before this returns */
+  function lend(canvas2d, o, use) {
+    const kept = [x, S, cam, centre, COL, W, H, head, foot, aside, big];
+    x = canvas2d; S = o.at; cam = { x: 0, y: 0, s: o.scale }; centre = o.centre; COL = THEMES[o.look] || THEMES.dark; W = o.width; H = o.height; head = foot = aside = 0; big = 1;
+    try { use({ pencil, ruler, protractor, compass }); } finally { [x, S, cam, centre, COL, W, H, head, foot, aside, big] = kept; }
+  }
+
   const info = () => ({ t, started, playing, END, speed, step: scene ? stepAt(t) : 0, foot: boxes ? Math.round(foot) : null, easing });
   const render = () => { draw(); hooks.onChange(info()); };
   const endOf = i => i + 1 < steps.length ? steps[i + 1].t - 0.01 : END;
@@ -478,7 +487,7 @@ g.Player = function (cv, hooks) {
   if (g.document.fonts) { g.document.fonts.ready.then(draw); if (g.document.fonts.addEventListener) g.document.fonts.addEventListener("loadingdone", () => { layout(); draw(); }); }
 
   return {
-    redraw: render,
+    redraw: render, lend,
     load(next, opt = {}) {
       scene = next; if (boxes && boxes.heads.length !== next.steps.length) { boxes = null; head = foot = 0; } prepare(); stopAt = null;
       started = !!opt.play || opt.t !== undefined; playing = !!opt.play;

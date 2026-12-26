@@ -660,6 +660,22 @@ $("next").onclick = () => { hush(); player.next(); seeFigure(); };
 $("back").onclick = () => { hush(); player.back(); seeFigure(); };
 seek.oninput = () => { hush(); player.seek(+seek.value); };
 
+/* ---------- hologram draw-along: the camera guides the student's own drawing of the figure on the screen ---------- */
+const holo = $("holo");
+holo.onclick = () => {
+  if (solving() || !scene) return;
+  if (player.info().playing) toggle();
+  hush();
+  holo.setAttribute("aria-checked", true);
+  window.Hologram.open({
+    scene, lend: player.lend, looks: { camera: "premium-paper", mini: "premium" },
+    voiceOn: () => settings.voice && Voice.supported, setVoice, hush,
+    speak: words => { if (settings.voice) say(aloud(words)); },
+    line: i => { const s = voiced.steps[i]; return (s.note ? s.note.say + ". " : "") + s.text; },
+    closed: () => holo.setAttribute("aria-checked", false)
+  });
+};
+
 /* ---------- settings ---------- */
 const look = () => settings.theme === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "dark") : settings.theme;
 let styled = ""; // the solver animation now in use
@@ -852,6 +868,7 @@ function setFull(on) {
 $("full").onclick = () => setFull(!viewer.classList.contains("full"));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && viewer.classList.contains("full")) setFull(false); });
 document.addEventListener("keydown", e => {
+  if (window.Hologram.state()) return; // the camera view is over the page
   if (e.key === "Escape" && viewer.classList.contains("full")) setFull(false);
   if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === " ") { e.preventDefault(); if (solving()) show.toggle(); else toggle(); }

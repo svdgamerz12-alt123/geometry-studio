@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="fit.css">
 <link rel="stylesheet" href="update.css">
+<link rel="stylesheet" href="hologram.css">
 <script>/* the chosen look is put on before the first paint */
 try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = document.documentElement; d.dataset.skin = s.skin === "classic" ? "classic" : "premium"; if (s.theme === "paper" || (s.theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) d.dataset.look = "paper"; } catch (e) { /* storage is optional */ }</script>
 </head>
@@ -167,6 +168,10 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
         <select id="pace" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option></select>
       </div>
     </div>
+    <div class="holo-row">
+      <span id="holoName" data-t>Hologram draw-along</span>
+      <button id="holo" type="button" role="switch" aria-checked="false" aria-labelledby="holoName"><i></i></button>
+    </div>
 
     <section>
       <div id="whyBox"><h2 data-t>Why it is correct (analysis)</h2><ul id="why"></ul></div>
@@ -191,6 +196,8 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
 <script src="js/photo.js"></script>
 <script src="js/player.js"></script>
 <script src="js/voice.js"></script>
+<script src="js/trace.js"></script>
+<script src="js/hologram.js"></script>
 <script src="js/solve/core.js"></script>
 <script src="js/solve/circle.js"></script>
 <script src="js/solve/circle2.js"></script>
