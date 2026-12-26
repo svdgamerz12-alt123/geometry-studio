@@ -668,8 +668,8 @@ holo.onclick = () => {
   hush();
   holo.setAttribute("aria-checked", true);
   window.Hologram.open({
-    scene, lend: player.lend, looks: { camera: "premium-paper", mini: "premium" },
-    voiceOn: () => settings.voice && Voice.supported, setVoice, hush,
+    scene, lend: player.lend, look: "premium-paper",
+    voiceOn: () => settings.voice && Voice.supported, setVoice, hush, busy: () => settings.voice && Voice.busy(),
     speak: words => { if (settings.voice) say(aloud(words)); },
     line: i => { const s = voiced.steps[i]; return (s.note ? s.note.say + ". " : "") + s.text; },
     closed: () => holo.setAttribute("aria-checked", false)

@@ -5,9 +5,10 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-26-2", date: [2026, 11, 26],
+  id: "2026-12-26-3", date: [2026, 11, 26],
   items: () => [
-    T`New: Hologram draw-along. Switch it on below the animation to draw on your own paper while the camera guides you.`
+    T`The hologram now plays right on the live camera picture, in full screen.`,
+    T`The camera picture is sharper. On phones that allow it, tap the paper to focus.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };

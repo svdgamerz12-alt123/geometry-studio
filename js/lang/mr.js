@@ -5541,18 +5541,10 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Hologram draw-along":"होलोग्रामसोबत काढा",
 "Camera view with the drawing guide":"रचनेच्या मार्गदर्शनासह कॅमेरा दृश्य",
 "Realign":"पुन्हा जुळवा",
-"I've drawn it":"मी काढले",
-"Start these taps again":"हे टॅप पुन्हा करा",
 "Watch without camera":"कॅमेऱ्याशिवाय पाहा",
 "The camera is still starting.":"कॅमेरा अजून सुरू होत आहे.",
-"Before we start":"सुरू करण्यापूर्वी",
 "Rest your phone flat above the paper, high enough to draw under it.":"फोन कागदाच्या वर सपाट आणि स्थिर ठेवा, इतक्या उंचीवर की त्याखाली तुम्हाला काढता येईल.",
 "Draw this first:":"आधी हे काढा:",
-"Then move your hand and tools off the paper.":"मग तुमचा हात आणि साधने कागदावरून बाजूला करा.",
-"Line it up: {0} of 2":"चित्र जुळवा: 2 पैकी {0}",
-"Press on point {0} of your drawing, slide until the cross is on it, then lift.":"तुमच्या आकृतीतील बिंदू {0} वर दाबा, क्रॉस बरोबर त्यावर सरकवा, मग बोट उचला.",
-"Tap point {0}":"बिंदू {0} वर टॅप करा",
-"Those two taps are too close together.":"दोन्ही टॅप फार जवळ आहेत.",
 "There is no new line to check here: tap Next step.":"येथे तपासण्यासाठी नवीन रेषा नाही: पुढील पायरी दाबा.",
 "Construction complete":"रचना पूर्ण झाली",
 "Drawn":"काढले",
@@ -5563,7 +5555,15 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "The camera picture stays on your device. Nothing is recorded or sent.":"कॅमेऱ्याचे चित्र तुमच्या डिव्हाइसवरच राहते. काहीही रेकॉर्ड किंवा पाठवले जात नाही.",
 "No camera was found on this device.":"या डिव्हाइसवर कॅमेरा सापडला नाही.",
 "The camera did not open. Allow the camera for this site in your browser's settings, then switch Hologram on again.":"कॅमेरा उघडला नाही. ब्राउझरच्या सेटिंग्जमध्ये या साइटला कॅमेऱ्याची परवानगी द्या, मग होलोग्राम पुन्हा सुरू करा.",
-"New: Hologram draw-along. Switch it on below the animation to draw on your own paper while the camera guides you.":"नवीन: होलोग्रामसोबत काढा. ॲनिमेशनच्या खाली हे सुरू करा आणि कॅमेऱ्याच्या मार्गदर्शनाने तुमच्या कागदावर रचना करा."
+"Place the hologram":"होलोग्राम योग्य जागी ठेवा",
+"Drag the gold rings onto {0} and {1} of your drawing.":"सोनेरी कड्या तुमच्या आकृतीतील बिंदू {0} आणि {1} वर सरकवा.",
+"Fix it on my drawing":"हे माझ्या आकृतीवर स्थिर करा",
+"Light":"लाइट",
+"Tap the paper if it looks blurry.":"अस्पष्ट दिसल्यास कागदावर टॅप करा.",
+"No drawn line was found under the hologram. Draw it, then tap Realign.":"होलोग्रामखाली काढलेली रेषा सापडली नाही. रेषा काढा, मग 'पुन्हा जुळवा' दाबा.",
+"The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.":"संपूर्ण आकृती दृश्यात मावत नाही. फोन वर उचला किंवा कागद सरकवा, मग 'पुन्हा जुळवा' दाबा.",
+"The hologram now plays right on the live camera picture, in full screen.":"होलोग्राम आता थेट कॅमेऱ्याच्या दृश्यावर, पूर्ण स्क्रीनवर चालतो.",
+"The camera picture is sharper. On phones that allow it, tap the paper to focus.":"कॅमेऱ्याचे चित्र आता अधिक स्पष्ट आहे. सुविधा असलेल्या फोनवर फोकससाठी कागदावर टॅप करा."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);
