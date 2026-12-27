@@ -1,0 +1,7 @@
+/* Runs js/find.js beside the page, so that looking for the student's drawing never holds up the camera picture. */
+importScripts("find.js");
+onmessage = e => {
+  let a = null;
+  try { a = self.Find.look(e.data.I, e.data.o); } catch (err) { a = null; } // nothing found; the next picture is tried
+  postMessage(a);
+};

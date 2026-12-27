@@ -1146,7 +1146,17 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "The parts of a question are solved one after another.":"ಪ್ರಶ್ನೆಯ ಭಾಗಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಿಡಿಸಲಾಗುತ್ತದೆ.",
 "11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 ಹೊಸ ಬಗೆಯ ಪ್ರಶ್ನೆಗಳು, ಉದಾ. ಸಿಲಿಂಡರ್‌ನೊಳಗೆ ಶಂಕು, AB ∥ CD ∥ EF.",
 "Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ಫೋಟೋದ ಪ್ರತಿ ಪ್ರಶ್ನೆಯೂ ಈಗ ತನ್ನ ಚಿತ್ರವನ್ನು ತೋರಿಸುತ್ತದೆ, ಸಿಲಿಂಡರ್‌ನೊಳಗಿನ ಶಂಕುವಿನಂತಹ ಘನಾಕೃತಿಗಳೂ.",
-"On a page with many diagrams, each one goes to the right question.":"ಅನೇಕ ಚಿತ್ರಗಳಿರುವ ಪುಟದಲ್ಲಿ ಪ್ರತಿಯೊಂದೂ ಸರಿಯಾದ ಪ್ರಶ್ನೆಗೆ ಸೇರುತ್ತದೆ."};
+"On a page with many diagrams, each one goes to the right question.":"ಅನೇಕ ಚಿತ್ರಗಳಿರುವ ಪುಟದಲ್ಲಿ ಪ್ರತಿಯೊಂದೂ ಸರಿಯಾದ ಪ್ರಶ್ನೆಗೆ ಸೇರುತ್ತದೆ.",
+"Turn the screen":"ಪರದೆಯನ್ನು ತಿರುಗಿಸಿ",
+"Found your drawing":"ನಿಮ್ಮ ಚಿತ್ರ ಸಿಕ್ಕಿತು",
+"Looking for your drawing…":"ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+"The hologram sits on your drawing by itself once it is seen.":"ನಿಮ್ಮ ಚಿತ್ರ ಕಂಡ ಕೂಡಲೇ ಹೋಲೋಗ್ರಾಮ್ ತಾನಾಗಿಯೇ ಅದರ ಮೇಲೆ ಕೂರುತ್ತದೆ.",
+"Draw the first lines. The hologram then sits on your own drawing by itself.":"ಮೊದಲ ರೇಖೆಗಳನ್ನು ಎಳೆಯಿರಿ. ನಂತರ ಹೋಲೋಗ್ರಾಮ್ ತಾನಾಗಿಯೇ ನಿಮ್ಮ ಚಿತ್ರದ ಮೇಲೆ ಕೂರುತ್ತದೆ.",
+"The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"ಹೋಲೋಗ್ರಾಮ್ ಈಗ ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ತಾನೇ ಹುಡುಕಿ ಅದರ ಮೇಲೆ ಕೂರುತ್ತದೆ, ಆದ್ದರಿಂದ ಅದರ ಉದ್ದಗಳು ನಿಮ್ಮವುಗಳಿಗೆ ಹೊಂದುತ್ತವೆ.",
+"Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"ಫೋನ್ ಸರಿಸಿದರೂ ಮತ್ತೆ ಎತ್ತಿದರೂ, ಹೋಲೋಗ್ರಾಮ್ ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ಹುಡುಕಿ ಅದರ ಮೇಲೆ ಮರಳುತ್ತದೆ.",
+"A cloth or a table is no longer taken for your page.":"ಬಟ್ಟೆ ಅಥವಾ ಮೇಜನ್ನು ಇನ್ನು ನಿಮ್ಮ ಪುಟವೆಂದು ಭಾವಿಸುವುದಿಲ್ಲ.",
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"ಹೊಸ ⟳ ಬಟನ್ ಅಕ್ಷರಗಳು ಮತ್ತು ಪದಗಳ ಸಹಿತ ಇಡೀ ಹೋಲೋಗ್ರಾಮ್ ಪರದೆಯನ್ನು ನಿಮ್ಮ ಕಡೆಗೆ ತಿರುಗಿಸುತ್ತದೆ."
+};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

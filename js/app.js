@@ -744,6 +744,7 @@ holo.onclick = () => {
   window.Hologram.open({
     scene, lend: player.lend, look: "premium-paper",
     advanced: !!settings.holo3d, setAdvanced: on => { settings.holo3d = on; store.set("gs-settings", settings); },
+    turn: () => +settings.holoTurn || 0, setTurn: a => { settings.holoTurn = a; store.set("gs-settings", settings); },
     voiceOn: () => settings.voice && Voice.supported, setVoice, hush, busy: () => settings.voice && Voice.busy(),
     speak: words => { if (settings.voice) say(aloud(words)); },
     line: i => { const s = voiced.steps[i]; return (s.note ? s.note.say + ". " : "") + s.text; },

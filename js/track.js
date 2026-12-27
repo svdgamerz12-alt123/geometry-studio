@@ -8,10 +8,15 @@
    From time to time all remembered views and landmarks are set right together, so that small errors do not add up. Once the
    hologram is fixed, the shape of the page under it is learnt as well: a book's page is curved, and what is drawn on it bends with it.
 
+   The surest hold is the student's own page: the lines on it, pencil and print alike, are remembered as well (`ink`), each with the way
+   it runs. A thick book or a hand near the paper moves differently as the phone does, and is told apart by that; where the lines of
+   the page and other things disagree, the page is right.
+
    Places are measured in pixels of the first picture: x to the right, y down, z away from the camera, the paper at about
    z = 0. A pose { R, t } takes a place to the camera: c = R p + t, seen at F c.x / c.z + cx. */
 (function (g) {
 "use strict";
+const Find = typeof module === "object" && module.exports ? require("./find.js") : g.Find;
 const mul = (a, b) => { const o = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return o; };
 const turn = (a, v) => [a[0] * v[0] + a[1] * v[1] + a[2] * v[2], a[3] * v[0] + a[4] * v[1] + a[5] * v[2], a[6] * v[0] + a[7] * v[1] + a[8] * v[2]];
 const flip = a => [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]];
@@ -103,7 +108,7 @@ const MEAN = [0, 0, 1, 1 / 3, 0, 1 / 3, 0, 0, 0, 0, 1 / 5, 0, 1 / 9, 0, 1 / 5], 
 /* size: the frame that places are given in, [w, h]; F: the camera's focal length in the same pixels */
 function follower(size, F) {
   const cx = size[0] / 2 - 0.5, cy = size[1] / 2 - 0.5, FAR = F;
-  const self = { size, F, cx, cy, pose: null, state: "new", quality: 0, doubt: 99, weak: false, blind: false, keys: [], marks: [], ground: [0, 0, 0], focus: null, lag: 0, bend: null };
+  const self = { size, F, cx, cy, pose: null, state: "new", quality: 0, doubt: 99, weak: false, blind: false, inkOn: 0, inkSeen: 0, astray: 0, keys: [], marks: [], ground: [0, 0, 0], focus: null, lag: 0, bend: null };
   let k0 = 0.5, f = F, ox = 0, oy = 0; // of the copy that is measured in
   let cur = null, prev = null, before = null, bad = 0, idle = 0, busy = 0, rest = 0, thirst = 0, tried = 0, clock = 0, Q = null, turns = [], lagErr = null;
 
@@ -179,7 +184,93 @@ function follower(size, F) {
     }
     const c = turn(R, [cx, cy, 0]);
     self.pose = { R, t: [-c[0], -c[1], FAR - c[2]] };
-    self.keys = []; self.marks = []; self.ground = [0, 0, 0]; self.state = "new"; self.weak = self.blind = false; anchor = bend = self.bend = skin = null; Q = null; bad = 0; before = null;
+    self.keys = []; self.marks = []; self.ground = [0, 0, 0]; self.state = "new"; self.weak = self.blind = false; anchor = bend = self.bend = skin = null; Q = null; bad = 0; before = null; ink = []; self.ink = ink; self.known = false; self.astray = self.inkOn = self.inkSeen = 0;
+  }
+
+  /* the first pose is known, as the student's drawing was found: the paper is the level z = 0 */
+  let given = false;
+  function start(pose, grey, w, h, t) { begin(null); self.pose = pose; given = true; step(grey, w, h, t); given = false; self.known = true; }
+
+  const picture = () => ({ d: cur[0].d.slice(), w: cur[0].w, h: cur[0].h });
+
+  /* ---- the page's own lines ---- */
+  /* list: [{ p: a place of the paper, n: the direction across the line there, drawn: is it the student's drawing, not just the page }].
+     Ruled paper is full of lines running one way that look the same one line further down. So every direction gets the same say, however
+     many lines run that way, and the drawing itself has to be there: else the page is taken to be somewhere else */
+  let ink = [];
+  function hold(list) { ink = list.map(q => Object.assign({ P: null, Q: null, good: 2, bad: 0, ink: true, loose: 0, p: null }, { at: q.p, n: q.n, h: q.h || 0, drawn: !!q.drawn, w: 1 }));
+    const way = q => Math.round(((Math.atan2(q.n[1], q.n[0]) / Math.PI) % 1 + 1) % 1 * 6) % 6, many = [0, 0, 0, 0, 0, 0]; for (const q of ink) many[way(q)]++;
+    const mid = Math.max(4, ink.length / 6); for (const q of ink) q.w = Math.min(2, mid / many[way(q)]) * (q.drawn ? 2.5 : 1);
+    self.ink = ink;
+  }
+  /* where they lie in space now */
+  function layInk() { for (const q of ink) { q.p = lift(q.at); q.Q = lift([q.at[0] - 4 * q.n[1], q.at[1] + 4 * q.n[0]]); } }
+  /* each of them is looked for across its own direction, up to `reach` dots away */
+  function readInk(pose, reach) {
+    const { R, t } = pose, I = cur[0], least = Math.max(2.5, 1.3 * I.grain); let seen = 0, on = 0; self.inkSeen = 0;
+    for (const q of ink) {
+      q.seen = false; if (count >= MAX + 220) break;
+      const p = q.p, Z = R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + t[2]; if (Z < 0.15 * FAR) continue;
+      const u = f * (R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + t[0]) / Z + ox, v = f * (R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + t[1]) / Z + oy; if (u < 12 || v < 12 || u > I.w - 13 || v > I.h - 13) continue;
+      const e = q.Q, Z2 = R[6] * e[0] + R[7] * e[1] + R[8] * e[2] + t[2]; let ny = f * (R[0] * e[0] + R[1] * e[1] + R[2] * e[2] + t[0]) / Z2 + ox - u, nx = -(f * (R[3] * e[0] + R[4] * e[1] + R[5] * e[2] + t[1]) / Z2 + oy - v); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      const m = Find.across(I, u, v, nx, ny, reach, Math.max(2, Math.min(4, 0.09 * self.cm * f / Z)), least); if (m < 0) continue; seen += q.w; self.inkSeen++; q.seen = true;
+      let best = -1, low = 1e9; for (let i = 0; i < m; i++) { const c = Math.abs(Find.where[i]) / reach + (q.h ? 0.5 * Math.abs(Math.log(Find.how[i] / q.h)) : 0); if (c < low) { low = c; best = i; } }
+      if (best < 0) continue; on += q.w;
+      const w = Find.where[best], o = obs[count++]; o.m = q; o.dark = Find.how[best]; o.x = u + w * nx; o.y = v + w * ny; o.jx = o.jy = 0;
+      const c = (q.good + 1) / (q.good + q.bad + 2) / (0.3 * 0.3); o.ra = c * nx * nx; o.rb = c * nx * ny; o.rc = c * ny * ny;
+    }
+    return on / Math.max(1, seen);
+  }
+  /* how well the page's lines lie on those of the picture as seen from `pose`: 0 .. 1. Only every `skip`th is asked */
+  function inkValue(pose, reach, skip) {
+    const { R, t } = pose, I = cur[0], least = Math.max(2.5, 1.3 * I.grain); let all = 0, on = 0;
+    for (let i = 0; i < ink.length; i += skip) {
+      const q = ink[i], p = q.p, Z = R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + t[2]; if (Z < 0.15 * FAR) continue;
+      const u = f * (R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + t[0]) / Z + ox, v = f * (R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + t[1]) / Z + oy; if (u < 12 || v < 12 || u > I.w - 13 || v > I.h - 13) continue;
+      const e = q.Q, Z2 = R[6] * e[0] + R[7] * e[1] + R[8] * e[2] + t[2]; let ny = f * (R[0] * e[0] + R[1] * e[1] + R[2] * e[2] + t[0]) / Z2 + ox - u, nx = -(f * (R[3] * e[0] + R[4] * e[1] + R[5] * e[2] + t[1]) / Z2 + oy - v); const l = Math.hypot(nx, ny) || 1;
+      const m = Find.across(I, u, v, nx / l, ny / l, reach, Math.max(2, Math.min(4, 0.09 * self.cm * f / Z)), least); if (m < 0) continue; all += q.w; if (m) { let r = 9; for (let j = 0; j < m; j++) r = Math.min(r, Math.abs(Find.where[j])); on += q.w * (1 - 0.4 * r / reach); }
+    }
+    return all > 12 ? on / all : 0;
+  }
+  /* The page as it would lie a little way off in any direction, as far as a ruling and a half: where does it fit best? */
+  function sweep(pose) {
+    const by = 0.3 * self.cm, top = [];
+    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const p = { R: pose.R, t: [pose.t[0] + x * by, pose.t[1] + y * by, pose.t[2]] }; top.push([inkValue(p, 3, 3), p, x, y]); }
+    top.sort((a, b) => b[0] - a[0]); const out = [];
+    for (const c of top) { if (out.length > 2 || c[0] < 0.7 * top[0][0]) break; if (!out.some(o => Math.abs(o[2] - c[2]) < 2 && Math.abs(o[3] - c[3]) < 2)) out.push(c); }
+    return out.map(c => c[1]);
+  }
+  /* how far off a place of the paper p the nearest line running across n lies in the newest picture, in the paper's own measure; NaN: none within `reach` */
+  function probe(p, n, reach) {
+    const { R, t } = self.pose, at = v => { const Z = R[6] * v[0] + R[7] * v[1] + R[8] * v[2] + t[2]; return [f * (R[0] * v[0] + R[1] * v[1] + R[2] * v[2] + t[0]) / Z + ox, f * (R[3] * v[0] + R[4] * v[1] + R[5] * v[2] + t[1]) / Z + oy]; };
+    const o = at(lift(p)), a = at(lift([p[0] - 5 * n[1], p[1] + 5 * n[0]])), b = at(lift([p[0] + 5 * n[0], p[1] + 5 * n[1]])), I = cur[0]; if (o[0] < 12 || o[1] < 12 || o[0] > I.w - 13 || o[1] > I.h - 13) return NaN;
+    let nx = -(a[1] - o[1]), ny = a[0] - o[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; let per = ((b[0] - o[0]) * nx + (b[1] - o[1]) * ny) / 5; // dots to one of the paper's, across the line
+    if (Math.abs(per) < 0.05) return NaN;
+    const m = Find.across(I, o[0], o[1], nx, ny, reach * Math.abs(per), Math.max(2, Math.min(4, 0.09 * self.cm * Math.abs(per))), Math.max(2.5, 1.3 * I.grain)); let r = NaN;
+    for (let i = 0; i < m; i++) if (!(Math.abs(Find.where[i]) >= Math.abs(r))) { r = Find.where[i]; self.dark = Find.how[i]; }
+    return r / per;
+  }
+  /* where a line that comes to the place p along d really stops: how much further on (less: before), in the paper's own measure; NaN: it cannot be told */
+  const run_ = new Float32Array(64);
+  function stop(p, d, reach) {
+    const { R, t } = self.pose, at = q => { const v = lift(q), Z = R[6] * v[0] + R[7] * v[1] + R[8] * v[2] + t[2]; return [f * (R[0] * v[0] + R[1] * v[1] + R[2] * v[2] + t[0]) / Z + ox, f * (R[3] * v[0] + R[4] * v[1] + R[5] * v[2] + t[1]) / Z + oy]; };
+    const a = at([p[0] - reach * 2 * d[0], p[1] - reach * 2 * d[1]]), b = at([p[0] + reach * 2 * d[0], p[1] + reach * 2 * d[1]]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.min(60, Math.round(L)), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, I = cur[0], D = I.d, w = I.w, gap = 2.5;
+    if (n < 16 || Math.min(a[0], b[0]) < 8 || Math.min(a[1], b[1]) < 8 || Math.max(a[0], b[0]) > w - 9 || Math.max(a[1], b[1]) > I.h - 9) return NaN;
+    const pick = (x, y) => { const i = x | 0, j = y | 0, e = x - i, g_ = y - j, k = j * w + i; return (D[k] * (1 - e) + D[k + 1] * e) * (1 - g_) + (D[k + w] * (1 - e) + D[k + w + 1] * e) * g_; };
+    const lit = [0, 0]; let dim = 255, bright = 0;
+    for (let i = 0; i <= n; i++) { const x = a[0] + ux * L * i / n, y = a[1] + uy * L * i / n; let best = 0; for (let s = -1; s <= 1; s += 0.5) { const m = pick(x - uy * s, y + ux * s), c = (pick(x - uy * (s - gap), y + ux * (s - gap)) + pick(x - uy * (s + gap), y + ux * (s + gap))) / 2 - m; if (c > best) best = c; } run_[i] = best; const v = pick(x - uy * 5, y + ux * 5), o = pick(x + uy * 5, y - ux * 5); lit[i < n / 2 ? 0 : 1] += v + o; dim = Math.min(dim, v, o); bright = Math.max(bright, v, o); }
+    if (Math.abs(lit[0] - lit[1]) > 0.09 * (lit[0] + lit[1]) / 2 || dim < 0.62 * bright) return NaN; // a hand or its shadow lies there
+    /* the best place for a step down from "line" to "no line", or to the ruling below it */
+    let top = 0, where_ = -1, sum = 0; const S = new Float64Array(n + 2); for (let i = 0; i <= n; i++) { sum += run_[i]; S[i + 1] = sum; }
+    for (let i = n >> 2; i <= n - (n >> 2); i++) { const k = n >> 2, in_ = (S[i] - S[i - k]) / k, off = (S[i + k] - S[i]) / k, v = in_ - off; if (v > top) { top = v; where_ = i; self.inside = in_; } }
+    if (where_ < 0 || top < 0.4 * self.inside || top < 2.5 * I.grain) return NaN;
+    return ((where_ - 0.5) / n - 0.5) * 4 * reach;
+  }
+  /* how much a landmark counts when the page's own lines are in sight: only what lies on the paper round about the figure does */
+  function onPaper(m) {
+    if (!self.focus) return 1;
+    const d = Math.hypot(m.p[0] - self.focus.at[0], m.p[1] - self.focus.at[1]) / self.focus.wide, up = Math.max(0, Math.abs(m.p[2] - height(m.p[0], m.p[1])) - m.loose) / FAR;
+    return Math.max(0.02, 1 / (1 + (d / 1.4) ** 6) / (1 + (up / 0.025) ** 4));
   }
 
   /* ---- landmarks ---- */
@@ -225,7 +316,7 @@ function follower(size, F) {
       full[2 * at + s.kind] = 1; n++;
       self.marks.push({ key, sights: [], prior: far, l: s.l, kind: s.kind, u: s.u, v: s.v, fine: s.fine, d, far, loose: 0.1 * FAR, p: [key.eye[0] + far * d[0], key.eye[1] + far * d[1], key.eye[2] + far * d[2]], good: first ? 3 : 0, bad: 0, trial: !first, run: 0 });
     }
-    if (!first) for (let i = 0; i < count; i++) { const o = obs[i], m = o.m; if (m.key !== key && o.e < 16) m.sights.push({ key, x: o.x, y: o.y, a: o.ra, b: o.rb, c: o.rc }); }
+    if (!first) for (let i = 0; i < count; i++) { const o = obs[i], m = o.m; if (!m.ink && m.key !== key && o.e < 16) m.sights.push({ key, x: o.x, y: o.y, a: o.ra, b: o.rb, c: o.rc }); }
     self.keys.push(key); idle = 0;
     return key;
   }
@@ -281,7 +372,7 @@ function follower(size, F) {
   }
 
   /* ---- the camera's place from all landmarks together ---- */
-  const MAX = 170, obs = Array.from({ length: MAX }, () => ({ m: null, x: 0, y: 0, a: 0, b: 0, c: 0, ra: 0, rb: 0, rc: 0, e: 0, jx: 0, jy: 0 })), H = new Float64Array(49), bb = new Float64Array(7), J1 = new Float64Array(7), J2 = new Float64Array(7), dx_ = new Float64Array(7);
+  const MAX = 170, obs = Array.from({ length: MAX + 240 }, () => ({ m: null, x: 0, y: 0, a: 0, b: 0, c: 0, ra: 0, rb: 0, rc: 0, e: 0, jx: 0, jy: 0 })), H = new Float64Array(49), bb = new Float64Array(7), J1 = new Float64Array(7), J2 = new Float64Array(7), dx_ = new Float64Array(7);
   let count = 0, info = new Float64Array(49);
   /* which landmarks to look for: the most trusted one in every little square of the view */
   function choose(pose, most) {
@@ -328,7 +419,14 @@ function follower(size, F) {
       /* what is not known of its height blurs it along one direction */
       const q = [K.eye[0] + (m.far + 1) * m.d[0], K.eye[1] + (m.far + 1) * m.d[1], K.eye[2] + (m.far + 1) * m.d[2]], qz = R[6] * q[0] + R[7] * q[1] + R[8] * q[2] + t[2];
       o.jx = f * (R[0] * q[0] + R[1] * q[1] + R[2] * q[2] + t[0]) / qz + ox - u; o.jy = f * (R[3] * q[0] + R[4] * q[1] + R[5] * q[2] + t[1]) / qz + oy - v;
-      count++;
+      o.k = 1; count++;
+    }
+    const marks_ = count; self.firm = false;
+    if (ink.length && up <= 1) {
+      const on = readInk(pose, up ? 6 : 3.5);
+      self.firm = self.inkSeen >= 30 && on > 0.45;
+      for (let i = 0; i < marks_; i++) obs[i].k = self.firm ? onPaper(obs[i].m) : 1;
+      for (let i = marks_; i < count; i++) obs[i].k = (self.firm ? 1 : 0.5) * obs[i].m.w;
     }
     return settle(pose, prior, up, soft);
   }
@@ -345,7 +443,7 @@ function follower(size, F) {
       H.fill(0); bb.fill(0);
       for (let i = 0; i < count; i++) {
         const o = obs[i], p = o.m.p, X = R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + t[0], Y = R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + t[1], Z = R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + t[2], a = X / Z, b = Y / Z;
-        const rx = o.x - f * a - ox, ry = o.y - f * b - oy, e = o.a * rx * rx + 2 * o.b * rx * ry + o.c * ry * ry, q = 1 + e / (k * k), w = 1 / (q * q);
+        const rx = o.x - f * a - ox, ry = o.y - f * b - oy, e = o.a * rx * rx + 2 * o.b * rx * ry + o.c * ry * ry, q = 1 + e / (k * k), w = o.k / (q * q);
         o.e = e;
         J1[0] = -f * a * b; J1[1] = f * (1 + a * a); J1[2] = -f * b; J1[3] = f / Z * z0; J1[4] = 0; J1[5] = -f * a / Z * z0;
         J2[0] = -f * (1 + b * b); J2[1] = f * a * b; J2[2] = f * a; J2[3] = 0; J2[4] = f / Z * z0; J2[5] = -f * b / Z * z0;
@@ -393,7 +491,7 @@ function follower(size, F) {
     for (let i = 0; i < count; i++) {
       const o = obs[i], p = o.m.p; if (o.m.trial) continue;
       const Z = R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + t[2], x = o.x - f * (R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + t[0]) / Z - ox, y = o.y - f * (R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + t[1]) / Z - oy;
-      n += 1 / (1 + (o.a * x * x + 2 * o.b * x * y + o.c * y * y) / 6);
+      n += o.k / (1 + (o.a * x * x + 2 * o.b * x * y + o.c * y * y) / 6);
     }
     return n;
   }
@@ -561,7 +659,7 @@ function follower(size, F) {
   function level() {
     if (!self.focus) return;
     const [x0, y0] = bend ? [bend.x0, bend.y0] : self.focus.at, wide = bend ? bend.wide : self.focus.wide, n = bend ? N_ : 3, pts = [];
-    const up = Q ? turn(Q, [0, 0, 1]) : [0, 0, -1], even = up[2] < -0.5 ? [-up[0] / up[2], -up[1] / up[2]] : [0, 0];
+    const up = Q ? turn(Q, [0, 0, 1]) : [0, 0, -1], even = up[2] < -0.5 && !self.known ? [-up[0] / up[2], -up[1] / up[2]] : [0, 0];
     const was = new Float64Array(N_); if (bend) was.set(bend.C); else { was[0] = self.ground[0] * wide; was[1] = self.ground[1] * wide; was[2] = plane(x0, y0); }
     const A = AA, b = ab, C = was.slice(); let sure = false;
     if (bend && skin && skin.all > 4) {
@@ -683,19 +781,20 @@ function follower(size, F) {
 
   /* one new picture: `grey` is a smaller copy (w x h) of the frame, taken at time `t` (ms). Afterwards self.pose holds the camera's place */
   function step(grey, w, h, t) {
-    k0 = w / size[0]; f = self.F * k0; ox = (cx + 0.5) * k0 - 0.5; oy = (cy + 0.5) * k0 - 0.5; clock++;
+    k0 = w / size[0]; f = self.F * k0; ox = (cx + 0.5) * k0 - 0.5; oy = (cy + 0.5) * k0 - 0.5; clock++; self.clock_ = given ? 0 : (self.clock_ || 0) + 1;
     cur = pyramid(grey, w, h, cur);
     const look = turnAt(t + self.lag);
     if (self.state === "new") {
-      if (!self.pose || look) begin(look && turn(look, [0, 0, 1]));
+      if (!given && (!self.pose || look)) begin(look && turn(look, [0, 0, 1]));
       const key = remember(look, true); before = { t, look, pose: self.pose, speed: null };
-      count = 0; for (const m of self.marks) if (count < MAX) { const o = obs[count++]; o.m = m; o.x = m.u; o.y = m.v; o.jx = o.jy = 0; const q = 1 / (m.fine * m.fine); o.ra = m.kind ? q : q; o.rc = m.kind ? q : 0.02; o.rb = 0; }
+      count = 0; for (const m of self.marks) if (count < MAX) { const o = obs[count++]; o.m = m; o.x = m.u; o.y = m.v; o.jx = o.jy = 0; o.k = 1; const q = 1 / (m.fine * m.fine); o.ra = m.kind ? q : q; o.rc = m.kind ? q : 0.02; o.rb = 0; }
       settle(self.pose, { R: self.pose.R, t: self.pose.t, sr: 1, st: 1 }, 0, 3); self.doubt = self.marks.length < 12 ? 99 : 1;
       self.weak = self.blind = self.marks.length < 14;
       self.state = "held"; self.quality = 1; if (look) Q = mul(flip(self.pose.R), look);
       return self;
     }
     if (look && !Q && self.state === "held") Q = mul(flip(self.pose.R), before.look || look); // the sensor woke up late
+    if (ink.length) layInk();
     const dt = Math.max(1, t - before.t), was = self.pose, by = look && before.look ? mul(look, flip(before.look)) : null;
     let pose = was, sr = 0.03, st = 0.03;
     const from = p => ({ R: p.R, t: p.t, sr, st, whole: look && Q ? square(mul(look, flip(Q))) : null, sd: 0.008 + 0.4 * (by ? angleOf(by) : 0), sc: 0.06 });
@@ -705,7 +804,7 @@ function follower(size, F) {
       const R = by ? square(mul(by, was.R)) : before.spin && !self.weak ? square(mul(spin(before.spin.map(v => v * dt * 0.8)), was.R)) : was.R;
       pose = { R, t: turn(R, e).map(v => -v) }; const fast = by ? angleOf(by) : 0;
       sr = by ? 0.0025 + 0.12 * fast : 0.03; st = self.weak ? 0.004 : 0.003 * Math.max(1, dt / 33) ** 1.5 + 0.5 * Math.hypot(...go) / FAR; // a hand does not jump
-      const first = pose, prior = from(first), loose = Object.assign({}, prior, { st: 0.03 }), list = choose(first, MAX), NEAR = [[1, 1.6, 4], [0, 1.2, 3]], COARSE = [[3, 1.5, 5], [2, 1.5, 5], [1, 1.5, 4], [0, 1.2, 3]], WIDE = [[3, 2.4, 7], [3, 1.6, 5], ...COARSE.slice(1)];
+      const first = pose, prior = from(first), loose = Object.assign({}, prior, { st: 0.03 }), list = choose(first, self.firm && ink.length ? 90 : MAX), NEAR = [[1, 1.6, 4], [0, 1.2, 3]], COARSE = [[3, 1.5, 5], [2, 1.5, 5], [1, 1.5, 4], [0, 1.2, 3]], WIDE = [[3, 2.4, 7], [3, 1.6, 5], ...COARSE.slice(1)];
       const run = (p, how, by_ = prior) => { for (const [up, roomy, soft] of how) p = pass(list, p, by_, up, roomy, soft, up === 0); return p; };
       let most = 0, open_ = 99, best = -1, last = null, view = before.calm ? null : glance(first); const from_ = camOf(first);
       /* how much an answer is worth: how many landmarks agree with it, if they fix every direction; and no line of a ruled page is
@@ -731,6 +830,16 @@ function follower(size, F) {
         for (const [p, how, by_, v_] of [[first, COARSE], [go_(0), COARSE], [go_(1.7), COARSE], [first, WIDE], ...others]) { weigh(run(p, how, by_ || loose), v_); self.again = (self.again || 0) + 1; if (good()) break; }
         if (!good()) rest = 3; // all that is dear: not for every picture when there is little to go by
       }
+      /* the page's lines fit much worse than a moment ago: is it one ruling further on? */
+      if (ink.length && self.inkSeen > 30) {
+        let v = inkValue(pose, 1.6, 1);
+        const fresh = self.known && self.clock_ < 3; // it was found in a picture that is a moment old by now
+        if (fresh || (v < 0.8 * (before.fits || 0) && !(before.swept > 0))) {
+          for (const p of sweep(first).concat(sweep(pose))) { const q = run(p, [[1, 1.4, 4], [0, 1.2, 3]], loose), w = inkValue(q, 1.6, 1); last = q; if (w > 1.12 * v) { v = w; pose = q; } }
+          before.swept = v < 0.8 * (before.fits || 0) ? 4 : 0; self.swept = (self.swept || 0) + 1;
+        } else before.swept = Math.max(0, (before.swept || 0) - 1);
+        before.fits = before.fits ? before.fits + (v > before.fits ? 0.25 : 0.06) * (v - before.fits) : v;
+      }
       if (last !== pose) pose = pass(list, pose, prior, 0, 1, 3, true);
       before.open = open_ < (before.open || 9) ? open_ : (before.open || 9) * 1.03;
       before.agreed = before.agreed ? before.agreed + 0.2 * (most - before.agreed) : most;
@@ -750,10 +859,23 @@ function follower(size, F) {
     }
     return self;
   }
+  /* do the page's lines lie where they should? Those that never do were no part of it */
+  function judgeInk(pose) {
+    if (!ink.length) { self.inkOn = 0; self.astray = 0; return false; }
+    const { R, t } = pose, seen = new Map(), sum = [0, 0, 0, 0];
+    for (let i = 0; i < count; i++) { const o = obs[i], q = o.m; if (!q.ink) continue; const p = q.p, Z = R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + t[2], x = o.x - f * (R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + t[0]) / Z - ox, y = o.y - f * (R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + t[1]) / Z - oy, r = Math.sqrt((o.ra * x * x + 2 * o.rb * x * y + o.rc * y * y) / (o.ra + o.rc)); if (r < 1.1) seen.set(q, o.dark); }
+    for (const q of ink) if (q.seen) { sum[0] += q.w; if (seen.has(q)) sum[1] += q.w; if (q.drawn) { sum[2]++; if (seen.has(q)) sum[3]++; } }
+    self.inkOn = sum[1] / Math.max(1, sum[0]); self.drawnOn = sum[2] > 12 ? sum[3] / sum[2] : self.inkOn; self.drawnSeen = sum[2];
+    const page = self.inkSeen >= 30 && self.inkOn > 0.42 && (self.drawnOn > 0.4 || self.inkOn > 0.65);
+    if (page) for (const q of ink) if (q.seen) { if (seen.has(q)) { q.good = Math.min(60, q.good + 1); q.bad *= 0.98; const d = seen.get(q); q.dark = q.dark ? q.dark + 0.1 * (d - q.dark) : d; } else q.bad = Math.min(60, q.bad + 1); }
+    self.astray = self.inkSeen >= 40 && (self.inkOn < 0.35 || (self.drawnOn < 0.35 && self.inkOn < 0.6)) ? self.astray + 1 : page ? 0 : Math.max(0, self.astray - 0.2);
+    return page;
+  }
   function judge(list, pose, look, t, dt, was) {
     const got = learn(list, pose), sure = got.good / Math.max(1, got.tried); self.sure = sure; self.found = got.good;
     self.doubt = leftOpen(pose); self.quality = got.good < 8 ? 0 : sure; self.weak = self.doubt > (self.weak ? 2.5 : 4) || got.good < 10;
-    const poor = got.good < 9 || sure < 0.22 || (self.doubt > 8 && !self.blind);
+    const page = judgeInk(pose), poor = page ? false : got.good < 9 || sure < 0.22 || (self.doubt > 8 && !self.blind);
+    if (page) self.weak = self.doubt > 4;
     if (poor && !self.blind) { if (++bad > 6) { self.state = "lost"; } } else bad = 0;
     if (self.blind && got.good > 25 && sure > 0.5) self.blind = false;
     if (self.blind && ++idle > 8) { // it began on a bare surface: is there something to hold on to by now?
@@ -763,12 +885,13 @@ function follower(size, F) {
     const eye = camOf(pose), old = camOf(was), speed = eye.map((v, i) => (v - old[i]) / dt), seen = mul(pose.R, flip(was.R)), px = f * Math.max(angleOf(seen), Math.hypot(...speed) * dt / FAR);
     if (!poor && look && before.look && !self.weak) learnLag(before.t, t, seen);
     self.pose = pose; self.moved = px;
-    before = { t, look, pose, agreed: before.agreed, open: before.open, speed: poor ? null : before.speed ? speed.map((v, i) => 0.7 * v + 0.3 * before.speed[i]) : speed, spin: twist(seen).map(v => v / dt), calm: !poor && px < 5 && self.doubt < 1 };
+    before = { t, look, pose, agreed: before.agreed, open: before.open, fits: before.fits, swept: before.swept, speed: poor ? null : before.speed ? speed.map((v, i) => 0.7 * v + 0.3 * before.speed[i]) : speed, spin: twist(seen).map(v => v / dt), calm: !poor && px < 5 && self.doubt < 1 };
     if (!poor && px < 8 && clock % 3 === 1) touch(pose);
     if (busy && !poor) { // the map is set right a little at a time, so that no picture has to wait; the camera moves along with its last view
       const key = self.keys[self.keys.length - 1], { R, t: o } = key.pose; busy--; tidy(1);
       const rel = mul(pose.R, flip(R)), q = turn(rel, o).map((v, i) => pose.t[i] - v); // pose = (rel, q) after the old view
-      const N = mul(rel, key.pose.R), m = turn(rel, key.pose.t); self.pose = pose = { R: square(N), t: [m[0] + q[0], m[1] + q[1], m[2] + q[2]] }; before.pose = pose;
+      const N = mul(rel, key.pose.R), m = turn(rel, key.pose.t); if (!page) self.pose = pose = { // the page's own lines need no such help
+        R: square(N), t: [m[0] + q[0], m[1] + q[1], m[2] + q[2]] }; before.pose = pose;
     }
     else if (clock % 6 === 0 && !poor) level();
     /* something new to see */
@@ -779,7 +902,13 @@ function follower(size, F) {
       if (self.keys.length > 14) { const k = self.keys.splice(self.keys[1] === anchor ? 2 : 1, 1)[0]; self.marks = self.marks.filter(m => m.key !== k); }
     }
   }
-  return Object.assign(self, { step, begin, feel, turnAt, project, unproject, lift, pin });
+  /* the lines to be seen now, as places of the paper: what the page is remembered by. `inside`: does a place belong to the page round the figure? */
+  function lines(inside, E = Find.lines(cur[0]), pose = self.pose) {
+    const out = [];
+    for (let i = 0; i < E.n; i++) { const x = (E.x[i] + 0.5) / k0 - 0.5, y = (E.y[i] + 0.5) / k0 - 0.5, p = unproject([x, y], pose); if (!p || !inside(p)) continue; const c = Math.cos(E.way[i]), s = Math.sin(E.way[i]), q = unproject([x - 3 * s, y + 3 * c], pose); if (!q) continue; const a = q[0] - p[0], b = q[1] - p[1], l = Math.hypot(a, b) || 1; out.push({ p, n: [b / l, -a / l], h: 0, k: E.dark[i] }); }
+    return out;
+  }
+  return Object.assign(self, { step, begin, start, feel, turnAt, project, unproject, lift, pin, hold, lines, picture, probe, stop, cm: 40 });
 }
 
 /* The paper as if seen from straight above: the part of it from (x0, y0) on, w x h pixels with k of them to one of the

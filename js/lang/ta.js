@@ -1146,7 +1146,17 @@ const table = {"over half":"பாதிக்கு மேல்",
 "The parts of a question are solved one after another.":"கேள்வியின் பகுதிகள் ஒன்றன்பின் ஒன்றாகத் தீர்க்கப்படும்.",
 "11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 புதிய வகைக் கேள்விகள், எ.கா. உருளைக்குள் கூம்பு, AB ∥ CD ∥ EF.",
 "Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"படத்தில் உள்ள ஒவ்வொரு கேள்வியும் இப்போது தன் வரைபடத்தைக் காட்டும், உருளைக்குள் கூம்பு போன்ற கன உருவங்களும்.",
-"On a page with many diagrams, each one goes to the right question.":"பல வரைபடங்கள் உள்ள பக்கத்தில் ஒவ்வொன்றும் சரியான கேள்வியுடன் சேரும்."};
+"On a page with many diagrams, each one goes to the right question.":"பல வரைபடங்கள் உள்ள பக்கத்தில் ஒவ்வொன்றும் சரியான கேள்வியுடன் சேரும்.",
+"Turn the screen":"திரையைத் திருப்பு",
+"Found your drawing":"உங்கள் வரைபடம் கண்டறியப்பட்டது",
+"Looking for your drawing…":"உங்கள் வரைபடத்தைத் தேடுகிறது…",
+"The hologram sits on your drawing by itself once it is seen.":"உங்கள் வரைபடம் தெரிந்ததும் ஹோலோகிராம் தானாகவே அதன் மேல் அமரும்.",
+"Draw the first lines. The hologram then sits on your own drawing by itself.":"முதல் கோடுகளை வரையுங்கள். பிறகு ஹோலோகிராம் தானாகவே உங்கள் வரைபடத்தின் மேல் அமரும்.",
+"The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"ஹோலோகிராம் இப்போது உங்கள் வரைபடத்தைத் தானே கண்டறிந்து அதன் மேல் அமர்கிறது, அதனால் அதன் நீளங்கள் உங்களுடையவற்றுடன் பொருந்துகின்றன.",
+"Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"கைபேசியை நகர்த்தினாலும் மீண்டும் எடுத்தாலும், ஹோலோகிராம் உங்கள் வரைபடத்தைத் தேடி அதற்கே திரும்பும்.",
+"A cloth or a table is no longer taken for your page.":"துணியோ மேசையோ இனி உங்கள் பக்கமாகக் கருதப்படாது.",
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"புதிய ⟳ பொத்தான் எழுத்துகள் உட்பட முழு ஹோலோகிராம் திரையையும் உங்கள் பக்கம் திருப்புகிறது."
+};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

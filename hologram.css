@@ -40,10 +40,16 @@ body.holo-on{overflow:hidden}
 #holo-meter{flex:none;height:5px;margin-bottom:8px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
 #holo-meter i{display:block;width:0;height:100%;background:#46e39a;transition:width .3s}
 .holo-btns{flex:none;display:flex;gap:8px}
+/* the words and buttons, turned as one with the screen button (js/hologram.js) */
+.holo-hud{position:absolute;inset:0;pointer-events:none}
+.holo-hud .holo-panel{pointer-events:auto}
 /* on a sideways screen the words stand at the side, so the paper keeps the height */
-@media (orientation:landscape) and (max-height:600px){
-  .holo-panel{left:auto;top:calc(60px + env(safe-area-inset-top));bottom:auto;width:min(34%,300px);max-height:calc(100% - 68px)}
-  .holo-panel .holo-btns{flex-wrap:wrap}
-  #holo-toast{left:33%;max-width:58%}
-}
+.holo-hud.wide .holo-panel{left:auto;top:calc(60px + env(safe-area-inset-top));bottom:auto;width:min(39%,300px);max-height:calc(100% - 68px)}
+.holo-hud.wide .holo-panel .holo-btns{flex-wrap:wrap}
+.holo-hud.wide #holo-toast{left:33%;max-width:58%}
+#holo-view #holo-turn{font-size:20px;line-height:1}
+/* turned: the whole layout turns with the reader, buttons at their top. Sideways, the words stay at the foot of the phone, clear of the drawing */
+.holo-hud.t270.wide .holo-panel{left:max(8px,env(safe-area-inset-bottom));right:auto}
+.holo-hud.t270.wide #holo-toast{left:67%}
+#holo-view .holo-hud.wide .holo-btns button{white-space:nowrap;padding:8px 6px;font-size:14px;min-width:max-content}
 @media (prefers-reduced-motion:reduce){#holo-meter i{transition:none}}

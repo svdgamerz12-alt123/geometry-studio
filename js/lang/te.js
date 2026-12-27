@@ -1146,7 +1146,17 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "The parts of a question are solved one after another.":"ప్రశ్నలోని భాగాలు ఒకదాని తర్వాత ఒకటి సాధించబడతాయి.",
 "11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 కొత్త రకాల ప్రశ్నలు, ఉదా. స్థూపంలో శంకువు, AB ∥ CD ∥ EF.",
 "Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ఫోటోలోని ప్రతి ప్రశ్న ఇప్పుడు తన పటాన్ని చూపిస్తుంది, స్థూపంలో శంకువు వంటి ఘనాకృతులు కూడా.",
-"On a page with many diagrams, each one goes to the right question.":"అనేక పటాలు ఉన్న పేజీలో ప్రతి పటం సరైన ప్రశ్నకు చేరుతుంది."};
+"On a page with many diagrams, each one goes to the right question.":"అనేక పటాలు ఉన్న పేజీలో ప్రతి పటం సరైన ప్రశ్నకు చేరుతుంది.",
+"Turn the screen":"స్క్రీన్ తిప్పండి",
+"Found your drawing":"మీ పటం దొరికింది",
+"Looking for your drawing…":"మీ పటం కోసం వెతుకుతోంది…",
+"The hologram sits on your drawing by itself once it is seen.":"మీ పటం కనిపించగానే హోలోగ్రామ్ దానంతట అదే దానిపై కూర్చుంటుంది.",
+"Draw the first lines. The hologram then sits on your own drawing by itself.":"మొదటి గీతలు గీయండి. తరువాత హోలోగ్రామ్ దానంతట అదే మీ పటంపై కూర్చుంటుంది.",
+"The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"హోలోగ్రామ్ ఇప్పుడు మీ పటాన్ని తానే కనుగొని దానిపై కూర్చుంటుంది, కాబట్టి దాని పొడవులు మీ పొడవులతో సరిపోతాయి.",
+"Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"ఫోన్‌ను కదిపినా మళ్ళీ ఎత్తినా, హోలోగ్రామ్ మీ పటాన్ని వెతికి దానిపైకి తిరిగి వస్తుంది.",
+"A cloth or a table is no longer taken for your page.":"గుడ్డను లేదా బల్లను ఇక మీ పేజీగా పొరబడదు.",
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"కొత్త ⟳ బటన్ అక్షరాలు, మాటలతో సహా హోలోగ్రామ్ స్క్రీన్ మొత్తాన్ని మీ వైపు తిప్పుతుంది."
+};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

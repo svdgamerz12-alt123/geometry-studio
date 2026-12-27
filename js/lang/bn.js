@@ -1146,7 +1146,17 @@ const table = {"over half":"অর্ধেকের বেশি",
 "The parts of a question are solved one after another.":"প্রশ্নের অংশগুলি একে একে সমাধান হয়।",
 "11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11টি নতুন ধরনের প্রশ্ন, যেমন চোঙের ভিতরে শঙ্কু এবং AB ∥ CD ∥ EF।",
 "Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ছবির প্রতিটি প্রশ্ন এখন নিজের চিত্র দেখায়, চোঙের ভিতরে শঙ্কুর মতো ঘনবস্তুও।",
-"On a page with many diagrams, each one goes to the right question.":"অনেক চিত্রের পৃষ্ঠায় প্রতিটি চিত্র সঠিক প্রশ্নের সঙ্গে যায়।"};
+"On a page with many diagrams, each one goes to the right question.":"অনেক চিত্রের পৃষ্ঠায় প্রতিটি চিত্র সঠিক প্রশ্নের সঙ্গে যায়।",
+"Turn the screen":"স্ক্রিন ঘোরান",
+"Found your drawing":"আপনার আঁকা পাওয়া গেছে",
+"Looking for your drawing…":"আপনার আঁকা খোঁজা হচ্ছে…",
+"The hologram sits on your drawing by itself once it is seen.":"আঁকাটি দেখতে পেলেই হলোগ্রাম নিজে থেকে তার ওপর বসে যায়।",
+"Draw the first lines. The hologram then sits on your own drawing by itself.":"প্রথম রেখাগুলি আঁকুন। তারপর হলোগ্রাম নিজে থেকে আপনার আঁকার ওপর বসবে।",
+"The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"হলোগ্রাম এখন নিজে আপনার আঁকা খুঁজে তার ওপর বসে, তাই এর দৈর্ঘ্যগুলি আপনার সঙ্গে মেলে।",
+"Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"ফোন সরান বা আবার তুলুন, হলোগ্রাম আপনার আঁকা খুঁজে তাতে ফিরে আসে।",
+"A cloth or a table is no longer taken for your page.":"কাপড় বা টেবিলকে আর আপনার পাতা বলে ধরা হয় না।",
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"নতুন ⟳ বোতাম অক্ষর ও লেখা সমেত পুরো হলোগ্রাম স্ক্রিন আপনার দিকে ঘুরিয়ে দেয়।"
+};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);

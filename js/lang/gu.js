@@ -1146,7 +1146,17 @@ const table = {"over half":"અડધાથી વધુ",
 "The parts of a question are solved one after another.":"પ્રશ્નના ભાગ એક પછી એક ઉકેલાય છે.",
 "11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 નવા પ્રકારના પ્રશ્નો, જેમ કે નળાકારમાં શંકુ અને AB ∥ CD ∥ EF.",
 "Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ફોટોનો દરેક પ્રશ્ન હવે પોતાની આકૃતિ બતાવે છે, નળાકારમાં શંકુ જેવા ઘન પણ.",
-"On a page with many diagrams, each one goes to the right question.":"ઘણી આકૃતિઓવાળા પાના પર દરેક આકૃતિ સાચા પ્રશ્ન સાથે જાય છે."};
+"On a page with many diagrams, each one goes to the right question.":"ઘણી આકૃતિઓવાળા પાના પર દરેક આકૃતિ સાચા પ્રશ્ન સાથે જાય છે.",
+"Turn the screen":"સ્ક્રીન ફેરવો",
+"Found your drawing":"તમારી આકૃતિ મળી ગઈ",
+"Looking for your drawing…":"તમારી આકૃતિ શોધાઈ રહી છે…",
+"The hologram sits on your drawing by itself once it is seen.":"આકૃતિ દેખાતાં જ હોલોગ્રામ આપમેળે તેના પર ગોઠવાઈ જાય છે.",
+"Draw the first lines. The hologram then sits on your own drawing by itself.":"પહેલી રેખાઓ દોરો. પછી હોલોગ્રામ આપમેળે તમારી આકૃતિ પર ગોઠવાઈ જશે.",
+"The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"હોલોગ્રામ હવે તમારી આકૃતિ જાતે શોધીને તેના પર ગોઠવાય છે, તેથી તેની લંબાઈઓ તમારી લંબાઈઓ સાથે મળે છે.",
+"Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"ફોન ખસેડો કે ફરી ઉપાડો, તો હોલોગ્રામ તમારી આકૃતિ શોધીને તેના પર પાછો આવે છે.",
+"A cloth or a table is no longer taken for your page.":"કપડું કે ટેબલ હવે તમારું પાનું ગણાતું નથી.",
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"નવું ⟳ બટન અક્ષરો અને શબ્દો સહિત આખી હોલોગ્રામ સ્ક્રીન તમારી તરફ ફેરવે છે."
+};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

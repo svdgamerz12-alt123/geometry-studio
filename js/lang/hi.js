@@ -5705,7 +5705,16 @@ const table = {"over half":"आधे से अधिक",
 "✓ The diagram of this question":"✓ इस प्रश्न की आकृति",
 "The values are taken from the words. If the diagram shows a value that the words do not, type it in too.":"मान शब्दों से लिए गए हैं। यदि आकृति में कोई ऐसा मान है जो शब्दों में नहीं है, तो उसे भी लिखें।",
 "I did not find this question's diagram in the photo. It is solved from the words.":"फ़ोटो में इस प्रश्न की आकृति नहीं मिली। इसे शब्दों से हल किया गया है।",
-"Nothing could be read from this diagram. Its question is solved from the words.":"इस आकृति से कुछ पढ़ा नहीं जा सका। इसका प्रश्न शब्दों से हल किया जाता है।"
+"Nothing could be read from this diagram. Its question is solved from the words.":"इस आकृति से कुछ पढ़ा नहीं जा सका। इसका प्रश्न शब्दों से हल किया जाता है।",
+"Turn the screen":"स्क्रीन घुमाएँ",
+"Found your drawing":"आपकी आकृति मिल गई",
+"Looking for your drawing…":"आपकी आकृति खोजी जा रही है…",
+"The hologram sits on your drawing by itself once it is seen.":"आकृति दिखते ही होलोग्राम अपने आप उस पर आ जाता है।",
+"Draw the first lines. The hologram then sits on your own drawing by itself.":"पहली रेखाएँ खींचें। फिर होलोग्राम अपने आप आपकी आकृति पर आ जाएगा।",
+"The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"होलोग्राम अब आपकी आकृति खुद खोजकर उसी पर बैठता है, इसलिए उसकी लंबाइयाँ आपकी लंबाइयों से मिलती हैं।",
+"Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"फ़ोन हिलाएँ या दोबारा उठाएँ, तो होलोग्राम आपकी आकृति खोजकर उस पर लौट आता है।",
+"A cloth or a table is no longer taken for your page.":"कपड़े या मेज़ को अब आपका पन्ना नहीं समझा जाता।",
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"नया ⟳ बटन पूरे होलोग्राम स्क्रीन को, अक्षरों और शब्दों समेत, आपकी ओर घुमा देता है।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);
