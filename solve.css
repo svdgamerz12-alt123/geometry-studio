@@ -19,6 +19,18 @@ body[data-mode="solve"] .show>:not(#solved):not(#nofig){display:none}
 #solved.nosubs .sv-caption{display:none}
 .sv-q{margin:0 0 12px;padding:12px 15px;border:1px solid var(--rule);border-left:4px solid var(--gold);border-radius:14px;background:var(--panel)}
 .sv-q p{margin:0}
+/* the parts of the question */
+.sv-parts{margin:-2px 0 12px;min-width:0}
+.sv-parts[hidden]{display:none}
+.sv-tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px}
+.sv-tabs::-webkit-scrollbar{display:none}
+[data-skin] .sv-tabs button{flex:0 0 auto;max-width:min(72%,17rem);display:flex;align-items:baseline;gap:7px;min-height:42px;padding:9px 14px;border:1px solid var(--rule);border-radius:13px;background:var(--panel);color:var(--ink);font-weight:500;text-align:left}
+.sv-tabs span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+[data-skin] .sv-tabs button[aria-selected="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+[data-skin] .sv-tabs button.up{border-color:var(--mint)}
+.sv-told p{margin:7px 2px 0;font-size:13.5px;color:var(--mute);display:flex;gap:7px}
+.sv-told p.answered{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.sv-tabs button.up{animation:sv-up 1.5s ease-in-out infinite}@keyframes sv-up{50%{transform:translateY(-2px)}}}
 .sv-card{--c-bg:#0c1327;--c-ink:#f3f5ff;--c-mute:#a9b3d2;--c-rule:rgba(164,180,255,.18);--c-key:#f6cf6f;--c-why:#93adff;--c-hot:#f6cf6f;--c-chip:rgba(255,255,255,.07);border:1px solid var(--c-rule);border-radius:20px;background:var(--c-bg);color:var(--c-ink);overflow:hidden;scroll-margin-top:6px}
 .sv-card[data-style="reduced"]{--c-bg:#fffdf7;--c-ink:#1c2333;--c-mute:#5d6579;--c-rule:#e3ddcf;--c-key:#0b6b4a;--c-why:#5d6579;--c-hot:#d95f02;--c-chip:#f6f2e8}
 .sv-bar{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 14px 8px;border-bottom:1px solid var(--c-rule)}
@@ -157,7 +169,7 @@ body.sv-locked{overflow:hidden}
   [data-skin="classic"] body:not(.allsteps) #written>li.now{border-color:var(--gold)}
   body:not(.allsteps) .sv-written ol>li>button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:100%}
 
-  #picks:not([hidden])>button{flex:0 0 min(82%,22rem);scroll-snap-align:start;-webkit-line-clamp:7;-webkit-box-pack:start}
+  #picks:not([hidden])>button{flex:0 0 min(84%,23rem);scroll-snap-align:start}
 
   #readyList{max-height:none;overflow:visible}
   #readyList .ready-row>button{flex:0 0 min(80%,19rem);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}

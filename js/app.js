@@ -261,7 +261,7 @@ function solveReady(text) {
   const got = SR.read(text, own && own[2]);
   if (got.status !== "ok") { error.textContent = got.message || ""; return; }
   hush(); markReady(text); choose(got.id, got.values); openTweak(false);
-  if (solve({ id: got.id, values: got.values, asked: text })) { show.toggle(); toFigure(); }
+  if (solve(Object.assign({ id: got.id, values: got.values, asked: text }, partsToKeep(got)))) { show.toggle(); toFigure(); }
 }
 function renderFields(values) {
   fields.textContent = "";
@@ -368,6 +368,23 @@ function showTweak() {
   $("tweak").hidden = !(on && type && on.id === type.id);
 }
 $("tweakBtn").onclick = () => openTweak($("tweakBody").hidden);
+/* the parts (a), (b), (c) of a question, for the buttons above the working */
+function toldPart(parts, p) {
+  if (p.told === "figure") return T`The figure is drawn in the animation.`;
+  if (p.told === "theorem" && parts[p.of]) { const by = S.run(parts[p.of].id, parts[p.of].values); return by.error ? "" : by.lesson.chips.join(", "); }
+  return "";
+}
+function partsOf(job) {
+  if (!Array.isArray(job.parts)) return null;
+  const list = job.parts.map(p => ({ tag: p.tag, text: p.text, ok: p.status === "ok", answer: toldPart(job.parts, p), why: T`I cannot solve this part yet.` }));
+  return { list, at: job.part || 0, pick(i) {
+    const p = job.parts[i];
+    if (type && p.id !== type.id) choose(p.id, p.values);
+    if (solve(Object.assign({}, job, { id: p.id, values: p.values, part: i }))) show.toggle();
+  } };
+}
+/* what is kept of the parts: enough to work them again */
+const partsToKeep = got => got.parts ? { parts: got.parts.map(({ tag, text, status, id, values, told, of }) => ({ tag, text, status, id, values, told, of })), part: got.parts.findIndex(p => p.status === "ok") } : {};
 /* work a problem and put it on the screen; keep = the same problem again in another language */
 function solve(job, keep) {
   const out = S.run(job.id, job.values);
@@ -377,7 +394,7 @@ function solve(job, keep) {
   Voice.setLang(voiceLang());
   const worded = voiceLang() === I.lang ? out : aloud(() => S.run(job.id, job.values));
   solved = job;
-  show.load(out.lesson, worded.lesson || out.lesson, keep, I.t(S.CHAPTERS[out.chapter]));
+  show.load(out.lesson, worded.lesson || out.lesson, keep, I.t(S.CHAPTERS[out.chapter]), partsOf(job));
   store.set("gs-solve", job);
   showTweak();
   return true;
@@ -447,6 +464,8 @@ function understand() {
     /* a question that asks for a value, and nothing to draw, belongs to the solver */
     if (!MAKES.test(qtext.value) && SR.read(qtext.value, forSolver()).status === "ok") return { status: "switch", message: T`This question asks you to find something, not to construct. The Problem solver can answer it.` };
     const got = readQuestion(qtext.value);
+    /* "(a) Draw the figure. (b) Find PQ.": nothing to construct, but the solver knows it */
+    if ((got.status === "ask" || got.status === "unsupported") && !/\bconstruct/i.test(qtext.value) && SR.read(qtext.value, forSolver()).status === "ok") return { status: "switch", message: T`This question asks you to find something, not to construct. The Problem solver can answer it.` };
     const odd = qtext.value === fromPhoto && got.status === "ok" ? window.Photo.unread(qtext.value) : [];
     return odd.length ? { status: "ask", message: T`One word in the photo could not be read: “${odd[0]}”. Correct it in the box, then tap "Read the question".` } : got;
   }
@@ -456,8 +475,18 @@ function showReply(quiet) {
   if (!qtext.value.trim()) { reply.hidden = true; answer = null; markFigure(); return; }
   answer = understand();
   reply.hidden = false; reply.dataset.kind = answer.status;
-  $("replyHead").textContent = HEADS[answer.status]();
-  $("replyText").textContent = answer.status === "ok" ? answer.question : answer.message;
+  const parts = answer.status === "ok" && answer.parts, can = parts ? parts.filter(p => p.status === "ok" || p.told).length : 0;
+  $("replyHead").textContent = parts && can < parts.length ? T`✓ I can solve ${can} of the ${parts.length} parts` : HEADS[answer.status]();
+  $("replyText").textContent = parts ? answer.stem : answer.status === "ok" ? answer.question : answer.message;
+  $("replyText").hidden = !$("replyText").textContent;
+  $("replyParts").hidden = !parts;
+  $("replyParts").replaceChildren(...(parts || []).map(p => {
+    const li = document.createElement("li"), tag = document.createElement("b"), words = document.createElement("span"), ok = p.status === "ok" || p.told;
+    li.className = ok ? "can" : "cannot"; tag.textContent = p.tag; words.textContent = p.text;
+    li.append(tag, words);
+    if (!ok) { const why = document.createElement("small"); why.textContent = T`I cannot solve this part yet.`; li.append(why); }
+    return li;
+  }));
   const notes = [...(answer.notes || [])];
   /* a photo can be misread: a doubt about the question may only be a doubt about the reading,
      and a question that reads well may still carry a misread number */
@@ -491,7 +520,7 @@ $("drawIt").onclick = () => {
   openTweak(false);
   if (solving()) {
     choose(answer.id, answer.values);
-    if (solve({ id: answer.id, values: answer.values, asked: qtext.value })) { show.toggle(); toFigure(); }
+    if (solve(Object.assign({ id: answer.id, values: answer.values, asked: qtext.value }, partsToKeep(answer)))) { show.toggle(); toFigure(); }
     return;
   }
   const steps = answer.type === "steps" ? answer.values : null;
@@ -503,8 +532,10 @@ $("drawIt").onclick = () => {
 function offer(list) {
   const picks = $("picks");
   picks.replaceChildren(...list.map(text => {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = text; b.setAttribute("aria-pressed", "false");
+    const b = document.createElement("button"), words = document.createElement("span"), inside = SR.partsIn(text);
+    b.type = "button"; b.setAttribute("aria-pressed", "false"); b.append(words); words.textContent = text;
+    /* the sub-questions stay with their question; the card says how many there are */
+    if (inside) { const many = document.createElement("small"); many.textContent = T`${inside.parts.length} parts`; b.append(many); }
     b.onclick = () => {
       for (const other of picks.children) other.setAttribute("aria-pressed", other === b);
       qtext.value = fromPhoto = text; store.set(askKey(), text);
@@ -518,11 +549,16 @@ $("photoBtn").onclick = () => $("photo").click();
 /* what figure the words from a photo ask for, "" if they cannot be understood */
 function figureOf(text, figures) {
   try {
-    const r = solving() ? SR.read(text, window.Diagram.forSolver(figures || [])) : window.Reader.read(text);
+    const r = solving() ? SR.whole(text, window.Diagram.forSolver(figures || [])) : window.Reader.read(text);
     return r.status === "ok" && !window.Photo.unread(text).length ? JSON.stringify([solving() ? r.id : r.type, r.values]) : "";
   }
   catch (e) { return ""; }
 }
+/* the same for a question that is only understood part by part */
+figureOf.parts = (text, figures) => {
+  try { const r = solving() ? SR.read(text, window.Diagram.forSolver(figures || [])) : {}; return r.parts ? JSON.stringify(r.parts.map(p => [p.id, p.values])) : ""; }
+  catch (e) { return ""; }
+};
 $("photo").onchange = async e => {
   const file = e.target.files[0], note = $("ocr"), shot = $("shot");
   e.target.value = "";

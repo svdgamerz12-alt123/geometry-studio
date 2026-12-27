@@ -1141,9 +1141,10 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Move":"జరపండి",
 "Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'జరపండి' నొక్కి, బంగారు వలయాలను మీ చిత్రంలోని బిందువులు {0}, {1} పైకి తెండి.",
 "The hologram is locked. Tap Move to move it.":"హోలోగ్రామ్ లాక్ అయి ఉంది. జరపడానికి 'జరపండి' నొక్కండి.",
-"The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.":"3D హోలోగ్రామ్ ఇప్పుడు స్థిరపరచిన చోటే ఉంటుంది, గీతలున్న మరియు వంగిన నోట్‌బుక్ పేజీలపై కూడా.",
-"The hologram runs more smoothly.":"హోలోగ్రామ్ ఇప్పుడు మరింత సాఫీగా నడుస్తుంది.",
-"Coloured notebook lines are no longer mistaken for pencil lines.":"నోట్‌బుక్‌లోని రంగు గీతలను ఇకపై పెన్సిల్ గీతలుగా పొరబడదు."};
+"{0} parts":"{0} భాగాలు",
+"A question and its parts (a), (b), (c) now stay together when a photo is read.":"ఫోటో చదివేటప్పుడు ప్రశ్న, దాని (a), (b), (c) భాగాలు ఇప్పుడు కలిసే ఉంటాయి.",
+"The parts of a question are solved one after another.":"ప్రశ్నలోని భాగాలు ఒకదాని తర్వాత ఒకటి సాధించబడతాయి.",
+"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 కొత్త రకాల ప్రశ్నలు, ఉదా. స్థూపంలో శంకువు, AB ∥ CD ∥ EF."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

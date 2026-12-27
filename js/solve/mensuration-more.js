@@ -148,8 +148,10 @@ def({
       L.chips = [T`Volume of a cone`, T`Volume of a cylinder`];
       read(L, [T`radius r, height h for both`], T`Only the shapes differ.`);
       step(L, T`Write both volumes`, [`V(${T`cone`}) = 1/3 πr²h`, `V(${T`cylinder`}) = πr²h`], T`Use the two formulas.`, [], true);
-      step(L, T`Take the ratio`, `V(${T`cone`}) : V(${T`cylinder`}) = 1/3 : 1 = 1 : 3`, T`πr²h cancels.`, [], true);
-      L.answers.push(T`Ratio of the volumes` + " = 1 : 3");
+      /* in the order the question names them */
+      const line = v.turned ? `V(${T`cylinder`}) : V(${T`cone`}) = 1 : 1/3 = 3 : 1` : `V(${T`cone`}) : V(${T`cylinder`}) = 1/3 : 1 = 1 : 3`;
+      step(L, T`Take the ratio`, line, T`πr²h cancels.`, [], true);
+      L.answers.push(line.replace(/ = 1 : 1\/3| = 1\/3 : 1/, ""));
       done(L);
       L.check("ratio", (1 / 3) / 1, 1 / 3);
       return;

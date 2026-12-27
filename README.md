@@ -62,6 +62,7 @@ node test/meaning.js     # read, draw, then measure the figure against the quest
 node test/roundtrip.js   # worded questions read back the same; add hi, mr, gu, bn, ta, te or kn
 node test/wording.js     # screen and voice wording in all languages
 node test/fuzz.js        # scrambled questions never crash the reader
+node test/photo.js       # pages with several questions and sub-questions are shared out rightly
 ```
 
 ## Run it on your computer

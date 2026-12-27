@@ -244,6 +244,14 @@ function read(q) {
     if (!old) pts.push(p);
     else if (!sameAs(old.x, p.x) || !sameAs(old.y, p.y)) return unsure(T`The question uses the letter ${p.name} for two different points.`);
   }
+  /* "the slope of AB", "the distance between A and B": they must be points that are given, and the others are not needed */
+  let direct = false;
+  const about = q.targets, meant = [...about.matchAll(/(?<![A-Za-z∠Δ□⌒])([A-Z])([A-Z])(?![A-Za-z(])/g), ...about.matchAll(/\b(?:between|joining|from)\s+(?:the\s+)?(?:points?\s+)?([A-Z])\s+(?:and|to)\s+(?:the\s+)?(?:point\s+)?([A-Z])(?![A-Za-z(])/g)].map(m => [m[1], m[2]].sort().join(""));
+  if (new Set(meant).size === 1 && /slope|gradient|distance|length|mid[- ]?point|how\s+far|\bfar\b|^\s*(?:the\s+)?(?:seg\s+)?[A-Z]{2}\s*$/i.test(about) && !/ratio|centroid|median|collinear|vert(?:ex|ices)|\btype\b/i.test(about)) {
+    const [u, w] = meant[0], both = pts.filter(p => p.name === u || p.name === w);
+    if (pts.length === 2 && both.length < 2) return unsure(T`I could not match the points to what is asked. Check the wording, or use Presets.`);
+    if (pts.length > 2 && both.length === 2 && !symbols(pts).length) { pts.splice(0, pts.length, ...both); direct = !/mid/i.test(about); }
+  }
   if (NOT_DONE.test(s)) return { status: "unsupported", message: T`The solver does not work this out from coordinates yet: it finds distances, types of figures, dividing points, centroids and slopes.` };
 
   const proof = /\b(?:prove|show\s+that|verify)\b|सिद्ध|साबित/i.test(s);
@@ -293,6 +301,9 @@ function read(q) {
   let ratio = null;
   q.take(/(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)/, m => { ratio = [+m[1], +m[2]]; });
 
+  /* two of the given points are enough */
+  if (direct && !proof) return done(slopeWord ? "slope" : "distance", into({}, pts));
+
   /* ---- collinear ---- */
   if (/collinear|(?:on|in)\s+(?:one|a|the\s+same)\s+(?:straight\s+)?line\b/i.test(s)) {
     if (n !== 3) return help();
@@ -336,7 +347,7 @@ function read(q) {
     if (wantsMiddle) {
       if (n !== 2 || syms.length) return help();
       const name = q.match(/(?:mid[\s-]*point|cent(?:re|er))\s+(?:is\s+)?([A-Z])\b(?!\s*\()/);
-      const free = nameFor(name && !pts.some(p => p.name === name[1]) ? name[1] : R.spare(pts.map(p => p.name), "M")[0]);
+      const free = nameFor(namedMid && !pts.some(p => p.name === namedMid[1]) ? namedMid[1] : name && !pts.some(p => p.name === name[1]) ? name[1] : R.spare(pts.map(p => p.name), "M")[0]);
       return done("midpoint", into({ find: "mid", m: free }, pts));
     }
     if (n === 2 && !syms.length) {

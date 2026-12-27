@@ -1141,9 +1141,10 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Move":"ಸರಿಸಿ",
 "Tap Move, then drag the gold rings onto {0} and {1} of your drawing.":"'ಸರಿಸಿ' ಒತ್ತಿ, ನಂತರ ಚಿನ್ನದ ಬಣ್ಣದ ಉಂಗುರಗಳನ್ನು ನಿಮ್ಮ ಚಿತ್ರದ ಬಿಂದು {0} ಮತ್ತು {1} ಮೇಲೆ ತನ್ನಿ.",
 "The hologram is locked. Tap Move to move it.":"ಹೋಲೋಗ್ರಾಮ್ ಲಾಕ್ ಆಗಿದೆ. ಸರಿಸಲು 'ಸರಿಸಿ' ಒತ್ತಿ.",
-"The 3D hologram now stays right where it is fixed, also on ruled and curved notebook pages.":"3D ಹೋಲೋಗ್ರಾಮ್ ಈಗ ಸ್ಥಿರಗೊಳಿಸಿದ ಜಾಗದಲ್ಲೇ ಇರುತ್ತದೆ, ಗೆರೆ ಇರುವ ಮತ್ತು ಬಾಗಿದ ನೋಟ್‌ಬುಕ್ ಪುಟಗಳ ಮೇಲೂ.",
-"The hologram runs more smoothly.":"ಹೋಲೋಗ್ರಾಮ್ ಈಗ ಇನ್ನಷ್ಟು ಸರಾಗವಾಗಿ ನಡೆಯುತ್ತದೆ.",
-"Coloured notebook lines are no longer mistaken for pencil lines.":"ನೋಟ್‌ಬುಕ್‌ನ ಬಣ್ಣದ ಗೆರೆಗಳನ್ನು ಇನ್ನು ಮುಂದೆ ಪೆನ್ಸಿಲ್ ಗೆರೆಗಳೆಂದು ತಪ್ಪಾಗಿ ತಿಳಿಯುವುದಿಲ್ಲ."};
+"{0} parts":"{0} ಭಾಗಗಳು",
+"A question and its parts (a), (b), (c) now stay together when a photo is read.":"ಫೋಟೋ ಓದುವಾಗ ಪ್ರಶ್ನೆ ಮತ್ತು ಅದರ (a), (b), (c) ಭಾಗಗಳು ಈಗ ಒಟ್ಟಿಗೇ ಇರುತ್ತವೆ.",
+"The parts of a question are solved one after another.":"ಪ್ರಶ್ನೆಯ ಭಾಗಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಿಡಿಸಲಾಗುತ್ತದೆ.",
+"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 ಹೊಸ ಬಗೆಯ ಪ್ರಶ್ನೆಗಳು, ಉದಾ. ಸಿಲಿಂಡರ್‌ನೊಳಗೆ ಶಂಕು, AB ∥ CD ∥ EF."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

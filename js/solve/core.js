@@ -368,6 +368,15 @@ function run(id, values) {
   } finally { typed = new Set(); }
   if (L.checks.some(c => !c.ok)) return { error: T`The accuracy check failed for these values, so no answer is shown.`, lesson: L };
   if (!L.answers.length || !L.beats.length) return { error: T`This question cannot be solved with these values.` };
+  /* one working for all the parts of a question: each answer gets the label of its part, in their order */
+  if (Array.isArray(v.tags)) {
+    const own = v.tags.map(p => [p.tag, run(p.id, p.values)]), list = own.flatMap(([tag, r]) => r.error ? [] : r.lesson.answers.map(a => [tag, a]));
+    if (list.length === L.answers.length && list.every(([, a]) => L.answers.includes(a))) {
+      const was = L.answers.join("\n"), now = list.map(([tag, a]) => tag + " " + a);
+      for (const b of L.beats) if (b.kind === "answer" && [].concat(b.m).join("\n") === was) b.m = [...now];
+      L.answers = now;
+    }
+  }
   L.banner = T`✓ PROBLEM SOLVED`; L.closing = T`Your problem is solved`;
   return { lesson: L, chapter: type.chapter };
 }

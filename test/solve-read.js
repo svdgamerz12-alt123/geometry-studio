@@ -3,6 +3,38 @@
 const R = require("../js/solve/read.js"), K = require("../js/solve/core.js");
 for (const f of ["circle", "circle2", "theorem-circle", "similarity", "pythagoras", "coordinate", "proof", "theorem", "theorem-sim", "proof-sim", "proof-circle", "area", "ratio", "trig", "trig-heights", "trig-more", "read-circle", "read-circle2", "read-similarity", "read-area", "read-ratio", "read-pythagoras", "read-coordinate", "read-proof", "read-proof-circle", "read-trig", "mensuration", "mensuration-more", "extra", "word", "read-mensuration", "read-mensuration-more", "read-extra", "read-word"]) require(`../js/solve/${f}.js`);
 const ok = [
+  ["In the figure, AB ∥ CD ∥ EF. If AB = 6 cm, EF = 10 cm, BD = 4 cm and DE = y cm, then find the value of y by answering the following. (a) Show that ΔDFE ~ ΔDAB. (b) Write the ratio of the corresponding sides of ΔDFE and ΔDAB. (c) Hence, find the value of y.", "(a) ΔDFE ~ ΔDAB|(b) DF/DA = FE/AB = DE/DB|(c) y = DE = 20/3 ≈ 6.67 cm"],
+  ["In the figure, AB ∥ CD ∥ EF. AB = 6 cm, CD = x cm, EF = 12 cm, BD = 4 cm and DE = y cm. Find the values of x and y.", "y = DE = 8 cm|x = CD = 4 cm"],
+  ["In the figure, AB ∥ CD ∥ EF. If AB = 6, EF = 10 and BD = 4, find DE.", "DE = 20/3 ≈ 6.67"],
+  ["In the figure, AB ∥ CD ∥ EF, AB = 6, EF = 10. Find CD.", "CD = 3.75"],
+  ["In the figure, AB ∥ EF. AF and BE intersect at D. If AB = 6, EF = 9 and DE = 6, find BD.", "BD = 4"],
+  ["In the figure, seg AB ∥ seg EF, seg AF and seg BE intersect each other at point D. AB = 5, BD = 4, DE = 8. Find EF.", "EF = 10"],
+  ["A cone is placed inside a cylinder. The cone touches the base and the top surface of the cylinder. The base of the cylinder and the cone are the same. The radius of the base of the cylinder is r and the perpendicular height of the cone is twice its radius. Answer the following. (a) Find the ratio of the volume of the cylinder to the volume of the cone. (b) Find the slant height of the cone in terms of r. (c) Find the ratio of the curved surface area of the cylinder to that of the cone.", "(a) Volumes, cylinder : cone = 3 : 1|(b) Slant height l = √5 r|(c) Curved surface areas, cylinder : cone = 4 : √5"],
+  ["A cone and a cylinder have equal radii and equal heights. The ratio of the radius to the height is 3 : 4. Find the ratio of their curved surface areas.", "8 : 5"],
+  ["A cylinder and a cone have equal radii and equal heights. The radius and height are in the ratio 5 : 12. Find the ratio of the curved surface area of the cone to the curved surface area of the cylinder.", "13 : 24"],
+  ["A cylinder and a cone have the same radius and the same height. Find the ratio of the volume of the cylinder to the volume of the cone.", "V(cylinder) : V(cone) = 3 : 1"],
+  ["ΔABC ~ ΔPQR. If AB = 4 cm, PQ = 6 cm and BC = 8 cm, find QR.", "QR = 12 cm"],
+  ["ΔABC ~ ΔPQR, BC = 8, QR = 12 and PR = 15. Find AC.", "AC = 10"],
+  ["ΔABC ~ ΔDEF, AB = 6 cm and DE = 9 cm. Write the ratio of the corresponding sides.", "AB/DE = BC/EF = AC/DF = 2/3"],
+  ["In ΔABC, seg DE ∥ side BC. Show that ΔADE ~ ΔABC.", "ΔADE ~ ΔABC"],
+  ["In ΔABC, seg AD ⊥ seg BC. BC = 12 cm and AD = 8 cm. Find A(ΔABC).", "A(ΔABC) = 48 cm²"],
+  ["In a right angled triangle, the sides making the right angle are 9 cm and 12 cm. Find its area and perimeter.", "Area = 54 cm²|Perimeter = 36 cm"],
+  ["In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find the area of the triangle.", "Area = 24 cm²"],
+  ["The sides of a triangle are 8 cm, 15 cm and 17 cm. Find its area.", "Area = 60 cm²"],
+  ["The circumference of the base of a cylinder is 132 cm and its height is 25 cm. Find the volume of the cylinder.", "Volume = 34650 cm³"],
+  ["The circumference of the base of a cone is 44 cm and its height is 24 cm. Find its total surface area.", "704 cm²"],
+  ["In ΔPQR, ∠Q = 90°, PQ = 12 and QR = 5. Find sin P, cos P and tan P.", "sin P = 5/13|cos P = 12/13|tan P = 5/12"],
+  ["In ΔABC, ∠B = 90°, AC = 2, BC = 1. Find cos A, tan A and cosec A.", "cos A = √3/2|tan A = 1/√3|cosec A = 2"],
+  ["In ΔABC, ∠B = 90°, AB = 3, BC = 6. Find sin A.", "sin A = 2/√5"],
+  ["Point D is on seg AB such that A-D-B. AD = 3 cm and DB = 2 cm. Find AD : AB.", "AD : AB = 3 : 5"],
+  ["In ΔABC, A-D-B. AB = 10, DB = 4. Find AD/DB.", "AD : DB = 3 : 2"],
+  ["In ΔABC, seg DE ∥ side BC, A-D-B, A-E-C. AD = 4, DB = 6 and DE = 5. Find BC.", "BC = 12.5"],
+  ["sec θ = 13/12. Find cos θ.", "cos θ = 12/13"],
+  ["□ABCD is a rectangle with AB = 15 and BC = 8. Find AC.", "AC = 17"],
+  ["Line PQ is a tangent to the circle with centre O at the point Q. Find ∠OQP.", "∠OQP = 90°"],
+  ["In a circle with centre C, seg PQ is a diameter. ∠PQR = 50° where R is on the circle. Find ∠QPR.", "40°"],
+  ["m(arc AB) = 80° in a circle with centre O. Find the measure of the major arc AB.", "m(arc ACB) = 280°"],
+  ["A(1, 2), B(3, 4) and C(7, 1) are given. Find the distance between A and B.", "d(A, B) = 2√2"],
   ["A ladder on the platform of a fire brigade van can be elevated at an angle of 70° to the maximum. The length of the ladder can be extended upto 20 m. If the platform is 2 m above the ground, find the maximum height from the ground upto which the ladder can reach. (sin 70° = 0.94)", "Maximum height = 20.8 m"],
   ["While landing at an airport, a pilot made an angle of depression of 20°. Average speed of the plane was 200 km/hr. The plane reached the ground after 54 seconds. Find the height at which the plane was when it started landing. (sin 20° = 0.342)", "Height = 1026 m"],
   ["When we see at a higher level, from the horizontal line, angle formed is ........ (A) angle of elevation (B) angle of depression (C) 0 (D) straight angle", "Correct option: (A) angle of elevation"],
@@ -682,6 +714,19 @@ const ok = [
 ];
 /* these must NOT be solved */
 const no = [
+  "B(0, 5) and C(3, 11) are given. Find the slope of AB.",
+  "A(1, 2) and B(3, 4) are given. Find the distance between P and Q.",
+  "In the figure, AB ∥ EF. If AB = 6 cm, EF = 10 cm, BD = 4 cm, find DE.",
+  "In the figure, AB ∥ CD ∥ EF. AB = 6, EF = 10, AC = 4, find CE.",
+  "In the figure, AB ∥ CD ∥ EF, AB = 6, EF = 10, BD = 4. Show that ΔDFE ~ ΔDBA.",
+  "In the figure, AB ∥ CD ∥ EF, AB = 6, EF = 10, BD = 4. Find DF.",
+  "In ΔABC, seg DE ∥ side BC. Show that ΔADE ~ ΔACB.",
+  "A cone is placed inside a cylinder of radius 7 cm. Find the volume of the cylinder.",
+  "A cone of radius 7 cm and height 24 cm is placed inside a cylinder with the same base and height. Find the volume of the space left in the cylinder.",
+  "ΔABC ~ ΔPQR. AB = 4, QR = 6 and BC = 8. Find QR.",
+  "In ΔPQR, ∠Q = 90°, PQ = 12 and QR = 5. Find sin Q.",
+  "In ΔPQR, ∠Q = 60°, PQ = 12 and QR = 5. Find sin P.",
+  "In ΔPQR, ∠Q = 90°, PQ = 12 and QR = 5. Find sin P + cos P.",
   "Radius of a sector of a circle is 7 cm. If measure of arc of the sector is (1) 30° (2) 400°; find the area of the sector in each case.",
   "A chord AB of a circle with centre P. If PA = 4 cm and distance of chord AB from the centre P is 8 cm, find the area of the shaded portion.",
   "In the figure, two circles with centres O and P are touching internally at point A. If BQ = 5, DE = 9, find the radii of the circles.",
@@ -828,7 +873,6 @@ const no = [
   "Sum of the squares of adjacent sides of a parallelogram is 130 sq.cm and length of one of its diagonals is 14 cm. Find the area of the parallelogram.",
   "In an isosceles triangle, the base is 13 cm and each of the equal sides is 6 cm. Find the distance between the vertex opposite the base and the centroid.",
   "In ΔABC, AB = 6 cm, BC = 8 cm. Find AC.",
-  "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find the area of the triangle.",
   "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find AC and ∠A.",
   "In ΔABC, ∠B = 90°, AB = 6 cm, BC = 8 cm. Find AC and the median BM.",
   "In ΔABC, ∠B = 90°, AB = 10 cm, AC = 6 cm. Find BC.",
@@ -1076,7 +1120,7 @@ let bad = 0;
 for (const [q, want] of ok) {
   const r = R.read(q);
   if (r.status !== "ok") { bad++; console.log("NOT SOLVED:", q, "\n   ", r.status, r.message); continue; }
-  const got = K.run(r.id, r.values).lesson.answers.join(" | ");
+  const got = r.parts ? "in parts" : K.run(r.id, r.values).lesson.answers.join(" | ");
   if (!want.split("|").every(w => got.includes(w.trim()))) { bad++; console.log("WRONG:", q, "\n   got", got, "\n   want", want); }
 }
 for (const q of no) {

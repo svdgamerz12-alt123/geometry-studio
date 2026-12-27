@@ -34,7 +34,7 @@ const K = {
   halves: words(["(?:in|into)\\s+(?:two|2)\\s+(?:equal|congruent)\\s+(?:parts?|angles?|halves|segments?)", "(?:in|into)\\s+(?:(?:two|2)\\s+)?(?:equal\\s+)?halves", "\\bhalv(?:e|ing)\\b",
     "(?:दो|2)\\s+(?:बराबर|समान)\\s+(?:भाग|हिस्स|कोण)\\S*", "(?:दोन|2)\\s+(?:समान|सारख्या|सारखे)\\s+(?:भाग|कोन)\\S*", "(?:બે|2)\\s+(?:સરખા|સમાન)\\s+(?:ભાગ|ખૂણા)\\S*", "(?:দুইটি|দুটি|দুই|2)\\s+সমান\\s+(?:ভাগ|অংশ)\\S*",
     "(?:இரண்டு|இரு|2)\\s+சம\\s?(?:பாக|பகுதி|கூறு)\\S*", "(?:రెండు|2)\\s+సమాన\\s+భాగ\\S*", "(?:ಎರಡು|2)\\s+ಸಮ\\s?ಭಾಗ\\S*"]),
-  divide: words(["divid\\w*", "विभाजित", "विभाजन", "बा[ँं]ट\\S*", "विभाग\\S*", "भागा\\S*", "વિભા\\S*", "ભાગ\\S*", "বিভক্ত", "ভাগ\\S*", "பிரி\\S*", "విభజ\\S*", "ವಿಭಾಗ\\S*", "ವಿಭಜಿ\\S*"]),
+  divide: words(["divid\\w*", "विभाजित", "विभाजन", "बा[ँं]ट\\S*", "विभाग\\S*", "भाग\\s+(?:कर|पाड)\\S*", "भागा\\S*", "વિભા\\S*", "ભાગ\\S*", "বিভক্ত", "ভাগ\\S*", "பிரி\\S*", "విభజ\\S*", "ವಿಭಾಗ\\S*", "ವಿಭಜಿ\\S*"]),
   onCircle: words(["on\\s+the\\s+circle", "on\\s+it\\b", "वृत्त\\s+पर\\s+स्थित", "वर्तुळावरील", "વર્તુળ\\s+પરના?", "বৃত্তের\\s+উপরিস্থিত", "வட்டத்தின்\\s+மீதுள்ள", "వృత్తంపై\\s?ఉన్న", "ವೃತ್ತದ\\s+ಮೇಲಿನ"]),
   inside: words(["inside\\s+the\\s+circle", "वृत्त\\s+के\\s+(?:अंदर|भीतर)", "वर्तुळाच्या\\s+आत", "વર્તુળની\\s+અંદર", "বৃত্তের\\s+(?:ভিতরে|ভেতরে)", "வட்டத்தின்\\s+உள்ளே", "వృత్తం\\s?లోపల", "ವೃತ್ತದ\\s+ಒಳಗ\\S*"]),
   any: words(["\\bany\\b", "कोई\\s+भी", "किसी\\s+भी", "कोणत(?:े|ा|ी)(?:ही)?", "કોઈ\\s?પણ", "যেকোনো", "যে\\s?কোনো", "ஏதேனும்", "ఏదైనా", "ಯಾವುದೇ"]),
@@ -457,14 +457,14 @@ function similar(f, s, names, notes) {
 
 /* A segment divided in a ratio: which end the first part is measured from matters. */
 const OUTSIDE = /external|बाह्य|बाहर|બાહ્ય|বহিঃ|বাহ্য|வெளி|బాహ్య|ಬಾಹ್ಯ/i;
-const EQUAL_PARTS = /(?:into\s+(three|four|five|six|seven|eight|nine|[3-9])\s+(?:equal|congruent)\s+parts|(तीन|चार|पाँच|पांच|पाच|छह|सहा|सात|आठ|नौ|नऊ|[3-9])\s+(?:समान|बराबर|एकरूप)\s+(?:भाग|हिस्स))/i;
+const EQUAL_PARTS = /(?:into\s+(three|four|five|six|seven|eight|nine|[3-9])\s+(?:equal|congruent)\s+parts|(तीन|चार|पाँच|पांच|पाच|छह|सहा|सात|आठ|नौ|नऊ|[3-9])\s+(?:समान|बराबर|एकरूप)\s+(?:भाग|हिस्स)|([3-9])(?:টি)?\s+(?:સમાન|સરખા|সমান|சம|సమాన|ಸಮ)\s+(?:ભાગ|ভাগ|பாக|భాగ|ಭಾಗ))/i;
 const COUNT_WORDS = { three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "पाच": 5, "छह": 6, "सहा": 6, "सात": 7, "आठ": 8, "नौ": 9, "नऊ": 9 };
 function division(f, s, seg, notes) {
   const equal = EQUAL_PARTS.exec(s);
   if (equal && !f.ratios.length && !f.frac) {
     /* only a segment is cut into equal parts here, not an angle, an arc or a circle */
-    if (/circle|\barc\b|∠|angle|triangle|Δ|वृत्त|वर्तुळ|कोण|चाप|कंस/i.test(s)) return { status: "unsupported", message: T`The app cannot draw this part yet: ${equal[0]}.`, notes };
-    const word = (equal[1] || equal[2]).toLowerCase();
+    if (/circle|\barc\b|∠|angle|triangle|Δ|वृत्त|वर्तुळ|कोण|चाप|कंस|વર્તુળ|ખૂણ|ચાપ|বৃত্ত|কোণ|চাপ|வட்ட|கோண|வில்|వృత్త|కోణ|చాప|ವೃತ್ತ|ಕೋನ|ಕಂಸ/i.test(s)) return { status: "unsupported", message: T`The app cannot draw this part yet: ${equal[0]}.`, notes };
+    const word = (equal[1] || equal[2] || equal[3]).toLowerCase();
     /* the count is written in figures or in words; in figures it is no longer a loose number */
     f.rest = f.rest.filter(x => parseFloat(x) !== Number(word));
     let long = seg ? seg.value : (f.kw.sideList || [])[0];

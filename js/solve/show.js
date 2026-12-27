@@ -335,9 +335,10 @@ g.slideTo = slideTo;
 /* ---------- the page round the figure, and the player ---------- */
 function Show(root, o) {
   let lesson = null, voiced = null, style = "full", p = null, chapter = "";
-  let n = 0, t = 0, started = false, playing = false, single = false, last = 0, raf = 0, views = [], places = [], shown = -1;
+  let n = 0, t = 0, started = false, playing = false, single = false, last = 0, raf = 0, views = [], places = [], shown = -1, parts = null;
   root.innerHTML = `
   <div class="sv-q"></div>
+  <div class="sv-parts" hidden><div class="sv-tabs" role="tablist"></div><div class="sv-told"></div></div>
   <div class="sv-card">
     <div class="sv-bar"><span class="sv-tag"></span><span class="sv-count"></span><b class="sv-title"></b><p class="sv-done" role="status" hidden></p></div>
     <div class="sv-stage"><svg role="img"></svg><div class="sv-legend"></div><button class="sv-full" type="button"></button></div>
@@ -358,7 +359,7 @@ function Show(root, o) {
   const words_ = s => s.split(/\s+/).length;
   const spoken = i => {
     const b = voiced.beats[i];
-    return [b.w, ...[].concat(b.m), b.r, i === voiced.beats.length - 1 && voiced.closing].filter(Boolean).map(x => /[.?:।]$/.test(x) ? x : x + ".").join(" ");
+    return [b.w, ...[].concat(b.m), b.r, i === voiced.beats.length - 1 && !following() && voiced.closing].filter(Boolean).map(x => /[.?:।]$/.test(x) ? x : x + ".").join(" ");
   };
   const reading = i => Math.max(2.6, words_(spoken(i)) * 0.33);
   const animation = () => style === "full" ? 2 : 0.7;
@@ -389,14 +390,16 @@ function Show(root, o) {
     /* the last line is the answer: say so, as a finished construction does */
     const done = $("done"), solvedNow = started && n === lesson.beats.length - 1;
     card.classList.toggle("done", solvedNow);
-    if (done.hidden === solvedNow) { done.hidden = !solvedNow; done.textContent = solvedNow ? lesson.banner : ""; }
+    if (done.hidden === solvedNow) { done.hidden = !solvedNow; const on = solvedNow && following(); done.textContent = on ? T`✓ PART ${parts.list[parts.at].tag} SOLVED` : solvedNow ? lesson.banner : ""; }
     const over = n === lesson.beats.length - 1 && !playing && t >= animation() + 2.9; // finished: the thumb goes to the end
     $("seek").value = !started ? 0 : n + (over ? 1 : Math.min(0.98, t / reading(n)));
     $("seek").style.setProperty("--p", (100 * +$("seek").value / lesson.beats.length).toFixed(2) + "%");
   }
+  /* "= 4 : √5" is never split over two lines */
+  const whole = m => esc(m).replace(/(= )?([\d.√π/]+) : (?=[\d.√π])/g, (_, a, b) => (a ? "=\u00a0" : "") + b + "\u00a0:\u00a0");
   const tag = b => b.tag || TAGS[b.kind || "step"]();
   const lineHTML = (b, i, now) => {
-    const rows = b.m.map((m, j) => `<code style="--i:${j}">${esc(m)}</code>`).join("");
+    const rows = b.m.map((m, j) => `<code style="--i:${j}">${whole(m)}</code>`).join("");
     const why = style === "reduced" && b.kind !== "answer" ? `<small>${esc(b.w || "")}</small>` : "";
     return `<div class="sv-ln${b.key ? " key" : ""}${now ? " now" : ""}" data-n="${i}" tabindex="0">${b.kind === "helper" && style === "reduced" ? `<span class="sv-not">${esc(tag(b))}</span>` : ""}${rows}${b.r ? `<em>(${esc(b.r)})</em>` : ""}${why}</div>`;
   };
@@ -465,6 +468,10 @@ function Show(root, o) {
     play.textContent = playing ? T`Pause` : over ? T`Replay` : T`Play`;
     play.dataset.icon = playing ? "pause" : over ? "replay" : "play";
     $("poster").hidden = started;
+    /* at the end of one part the button leads to the next one */
+    const on = started && n === lesson.beats.length - 1 && following();
+    $("next").textContent = on ? T`Next: ${on.tag}` : T`Next step`; $("next").classList.toggle("on", !!on);
+    for (const b of $("tabs").children) b.classList.toggle("up", !!on && +b.dataset.i === on.i);
     card.classList.toggle("playing", playing);
   }
   function frame(now) {
@@ -497,7 +504,37 @@ function Show(root, o) {
     if (!started || (n === end && t >= animation())) return go(0, false);
     go(t >= reading(n) || (single && t >= animation()) ? n + 1 : n, false);
   }
-  const next = () => { if (lesson) go(started ? n + 1 : 0, true); };
+  /* the next part of the question that has a working */
+  function following() {
+    if (!parts) return null;
+    const i = parts.list.findIndex((p, k) => k > parts.at && p.ok);
+    return i < 0 ? null : { i, tag: parts.list[i].tag };
+  }
+  const next = () => {
+    if (!lesson) return;
+    const on = started && n === lesson.beats.length - 1 && !(playing && t < animation()) && following();
+    if (on) parts.pick(on.i); else go(started ? n + 1 : 0, true);
+  };
+  /* (a) (b) (c): a button for every part with a working, and a line for the others */
+  function showParts() {
+    const box = $("parts");
+    box.hidden = !parts;
+    if (!parts) return;
+    $("tabs").replaceChildren(...parts.list.map((p, i) => {
+      if (!p.ok) return null;
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.i = i;
+      b.setAttribute("aria-selected", i === parts.at); b.onclick = () => parts.pick(i);
+      const tag = document.createElement("b"), words = document.createElement("span"); tag.textContent = p.tag; words.textContent = p.text; b.append(tag, words);
+      return b;
+    }).filter(Boolean));
+    $("told").replaceChildren(...parts.list.filter(p => !p.ok).map(p => {
+      const line = document.createElement("p"), tag = document.createElement("b"), words = document.createElement("span");
+      line.className = p.answer ? "answered" : "open"; tag.textContent = p.tag; words.textContent = p.answer || p.why; line.append(tag, words);
+      return line;
+    }));
+    const now = $("tabs").querySelector('[aria-selected="true"]');
+    if (now) requestAnimationFrame(() => slideTo($("tabs"), now));
+  }
   const back = () => { if (lesson) go(started ? n - 1 : 0, true); };
 
   function labelsOfPage() {
@@ -539,8 +576,9 @@ function Show(root, o) {
   }
   const text = () => [...lesson.question, "", ...lesson.beats.flatMap(b => b.kind === "answer" || !b.m.length ? [] : [...(b.head ? ["", b.head] : []), ...b.m, ...(b.r ? ["(" + b.r + ")"] : [])]), "", (lesson.answerHead || T`Answer`) + ":", ...lesson.answers].join("\n");
 
-  function load(next_, voiced_, keep, chapter_) {
+  function load(next_, voiced_, keep, chapter_, parts_) {
     cancelAnimationFrame(raf); playing = false; o.hush();
+    parts = parts_ || null;
     lesson = next_; voiced = voiced_ || next_; chapter = chapter_ || chapter;
     if (!keep || n >= lesson.beats.length) { n = 0; t = 0; started = false; }
     single = false; shown = -1;
@@ -549,7 +587,7 @@ function Show(root, o) {
     $("q").replaceChildren(...lesson.question.map(q => { const el = document.createElement("p"); el.textContent = q; return el; }));
     $("legend").innerHTML = (lesson.els.some(e => e.c === "helper") ? `<span><i></i>${esc(T`in the question`)}</span><span class="h"><i></i>${esc(T`helper line we add`)}</span>` : "") + (lesson.notToScale ? `<span>${esc(T`Figure not to scale`)}</span>` : "");
     svg.setAttribute("aria-label", lesson.question.join(" "));
-    labelsOfPage(); written(); controls();
+    labelsOfPage(); written(); showParts(); controls();
     clearRoom(); fitWords(); lay(); render();
   }
   function setStyle(s) {

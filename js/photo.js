@@ -22,8 +22,43 @@ function theta(text) {
   /* a digit after a ratio is θ only when the question has no angle in degrees at all */
   return /[°º˚]/.test(out) ? out : out.replace(new RegExp(RATIOS + "([²³⁴]?)\\s?[0O68](?!\\d|\\.\\d|%)", "g"), "$1$2 θ");
 }
+/* two names of segments with a bar, two bars, or what looks like bars between them: they are parallel */
+const SIDE_ = "(?<![A-Za-z])[A-Z]{2}(?![A-Za-z])";
+/* capital letters that a photo can turn into one another */
+const TWINS = { E: "F", F: "EP", P: "FR", R: "PK", K: "RX", X: "K", M: "N", N: "MH", H: "N", O: "QDC", Q: "O", D: "O", C: "GO", G: "C", B: "R", S: "B", U: "V", V: "UY", Y: "V", I: "L", L: "I", T: "I" };
+function names(text) {
+  let s = text.replace(new RegExp(`(${SIDE_})\\s*(?:\\|\\s?\\||[Il1!|]{2}|\\/\\/|\\|)\\s*(?=${SIDE_})`, "g"), "$1 || ")
+    .replace(new RegExp(`(${SIDE_})\\s+(?=(${SIDE_})\\s*\\|\\|)`, "g"), "$1 || ");
+  /* "EE" can be no segment: one letter was read as its twin. It is the one segment of the question that fits */
+  s = s.replace(/(?<![A-Za-z])([A-Z])\1(?![A-Za-z])/g, (all, c) => {
+    const fits = new Set((s.match(/(?<![A-Za-z])[A-Z]{2}(?![A-Za-z])/g) || []).filter(n => n[0] !== n[1] && ((n[0] === c && (TWINS[c] || "").includes(n[1])) || (n[1] === c && (TWINS[c] || "").includes(n[0])))));
+    return fits.size === 1 ? [...fits][0] : all;
+  });
+  /* Δ read as the letter A: "ADFE ~ ADAB". No name has the same letter twice, so ADAB can only be ΔDAB */
+  const fours = /□|quadrilateral|rectangle|square|parallelogram|trapezium|rhombus|polygon/i.test(s);
+  if (!fours) s = s.replace(/(?<![A-Za-z])[AΔ∆△4]\s?([A-Z]{3})\s*[~∼]\s*[AΔ∆△4]\s?([A-Z]{3})(?![A-Za-z])/g, "Δ$1 ~ Δ$2");
+  s = s.replace(/(?<![A-Za-zΔ∆△□∠])A(?=[A-Z]{3}(?![A-Za-z]))([A-Z]{3})/g, (all, t) => t.includes("A") && new Set(t).size === 3 ? "Δ" + t : all)
+    .replace(/(corresponding\s+(?:sides|angles|parts)\s+of\s+)A(?=[A-Z]{3}\s+and\s+[Δ∆△])/g, "$1Δ").replace(/(corresponding\s+(?:sides|angles|parts)\s+of\s+[Δ∆△]\s?[A-Z]{3}\s+and\s+)A(?=[A-Z]{3}(?![A-Za-z]))/g, "$1Δ");
+  /* a triangle the question has already named: "ΔNED ... construct ANED" */
+  if (!fours) {
+    const known = new Set([...s.matchAll(/[Δ∆△]\s?([A-Z]{3})(?![A-Za-z])/g)].map(m => m[1]));
+    s = s.replace(/(?<![A-Za-zΔ∆△□∠])A ?([A-Z]{3})(?![A-Za-z])/g, (all, t) => known.has(t) ? "Δ" + t : all);
+  }
+  /* □ read as a letter: a figure with four corners has four letters, not five ("JABCD is cyclic") */
+  s = s.replace(/(?<![A-Za-z])(?:\[\]|\[J|[JDOULI0C1])\s?([A-Z]{4})(?=\s+is\s+(?:a\s+|an\s+)?(?:cyclic|parallelogram|rectangle|square|rhombus|trapezium|quadrilateral)\b)/g, (all, t) => new Set(t).size === 4 ? "□" + t : all);
+  /* ∠ read as Z, L, 4 or 2: "the measure of ZCAB", and "4B = 80°", "Find LC" where B and C are corners the question has named */
+  s = s.replace(/(\b(?:measures?\s+of|[Ff]ind|m)\s+)[ZLz42£]\s?([A-Z]{3})(?![A-Za-z])/g, (all, before, t) => new Set(t).size === 3 ? before + "∠" + t : all);
+  const corners = new Set([...s.matchAll(/[Δ∆△□∠]\s?([A-Z]{3,4})(?![A-Za-z])/g)].flatMap(m => [...m[1]]));
+  if (corners.size) s = s.replace(/(?<![A-Za-z0-9.√(])([LZz£42])\s?([A-Z])(?![A-Za-z0-9])(?=\s*(?:=\s*\d{1,3}\s*[°º˚]|[.?;](?!\d)|$|\n))/g, (all, mark, c) => corners.has(c) && !corners.has(mark) ? "∠" + c : all);
+  /* a 5 read as S in an answer that is a length or a choice */
+  s = s.replace(/(\([A-D]\)\s*)S(?=\s?cm\b)/g, "$15 ").replace(/(\([A-D]\)\s*)S(?=\d)/g, "$1").replace(/\([©®]([A-D])\)/g, "($1)");
+  /* the letter x or y of a length, met again as a capital: "DE = y cm ... find the value of V" */
+  const letter = (/=\s*([xy])(?:\s*cm\b|(?![A-Za-z0-9]))/.exec(s) || [])[1];
+  if (letter) s = s.replace(letter === "y" ? /(\bvalue\s+of\s+)[VvY](?![A-Za-z])/g : /(\bvalue\s+of\s+)[X×](?![A-Za-z])/g, "$1" + letter);
+  return s;
+}
 function tidy(text) {
-  return theta(String(text || ""))
+  return names(theta(String(text || "")))
     /* with an Indian language loaded, ∠ can come out as a slash or a Devanagari digit */
     .replace(new RegExp("(?<![A-Za-z0-9)])[\\/८४]\\s?(?=[A-Z]{3}\\s*=\\s*\\d{1,3}\\s*" + DEG + ")", "g"), "∠")
     /* ∠ read as L, Z, £, « or 2 in "LB = 55°", "«D=30°", "2PQR = 115°" */
@@ -66,10 +101,26 @@ function tidy(text) {
 }
 
 /* a page often holds several questions: each begins with its number, which may carry a star */
-const NUMBER = /^\s*(?:[|:._*•'"-]+\s*)?(?:(?:Q|Que?s?|प्र)\.?\s*)?(?:\d{1,2}\s*,\s*(?=\d{1,2}\s*\)))?(?:\(\s*(?:\d{1,2}|[ivxIVX]{1,4}|[a-hA-H])\s*\)|(?:\d{1,2}(?:\s?[*★☆✱✳⋆]{1,2})?|[*★☆✱✳⋆]{1,2}|[ivx]{1,4})\s*[.)](?!\d)|[a-h]\)(?!\w))/;
+const NUMBER = /^\s*(?:[|:._*•'"-]+\s*)?(?:(?:Q|Que?s?|प्र)\.?\s*)?(?:\d{1,2}\s*,\s*(?=\d{1,2}\s*\)))?(?:\(\s*(?:\d{1,2}|111|[ivxIVX]{1,4}|[l|!]{1,3}|[a-hA-H])\s*\)|(?:\d{1,2}(?:\s?[*★☆✱✳⋆]{1,2})?|[*★☆✱✳⋆]{1,2}|[ivx]{1,4})\s*[.)](?!\d)|[a-h]\)(?!\w))/;
 /* the number in front of a single question is not part of it, nor is a stray mark before the number */
 const LEAD = /^[^\p{L}\p{N}(\[{∠Δ∆△]{0,3}\s*(?:(?:Q|Que?s?|प्र)\.?\s*\d{1,2}\s*[.):-]?\s*)?(?:\d{1,2}\s*,\s*(?=\d{1,2}\s*\)))?(?:[(\[{]\s*(?:\d{1,2}|[ivxIVXl|!]{1,4}|[a-hA-H])\s*[)\]}]\s*|(?:\d{1,2}(?:\s?[*★☆✱✳⋆]{1,2})?|[*★☆✱✳⋆]{1,2}|[ivx]{1,4})\s*[.)](?!\d)\s*)?/u;
 const unnumber = text => String(text || "").replace(LEAD, "");
+/* What kind of number a line starts with, and which: { kind, no, first }. Books count in levels, as in
+   Q. 5 > (i) > (a), or 5. > (1); kinds: Q, n "5.", N "(5)", r "(ii)", a "(b)", A "(B)", an option */
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
+function labelOf(text) {
+  const t = String(text || "").replace(/^\s*(?:[|:._*•'"-]+\s*)?/, "");
+  let m = /^(?:Q|Que?s?|प्र)\.?\s*(\d{1,2})/.exec(t); if (m) return { kind: "Q", no: +m[1], size: m[0].length };
+  m = /^\(\s*([ivxIVX]{1,4}|[l|!]{1,3}|\d{1,3}|[a-hA-H])\s*\)/.exec(t) || /^([a-h]|[ivx]{1,4})\s*[.)](?=\s)/.exec(t) || /^(\d{1,2})(?:\s?[*★☆✱✳⋆]{1,2})?\s*[.)](?!\d)/.exec(t) || /^([*★☆✱✳⋆]{1,2})\s*[.)]/.exec(t);
+  if (!m) return null;
+  const c = m[1], size = m[0].length, round = m[0][0] === "(";
+  if (/^\d+$/.test(c)) return { kind: round ? "N" : "n", no: +c, size };
+  if (/^[*★☆✱✳⋆]/.test(c)) return { kind: "n", no: 0, size };
+  if (/^[l|!]+$/.test(c)) return { kind: "r", no: c.length, size, unsure: true };
+  if (/^[a-h]$/.test(c)) return { kind: "a", no: c.charCodeAt(0) - 96, size };
+  if (/^[A-H]$/.test(c)) return { kind: "A", no: c.charCodeAt(0) - 64, size };
+  const no = ROMAN.indexOf(c.toLowerCase()) + 1; return no ? { kind: "r", no, size } : null;
+}
 
 /* A photo often catches part of the question above or below. A line cut off by the edge of the
    picture that does not run on from the question is left out, and the student is told. */
@@ -103,8 +154,21 @@ const ODD_NUMBER = /^(?:[\p{Lu}\d|!\[\]()]{1,3}[*★]{0,2}[.)]|\d{1,2}[*★]{0,2
 /* The lines of the picture, shared out between its questions. A line is a new question when it starts
    with a number; when a misread number hangs out to its left; or, on a numbered page, when its number
    was not read at all but it stands apart from a finished question and asks something of its own. */
-function questions(input) {
-  const lines = input.map(l => typeof l === "string" ? { text: l } : l);
+/* "(a)", "(७)", "(©)": the letter of a part read as something that looks like it, right after the part before it */
+const LIKE = { b: "6७8&hß", c: "©८¢€eo0०६", d: "4४०0oठ" };
+function letters(lines) {
+  let last = "";
+  return lines.map(l => {
+    const m = /^(\s*\(\s*)([^\s()]{1,3})(\s*\)\s*)(?=\S)/.exec(l.text);
+    if (!m) return l;
+    const due = last && last < "h" ? String.fromCharCode(last.charCodeAt(0) + 1) : "";
+    if (/^[a-h]$/.test(m[2]) && (m[2] === "a" || last)) { last = m[2]; return l; }
+    if (!due || !(LIKE[due] || "").includes(m[2])) { last = ""; return l; }
+    last = due; return Object.assign({}, l, { text: m[1] + due + m[3] + l.text.slice(m[0].length) });
+  });
+}
+function questions(input, judge) {
+  const lines = letters(input.map(l => typeof l === "string" ? { text: l } : l));
   const placed = lines.length > 1 && lines.every(l => l.y0 !== undefined && l.x0 !== undefined);
   const high = placed ? middle(lines.map(l => l.y1 - l.y0)) : 0;
   const steps = placed ? lines.slice(1).map((l, i) => l.y0 - lines[i].y0).filter(d => d > 0.5 * high && d < 3 * high) : [];
@@ -135,12 +199,16 @@ function questions(input) {
       }
     }
   }
+  /* a question whose own number is not in the picture, with its parts (1), (2) or (a), (b) under it */
+  const [top, under] = blocks, first = under && under.numbered && !under.lost && !under.hung ? labelOf(under.lines[0].text) : null;
+  if (first && first.no === 1 && first.kind !== "A" && !top.numbered && !top.lines[0].cutTop && (OPENS.test(top.lines[0].text.trim()) || /^[Δ∆△□]/.test(top.lines[0].text.trim()))) top.numbered = top.stem = true;
   const found = blocks.filter(b => b.numbered);
   /* a number that was misread or lost is filled in when its neighbours leave no doubt about it */
-  const number = b => b.hung || b.lost ? null : (/^\D{0,6}?(\d{1,2})/.exec(b.lines[0].text) || [])[1];
+  const number = b => b.stem || b.hung || b.lost ? null : (/^\D{0,6}?(\d{1,2})/.exec(b.lines[0].text) || [])[1];
   for (let i = 0; i < found.length; i++) {
     if (number(found[i])) continue;
     let a = i - 1, z = i;
+    if (!found[i].hung && !found[i].lost) continue; // (i) or (a) has a label of its own
     while (z < found.length && !number(found[z])) z++;
     const from = a >= 0 ? +number(found[a]) || found[a].give : 0, to = z < found.length ? +number(found[z]) : 0;
     if (from && to && to - from === z - a) for (let k = i; k < z; k++) found[k].give = from + k - a;
@@ -155,8 +223,72 @@ function questions(input) {
     return tidy(text.join("\n"));
   };
   /* a number alone on its line, or a heading above the first number, is not a question */
-  const out = found.map(worded).filter(t => t.replace(/[^\p{L}]/gu, "").length >= 12);
-  return out.length > 1 ? out : [];
+  const kept = found.map(b => ({ b, text: worded(b) })).filter(t => t.text.replace(/[^\p{L}\p{M}\p{N}]/gu, "").length >= 3);
+  /* whatever the lines look like, the words read are never lost */
+  try { return gather(kept, judge || (() => "")); }
+  catch (e) { console.warn("parts not gathered", e); return kept.length > 1 ? kept.map(t => t.text) : []; }
+}
+
+/* "Q. 5. Solve the following subquestions: (Any one)" is a heading: the questions stand below it */
+const HEADING = /^(?:solve|attempt|answer|choose|select|complete|write|fill|do|find|prove|try)\b[^.?]*\b(?:any\s+(?:one|two|three|four|five|six|\d)|following|sub-?\s?questions?|activit(?:y|ies)|alternatives?|options?|blanks?|examples?)\b|^(?:multiple\s+choice|four\s+alternatives?|problem\s+set|practice\s+set|examples?\b)/iu;
+const HEADING_ = /सोडवा|हल\s+कीजिए|हल\s+करें|पर्याय\s+निवडा|विकल्प\s+चुन|कृती\s+पूर्ण|प्रश्न(?:ांची|ों\s+के)\s+उत्तर/u;
+/* what a question tells: a number, the name of a side or a figure, a letter that stands for a length */
+const TELLS = /\d|(?<![A-Za-z])[A-Z]{2,4}(?![A-Za-z])|\b(?:fig(?:ure)?|circle|triangle|cone|cylinder|sphere|hemisphere|cube|cuboid|frustum|tower|building|ladder|tree|pole|square|rectangle|trapezium|parallelogram|rhombus|quadrilateral|tangent|chord|radius|diameter)\b|आकृती|आकृति|वर्तुळ|वृत्त|त्रिकोण|त्रिभुज|शंकू|शंकु|वृत्तचिती|बेलन|चौकोन|चतुर्भुज/iu;
+/* The lines that belong together: a question, and under it its own parts (a), (b), (c). parts: [{ b, text }] */
+function gather(list, judge) {
+  /* a line whose number cannot be told ("+. Read") counts as one whose number was not read */
+  const items = list.map(({ b, text }) => { const label = b.stem || b.lost || b.hung ? null : labelOf(text); return { text, label, free: !b.stem && !label, stem: !!b.stem }; });
+  /* "(1)" and "(11)" are "(i)" and "(ii)" when no (2) follows, or when the next one is plainly "(ii)" */
+  const round = items.filter(i => i.label && i.label.kind === "N"), roman = items.filter(i => i.label && i.label.kind === "r");
+  const ones = round.length && round.every(i => [1, 11, 111].includes(i.label.no)) && (roman.some(i => i.label.no > 1) || round.some(i => i.label.no > 9));
+  const rename = (i, no) => { const mark = i.text.search(/\(/); i.text = i.text.slice(0, mark) + "(" + ROMAN[no - 1] + ")" + i.text.slice(i.text.indexOf(")", mark) + 1); i.label = Object.assign({}, i.label, { kind: "r", no }); };
+  if (ones) for (const i of round) rename(i, String(i.label.no).length);
+  for (const i of items) if (i.label && i.label.unsure) rename(i, i.label.no);
+  /* the tree of levels */
+  const RANK = { Q: 0, n: 1, N: 2, r: 3, a: 4, A: 5 }, root = { kids: [], kind: "", rank: -1 };
+  let path = [root];
+  const add = (item, kind) => { const node = { item, kind, kids: [] }; path[path.length - 1].kids.push(node); path.push(node); };
+  items.forEach((item, at) => {
+    if (item.stem) return add(item, "Q");
+    const kind = item.label ? item.label.kind : "", next = items.slice(at + 1).find(i => i.label);
+    /* "(B) Solve the following subquestions." opens a new section, whatever came before it */
+    if (kind === "A" && HEADING.test(item.text.slice(item.text.indexOf(")") + 1).trim()) && item.text.length < 160) { path = [root]; return add(item, "Q"); }
+    const known = path.findIndex((n, k) => k && n.kind === kind);
+    if (item.free) { // its number was not read: another of the same kind as the questions round it
+      const inner = path[path.length - 1], before = inner.item && inner.item.label;
+      const part = before && next && next.label.kind === before.kind && next.label.no === before.no + 2;
+      path = part ? path.slice(0, -1) : path.slice(0, 2 > path.length ? 1 : path.findIndex((n, k) => k && n.kind !== "Q") < 0 ? path.length : path.findIndex((n, k) => k && n.kind !== "Q"));
+      return add(item, part ? before.kind : (path[path.length - 1].kids[0] || {}).kind || "n");
+    }
+    if (known > 0) path = path.slice(0, known);
+    else if (item.label.no > 1) while (path.length > 1 && RANK[path[path.length - 1].kind] >= RANK[kind]) path.pop();
+    add(item, kind);
+  });
+  /* each question with all its parts below it; a heading gives way to the questions under it */
+  const out = [], bare = t => unnumber(t).trim(), whole = n => [n.item.text, ...n.kids.map(whole)].join("\n");
+  const visit = (node, lead) => {
+    const say = bare(node.item.text), kids = node.kids;
+    if (!kids.length) { if (say.replace(/[^\p{L}\p{M}]/gu, "").length >= (lead ? 1 : 12)) out.push(lead ? lead + "\n" + node.item.text : node.item.text); return; }
+    const options = kids.every(k => k.kind === "A"), ask = kids.filter(k => ASKS.test(whole(k))).length, empty = !TELLS.test(say.replace(/\bany\s+\S+|\(.*?\)|\[.*?\]/gi, ""));
+    const all = whole(node);
+    if (options || (kids.length === 1 && !empty)) { out.push(all); return; }
+    /* a heading, or an order for many questions: "Find the distance between the following points. (1) ... (2) ..." */
+    const heading = (HEADING.test(say) && say.length < 140 && !/\b(?:figure|if|given\s+that)\b/i.test(say)) || (HEADING_.test(say) && !TELLS.test(say.replace(/\(.*?\)/g, ""))) || empty;
+    /* questions that can each be answered without the words above them are questions of their own */
+    const alone = kids.length > 1 && !judge(all) && kids.every(k => judge(unnumber(whole(k))));
+    if (heading || alone || node.kind === "Q" && kids.some(k => k.kids.length)) {
+      if (!judge(all)) { const order = !ask && ASKS.test(say) ? bare(node.item.text) : ""; for (const k of kids) visit(k, order); return; }
+    }
+    out.push(all);
+  };
+  for (const n of root.kids) visit(n, "");
+  /* "(a) 30° (b) 45° (c) 60° (d) 90°" under a question that asks for one thing are its four options */
+  const four = /(\(\s*)a(\s*\)\s*)([^()]{1,30}?)(\s*\(\s*)b(\s*\)\s*)([^()]{1,30}?)(\s*\(\s*)c(\s*\)\s*)([^()]{1,30}?)(\s*\(\s*)d(\s*\)\s*)([^()]{1,30})$/;
+  const texts = out.map(t => four.test(t) && !ASKS.test(four.exec(t).slice(3).filter((x, i) => i % 3 === 0).join(" ")) && !/\b(?:following|each|these)\b/i.test(t) ? t.replace(four, "$1A$2$3$4B$5$6$7C$8$9$10D$11$12") : t);
+  /* what the question names helps to read its parts: "□ABCD ... (i) Find LC." is ∠C */
+  texts.forEach((t, i) => { if (t.includes("\n")) texts[i] = names(t); });
+  /* the parts of one question are no choice; one question in the picture needs no choice either */
+  return texts.length > 1 || (texts.length && (list.length > 1)) ? texts : [];
 }
 
 let script = null, worker = null, loaded = "", report = () => {}, english = null;
@@ -318,6 +450,23 @@ function mend(words, dot) {
   if (a.n === b.n) words[a.n].text = before + "." + words[a.n].symbols.slice(a.i + 1).map(c => c.text).join("");
   else { words[a.n].text = before + "." + words[b.n].text; words[a.n].symbols = words[a.n].symbols.concat(words[b.n].symbols); words.splice(b.n, 1); }
 }
+/* Words of the facing page, or the marks printed at the edge: a few of them stand to the right of an empty
+   strip that runs down the whole picture, just where the long lines of the question end. They are left out */
+function aside(lines) {
+  const all = lines.flatMap(l => l.words); if (lines.length < 4 || all.length < 16) return;
+  const high = middle(all.map(w => w.bbox.y1 - w.bbox.y0)), spans = all.map(w => [w.bbox.x0, w.bbox.x1]).sort((a, b) => a[0] - b[0]);
+  let edge = -Infinity, gap = null;
+  for (const [x0, x1] of spans) { if (edge > -Infinity && x0 - edge > 1.3 * high) gap = [edge, x0]; edge = Math.max(edge, x1); }
+  if (!gap) return;
+  const right = w => w.bbox.x0 >= gap[1], outside = all.filter(right), ends = lines.map(l => Math.max(...l.words.filter(w => !right(w)).map(w => w.bbox.x1), -Infinity));
+  if (outside.length > 0.14 * all.length || lines.some(l => l.words.filter(right).length > 3) || ends.filter(x => x > gap[0] - 2.5 * high).length < 3) return;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const l = lines[i]; if (!l.words.some(right)) continue;
+    l.words = l.words.filter(w => !right(w));
+    if (!l.words.length) { lines.splice(i, 1); continue; }
+    l.x1 = Math.max(...l.words.map(w => w.bbox.x1));
+  }
+}
 /* the lines as the engine found them, with each stacked fraction and lost decimal point put back */
 const BARE = /^(?:Q\.?)?\(?(?:\d{1,2}|[ivx]{1,4}|[a-h])[.)\]]$/i;
 function compose(data, fractions, dots, cut, signs) {
@@ -326,6 +475,7 @@ function compose(data, fractions, dots, cut, signs) {
     for (const d of dots || []) if (d.y > l.bbox.y0 && d.y < l.bbox.y1) mend(words, d);
     return { y0: l.bbox.y0, y1: l.bbox.y1, x0: l.bbox.x0, x1: l.bbox.x1, words: words.map(w => ({ x: (w.bbox.x0 + w.bbox.x1) / 2, text: w.text, bbox: w.bbox })) };
   });
+  aside(lines);
   /* question numbers printed in a column of their own go back in front of their lines */
   for (const n of lines.filter(l => l.words.length && l.words.every(w => BARE.test(w.text)))) {
     const beside = lines.filter(l => l !== n && !l.words.every(w => BARE.test(w.text)) && l.x0 > n.x1 && Math.min(l.y1, n.y1) - Math.max(l.y0, n.y0) > 0.5 * (n.y1 - n.y0))
@@ -441,7 +591,7 @@ async function diagrams(reader, photo) {
 }
 
 /* one reading of the picture: cleaned first, or exactly as it was taken */
-async function look(worker, photo, cleaned, latin, step, marks, grow) {
+async function look(worker, photo, cleaned, latin, step, marks, grow, judge) {
   const ready = cleaned ? prepare(photo, grow) : { image: photo, parts: [], dots: [], cut: marks || [], marks };
   /* the look at the picture as taken needs the root signs too, at their places on that picture */
   const signs = cleaned ? ready.signs : rootSigns(photo);
@@ -472,9 +622,11 @@ async function look(worker, photo, cleaned, latin, step, marks, grow) {
     if (top && under) fractions.push({ x: p.x, y: p.y, text: (p.equals ? "= " : "") + figure(top, under) + "/" + figure(under, top) });
   }
   const lines = compose(data, fractions, dots, cut, signs), left = trim(lines).map(tidy), strings = lines.map(l => l.text);
-  const text = unnumber(tidy(strings.join("\n")));
+  const parts_ = questions(lines, judge), list = parts_.length > 1 ? parts_ : [];
+  /* one question with its parts keeps them on lines of their own */
+  const text = parts_.length === 1 ? unnumber(parts_[0]) : unnumber(tidy(strings.join("\n")));
   const readable = data.confidence >= 35 && text.length >= 8;
-  return { text: readable ? text : "", questions: readable ? questions(lines) : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks };
+  return { text: readable ? text : "", questions: readable ? list : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks };
 }
 
 /* In an Indian-language question a stray little English "word" (वृत्त can come out as "ga") is a word
@@ -507,19 +659,33 @@ async function read(file, langs, progress, judge = () => "") {
   try { ({ figures, photo } = await diagrams(() => lettersReader(ready, want), taken)); } catch (e) { console.warn("diagram not read", e); }
   const understands = judge;
   judge = text => understands(text, figures);
+  /* a question with parts can also be understood part by part */
+  const clear = text => judge(text) || (understands.parts ? understands.parts(text, figures) : "");
   const done = got => Object.assign(got, { figures, aside });
-  const both = [await look(ready, photo, true, latin, step)];
+  const both = [await look(ready, photo, true, latin, step, undefined, undefined, judge)];
+  /* An English page read with an Indian language loaded gets its marks wrong ("(b)" as "(७)", "cm" as "टी"):
+     it is read again by the English reader alone, and that reading is the one used. */
+  if (looks === 2 && english_(both[0])) {
+    turn = 1; step(0, 1);
+    try { both[0] = await look(await lettersReader(ready, want), photo, true, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", step, undefined, undefined, judge); }
+    catch (e) { console.warn("English reader not started", e); }
+  }
   /* For an Indian language the picture is also read as it was taken: the cleaning can spoil small marks. */
-  if (looks === 2) { turn = 1; step(0, 1); both.push(await look(ready, photo, false, latin, step, both[0].marks)); }
-  const chosen = best(both, judge);
-  if (chosen.questions.length || chosen.choices || judge(chosen.text)) return done(chosen);
+  else if (looks === 2) { turn = 1; step(0, 1); both.push(await look(ready, photo, false, latin, step, both[0].marks, undefined, judge)); }
+  const chosen = best(both, clear);
+  if (chosen.questions.length || chosen.choices || clear(chosen.text)) return done(chosen);
   /* not understood: one more look with the letters larger, which can bring out a half-hidden word */
   turn = looks++; step(0, 1);
-  const closer = await look(ready, photo, true, latin, step, undefined, 1.3);
-  if (closer.questions.length || !judge(closer.text)) return done(chosen);
+  const closer = await look(ready, photo, true, latin, step, undefined, 1.3, judge);
+  if (closer.questions.length || !clear(closer.text)) return done(chosen);
   /* it is taken only if it shows no number that the earlier looks did not */
   const numbers = t => t.match(/\d+(?:\.\d+)?/g) || [], seen = new Set(both.flatMap(r => numbers(r.text)));
   return done(numbers(closer.text).every(n => seen.has(n)) ? closer : chosen);
+}
+/* almost all the letters are English ones */
+function english_(r) {
+  const s = r.text + r.questions.join(" "), ours = (s.match(/[\u0900-\u0D7F]/g) || []).length, plain = (s.match(/[A-Za-z]/g) || []).length;
+  return plain > 40 && ours < 0.08 * plain;
 }
 /* the better of the readings; two that ask for different figures are both offered */
 function best(both, judge) {
@@ -536,6 +702,6 @@ function best(both, judge) {
   return understood[0];
 }
 
-const api = { read, tidy, questions, unread, unnumber, trim, prepare, picture, look, paintOut };
+const api = { read, tidy, questions, labelOf, aside, unread, unnumber, trim, prepare, picture, look, paintOut };
 if (node) module.exports = api; else g.Photo = api;
 })(this);

@@ -139,18 +139,18 @@ function parallelCut(L, t, names, labels) {
 }
 def({
   id: "x-sim-line", chapter: "similarity", name: T`Line parallel to the base: find its length`,
-  fields: [F("ad", T`Upper part of the first side`, 3), F("db", T`Lower part of the first side`, 2), F("bc", T`Base`, 10),
+  fields: [F("ad", T`Upper part of the first side`, 3), F("db", T`Lower part of the first side`, 2), S("find", T`Find`, "de", [["de", "{d}{e}"], ["bc", "{b}{c}"]]), F("bc", T`Base`, 10, { show: v => v.find !== "bc" }), F("de", T`Length {d}{e}`, 6, { show: v => v.find === "bc" }),
     Nm("a", T`Top corner`, "A"), Nm("b", T`1st end of the base`, "B"), Nm("c", T`2nd end of the base`, "C"), Nm("d", T`Point on the 1st side`, "D"), Nm("e", T`Point on the 2nd side`, "E")],
   build(L, v) {
-    const { a: A, b: B, c: C, d: D, e: E } = v, ad = +v.ad, db = +v.db, bc = +v.bc, de = bc * ad / (ad + db);
-    const p = parallelCut(L, ad / (ad + db), [A, B, C, D, E]);
-    L.len("l1", p.A, p.D, num(ad), { side: 1 }); L.len("l2", p.D, p.B, num(db), { side: 1 }); L.len("lb", p.B, p.C, num(bc), { side: 1 });
-    L.question = [`Δ${A}${B}${C}: ${D}${E} ∥ ${B}${C}, ${A}${D} = ${num(ad)}, ${D}${B} = ${num(db)}, ${B}${C} = ${num(bc)}.`, `${T`Find`}: ${D}${E}.`];
+    const { a: A, b: B, c: C, d: D, e: E } = v, base = v.find === "bc", ad = +v.ad, db = +v.db, bc = base ? +v.de * (ad + db) / ad : +v.bc, de = base ? +v.de : bc * ad / (ad + db);
+    const p = parallelCut(L, ad / (ad + db), [A, B, C, D, E]), known = base ? `${D}${E} = ${num(de)}` : `${B}${C} = ${num(bc)}`, goal = base ? B + C : D + E;
+    L.len("l1", p.A, p.D, num(ad), { side: 1 }); L.len("l2", p.D, p.B, num(db), { side: 1 }); if (base) L.len("lb", p.D, p.E, num(de), { side: 1 }); else L.len("lb", p.B, p.C, num(bc), { side: 1 });
+    L.question = [`Δ${A}${B}${C}: ${D}${E} ∥ ${B}${C}, ${A}${D} = ${num(ad)}, ${D}${B} = ${num(db)}, ${known}.`, `${T`Find`}: ${goal}.`];
     L.chips = [T`Similar triangles`];
-    given(L, [`${D}${E} ∥ ${B}${C}`, `${A}${D} = ${num(ad)}`, `${D}${B} = ${num(db)}`, `${B}${C} = ${num(bc)}`], T`The line is parallel to the base.`, ["de", "bc"]);
+    given(L, [`${D}${E} ∥ ${B}${C}`, `${A}${D} = ${num(ad)}`, `${D}${B} = ${num(db)}`, known], T`The line is parallel to the base.`, ["de", "bc"]);
     step(L, T`The two triangles are similar`, [`∠${A}${D}${E} ≅ ∠${A}${B}${C}`, `∠${D}${A}${E} ≅ ∠${B}${A}${C}`, `∴ Δ${A}${D}${E} ~ Δ${A}${B}${C}`], T`Corresponding angles are congruent and ∠${A} is common (AA test).`, ["de", "bc"]);
-    step(L, T`Corresponding sides`, [`${D}${E}/${B}${C} = ${A}${D}/${A}${B}`, `${A}${B} = ${num(ad)} + ${num(db)} = ${num(ad + db)}`, `${D}${E}/${num(bc)} = ${num(ad)}/${num(ad + db)}`, `${D}${E} ${eq(de)}`], T`Use the whole side ${A}${B}, not only the lower part.`, ["de"], true);
-    L.answers.push(`${D}${E} ${eq(de)} cm`);
+    step(L, T`Corresponding sides`, [`${D}${E}/${B}${C} = ${A}${D}/${A}${B}`, `${A}${B} = ${num(ad)} + ${num(db)} = ${num(ad + db)}`, ...(base ? [`${num(de)}/${B}${C} = ${num(ad)}/${num(ad + db)}`, `${B}${C} = (${num(de)} × ${num(ad + db)})/${num(ad)}`, `${B}${C} ${eq(bc)}`] : [`${D}${E}/${num(bc)} = ${num(ad)}/${num(ad + db)}`, `${D}${E} ${eq(de)}`])], T`Use the whole side ${A}${B}, not only the lower part.`, [base ? "bc" : "de"], true);
+    L.answers.push(`${goal} ${eq(base ? bc : de)} cm`);
     L.check("DE", de / bc, ad / (ad + db), 1e-9);
     done(L);
   }
@@ -468,19 +468,20 @@ def({
 });
 def({
   id: "x-semicircle", chapter: "circle", name: T`Angle in a semicircle: find the other angle`,
-  fields: [Nm("ab", T`Diameter`, "AB"), Nm("c", T`Third point on the circle`, "C"), S("at", T`Angle given at`, "0", [["0", T`1st end of the diameter`], ["1", T`2nd end of the diameter`]]), F("a", T`Its measure (°)`, 35)],
+  fields: [Nm("ab", T`Diameter`, "AB"), Nm("c", T`Third point on the circle`, "C"), S("at", T`Angle given at`, "0", [["0", T`1st end of the diameter`], ["1", T`2nd end of the diameter`]]), F("a", T`Its measure (°)`, 35), S("find", T`Find`, "other", [["other", T`The other acute angle`], ["right", T`The angle at the point on the circle`]])],
   build(L, v) {
-    const [A, B] = v.ab, C = v.c, at = +v.at, a = +v.a, R = 2.2;
+    const [A, B] = v.ab, C = v.c, right = v.find === "right", at = +v.at, a = +v.a, R = 2.2;
     if (a >= 90) L.wrong(T`This angle must be less than 90°.`);
     const angA = at === 0 ? a : 90 - a, P = [-R, 0], Q = [R, 0], X = polar([0, 0], R, 2 * angA);
     L.circle("c", [0, 0], R, { c: "blue" }); L.seg("ab", P, Q, { c: "mint" }); L.seg("ac", P, X); L.seg("bc", Q, X); L.right("r", X, P, Q);
     if (at === 0) L.ang("given", P, Q, X, `${num(a)}°`); else L.ang("given", Q, P, X, `${num(a)}°`);
     L.pt(A, P, { away: [0, 0] }); L.pt(B, Q, { away: [0, 0] }); L.pt(C, X, { away: [0, 0] });
     const g1 = at === 0 ? `∠${C}${A}${B}` : `∠${C}${B}${A}`, g2 = at === 0 ? `∠${C}${B}${A}` : `∠${C}${A}${B}`, ans = 90 - a;
-    L.question = [`${A}${B} ${T`is a diameter and`} ${C} ${T`is a point on the circle`}. ${g1} = ${num(a)}°.`, `${T`Find`}: ${g2}.`];
+    L.question = [`${A}${B} ${T`is a diameter and`} ${C} ${T`is a point on the circle`}. ${g1} = ${num(a)}°.`, `${T`Find`}: ${right ? `∠${A}${C}${B}` : g2}.`];
     L.chips = [T`Angle in a semicircle`];
-    given(L, [`${A}${B} ${T`is a diameter`}`, `${g1} = ${num(a)}°`], T`C lies on the circle.`, ["ab"]);
-    step(L, T`Angle in a semicircle`, [`∠${A}${C}${B} = 90°`], T`An angle inscribed in a semicircle is a right angle.`, ["ac", "bc", "r"]);
+    given(L, [`${A}${B} ${T`is a diameter`}`, `${g1} = ${num(a)}°`], T`${C} lies on the circle.`, ["ab"]);
+    step(L, T`Angle in a semicircle`, [`∠${A}${C}${B} = 90°`], T`An angle inscribed in a semicircle is a right angle.`, ["ac", "bc", "r"], right);
+    if (right) { L.answers.push(`∠${A}${C}${B} = 90°`); return done(L); }
     step(L, T`The third angle`, [`${g1} + ${g2} + ∠${A}${C}${B} = 180°`, `${g2} = 180° − 90° − ${num(a)}°`, `= ${num(ans)}°`], T`The angles of a triangle add up to 180°.`, ["ac", "bc", "ab"], true);
     L.answers.push(`${g2} = ${num(ans)}°`);
     done(L);
@@ -761,6 +762,400 @@ def({
     step(L, T`The new edge`, [`x³ = ${num(sum)}`, `x = ∛${num(sum)}`, `x ${eq(x)} cm`], T`The new cube holds all the metal.`, ["bigf"], true);
     L.answers.push(`${T`Edge of the new cube`} ${eq(x)} cm`);
     L.check("volume", x ** 3, sum, 1e-9);
+    done(L);
+  }
+});
+
+/* ---------- questions with parts (a), (b), (c) ---------- */
+/* v.parts, from the question: [[what, "(a)"], ...] in its own order. The label goes in front of the step and the answer */
+const partsOf = (v, all) => { const list = (Array.isArray(v.parts) ? v.parts : []).filter(p => all.includes(p[0])); return list.length ? list : all.map(k => [k, ""]); };
+const tagged = (tag, text) => (tag ? tag + " " : "") + text;
+
+/* two segments AF and BE cross at D; AB ∥ EF, and often a third line CD ∥ both */
+const says = (v, k, x) => (v.text && v.text[k]) || num(x);
+def({
+  id: "x-crossing", chapter: "similarity", name: T`Two crossing segments and parallel lines`,
+  fields: [
+    S("find", T`Find`, "far", [["far", "{d}{e}"], ["near", "{b}{d}"], ["ab", "{a}{b}"], ["ef", "{e}{f}"], ["cd", "{c}{d}"]]),
+    F("ab", T`Length {a}{b}`, 6, { show: v => v.find !== "ab" }), F("ef", T`Length {e}{f}`, 10, { show: v => v.find !== "ef" }),
+    F("near", T`Length {b}{d}`, 4, { show: v => v.find !== "near" && v.find !== "cd" }), F("far", T`Length {d}{e}`, 6, { show: v => v.find !== "far" && v.find !== "cd" }),
+    S("third", T`A third parallel line {c}{d}`, "yes", [["yes", T`Yes`], ["also", T`Yes, find its length too`], ["no", T`No`]], { show: v => v.find !== "cd" }),
+    Nm("a", T`1st end of the first segment`, "A"), Nm("b", T`2nd end of the first segment`, "B"), Nm("c", T`Point under the crossing`, "C", { show: v => v.third !== "no" }), Nm("d", T`Where they cross`, "D"), Nm("e", T`1st end of the second segment`, "E"), Nm("f", T`2nd end of the second segment`, "F")
+  ],
+  build(L, v) {
+    const { a: A, b: B, c: C, d: D, e: E, f: Fn, find } = v, only = find === "cd", third = only || v.third !== "no", mid = only || v.third === "also";
+    let ab = +v.ab, ef = +v.ef, near_ = +v.near, far = +v.far;
+    if (only) { near_ = ab; far = ef; }
+    else if (find === "far") far = near_ * ef / ab; else if (find === "near") near_ = far * ab / ef; else if (find === "ab") ab = ef * near_ / far; else ef = ab * far / near_;
+    const cd = ab * ef / (ab + ef);
+    /* drawn to scale where a figure like the book's allows it: AB leans by "lean" on the base AE, and BE has its true length */
+    const be = near_ + far;
+    let base = null, lean = 78;
+    for (const t of [78, 68, 58, 48, 90, 100, 112]) {
+      const c = Math.cos(t * Math.PI / 180), under = be * be - ab * ab * (1 - c * c), w = under > 0 ? ab * c + Math.sqrt(under) : -1;
+      if (w > 0.35 * Math.max(ab, ef) && w < 6 * Math.max(ab, ef) && Math.max(ab, ef) < 7 * Math.min(ab, ef)) { base = w; lean = t; break; }
+    }
+    L.notToScale = base === null;
+    const k0 = L.notToScale ? { ab: 2, ef: 2 * Math.min(2.4, Math.max(0.45, ef / ab)), w: 4.6 } : { ab, ef, w: base }, up = polar([0, 0], 1, lean);
+    const z = fit(5.6, k0.w + Math.max(0, up[0] * k0.ef), 1.35 * k0.ef * up[1], 1.35 * k0.ab * up[1]);
+    const pa = [0, 0], pe = [k0.w * z, 0], pb = mul(up, k0.ab * z), pf = add(pe, mul(up, k0.ef * z)), pd = K.v.cut(pa, pf, pb, pe), pc = K.v.cut(pd, add(pd, up), pa, pe);
+    L.poly("far", [pd, pf, pe], { c: "mint", hidden: true }); L.poly("near", [pd, pa, pb], { c: "blue", hidden: true });
+    if (mid) { L.poly("left", [pe, pa, pb], { c: "blue", hidden: true }); L.poly("right", [pa, pe, pf], { c: "mint", hidden: true }); }
+    L.seg("AE", pa, pe, { thin: true }); L.seg("AB", pa, pb, { c: "blue" }); L.seg("EF", pe, pf, { c: "mint" }); L.seg("AF", pa, pf); L.seg("BE", pb, pe);
+    if (third) L.seg("CD", pc, pd, { c: "gold" });
+    const inside = [pd[0], pd[1] - 0.6];
+    L.pt(A, pa, { away: inside }); L.pt(B, pb, { away: inside }); L.pt(E, pe, { away: inside }); L.pt(Fn, pf, { away: inside }); L.pt(D, pd, { toward: [pd[0], pd[1] + 1] }); if (third) L.pt(C, pc, { away: pd });
+    const small = s => /^[a-z]$/.test(s || "") ? s : "", letters = { [find]: small(v.letter), cd: small(only ? v.letter : v.letter2) };
+    const at = { ab: [pa, pb, pe, A + B, ab], ef: [pe, pf, pa, E + Fn, ef], near: [pb, pd, pa, B + D, near_], far: [pd, pe, pa, D + E, far], cd: [pc, pd, pa, C + D, cd] };
+    const sought = [...(only ? [] : [find]), ...(mid ? ["cd"] : [])], shown = ["ab", "ef", ...(only ? [] : ["near", "far"]), ...(mid ? ["cd"] : [])], unknown = k => letters[k] || at[k][3];
+    for (const k of shown) { const [p, q, away, , x] = at[k]; if (sought.includes(k)) { L.len("q" + k, p, q, letters[k] || "?", { c: "coral", away }); L.len("l" + k, p, q, num(x), { c: "coral", away, hidden: true }); } else L.len("l" + k, p, q, says(v, k, x), { c: "gold", away }); }
+    /* the triangles as the question names them, if it does: they must match corner by corner */
+    const twin = { [D]: D, [A]: Fn, [Fn]: A, [B]: E, [E]: B };
+    let t1 = v.t1 || D + Fn + E, t2 = v.t2 || D + A + B;
+    if ([...t1].map(c => twin[c]).join("") !== t2) L.wrong(T`Δ${t1} ~ Δ${t2} is not right for this figure. The corners must match: Δ${t1} ~ Δ${[...t1].map(c => twin[c] || c).join("")}.`);
+    const sides = [[0, 1], [1, 2], [0, 2]].map(([i, j]) => [t1[i] + t1[j], t2[i] + t2[j]]), upper = t1.includes(Fn);
+    const givens = shown.filter(k => !sought.includes(k)).map(k => `${at[k][3]} = ${says(v, k, at[k][4])} cm`), rows = `${A + B} ∥ ${third ? C + D + " ∥ " : ""}${E + Fn}`;
+    const unknowns = sought.filter(k => letters[k]).map(k => `${at[k][3]} = ${letters[k]} cm`);
+    const labelled = Array.isArray(v.parts) && v.parts.length > 0, parts = partsOf(v, ["similar", "ratio", "value", "cd"]).filter(p => (p[0] !== "value" || !only) && (p[0] !== "cd" || mid)), tag = k => (parts.find(p => p[0] === k) || [])[1] || "", asked = k => parts.some(p => p[0] === k);
+    const line = k => k === "similar" ? T`Show that Δ${t1} ~ Δ${t2}.` : k === "ratio" ? T`Write the ratio of the corresponding sides of Δ${t1} and Δ${t2}.` : T`Find ${unknown(k === "cd" ? "cd" : find)}.`;
+    L.question = [T`In the figure, ${rows}. Segments ${A + Fn} and ${B + E} intersect at ${D}.`, [...givens, ...unknowns].join(", ") + ".", ...parts.filter(p => labelled || p[0] === "value" || p[0] === "cd").map(([k, t]) => tagged(t, line(k)))];
+    L.chips = [T`AA test of similarity`];
+    given(L, [rows, ...givens, ...unknowns], T`${A + Fn} and ${B + E} cross each other at ${D}.`, ["AB", "EF"]);
+    if (!only) {
+      const pairs = [[Fn + D + E, A + D + B], [D + Fn + E, D + A + B]].map(p => upper ? p : [p[1], p[0]]);
+      L.beat({ title: tagged(tag("similar"), T`In Δ${t1} and Δ${t2}`), m: pairs.map(([p, q]) => `∠${p} ≅ ∠${q}`), r: T`vertically opposite angles; alternate angles, ${E + Fn} ∥ ${A + B}`, w: T`The two triangles have two equal angles.`, on: ["far", "near"], hot: ["far", "near"] });
+      L.beat({ kind: "theorem", key: true, title: tagged(tag("similar"), T`So the triangles are similar`), m: [`Δ${t1} ~ Δ${t2}`], r: T`AA test of similarity`, w: T`Two pairs of equal angles are enough.`, hot: ["far", "near"] });
+      L.beat({ key: true, title: tagged(tag("ratio"), T`The ratio of the corresponding sides`), m: [sides.map(([p, q]) => `${p}/${q}`).join(" = ")], r: T`corresponding sides of similar triangles`, w: T`Corresponding sides are in the same ratio.`, hot: ["far", "near"] });
+    }
+    const worthOf = {}, worth = (k, n, d) => { const x = at[k][4], whole = Number.isInteger(n) && Number.isInteger(d) && !Number.isInteger(x) ? K.m.frac(n, d) : null; worthOf[k] = exact4(x) || !whole ? eq(x) : `= ${whole} ≈ ${num(x)}`; return [`${unknown(k)} ${worthOf[k]}`]; };
+    if (!only && (asked("value") || !labelled)) {
+      const s_ = k => k === find ? unknown(k) : says(v, k, at[k][4]), [n1, n2, n3] = { far: ["ef", "near", "ab"], near: ["far", "ab", "ef"], ab: ["ef", "near", "far"], ef: ["ab", "far", "near"] }[find];
+      L.beat({ title: tagged(tag("value"), T`Put in the values`), m: [`${E + Fn}/${A + B} = ${D + E}/${D + B}`, `${s_("ef")}/${s_("ab")} = ${s_("far")}/${s_("near")}`, `${unknown(find)} = (${s_(n1)} × ${s_(n2)})/${s_(n3)}`, ...worth(find, v.text && (v.text[n1] || v.text[n2] || v.text[n3]) ? NaN : at[n1][4] * at[n2][4], at[n3][4])], w: T`Cross multiply.`, on: ["l" + find], off: ["q" + find], hot: ["l" + find], key: true });
+    }
+    if (mid) {
+      L.beat({ title: tagged(tag("cd"), T`In Δ${A + B + E}, ${C + D} ∥ ${A + B}`), m: [`Δ${E + C + D} ~ Δ${E + A + B}`, `${C + D}/${A + B} = ${E + C}/${E + A} …(1)`], r: T`AA test of similarity`, w: T`A line parallel to one side cuts off a similar triangle.`, on: ["left"], off: ["far", "near"], hot: ["left"] });
+      L.beat({ title: tagged(tag("cd"), T`In Δ${A + E + Fn}, ${C + D} ∥ ${E + Fn}`), m: [`Δ${A + C + D} ~ Δ${A + E + Fn}`, `${C + D}/${E + Fn} = ${A + C}/${A + E} …(2)`], r: T`AA test of similarity`, w: T`The same from the other side.`, on: ["right"], off: ["left"], hot: ["right"] });
+      const [p, q] = [says(v, "ab", ab), says(v, "ef", ef)], plain = !(v.text && (v.text.ab || v.text.ef)), n = unknown("cd");
+      L.beat({ key: true, title: tagged(tag("cd"), T`Add (1) and (2)`), m: [`${C + D}/${A + B} + ${C + D}/${E + Fn} = (${E + C} + ${A + C})/${A + E} = 1`, `${n}/${p} + ${n}/${q} = 1`, `${n} = (${p} × ${q})/(${p} + ${q})`, ...worth("cd", plain ? ab * ef : NaN, ab + ef)], w: T`${A + C} and ${C + E} together make ${A + E}.`, on: ["lcd"], off: ["qcd", "right"], hot: ["lcd"] });
+      L.check("middle line", cd / ab + cd / ef, 1, 1e-9);
+      if (!L.notToScale) L.check("middle line drawn", dist(pc, pd) / dist(pa, pb), cd / ab, 1e-6);
+    }
+    for (const [k, t] of parts) {
+      if (!labelled && k !== "value" && k !== "cd") continue;
+      const u = k === "cd" ? "cd" : find;
+      L.answers.push(tagged(t, k === "similar" ? `Δ${t1} ~ Δ${t2}` : k === "ratio" ? sides.map(([p, q]) => `${p}/${q}`).join(" = ") : `${letters[u] ? letters[u] + " = " : ""}${at[u][3]} ${worthOf[u] || eq(at[u][4])} cm`));
+    }
+    L.check("ratio", far / near_, ef / ab, 1e-9);
+    if (!L.notToScale) L.check("crossing", dist(pd, pe) / dist(pd, pb), ef / ab, 1e-6);
+    L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.` });
+  }
+});
+
+/* a cone and a cylinder with the same base and the same height, often one inside the other */
+def({
+  id: "x-cone-inside", chapter: "mensuration", name: T`A cone inside a cylinder of the same base and height`,
+  fields: [
+    S("form", T`Given`, "letter", [["letter", T`The radius is r, the height is some times r`], ["ratio", T`Ratio of the radius to the height`], ["number", T`The radius and the height`]]),
+    F("k", T`Height ÷ radius`, 2, { show: v => v.form === "letter" }),
+    F("p", T`First part of the ratio`, 3, { show: v => v.form === "ratio" }), F("q", T`Second part of the ratio`, 4, { show: v => v.form === "ratio" }),
+    F("r", T`Radius (cm)`, 7, { show: v => v.form === "number" }), F("h", T`Height (cm)`, 24, { show: v => v.form === "number" }),
+    S("ask", T`Find`, "all", [["all", T`All of these`], ["volume", T`Ratio of the volumes`], ["slant", T`Slant height of the cone`], ["curved", T`Ratio of the curved surface areas`]])
+  ],
+  build(L, v) {
+    /* every length is a number of "u": cm, r, or the x of the ratio */
+    const form = v.form === "number" || v.form === "ratio" ? v.form : "letter", u = { letter: "r", ratio: "x", number: "" }[form];
+    const r = form === "letter" ? 1 : form === "ratio" ? +v.p : +v.r, h = form === "letter" ? +v.k : form === "ratio" ? +v.q : +v.h;
+    const root = surd(r * r + h * h), cm = form === "number" ? " cm" : "", of = (n, t) => n === 1 && t ? t : num(n) + t, slant = root.exact ? of(root.k, u) : root.text + (u ? " " + u : "");
+    const ask = v.ask || "all", parts = partsOf(v, ask === "all" ? ["volume", "slant", "curved"] : [ask]);
+    const s = Math.min(1.7 / r, 3.6 / h), R = Math.max(0.6, r * s), H = Math.max(1.2, h * s), flat = 0.28;
+    L.notToScale = Math.abs(R - r * s) > 1e-9 || Math.abs(H - h * s) > 1e-9;
+    L.ellipse("bottom", [0, 0], R, R * flat, { back: true, c: "blue" }); L.ellipse("top", [0, H], R, R * flat, { c: "blue" });
+    L.seg("w1", [-R, 0], [-R, H], { c: "blue" }); L.seg("w2", [R, 0], [R, H], { c: "blue" });
+    L.seg("s1", [-R, 0], [0, H], { c: "coral" }); L.seg("s2", [R, 0], [0, H], { c: "coral" });
+    L.seg("ht", [0, 0], [0, H], { c: "gold", dash: true }); L.seg("rad", [0, 0], [R, 0], { c: "mint" }); L.right("sq", [0, 0], [R, 0], [0, H]);
+    L.len("lr", [0, 0], [R, 0], of(r, u), { c: "mint", side: 1 }); L.len("lh", [0, 0], [0, H], of(h, u), { c: "gold", side: 1 }); L.len("ll", [R, 0], [0, H], "l", { c: "coral", side: -1 });
+    /* turned round: the cone first */
+    const turned = Array.isArray(v.turned) ? v.turned : [], colon = (what, a, b) => turned.includes(what) ? `${b} : ${a}` : `${a} : ${b}`;
+    const want = { volume: turned.includes("volume") ? T`Ratio of the volume of the cone to the volume of the cylinder` : T`Ratio of the volume of the cylinder to the volume of the cone`, slant: T`Slant height of the cone`, curved: turned.includes("curved") ? T`Ratio of the curved surface area of the cone to that of the cylinder` : T`Ratio of the curved surface area of the cylinder to that of the cone` };
+    L.question = [T`A cone is placed inside a cylinder. Both have the same base and the same height.`, form === "letter" ? T`The radius of the base is r and the height is ${of(h, u)}.` : form === "ratio" ? T`The ratio of the radius to the height is ${num(r)} : ${num(h)}.` : T`The radius of the base is ${num(r)} cm and the height is ${num(h)} cm.`, `${T`Find`}:`, ...parts.map(([p, t]) => tagged(t, want[p]) + ".")];
+    L.chips = [T`Cone`, T`Cylinder`];
+    given(L, [form === "letter" ? `${T`Radius`} = r` : `r = ${of(r, u)}${cm}`, `h = ${of(h, u)}${cm}`], T`The cone and the cylinder have the same radius and the same height.`, ["rad", "ht"]);
+    let known = false;
+    const slantStep = tag => { known = true;
+      const w = u ? u + "²" : "", sq = (n, t) => u ? (n === 1 ? t + "²" : `(${of(n, t)})²`) : `${num(n)}²`;
+      step(L, tagged(tag, T`Slant height of the cone`), [`l² = r² + h²`, `= ${sq(r, u)} + ${sq(h, u)}`, `= ${of(round(r * r, 6), w)} + ${of(round(h * h, 6), w)} = ${of(round(r * r + h * h, 6), w)}`, `l = ${slant}${cm}`, ...(root.exact || u ? [] : [`l ≈ ${num(Math.hypot(r, h))} cm`])], T`The radius, the height and the slant height make a right angled triangle.`, ["rad", "ht", "s2"], true); };
+    for (const [what, tag] of parts) {
+      if (what === "volume") {
+        step(L, tagged(tag, T`Ratio of the volumes`), [`${T`Volume of the cylinder`} = πr²h`, `${T`Volume of the cone`} = 1/3 πr²h`, `πr²h ÷ (1/3 πr²h) = 3/1`], T`πr²h is on both sides, so it cancels.`, ["w1", "w2", "s1", "s2"], true);
+        L.answers.push(tagged(tag, `${turned.includes(what) ? T`Volumes, cone : cylinder` : T`Volumes, cylinder : cone`} = ${colon(what, "3", "1")}`));
+        L.check("volumes", Math.PI * r * r * h / (Math.PI * r * r * h / 3), 3, 1e-9);
+      } else if (what === "slant") {
+        if (!known) slantStep(tag);
+        L.answers.push(tagged(tag, `${T`Slant height`} l = ${slant}${u ? "" : " cm" + (root.exact ? "" : ` ≈ ${num(Math.hypot(r, h))} cm`)}`));
+        L.check("slant", root.exact ? root.k : root.k * Math.sqrt(root.rest), Math.hypot(r, h), 1e-6);
+      } else {
+        if (!known) slantStep("");
+        /* 2πrh : πrl = 2h : l, then in whole numbers and with the root only once */
+        const first = `${num(2 * h)}${u} : ${slant}`;
+        let left = "", right = "";
+        for (const z of [1, 2, 4, 5, 10, 20]) {
+          const up = surd((r * r + h * h) * z * z), [p, q] = ratio(2 * h * z, up.k);
+          if (!Number.isInteger(p) || !Number.isInteger(q) || !Number.isInteger(up.exact ? 1 : up.rest) || Math.abs(p * up.k - q * 2 * h * z) > 1e-9 * p * up.k) continue;
+          const times = (n, k) => n === 1 ? `√${k}` : `${num(n)}√${k}`;
+          [left, right] = up.exact ? [num(p), num(q)] : p % up.rest === 0 ? [times(p / up.rest, up.rest), num(q)] : [num(p), times(q, up.rest)];
+          L.check("curved", p / (q * (up.exact ? 1 : Math.sqrt(up.rest))), 2 * h / Math.hypot(r, h), 1e-6);
+          break;
+        }
+        if (!left) [left, right] = [num(2 * h), root.text];
+        step(L, tagged(tag, T`Ratio of the curved surface areas`), [`${T`Curved surface area of the cylinder`} = 2πrh`, `${T`Curved surface area of the cone`} = πrl`, `2πrh : πrl = 2h : l`, `= ${first}`, ...(first === `${left} : ${right}` ? [] : [`= ${left} : ${right}`])], T`πr is in both areas, so it cancels.`, ["w1", "w2", "s1", "s2"], true);
+        L.answers.push(tagged(tag, `${turned.includes(what) ? T`Curved surface areas, cone : cylinder` : T`Curved surface areas, cylinder : cone`} = ${colon(what, left, right)}`));
+      }
+    }
+    done(L);
+  }
+});
+
+/* ---------- short questions that are often one part of a longer one ---------- */
+/* a right angled triangle from two of its sides */
+const RATIOS = { sin: ["opp", "hyp"], cos: ["adj", "hyp"], tan: ["opp", "adj"], cosec: ["hyp", "opp"], sec: ["hyp", "adj"], cot: ["adj", "opp"] };
+/* A at the left foot, B the right angle, C above it */
+function rightTriangle(L, [A, B, C], ab, bc) {
+  const s = Math.min(4.2 / ab, 3.4 / bc), w = Math.max(1.1, ab * s), h = Math.max(1.1, bc * s);
+  L.notToScale = Math.abs(w - ab * s) > 1e-9 || Math.abs(h - bc * s) > 1e-9;
+  const a = [0, 0], b = [w, 0], c = [w, h], o = [w * 2 / 3, h / 3];
+  L.seg("AB", a, b, { c: "blue" }); L.seg("BC", b, c, { c: "mint" }); L.seg("AC", a, c, { c: "coral" }); L.right("r", b, a, c);
+  for (const [n, p_] of [[A, a], [B, b], [C, c]]) L.pt(n, p_, { away: o });
+  return { a, b, c, o };
+}
+/* the two sides given and the third: legs AB, BC and hypotenuse AC, each with its square and how it is written */
+function threeSides(L, v, [A, B, C]) {
+  const have = v.have || "legs", p = +v.p, q = +v.q;
+  if (have !== "legs" && p <= q) L.wrong(T`The hypotenuse is the longest side, so it must be longer than the other side.`);
+  const sq = have === "legs" ? { AB: p * p, BC: q * q, AC: p * p + q * q } : have === "hyp-ab" ? { AC: p * p, AB: q * q, BC: p * p - q * q } : { AC: p * p, BC: q * q, AB: p * p - q * q };
+  const missing = have === "legs" ? "AC" : have === "hyp-ab" ? "BC" : "AB", name = { AB: A + B, BC: B + C, AC: A + C }, out = {};
+  for (const k in sq) { const w = surd(round(sq[k], 6)); out[k] = { x: Math.sqrt(sq[k]), text: w.exact ? num(w.k) : w.text, s: w }; }
+  const work = missing === "AC" ? [`${name.AC}² = ${name.AB}² + ${name.BC}²`, `= ${num(out.AB.x)}² + ${num(out.BC.x)}² = ${num(sq.AC)}`, `${name.AC} = ${out.AC.text}`]
+    : [`${name[missing]}² = ${name.AC}² − ${name[missing === "BC" ? "AB" : "BC"]}²`, `= ${num(p)}² − ${num(q)}² = ${num(sq[missing])}`, `${name[missing]} = ${out[missing].text}`];
+  return { out, missing, name, work, givens: ["AB", "BC", "AC"].filter(k => k !== missing).map(k => `${name[k]} = ${num(out[k].x)} cm`) };
+}
+/* one side over another, with whole numbers in lowest terms: 5/13, 2/√5, √3/2 */
+const over = (x, under) => under && !x.s.exact && x.s.k !== 1 ? `(${x.text})` : x.text;
+function share(x, y) {
+  const [a, b] = [x.s, y.s], rx = a.exact ? 1 : a.rest, ry = b.exact ? 1 : b.rest;
+  if (![rx, ry].every(Number.isInteger)) return `${over(x)}/${over(y, true)}`;
+  const [p, q] = ratio(a.k, b.k), g_ = gcd(rx, ry), u = rx / g_, w = ry / g_, top = u === 1 ? num(p) : (p === 1 ? "" : num(p)) + "√" + u, low = w === 1 ? num(q) : (q === 1 ? "" : num(q)) + "√" + w;
+  return low === "1" ? top : `${top}/${w !== 1 && q !== 1 ? `(${low})` : low}`;
+}
+const HAVE = () => S("have", T`Given`, "legs", [["legs", T`Both sides making the right angle`], ["hyp-ab", T`Hypotenuse and the side between the 1st and 2nd letters`], ["hyp-bc", T`Hypotenuse and the side between the 2nd and 3rd letters`]]);
+def({
+  id: "x-right-ratio", chapter: "trigonometry", name: T`Ratios from two sides of a right angled triangle`,
+  fields: [Nm("names", T`Triangle (the right angle at the 2nd letter)`, "PQR"), HAVE(), F("p", T`1st given side (the hypotenuse, if given)`, 12), F("q", T`2nd given side`, 5),
+    S("one", T`Find`, "sin", Object.keys(RATIOS).map(k => [k, k])), S("at", T`Of the angle`, "0", [["0", T`1st corner`], ["2", T`3rd corner`]])],
+  build(L, v) {
+    const [A, B, C] = v.names, want = (Array.isArray(v.wants) && v.wants.length ? v.wants : [[v.one, +v.at]]);
+    if (!want.every(([f, at]) => RATIOS[f] && (at === 0 || at === 2))) L.cannot(T`This question cannot be solved with these values.`);
+    const { out, missing, name, work, givens } = threeSides(L, v, v.names), P = rightTriangle(L, v.names, out.AB.x, out.BC.x);
+    for (const [k, x, y] of [["AB", "a", "b"], ["BC", "b", "c"], ["AC", "a", "c"]]) if (k !== missing) L.len("l" + k, P[x], P[y], num(out[k].x), { away: P.o }); else L.len("l" + k, P[x], P[y], out[k].text, { away: P.o, c: "gold", hidden: true });
+    for (const at of new Set(want.map(w => w[1]))) L.ang("g" + at, at ? P.c : P.a, P.b, at ? P.a : P.c, "", { c: "violet" });
+    const letter = at => v.names[at];
+    L.question = [T`In Δ${v.names}, ∠${B} = 90°, ${givens.join(", ")}.`, `${T`Find`}: ${want.map(([f, at]) => `${f} ${letter(at)}`).join(", ")}.`];
+    L.chips = [T`Trigonometric ratios`];
+    given(L, [`∠${B} = 90°`, ...givens], T`The side opposite the right angle is the hypotenuse.`, ["AC"]);
+    const sideOf = (role, at) => role === "hyp" ? "AC" : (role === "opp") === (at === 0) ? "BC" : "AB", needs = want.some(([f, at]) => RATIOS[f].some(role => sideOf(role, at) === missing));
+    if (needs) L.beat({ title: T`Find the third side`, m: work, r: T`Pythagoras theorem`, w: T`The ratio needs all the sides it uses.`, hot: [missing], on: ["l" + missing], key: true });
+    for (const [f, at] of want) {
+      const [n, d] = RATIOS[f].map(role => sideOf(role, at)), words = { opp: T`opposite side`, adj: T`adjacent side`, hyp: T`hypotenuse` };
+      const x = out[n], y = out[d], value = share(x, y);
+      step(L, `${f} ${letter(at)}`, [`${f} ${letter(at)} = ${words[RATIOS[f][0]]}/${words[RATIOS[f][1]]}`, `= ${name[n]}/${name[d]}`, `= ${over(x)}/${over(y, true)}`, ...(value === `${over(x)}/${over(y, true)}` ? [] : [`= ${value}`])], T`The sides are named from the angle ${letter(at)}.`, [n, d, "g" + at], true);
+      L.answers.push(`${f} ${letter(at)} = ${value}`);
+      const th = at ? Math.atan2(out.AB.x, out.BC.x) : Math.atan2(out.BC.x, out.AB.x);
+      L.check(f, x.x / y.x, { sin: Math.sin(th), cos: Math.cos(th), tan: Math.tan(th), cosec: 1 / Math.sin(th), sec: 1 / Math.cos(th), cot: 1 / Math.tan(th) }[f], 1e-9);
+    }
+    L.check("right angle", out.AB.x ** 2 + out.BC.x ** 2, out.AC.x ** 2, 1e-6);
+    done(L);
+  }
+});
+def({
+  id: "x-right-size", chapter: "pythagoras", name: T`Area and perimeter of a right angled triangle`,
+  fields: [Nm("names", T`Triangle (the right angle at the 2nd letter)`, "ABC"), HAVE(), F("p", T`1st given side (the hypotenuse, if given)`, 9), F("q", T`2nd given side`, 12), S("find", T`Find`, "both", [["area", T`Area`], ["perimeter", T`Perimeter`], ["both", T`Both`]])],
+  build(L, v) {
+    const { out, missing, name, work, givens } = threeSides(L, v, v.names), P = rightTriangle(L, v.names, out.AB.x, out.BC.x), [, B] = v.names, find = v.find || "both", all = v.three;
+    for (const [k, x, y] of [["AB", "a", "b"], ["BC", "b", "c"], ["AC", "a", "c"]]) if (k !== missing || all) L.len("l" + k, P[x], P[y], num(out[k].x), { away: P.o }); else L.len("l" + k, P[x], P[y], out[k].text, { away: P.o, c: "gold", hidden: true });
+    const facts = all ? ["AB", "BC", "AC"].map(k => `${name[k]} = ${num(out[k].x)} cm`) : givens;
+    L.question = [all ? T`The sides of a triangle are ${["AB", "BC", "AC"].map(k => num(out[k].x) + " cm").join(", ")}.` : T`In Δ${v.names}, ∠${B} = 90°, ${givens.join(", ")}.`, `${T`Find`}: ${find === "area" ? T`its area` : find === "perimeter" ? T`its perimeter` : T`its area and perimeter`}.`];
+    L.chips = [all ? T`Converse of Pythagoras theorem` : T`Pythagoras theorem`];
+    given(L, all ? facts : [`∠${B} = 90°`, ...facts], all ? T`First see whether the triangle is right angled.` : T`The two sides at the right angle are the base and the height.`, ["AB", "BC"]);
+    if (all) L.beat({ title: T`The triangle is right angled`, m: [`${num(out.AC.x)}² = ${num(out.AC.x ** 2)}`, `${num(out.AB.x)}² + ${num(out.BC.x)}² = ${num(out.AB.x ** 2)} + ${num(out.BC.x ** 2)} = ${num(out.AB.x ** 2 + out.BC.x ** 2)}`, `∴ ∠${B} = 90°`], r: T`Converse of Pythagoras theorem`, w: T`The square of the longest side equals the sum of the squares of the other two.`, hot: ["AC"], key: true });
+    else if (find !== "area" || missing !== "AC") L.beat({ title: T`Find the third side`, m: work.map((l, i) => i === work.length - 1 ? l + " cm" : l), r: T`Pythagoras theorem`, w: T`Two sides of a right angled triangle give the third.`, hot: [missing], on: ["l" + missing], key: true });
+    if (find !== "perimeter") {
+      const area = out.AB.x * out.BC.x / 2;
+      step(L, T`Area`, [`= 1/2 × ${name.AB} × ${name.BC}`, `= 1/2 × ${out.AB.text} × ${out.BC.text}`, `${eq(area)} cm²`], T`Half of base multiplied by height.`, ["AB", "BC"], true);
+      L.answers.push(`${T`Area`} ${eq(area)} cm²`);
+    }
+    if (find !== "area") {
+      const sum = out.AB.x + out.BC.x + out.AC.x;
+      step(L, T`Perimeter`, [`= ${name.AB} + ${name.BC} + ${name.AC}`, `= ${out.AB.text} + ${out.BC.text} + ${out.AC.text}`, `${eq(sum)} cm`], T`Add the three sides.`, ["AB", "BC", "AC"], true);
+      L.answers.push(`${T`Perimeter`} ${eq(sum)} cm`);
+    }
+    L.check("right angle", out.AB.x ** 2 + out.BC.x ** 2, out.AC.x ** 2, 1e-6);
+    done(L);
+  }
+});
+/* ΔABC ~ ΔPQR: one pair of matching sides and one more side */
+def({
+  id: "x-sim-one", chapter: "similarity", name: T`Similar triangles: one pair of sides gives another side`,
+  fields: [Nm("one", T`First triangle`, "ABC"), Nm("two", T`Second triangle`, "PQR"), F("a", T`1st side of the first`, 4), F("d", T`1st side of the second`, 6),
+    S("which", T`The other pair`, "1", [["1", T`2nd sides`], ["2", T`3rd sides`]]), S("side", T`The given one belongs to`, "first", [["first", T`First triangle`], ["second", T`Second triangle`]]), F("b", T`Its length`, 8)],
+  build(L, v) {
+    const [A, B, C] = v.one, [P, Q, R] = v.two, a = +v.a, d = +v.d, b = +v.b, second = v.which === "2", first = v.side !== "second", start = +v.start || 0;
+    /* the pairs of sides, from the one that is given for both */
+    const pairs = [[A + B, P + Q], [B + C, Q + R], [A + C, P + R]], base = pairs[start], other = pairs[(start + (second ? 2 : 1)) % 3];
+    const have = first ? other[0] : other[1], want = first ? other[1] : other[0], x = first ? b * d / a : b * a / d;
+    const k = Math.min(2.2, Math.max(0.5, d / a)), s = 2.7 / Math.max(1, k), shape = [[0, 0], [2, 0], [0.7, 1.35]], m = p => [p[0] * s * 0.95, p[1] * s * 0.95];
+    const one = triangle(L, "a", [0, 0], [A, B, C], shape.map(m), { c: "blue" }), two = triangle(L, "b", [2 * s + 1.1, 0], [P, Q, R], shape.map(p => mul(m(p), k)), { c: "mint" });
+    L.notToScale = true;
+    const spot = (t, i) => [t[i], t[(i + 1) % 3], t[(i + 2) % 3]], place = (id, t, i, text, o) => { const [p, q, away] = spot(t, i); L.len(id, p, q, text, Object.assign({ away }, o)); };
+    const i1 = start, i2 = (start + (second ? 2 : 1)) % 3, order = [0, 1, 2];
+    place("l1", one, order[i1], num(a)); place("l2", two, order[i1], num(d)); place("l3", first ? one : two, order[i2], num(b)); place("q", first ? two : one, order[i2], "?", { c: "coral" }); place("x", first ? two : one, order[i2], num(x), { c: "coral", hidden: true });
+    const facts = [`${base[0]} = ${num(a)} cm`, `${base[1]} = ${num(d)} cm`, `${have} = ${num(b)} cm`];
+    L.question = [`Δ${v.one} ~ Δ${v.two}. ${facts.join(", ")}.`, T`Find ${want}.`];
+    L.chips = [T`Similar triangles`];
+    given(L, [`Δ${v.one} ~ Δ${v.two}`, ...facts], T`The order of the letters shows which sides match.`, []);
+    L.beat({ title: T`Corresponding sides are proportional`, m: [pairs.map(([p, q]) => `${p}/${q}`).join(" = ")], r: T`corresponding sides of similar triangles`, w: T`This one ratio works for all three pairs.`, hot: [] });
+    const [top, low] = first ? [num(b), want] : [want, num(b)];
+    L.beat({ title: T`Put in the values`, m: [`${base[0]}/${base[1]} = ${other[0]}/${other[1]}`, `${num(a)}/${num(d)} = ${top}/${low}`, first ? `${want} = (${num(b)} × ${num(d)})/${num(a)}` : `${want} = (${num(a)} × ${num(b)})/${num(d)}`, `${want} ${eq(x)}`], w: T`Cross multiply.`, on: ["x"], off: ["q"], hot: ["x"], key: true });
+    L.answers.push(`${want} ${eq(x)} cm`);
+    L.check("ratio", first ? b / x : x / b, a / d, 1e-9);
+    done(L);
+  }
+});
+/* ΔABC ~ ΔPQR: the sides that match */
+def({
+  id: "x-sim-pairs", chapter: "similarity", name: T`Similar triangles: ratio of the corresponding sides`,
+  fields: [Nm("one", T`First triangle`, "ABC"), Nm("two", T`Second triangle`, "PQR"), S("known", T`One pair of sides is known`, "yes", [["yes", T`Yes`], ["no", T`No`]]),
+    F("a", T`1st side of the first`, 4, { show: v => v.known === "yes" }), F("d", T`1st side of the second`, 6, { show: v => v.known === "yes" })],
+  build(L, v) {
+    const [A, B, C] = v.one, [P, Q, R] = v.two, known = v.known === "yes", a = +v.a, d = +v.d, start = +v.start || 0, k = known ? Math.min(2.2, Math.max(0.5, d / a)) : 1.4, s = 2.7 / Math.max(1, k);
+    const shape = [[0, 0], [2, 0], [0.7, 1.35]].map(p => mul(p, s * 0.95)), pairs = [[A + B, P + Q], [B + C, Q + R], [A + C, P + R]];
+    const one = triangle(L, "a", [0, 0], [A, B, C], shape, { c: "blue" }), two = triangle(L, "b", [2 * s + 1.1, 0], [P, Q, R], shape.map(p => mul(p, k)), { c: "mint" });
+    L.notToScale = true;
+    if (known) { const put = (id, t, x) => L.len(id, t[start], t[(start + 1) % 3], num(x), { away: t[(start + 2) % 3] }); put("l1", one, a); put("l2", two, d); }
+    const facts = known ? [`${pairs[start][0]} = ${num(a)} cm`, `${pairs[start][1]} = ${num(d)} cm`] : [], line = pairs.map(([p, q]) => `${p}/${q}`).join(" = ");
+    L.question = [`Δ${v.one} ~ Δ${v.two}.${facts.length ? " " + facts.join(", ") + "." : ""}`, T`Write the ratio of the corresponding sides of Δ${v.one} and Δ${v.two}.`];
+    L.chips = [T`Similar triangles`];
+    given(L, [`Δ${v.one} ~ Δ${v.two}`, ...facts], T`The order of the letters shows which sides match.`, []);
+    ["1", "2", "3"].forEach((n, i) => L.beat({ title: `${pairs[i][0]}, ${pairs[i][1]}`, m: [`${pairs[i][0]} ↔ ${pairs[i][1]}`], w: T`Match ${pairs[i][0]} with ${pairs[i][1]}.`, hot: ["a" + n, "b" + n] }));
+    L.beat({ title: T`The ratio of the corresponding sides`, m: [line, ...(known ? [`= ${num(a)}/${num(d)}${K.m.frac(a, d) === `${num(a)}/${num(d)}` ? "" : ` = ${K.m.frac(a, d)}`}`] : [])], r: T`corresponding sides of similar triangles`, w: T`Corresponding sides are in the same ratio.`, hot: [], key: true });
+    L.answers.push(line + (known ? ` = ${K.m.frac(a, d)}` : ""));
+    done(L);
+  }
+});
+/* D between A and B: the ratio of two of the three lengths */
+def({
+  id: "x-part-ratio", chapter: "similarity", name: T`Ratio of the parts of a segment`,
+  fields: [Nm("a", T`1st end`, "A"), Nm("d", T`Point between`, "D"), Nm("b", T`2nd end`, "B"), F("ad", T`Length {a}{d}`, 3), F("db", T`Length {d}{b}`, 2),
+    S("ask", T`Find`, "ad:ab", ["ad:ab", "db:ab", "ad:db", "db:ad", "ab:ad", "ab:db"].map(k => [k, k.split(":").map(z => `{${z[0]}}{${z[1]}}`).join(" : ")]))],
+  build(L, v) {
+    const { a: A, b: B, d: D } = v, whole_ = v.gave === "ab", ad = +v.ad, db = +v.db, ab = ad + db, s = 6 / ab, m = Math.min(5, Math.max(1, ad * s));
+    L.notToScale = Math.abs(m - ad * s) > 1e-9;
+    L.seg("ad", [0, 0], [m, 0], { c: "blue" }); L.seg("db", [m, 0], [6, 0], { c: "mint" }); L.pt(A, [0, 0], { away: [0, -1] }); L.pt(D, [m, 0], { away: [m, -1] }); L.pt(B, [6, 0], { away: [6, -1] });
+    const x = { ad: [A + D, ad], db: [D + B, db], ab: [A + B, ab] }, known = Array.isArray(v.known) ? v.known : ["ad", "db"], third = ["ad", "db", "ab"].find(k => !known.includes(k)), [p, q] = v.ask.split(":").map(k => x[k]);
+    L.len("l1", [0, 0], [m, 0], num(ad), { side: 1, hidden: third === "ad" }); L.len("l2", [m, 0], [6, 0], num(db), { side: 1, hidden: third === "db" });
+    const facts = known.map(k => `${x[k][0]} = ${num(x[k][1])} cm`);
+    L.question = [`${A}-${D}-${B}, ${facts.join(", ")}.`, T`Find ${p[0]} : ${q[0]}.`];
+    L.chips = [T`Ratio`];
+    given(L, [`${A}-${D}-${B}`, ...facts], T`${D} is between ${A} and ${B}.`, ["ad", "db"]);
+    if (v.ask.split(":").includes(third)) L.beat({ title: x[third][0], m: third === "ab" ? [`${A}${B} = ${A}${D} + ${D}${B}`, `= ${num(ad)} + ${num(db)} = ${num(ab)} cm`] : [`${x[third][0]} = ${A}${B} − ${x[third === "ad" ? "db" : "ad"][0]}`, `= ${num(ab)} − ${num(x[third === "ad" ? "db" : "ad"][1])} = ${num(x[third][1])} cm`], w: T`The two parts together make the whole segment.`, hot: ["ad", "db"], on: third === "ab" ? [] : [third === "ad" ? "l1" : "l2"] });
+    const [n, d] = ratio(p[1], q[1]);
+    step(L, `${p[0]} : ${q[0]}`, [`${p[0]}/${q[0]} = ${num(p[1])}/${num(q[1])}`, ...(num(n) === num(p[1]) ? [] : [`= ${num(n)}/${num(d)}`]), `${p[0]} : ${q[0]} = ${num(n)} : ${num(d)}`], T`Write the ratio in its simplest form.`, ["ad", "db"], true);
+    L.answers.push(`${p[0]} : ${q[0]} = ${num(n)} : ${num(d)}`);
+    L.check("ratio", n / d, p[1] / q[1], 1e-9);
+    done(L);
+  }
+});
+/* the angle between a radius and the tangent at its end */
+def({
+  id: "x-tangent-right", chapter: "circle", name: T`Angle between a tangent and the radius`,
+  fields: [Nm("o", T`Centre`, "O"), Nm("t", T`Point of contact`, "Q"), Nm("p", T`Another point on the tangent`, "P")],
+  build(L, v) {
+    const { o: O, t: Q, p: P } = v, r = 1.7, q = [r, 0], p_ = [r, 3.4];
+    L.circle("c", [0, 0], r, { c: "blue" }); L.seg("tan", [r, -1.2], [r, 3.9], { c: "mint" }); L.seg("rad", [0, 0], q, { c: "gold" }); L.seg("op", [0, 0], p_, { thin: true }); L.right("sq", q, [0, 0], p_, { hidden: true });
+    L.pt(O, [0, 0], { away: [1, 0.6] }); L.pt(Q, q, { away: [0, 0.6] }); L.pt(P, p_, { away: [0, 3] });
+    L.question = [T`Line ${P}${Q} is a tangent to the circle with centre ${O} at the point ${Q}.`, T`Find ∠${O}${Q}${P}.`];
+    L.chips = [T`Tangent theorem`];
+    given(L, [T`${P}${Q} is a tangent at ${Q}`, T`${O}${Q} is a radius`], T`The radius is drawn to the point of contact.`, ["tan", "rad"]);
+    L.beat({ title: T`The angle`, m: [`${O}${Q} ⊥ ${P}${Q}`, `∴ ∠${O}${Q}${P} = 90°`], r: T`Tangent theorem`, w: T`A tangent is perpendicular to the radius at the point of contact.`, on: ["sq"], hot: ["sq", "rad", "tan"], key: true });
+    L.answers.push(`∠${O}${Q}${P} = 90°`);
+    done(L);
+  }
+});
+/* area of a triangle from its base and height */
+def({
+  id: "x-base-height", chapter: "similarity", name: T`Area of a triangle from its base and height`,
+  fields: [Nm("names", T`Triangle (the height falls from the 1st letter)`, "ABC"), Nm("d", T`Foot of the height`, "D"), F("b", T`Base (cm)`, 12), F("h", T`Height (cm)`, 8)],
+  build(L, v) {
+    const [A, B, C] = v.names, D = v.d, b = +v.b, h = +v.h, s = Math.min(4.6 / b, 3.4 / h), w = Math.max(1.4, b * s), t = Math.max(1.2, h * s), a = [w * 0.38, t], d = [w * 0.38, 0];
+    L.notToScale = Math.abs(w - b * s) > 1e-9 || Math.abs(t - h * s) > 1e-9;
+    triangle(L, "t", [0, 0], [B, C, A], [[0, 0], [w, 0], a], { c: "blue" });
+    L.seg("h", a, d, { c: "coral" }); L.right("r", d, [w, 0], a); L.pt(D, d, { away: a }); L.len("lh", d, a, num(h), { c: "coral", side: 1 }); L.len("lb", [0, 0], [w, 0], num(b), { away: a, far: true });
+    L.question = [T`In Δ${v.names}, ${A}${D} ⊥ ${B}${C}, ${B}${C} = ${num(b)} cm and ${A}${D} = ${num(h)} cm.`, T`Find A(Δ${v.names}).`];
+    L.chips = [T`Area of a triangle`];
+    given(L, [`${A}${D} ⊥ ${B}${C}`, `${B}${C} = ${num(b)} cm`, `${A}${D} = ${num(h)} cm`], T`${A}${D} is the height on the base ${B}${C}.`, ["h"]);
+    step(L, T`Area`, [`A(Δ${v.names}) = 1/2 × ${B}${C} × ${A}${D}`, `= 1/2 × ${num(b)} × ${num(h)}`, `${eq(b * h / 2)} cm²`], T`Half of base multiplied by height.`, ["t1", "h"], true);
+    L.answers.push(`A(Δ${v.names}) ${eq(b * h / 2)} cm²`);
+    done(L);
+  }
+});
+/* a cylinder or a cone known by the circumference of its base */
+def({
+  id: "x-round-base", chapter: "mensuration", name: T`Cylinder or cone from the circumference of its base`,
+  fields: [S("shape", T`Solid`, "cylinder", [["cylinder", T`Cylinder`], ["cone", T`Cone`]]), F("c", T`Circumference of the base (cm)`, 132), F("h", T`Height (cm)`, 25),
+    S("find", T`Find`, "volume", [["radius", T`Radius`], ["volume", T`Volume`], ["curved", T`Curved surface area`], ["total", T`Total surface area`]]), PI()],
+  build(L, v) {
+    const cone = v.shape === "cone", c = +v.c, h = +v.h, find = v.find, p = piOf(L, v, c / (2 * 22 / 7)), r = c / (2 * p.v), l = Math.hypot(r, h);
+    const s = Math.min(1.8 / r, 3.4 / h), R = Math.max(0.7, r * s), H = Math.max(1.1, h * s), flat = 0.28;
+    L.notToScale = Math.abs(R - r * s) > 1e-9 || Math.abs(H - h * s) > 1e-9;
+    L.ellipse("base", [0, 0], R, R * flat, { back: true, c: "gold" });
+    if (cone) { L.seg("w1", [-R, 0], [0, H], { c: "blue" }); L.seg("w2", [R, 0], [0, H], { c: "blue" }); }
+    else { L.ellipse("top", [0, H], R, R * flat, { c: "blue" }); L.seg("w1", [-R, 0], [-R, H], { c: "blue" }); L.seg("w2", [R, 0], [R, H], { c: "blue" }); }
+    L.seg("ht", [0, 0], [0, H], { c: "coral", dash: true }); L.seg("rad", [0, 0], [R, 0], { c: "mint" });
+    L.len("lh", [0, 0], [0, H], num(h), { c: "coral", side: -1 }); L.len("lr", [0, 0], [R, 0], "r", { c: "mint", side: 1 }); L.len("lx", [0, 0], [R, 0], num(r), { c: "mint", side: 1, hidden: true });
+    const ask = { radius: T`radius of the base`, volume: T`volume`, curved: T`curved surface area`, total: T`total surface area` }[find], solid = cone ? T`Cone` : T`Cylinder`;
+    L.question = [`${solid}: ${T`circumference of the base`} = ${num(c)} cm, ${T`height`} = ${num(h)} cm.`, `${T`Find`}: ${ask}.`, `π = ${p.text}`];
+    L.chips = [solid];
+    given(L, [`2πr = ${num(c)} cm`, `h = ${num(h)} cm`, `π = ${p.text}`], T`The circumference of the base gives the radius.`, ["base"]);
+    L.beat({ title: T`Radius of the base`, m: [`2πr = ${num(c)}`, `r = ${num(c)} ÷ (2 × ${p.text})`, `r ${exact4(r) ? "=" : "≈"} ${fine(r)} cm`], w: T`Circumference of a circle is 2πr.`, on: ["lx"], off: ["lr"], hot: ["rad"], key: true });
+    const put = (title, m, x, u, hot, w) => { step(L, title, [...m, `${eq(x)} ${u}`], w, hot, true); L.answers.push(`${title} ${eq(x)} ${u}`); };
+    if (find === "radius") L.answers.push(`r ${eq(r)} cm`);
+    if (cone && (find === "curved" || find === "total")) step(L, T`Slant height of the cone`, [`l² = r² + h²`, `= ${fine(r)}² + ${num(h)}² = ${num(r * r + h * h)}`, `l ${eq(l)} cm`], T`The radius, the height and the slant height make a right angled triangle.`, ["ht", "rad", "w2"], true);
+    if (find === "volume") put(T`Volume`, cone ? [`= 1/3 πr²h`, `= 1/3 × ${p.text} × ${fine(r)}² × ${num(h)}`] : [`= πr²h`, `= ${p.text} × ${fine(r)}² × ${num(h)}`], p.v * r * r * h / (cone ? 3 : 1), "cm³", ["w1", "w2"], T`Area of the base times the height.`);
+    if (find === "curved") put(T`Curved surface area`, cone ? [`= πrl`, `= ${p.text} × ${fine(r)} × ${num(l)}`] : [`= 2πrh`, `= ${num(c)} × ${num(h)}`], cone ? p.v * r * l : c * h, "cm²", ["w1", "w2"], T`Use the formula which has the radius in it.`);
+    if (find === "total") put(T`Total surface area`, cone ? [`= πr(l + r)`, `= ${p.text} × ${fine(r)} × (${num(l)} + ${fine(r)})`] : [`= 2πr(r + h)`, `= ${num(c)} × (${fine(r)} + ${num(h)})`], cone ? p.v * r * (l + r) : c * (r + h), "cm²", ["w1", "w2", "base"], T`Use the formula which has the radius in it.`);
+    L.check("circumference", 2 * p.v * r, c, 1e-9);
+    done(L);
+  }
+});
+/* DE ∥ BC: the small triangle is similar to the whole one */
+def({
+  id: "x-line-similar", chapter: "similarity", name: T`Line parallel to a side: show that the triangles are similar`,
+  fields: [Nm("a", T`Top corner`, "A"), Nm("b", T`1st end of the base`, "B"), Nm("c", T`2nd end of the base`, "C"), Nm("d", T`Point on the 1st side`, "D"), Nm("e", T`Point on the 2nd side`, "E"), S("sides", T`Also write the ratio of the sides`, "yes", [["yes", T`Yes`], ["no", T`No`]])],
+  build(L, v) {
+    const { a: A, b: B, c: C, d: D, e: E } = v, t1 = A + D + E, t2 = A + B + C, n = { [A]: A, [D]: B, [E]: C };
+    parallelCut(L, 0.55, [A, B, C, D, E]);
+    const s1 = v.t1 || t1, s2 = v.t2 || t2, right = [...s1].map(z => n[z]).join("");
+    if (!(right === s2 || [...s2].map(z => n[z]).join("") === s1)) L.wrong(T`Δ${s1} ~ Δ${s2} is not right for this figure. The corners must match: Δ${s1} ~ Δ${right.length === 3 ? right : t2}.`);
+    L.question = [T`In Δ${t2}, ${D}${E} ∥ ${B}${C}.`, T`Show that Δ${s1} ~ Δ${s2}.`];
+    L.chips = [T`AA test of similarity`];
+    given(L, [`${D}${E} ∥ ${B}${C}`], T`The line is parallel to the base.`, ["de", "bc"]);
+    L.beat({ title: T`In Δ${t1} and Δ${t2}`, m: [`∠${A}${D}${E} ≅ ∠${A}${B}${C}`], r: T`corresponding angles, ${D}${E} ∥ ${B}${C}`, w: T`The side ${A}${B} is the transversal.`, hot: ["de", "bc"] });
+    L.beat({ title: T`In Δ${t1} and Δ${t2}`, m: [`∠${D}${A}${E} ≅ ∠${B}${A}${C}`], r: T`common angle`, w: T`Both triangles have the corner ${A}.`, hot: [] });
+    L.beat({ kind: "theorem", key: true, title: T`So the triangles are similar`, m: [`Δ${s1} ~ Δ${s2}`], r: T`AA test of similarity`, w: T`Two pairs of equal angles are enough.`, hot: ["de", "bc"] });
+    L.answers.push(`Δ${s1} ~ Δ${s2}`);
+    if (v.sides !== "no") {
+      const line = [[0, 1], [1, 2], [0, 2]].map(([i, j]) => `${s1[i]}${s1[j]}/${s2[i]}${s2[j]}`).join(" = ");
+      L.beat({ key: true, title: T`The ratio of the corresponding sides`, m: [line], r: T`corresponding sides of similar triangles`, w: T`Corresponding sides are in the same ratio.`, hot: ["de", "bc"] });
+      L.answers.push(line);
+    }
     done(L);
   }
 });
