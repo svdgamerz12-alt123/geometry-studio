@@ -1155,7 +1155,13 @@ const table = {"over half":"பாதிக்கு மேல்",
 "The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"ஹோலோகிராம் இப்போது உங்கள் வரைபடத்தைத் தானே கண்டறிந்து அதன் மேல் அமர்கிறது, அதனால் அதன் நீளங்கள் உங்களுடையவற்றுடன் பொருந்துகின்றன.",
 "Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"கைபேசியை நகர்த்தினாலும் மீண்டும் எடுத்தாலும், ஹோலோகிராம் உங்கள் வரைபடத்தைத் தேடி அதற்கே திரும்பும்.",
 "A cloth or a table is no longer taken for your page.":"துணியோ மேசையோ இனி உங்கள் பக்கமாகக் கருதப்படாது.",
-"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"புதிய ⟳ பொத்தான் எழுத்துகள் உட்பட முழு ஹோலோகிராம் திரையையும் உங்கள் பக்கம் திருப்புகிறது."
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"புதிய ⟳ பொத்தான் எழுத்துகள் உட்பட முழு ஹோலோகிராம் திரையையும் உங்கள் பக்கம் திருப்புகிறது.",
+"Hologram":"ஹோலோகிராம்",
+"Double tap to scan again":"மீண்டும் ஸ்கேன் செய்ய இருமுறை தட்டவும்",
+"Double tap the drawing to scan again.":"மீண்டும் ஸ்கேன் செய்ய வரைபடத்தின் மீது இருமுறை தட்டவும்.",
+"Scanning…":"ஸ்கேன் செய்கிறது…",
+"Could not see your drawing. Keep all of it in view and double tap again.":"உங்கள் வரைபடம் தெரியவில்லை. அது முழுவதும் தெரியும்படி வைத்து மீண்டும் இருமுறை தட்டவும்.",
+"Small bug fixes.":"சிறு பிழைகள் சரிசெய்யப்பட்டன."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);

@@ -5714,7 +5714,13 @@ const table = {"over half":"आधे से अधिक",
 "The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.":"होलोग्राम अब आपकी आकृति खुद खोजकर उसी पर बैठता है, इसलिए उसकी लंबाइयाँ आपकी लंबाइयों से मिलती हैं।",
 "Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.":"फ़ोन हिलाएँ या दोबारा उठाएँ, तो होलोग्राम आपकी आकृति खोजकर उस पर लौट आता है।",
 "A cloth or a table is no longer taken for your page.":"कपड़े या मेज़ को अब आपका पन्ना नहीं समझा जाता।",
-"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"नया ⟳ बटन पूरे होलोग्राम स्क्रीन को, अक्षरों और शब्दों समेत, आपकी ओर घुमा देता है।"
+"A new ⟳ button turns the whole hologram screen, letters and words, to face you.":"नया ⟳ बटन पूरे होलोग्राम स्क्रीन को, अक्षरों और शब्दों समेत, आपकी ओर घुमा देता है।",
+"Hologram":"होलोग्राम",
+"Double tap to scan again":"दोबारा स्कैन के लिए दो बार टैप करें",
+"Double tap the drawing to scan again.":"दोबारा स्कैन के लिए आकृति पर दो बार टैप करें।",
+"Scanning…":"स्कैन हो रहा है…",
+"Could not see your drawing. Keep all of it in view and double tap again.":"आपकी आकृति नहीं दिखी। पूरी आकृति दृश्य में रखें और फिर दो बार टैप करें।",
+"Small bug fixes.":"कुछ छोटी गड़बड़ियाँ ठीक की गईं।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);

@@ -48,9 +48,14 @@ function build() {
   ui.preview.onclick = preview;
   ui.lock.onclick = lock;
   ui.turn.onclick = () => { app.setTurn((angle() + 90) % 360); turned(); measure(); if (L.phase === "place" && !L.moved && !L.demo && !L.ar && L.source) setT(fit(view())); };
-  ui.move.onclick = () => { freed(!L.free); };
+  ui.move.onclick = () => {
+    freed(!L.free);
+    if (!L.free || L.phase !== "place") return;
+    const V = view(), out = L.rings.some(r => { const p = toCanvas(V, r); return !(p[0] > 24 && p[0] < V.W - 24 && p[1] > 24 && p[1] < V.H - 24); });
+    if (out) { if (L.ar && L.ar.K) L.ar.K.drop(); setT(fit(V)); L.T0 = L.T; if (L.ar) L.ar.T = null; } // brought back where the fingers can reach it
+  };
   ui.realign.onclick = () => {
-    L.back = L.i; L.moved = false; L.seekFrom = performance.now() + 5000; // time to move it by hand, before it is looked for again
+    L.back = L.i; L.moved = false; L.seekFrom = performance.now() + 900; // looked for again at once; a finger on a ring takes over
     if (L.ar && L.ar.K) { L.ar.K.forget(); L.ar.T = null; }
     if (L.ar && L.ar.me.state !== "held") afresh(view(), true);
     place(); freed(true);
@@ -96,14 +101,14 @@ function turned() {
 
 /* ---------- finding the student's drawing ---------- */
 /* js/find.js looks for it beside the page (js/find-worker.js), so the camera picture never waits; js/hold.js stays on it */
-let finder = null, answer_ = null;
+let finder = null, answer_ = null, asked = 0, focusing = 0;
 function ask(I, o, answer) {
   if (!finder) try {
     finder = new Worker("js/find-worker.js");
-    finder.onmessage = e => { const f = answer_; answer_ = null; if (f) f(e.data); };
+    finder.onmessage = e => { if (e.data.id !== asked) return; const f = answer_; answer_ = null; if (f) f(e.data.a); }; // an answer to an earlier question is dropped
     finder.onerror = () => { forgetFinder(true); };
   } catch (e) { return setTimeout(() => answer(null), 500); }
-  answer_ = answer; finder.postMessage({ I, o });
+  answer_ = answer; finder.postMessage({ id: ++asked, I, o });
 }
 function forgetFinder(tell) {
   const f = answer_; answer_ = null;
@@ -111,6 +116,7 @@ function forgetFinder(tell) {
   if (tell && f) setTimeout(() => f(null), 1000);
 }
 const baseStrokes = () => firstSteps().flatMap(s => s.strokes);
+const figureStrokes = () => L.plan.steps.flatMap(s => s.strokes);
 /* what is on the paper by now, as far as it is known */
 function known() { if (L && L.ar && L.ar.K) L.ar.K.drawn(L.drawn.length ? L.drawn : baseStrokes(), baseStrokes()); }
 /* the bend of the student's own drawing and page: what is still to be drawn is bent the same way, so that it fits on to it */
@@ -139,28 +145,38 @@ function arrived() {
 }
 /* the plain hologram: the phone rests over the paper, and the drawing is looked for in the picture as it stands */
 let seeking = false;
-function seekFlat() {
+/* Plain mode: looks for the drawing in the newest picture. `how.asked`: the student asked for it, by two taps at `how.tap` */
+function seekFlat(how = {}) {
   if (seeking || !g.Hold || !sizeOf(L.source)[0]) return;
-  const strokes = L.drawn.length ? L.drawn : baseStrokes(), shape = g.Hold.keeper({}, null);
-  shape.drawn(strokes);
+  const base = baseStrokes(), strokes = L.drawn.length ? L.drawn : base, shape = g.Hold.keeper({}, null);
+  shape.figure(figureStrokes()); shape.drawn(strokes, base);
   if (shape.lone || shape.model.length < 8) return; // one straight line alone could be any ruled line: no guessing
-  const shot = grab(true), k = Math.min(1, 360 / Math.min(shot.width, shot.height)), W = Math.round(shot.width * k), H = Math.round(shot.height * k);
+  const shot = grab(true), k = Math.min(1, (how.asked ? 432 : 360) / Math.min(shot.width, shot.height)), W = Math.round(shot.width * k), H = Math.round(shot.height * k);
   if (small.width !== W || small.height !== H) { small.width = W; small.height = H; }
   sc.drawImage(proc, 0, 0, W, H);
-  const I = Trace.grey(sc.getImageData(0, 0, W, H).data, W, H, true), F = 0.78 * Math.max(W, H), lesson = L, phase = L.phase;
+  const I = Trace.grey(sc.getImageData(0, 0, W, H).data, W, H, true), F = 0.78 * Math.max(W, H), lesson = L, phase = L.phase, n = L.plan.anchor;
+  const o = { F, up: null, model: shape.model, rest: shape.rest, first: shape.nBase, whole: phase === "place" || !!how.asked, far: [0.026 * W, 0.115 * W], turn: [0, Math.PI] };
+  const tries = [];
+  if (how.tap) tries.push(Object.assign({ at: [how.tap[0] * W, how.tap[1] * H, 0.4 * W] }, o));
+  /* first much as it was seen last, which is many times quicker; then anywhere */
+  else if (phase === "trace" && L.T) { const s = L.T.s * k; tries.push(Object.assign({}, o, { turn: [Math.atan2(L.T.im, L.T.re), 0.6], far: [0.75 * s, 1.35 * s] })); }
+  tries.push(o);
   seeking = true;
-  ask(I, { F, up: null, model: shape.model, far: [0.026 * W, 0.115 * W], turn: [0, Math.PI] }, a => {
+  const next = () => ask(I, tries.shift(), a => {
+    if (L !== lesson || L.ar || L.phase !== phase || (phase === "place" && !how.asked && (L.moved || L.drag))) { seeking = false; return; }
+    const good = a && (a.sure || (how.asked && wellSeen(a)));
+    if (!good && tries.length) return next();
     seeking = false;
-    if (L !== lesson || L.ar || L.phase !== phase || !a || !a.sure || (phase === "place" && (L.moved || L.drag))) return;
+    if (!good) { if (how.asked) notFound(); return; }
     const at = p => { const v = [0, 1, 2].map(i => a.R[3 * i] * p[0] - a.R[3 * i + 1] * p[1] + a.t[i]); return [(F * v[0] / v[2] + W / 2) / k - 0.5, (F * v[1] / v[2] + H / 2) / k - 0.5]; };
-    const n = L.plan.anchor;
     const now = Trace.transform(n.a.p, n.b.p, at(n.a.p), at(n.b.p));
     /* found where it already is, to within a millimetre and a half: nothing to do */
-    if (phase === "trace" && [n.a.p, n.b.p].every(p => Math.hypot(now.map(p)[0] - L.T.map(p)[0], now.map(p)[1] - L.T.map(p)[1]) < 0.15 * L.T.s)) { if (L.lost > 5) toast(""); L.lost = 0; return; }
+    if (phase === "trace" && [n.a.p, n.b.p].every(p => Math.hypot(now.map(p)[0] - L.T.map(p)[0], now.map(p)[1] - L.T.map(p)[1]) < 0.15 * L.T.s)) { if (L.lost > 5 || how.asked) toast(how.asked ? "✓ " + T`Found your drawing` : "", true); L.lost = 0; return; }
     setT(now);
-    if (phase === "place") return lock();
+    if (phase === "place") { L.moved = false; return lock(); }
     L.T0 = L.T; L.lost = 0; L.clean = null; L.small = null; L.seen = null; toast("✓ " + T`Found your drawing`, true);
   });
+  next();
   return true;
 }
 /* is the picture otherwise than it was? */
@@ -168,6 +184,25 @@ function changed(a, b) {
   if (!b || a.length !== b.length) return true;
   let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 14) n++;
   return n / a.length > 0.003;
+}
+/* good enough when the student has asked and is watching: a little less than is needed to move it unasked */
+const wellSeen = a => a.v > 0.7 && a.share > 0.75 && a.lead > 0.03 && a.inside > 0.95 && a.open < 0.25;
+const notFound = () => toast(T`Could not see your drawing. Keep all of it in view and double tap again.`, false, false, 5000);
+/* two taps on the camera picture: everything that was taken for the page is forgotten and it is looked at afresh */
+function rescan(point) {
+  if (L.demo || !L.source || !g.Hold) return;
+  const V = view(), [w, h] = sizeOfFrame();
+  const tap = [((point[0] - V.ox) / V.k - 0.5) / w, ((point[1] - V.oy) / V.k - 0.5) / h]; // where the finger is, in the camera picture
+  forgetFinder(); seeking = false; // a look that is under way is given up
+  L.drag = null; L.seekFrom = 0; freed(false);
+  toast(T`Scanning…`, false, false, 8000);
+  if (!L.ar) { if (!seekFlat({ asked: true, tap })) notFound(); return; }
+  const K = L.ar.K, lesson = L;
+  if (!K) return notFound();
+  K.forget(); L.ar.T = null;
+  /* near the finger first, then anywhere */
+  const look = near_ => K.seek(performance.now(), { fresh: true, any: true, tap: near_, accept: wellSeen, then: () => { if (L === lesson) toast("✓ " + T`Found your drawing`, true); }, miss: () => { if (L !== lesson || !L.ar || L.ar.K !== K) return; if (near_) setTimeout(() => L === lesson && look(null), 0); else notFound(); } });
+  if (!look(tap)) notFound();
 }
 
 /* ---------- voice and chime ---------- */
@@ -457,7 +492,7 @@ function panel(phase) {
 }
 const firstSteps = () => L.plan.steps.slice(0, L.plan.anchor.upTo + 1);
 const ringText = () => T`Tap Move, then drag the gold rings onto ${L.plan.anchor.a.label} and ${L.plan.anchor.b.label} of your drawing.`;
-const placeText = () => [...(L.drawn.length ? [] : [T`Draw this first:`, ...firstSteps().map(s => s.text)]), T`The hologram sits on your drawing by itself once it is seen.`, ringText()].join(" ");
+const placeText = () => [...(L.drawn.length ? [] : [T`Draw this first:`, ...firstSteps().map(s => s.text)]), T`The hologram sits on your drawing by itself once it is seen.`, ...(app.doubleTap() ? [T`Double tap the drawing to scan again.`] : []), ringText()].join(" ");
 function setT(t) { const a = L.plan.anchor; L.T = t; L.rings = [t.map(a.a.p), t.map(a.b.p)]; }
 /* the hologram is on the camera picture from the start: the first lines are acted out there, and it can be
    moved about, turned and resized until it lies on the student's own first lines */
@@ -713,7 +748,17 @@ function touching() {
     if (!L || !f) return;
     if (L.ar && L.phase === "place" && L.free && f.far > 8 && !fingers.size) L.ar.settle = true; // the hologram was moved: from here on it stays where it is
     L.drag = null;
-    if (e.type === "pointerup" && L.phase === "place" && !fingers.size && f.far < 8 && performance.now() - f.since < 400) focusAt(view(), f.at);
+    const now = performance.now();
+    if (e.type !== "pointerup" || fingers.size || f.far >= 12 || now - f.since >= 400) return;
+    const two = app.doubleTap(), last = L.tapped;
+    if (two && last && now - last.at < 450 && Math.hypot(f.at[0] - last.p[0], f.at[1] - last.p[1]) < 60) { L.tapped = null; clearTimeout(focusing); return rescan(f.at); }
+    L.tapped = { at: now, p: f.at };
+    /* a single tap sharpens the picture there; with two taps in use, it waits to see whether a second one follows */
+    if (L.phase !== "place") return;
+    const lesson = L, spot = f.at;
+    clearTimeout(focusing);
+    if (two) focusing = setTimeout(() => { if (L === lesson && L.phase === "place") focusAt(view(), spot); }, 470);
+    else focusAt(view(), spot);
   };
   cv.addEventListener("pointerup", up);
   cv.addEventListener("pointercancel", up);
@@ -807,7 +852,7 @@ async function advanced(on) {
   const V = view(), was = L.source && places(V);
   L.ar = { me: newHold(V), orbit: { round: -0.35, tilt: 0.72, still: false }, fresh: false, seen: -1, wanted: false, settle: false, area: null, saver: 0, since: performance.now(), trouble: "", told: 0, given: 0, missed: 0, judged: performance.now(), drawn: 0, busy: 0, calm: 0 };
   save(modest() ? 1 : 0);
-  if (g.Hold && !L.demo) { L.ar.K = g.Hold.keeper(L.ar.me, ask); L.ar.K.around(L.box); L.ar.T = null; known(); }
+  if (g.Hold && !L.demo) { L.ar.K = g.Hold.keeper(L.ar.me, ask); L.ar.K.around(L.box); L.ar.T = null; L.ar.K.figure(figureStrokes()); known(); }
   root.classList.add("solid");
   if (L.demo) { L.T = fit(V); return; }
   if (video.requestVideoFrameCallback) nextFrame();
@@ -1076,7 +1121,7 @@ function close() {
   if (video.srcObject) { stopCamera(video.srcObject); video.srcObject = null; }
   if (wake) { wake.release().catch(() => {}); wake = null; }
   if (L.ar) letGo();
-  forgetFinder(); seeking = false;
+  forgetFinder(); seeking = false; clearTimeout(focusing);
   L = null;
   app.hush();
   root.hidden = true;

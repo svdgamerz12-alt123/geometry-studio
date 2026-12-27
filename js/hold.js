@@ -65,7 +65,10 @@ function keeper(me, ask) {
   const outward = n => [(K.T.re * n[0] - K.T.im * n[1]) / K.T.s, (K.T.im * n[0] + K.T.re * n[1]) / K.T.s], inward = n => [(K.T.re * n[0] + K.T.im * n[1]) / K.T.s, (K.T.re * n[1] - K.T.im * n[0]) / K.T.s];
 
   /* the strokes known to be on the paper; `base`: the first of them, which are certainly there */
-  K.drawn = (strokes, base) => { K.strokes = strokes; K.model = sample(strokes); K.base = base ? sample(base) : []; K.alone = K.telling(); K.lone = !K.alone && oneWay(); };
+  K.drawn = (strokes, base) => { K.strokes = strokes; K.model = sample(strokes); K.base = base ? sample(base) : []; K.nBase = base ? (base.filter(s => s.role !== "build").length || base.length) : 0; K.alone = K.telling(); K.lone = !K.alone && oneWay(); others(); };
+  /* every stroke of the figure: those not drawn yet may be on the page all the same, and then they tell one place from another */
+  K.figure = strokes => { K.all = strokes; others(); };
+  const others = () => { const not = used => (K.all || []).filter(s => !used.includes(s)); const a = not(K.strokes), b = not(K.strokes.slice(0, K.nBase || 0)); K.rest = a.length ? sample(a) : []; K.restBase = b.length ? sample(b) : []; };
   /* nothing but straight lines, all running one way */
   const oneWay = () => K.model.length > 0 && K.model.every(q => Math.abs(q.n[0] * K.model[0].n[0] + q.n[1] * K.model[0].n[1]) > 0.97);
   /* the part of the page that is remembered: round the whole figure */
@@ -111,18 +114,20 @@ function keeper(me, ask) {
     const other = o.fresh ? [] : K.page.filter((q, i) => q.good !== 0 && i % Math.max(1, Math.round(K.page.length / 90)) === 0).map(q => ({ p: q.p, n: q.n, s: -1, h: q.h }));
     /* a quick look for the drawing much as it was seen last, then a wider one, then a part of the full circle: none takes long, and the likely comes first */
     const n = K.far && !o.any ? K.tries % 3 : 1, part = Math.floor(K.tries / 3) % 4, round = K.far && n === 2 ? [1.7, -1.7, 2.8, -2.8][part] : 0;
-    const far = K.far ? (n ? [0.55, 1.8] : [0.76, 1.3]).map(k => k * K.far * I.w) : [0.026 * I.w, 0.115 * I.w], reach = !K.far ? 0.8 : [0.62, 1.05, 0.62][n];
+    const far = K.far ? (n ? [0.55, 1.8] : [0.76, 1.3]).map(k => k * K.far * I.w) : [0.026 * I.w, 0.115 * I.w], reach = o.any ? Math.PI : !K.far ? 0.8 : [0.62, 1.05, 0.62][n];
     let turn_ = [K.turn + round, reach], range = far, at = null;
-    if (!K.far) turn_ = [[0, 1.6, -1.6, 3.14][K.tries % 4], reach]; // never seen yet: the page may lie any way round
+    if (!K.far) turn_ = [o.any ? 0 : [0, 1.6, -1.6, 3.14][K.tries % 4], reach]; // never seen yet: the page may lie any way round
+    if (o.tap) at = [o.tap[0] * I.w, o.tap[1] * I.h, 0.4 * I.w]; // the student pointed at the drawing
     if (o.near) { const a = o.near, F0 = F, p = middle(), v = turn(a.R, [p[0], p[1], 0]), Z = v[2] + a.t[2]; turn_ = [o.turned, 0.27]; range = [0.86 * F / a.t[2], 1.16 * F / a.t[2]]; at = [F0 * (v[0] + a.t[0]) / Z + I.w / 2, F0 * (v[1] + a.t[1]) / Z + I.h / 2, 0.24 * I.w]; }
     K.busy = true; K.sent = t; K.now = t;
     const ticket = K.ticket, drawing = K.base.length && K.tries % 4 === 3 ? K.base : K.model; // a later line that was taken for drawn, and is not, must not hide the whole drawing
-    ask(I, { F, up, model: drawing.length ? drawing.concat(other) : other.map(q => Object.assign(q, { s: 0 })), far: range, turn: turn_, at, lone: !!K.lone }, a => {
+    const rest = drawing === K.base ? K.restBase : K.rest;
+    ask(I, { F, up, model: drawing.length ? drawing.concat(other) : other.map(q => Object.assign(q, { s: 0 })), rest, first: K.nBase, whole: !!o.fresh, far: range, turn: turn_, at, lone: !!K.lone }, a => {
       if (ticket !== K.ticket) return;
       K.busy = false; K.tries++; K.last = a;
       /* it took a while and the phone went on moving: a quick second look, now that it is known where to look */
       if (a && a.sure && !o.near && !o.accept && K.now - t > 90) { K.seek(K.now, Object.assign({}, o, { near: a, turned: turnOf(a.R) })); return; }
-      if (a && o.near) a.sure = !K.lone && a.v > 0.75 && a.share > 0.8 && a.v - a.rival > 0.05 && (a.pageIn < 30 || a.pageOn > 0.7);
+      if (a && o.near) a.sure = !K.lone && a.v > 0.75 && a.share > 0.8 && a.lead > 0.05 && (a.pageIn < 30 || a.pageOn > 0.7) && (!o.fresh || a.inside > 0.97);
       if (a && a.sure && (!o.accept || o.accept(a))) { settle(a, I, t); if (o.then) o.then(a); }
       else if (o.miss) o.miss(a);
     });

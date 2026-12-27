@@ -10,7 +10,7 @@ const store = {
 };
 const deviceLang = () => (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => I.has(l)) || "en";
 /* kept in this browser only: one person's choices never change anyone else's copy of the app */
-const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", list: "cards", allSteps: false }, store.get("gs-settings"));
+const settings = Object.assign({ skin: "premium", voice: true, voiceName: "", voiceRate: 1, voiceLang: "", subs: true, theme: "dark", size: 1, speed: 1, lang: "", tab: "ask", mode: "construct", anim: "full", full: "glass", list: "cards", allSteps: false, dtap: false }, store.get("gs-settings"));
 let type = null, scene = null, voiced = null, applied = null, shown = -2, spoken = -1;
 let solved = null; // the problem on the solver's screen
 let diagrams = []; // what was read from the diagrams of the last photo
@@ -745,6 +745,7 @@ holo.onclick = () => {
     scene, lend: player.lend, look: "premium-paper",
     advanced: !!settings.holo3d, setAdvanced: on => { settings.holo3d = on; store.set("gs-settings", settings); },
     turn: () => +settings.holoTurn || 0, setTurn: a => { settings.holoTurn = a; store.set("gs-settings", settings); },
+    doubleTap: () => !!settings.dtap,
     voiceOn: () => settings.voice && Voice.supported, setVoice, hush, busy: () => settings.voice && Voice.busy(),
     speak: words => { if (settings.voice) say(aloud(words)); },
     line: i => { const s = voiced.steps[i]; return (s.note ? s.note.say + ". " : "") + s.text; },
@@ -770,7 +771,7 @@ function apply() {
   b.setAttribute("aria-pressed", on); b.disabled = !Voice.supported;
   $("voiceNote").hidden = speaks;
   $("voiceNote").textContent = !Voice.supported ? T`This browser cannot read aloud. Open the app in Chrome, Edge or Safari to hear the voice.` : T`This device has no voice for this language. Add it in your phone's text-to-speech settings.`;
-  for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"]]) $(id).checked = !!settings[key];
+  for (const [id, key] of [["voiceOn", "voice"], ["subs", "subs"], ["doubleTap", "dtap"]]) $(id).checked = !!settings[key];
   for (const [id, key] of [["fullStyle", "full"], ["listStyle", "list"], ["voiceRate", "voiceRate"], ["theme", "theme"], ["size", "size"], ["speed", "speed"], ["pace", "speed"], ["solveAnim", "anim"]]) $(id).value = String(settings[key]);
   $("solved").classList.toggle("nosubs", !settings.subs);
   document.body.classList.toggle("allsteps", !!settings.allSteps);
@@ -795,6 +796,7 @@ $("solveAnim").onchange = e => { settings.anim = e.target.value; apply(); };
 $("fullStyle").onchange = e => { settings.full = e.target.value; apply(); };
 $("listStyle").onchange = e => { settings.list = e.target.value; apply(); listReady(); };
 $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
+$("doubleTap").onchange = e => { settings.dtap = e.target.checked; apply(); };
 for (const id of ["voiceRate", "theme", "size", "speed", "skin"]) $(id).onchange = e => { settings[id] = id === "theme" || id === "skin" ? e.target.value : +e.target.value; apply(); };
 $("pace").onchange = e => { settings.speed = +e.target.value; apply(); };
 function listVoices() {

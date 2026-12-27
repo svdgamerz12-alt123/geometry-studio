@@ -63,6 +63,12 @@ try { var s = JSON.parse(localStorage.getItem("gs-settings")) || {}, d = documen
     </div>
   </details>
   <details class="set">
+    <summary><span class="set-name" data-t>Hologram</span><small></small></summary>
+    <div class="set-body">
+      <label class="check"><input type="checkbox" id="doubleTap"> <span data-t>Double tap to scan again</span></label>
+    </div>
+  </details>
+  <details class="set">
     <summary><span class="set-name" data-t>Appearance</span><small></small></summary>
     <div class="set-body">
       <label class="field"><span data-t>Design</span><select id="skin"><option value="premium" data-t>Premium</option><option value="classic" data-t>Classic</option></select></label>

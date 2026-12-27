@@ -97,15 +97,20 @@ function search(I, o) {
     return { X, Y, B, n: list.length };
   };
   const value = (L, x, y) => { let s = 0; for (let i = 0; i < L.n; i++) { const u = x + L.X[i], v = y + L.Y[i]; if (u > 0 && v > 0 && u < W && v < H) s += T[L.B[i]][v * W + u]; } return s / L.n; };
+  /* the same maps in one block with an empty border round each, wide enough for the model at its largest: the rough search
+     below then needs no test for the edges, and is several times as fast */
+  const R_ = Math.ceil(Math.max(...all.map(q => Math.hypot(q.p[0] - mx, q.p[1] - my))) * hi * 1.1 / K) + 2, WP = W + 2 * R_, AREA = WP * (H + 2 * R_), A = new Float32Array(AREA * T.length);
+  T.forEach((f, k) => { for (let y = 1; y < H; y++) A.set(f.subarray(y * W + 1, y * W + W), k * AREA + (y + R_) * WP + R_ + 1); });
   let floor = 0.25;
   if (o.at) { const p = to(o.at[0], o.at[1], 0), r = o.at[2] / K; if (p) { x0 = Math.max(x0, Math.round(p[0] - r)); x1 = Math.min(x1, Math.round(p[0] + r)); y0 = Math.max(y0, Math.round(p[1] - r)); y1 = Math.min(y1, Math.round(p[1] + r)); } } // the middle of the model is known to lie near
   for (let a = mid_ - reach; a <= mid_ + reach + 1e-9; a += dt) for (let s = lo; s <= hi * 1.001; s *= ds) {
-    const L = lay(few, a, s);
-    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) {
-      let t = 0; const n = L.n, half = n >> 1;
-      for (let i = 0; i < half; i++) { const u = x + L.X[i], v = y + L.Y[i]; if (u > 0 && v > 0 && u < W && v < H) t += T[L.B[i]][v * W + u]; }
+    const L = lay(few, a, s), n = L.n, half = n >> 1, at = new Int32Array(n);
+    for (let i = 0; i < n; i++) at[i] = L.B[i] * AREA + L.Y[i] * WP + L.X[i];
+    for (let y = y0; y <= y1; y += 2) for (let x = x0, base = (y + R_) * WP + x0 + R_; x <= x1; x += 2, base += 2) {
+      let t = 0;
+      for (let i = 0; i < half; i++) t += A[base + at[i]];
       if (t < 0.5 * floor * half) continue;
-      for (let i = half; i < n; i++) { const u = x + L.X[i], v = y + L.Y[i]; if (u > 0 && v > 0 && u < W && v < H) t += T[L.B[i]][v * W + u]; }
+      for (let i = half; i < n; i++) t += A[base + at[i]];
       t /= n; if (t < floor) continue;
       best.push({ v: t, a, s, x, y }); if (best.length > 600) { best.sort((p, q) => q.v - p.v); best.length = 200; floor = best[199].v; }
     }
@@ -228,7 +233,7 @@ function look(I, o) {
   const rough = found.slice(0, o.at ? 8 : 14).map(c => fit(I, half, c, [0.6, 0.32], o.slant || 0.2)).filter(f => f && f.seen > 0.3).sort((a, b) => b.on * (0.5 + b.seen) - a.on * (0.5 + a.seen));
   const at = (f, p) => [0, 1, 2].map(i => f.R[3 * i] * p[0] + f.R[3 * i + 1] * p[1] + f.t[i]), ends = [drawn[0], drawn[drawn.length >> 2], drawn[drawn.length >> 1], drawn[drawn.length * 3 >> 2], drawn[drawn.length - 1]].map(q => q.p);
   const unlike = (e, f) => Math.max(...ends.map(p => { const a = at(e, p), b = at(f, p); return Math.hypot(a[0] / a[2] - b[0] / b[2], a[1] / a[2] - b[1] / b[2]) * a[2]; }));
-  const apart = []; for (const r of rough) { if (apart.length < (o.at ? 4 : 6) && !apart.some(a => unlike(a, r) < 0.3)) apart.push(r); } // a few that differ: the best must stand out from the others
+  const apart = []; for (const r of rough) { if (apart.length < (o.at ? 4 : o.rest && o.rest.length ? 9 : 6) && !apart.some(a => unlike(a, r) < 0.3)) apart.push(r); } // a few that differ: the best must stand out from the others
   for (const c of apart) {
     const f = fit(I, of, c, [0.22, 0.13], o.slant || 0.2); if (!f || f.seen < 0.35) continue;
     /* a pencil line is darker than a ruling: what is remembered to be dark has to be darker than the rest here too */
@@ -236,9 +241,16 @@ function look(I, o) {
     let a = 0, b = 0; for (let i = 0; i < f.off.length; i++) if (f.inView[i]) { a += say[i]; if (Math.abs(f.off[i]) < 0.13) b += say[i] * (o.model[i].h ? Math.max(0.25, Math.min(1, 1.45 - 1.5 * Math.abs(Math.log(f.dark[i] / o.model[i].h) - mid))) : 1); }
     f.v = b / Math.max(1e-9, a) * Math.min(1, 0.6 + 0.4 * f.seen / 0.8) * evenness(f, o.model); good.push(f);
   }
-  good.sort((a, b) => b.v - a.v);
+  if (o.rest && o.rest.length) for (const f of good) f.more = f.v > 0.6 ? more(I, o, f, least) : 0;
+  good.sort((a, b) => worth(b) - worth(a));
   const best = good[0]; if (!best) return null;
-  const other = good.find(f => unlike(best, f) > 0.5); best.rival = other ? other.v : 0;
+  /* two places that the whole figure brings together were one place all along, and no rivals */
+  const refined = f => { if (f.more >= 8 && drawn.length === o.model.length) whole(I, of, f, unlike); return f; }; // a remembered page pins the lean already
+  refined(best);
+  const other = good.find(f => f !== best && unlike(best, refined(f)) > 0.5); best.rival = other ? other.v : 0;
+  best.lead = worth(best) - (other ? worth(other) : 0);
+  /* how much of the drawing that is looked for lies inside the picture */
+  { let a = 0, b = 0; o.model.forEach((q, i) => { if (q.s < 0 || q.s >= (o.first || Infinity)) return; a++; if (best.inView[i]) b++; }); best.inside = a ? b / a : 0; }
   /* stroke by stroke */
   const n = {}, m = {}; o.model.forEach((q, i) => { if (q.s < 0 || !best.inView[i]) return; n[q.s] = (n[q.s] || 0) + 1; if (Math.abs(best.off[i]) < 0.15) m[q.s] = (m[q.s] || 0) + 1; });
   best.share = Object.keys(n).length ? Math.min(...Object.keys(n).map(k => n[k] < 5 ? 1 : (m[k] || 0) / n[k])) : 0;
@@ -246,9 +258,21 @@ function look(I, o) {
     o.model.forEach((q, i) => { if (q.s < 0 && best.inView[i]) { const on = Math.abs(best.off[i]) < 0.13, k = (way[i] - most + 6) % 6; a++; if (on) b++; if (k > 1 && k < 5) { c++; if (on) d++; } } });
     best.pageIn = a; best.pageOn = a ? b / a : 1; best.crossOn = c >= 8 ? d / c : 1; best.shares = Object.keys(n).map(k => +((m[k] || 0) / n[k]).toFixed(2)); }
   best.open = Math.max(...ends.map(p => open(I, o, best, p))) / (o.F / best.t[2]) * 0.6; // cm, for lines found to within half a dot
-  best.sure = best.v > 0.78 && best.share > 0.85 && best.v - best.rival > (o.model.length > 1.6 * drawn.length ? 0.12 : 0.08) && best.open < 0.12 && (best.pageIn < 30 || (best.pageOn > 0.72 && best.crossOn > 0.5));
+  /* placed for the first time, or anew, the first drawing has to be in the picture as a whole: a part of something else that runs
+     out of the picture proves nothing */
+  best.sure = best.v > 0.78 && best.share > 0.85 && best.lead > (o.model.length > 1.6 * drawn.length ? 0.12 : 0.08) && best.open < 0.12 && (best.pageIn < 30 || (best.pageOn > 0.72 && best.crossOn > 0.5)) && (!o.whole || best.inside > 0.97);
   if (o.lone) best.sure = false; // straight lines all one way: on ruled paper they cannot be told from the rulings, so no guess is made
+  delete best.seenRest;
   return best;
+}
+/* With much of the figure on the page, the place is fitted once more to all of it that was seen. The first drawing alone cannot
+   tell how the page leans; the whole figure can. */
+function whole(I, o, best, unlike) {
+  const model = o.model.concat(best.seenRest), f = fit(I, Object.assign({}, o, { model }), best, [0.45, 0.3, 0.2, 0.13], o.slant || 0.2);
+  if (!f || unlike(best, f) > 1) return;
+  let was = 0, now = 0; o.model.forEach((q, i) => { if (q.s < 0) return; if (Math.abs(best.off[i]) < 0.15) was++; if (Math.abs(f.off[i]) < 0.15) now++; });
+  if (now < 0.85 * was) return; // the first drawing must stay where it was
+  best.R = f.R; best.t = f.t;
 }
 /* one hand with one pencil drew every stroke: a place where one of them is much fainter than the others has most likely
    taken a ruling of the page for a line of the drawing */
@@ -257,6 +281,31 @@ function evenness(f, model) {
   const mid = Object.values(dark).filter(v => v.length >= 6).map(v => v.sort((a, b) => a - b)[v.length >> 1]);
   return mid.length < 2 ? 1 : Math.min(1, 0.5 + Math.min(...mid) / Math.max(...mid));
 }
+/* The rest of the figure. Whatever of it is on the page already speaks for a place: a circle of another size taken for the first
+   one explains nothing else. A line counts, in centimetres, where it runs on smoothly, which a ruling that crosses a slanted
+   stroke, or only touches a circle, does not for long */
+function more(I, o, f, least) {
+  const { R, t } = f, F = o.F, cx = I.w / 2 - 0.5, cy = I.h / 2 - 0.5;
+  let len = 0, run = 0, last = 0, s = null, gap = 0, prev = null;
+  const lately = []; f.seenRest = [];
+  for (const q of o.rest) {
+    if (q.s !== s) { s = q.s; run = 0; prev = q; }
+    gap = Math.hypot(q.p[0] - prev.p[0], q.p[1] - prev.p[1]); prev = q;
+    const X = R[0] * q.p[0] + R[1] * q.p[1] + t[0], Y = R[3] * q.p[0] + R[4] * q.p[1] + t[1], Z = R[6] * q.p[0] + R[7] * q.p[1] + t[2]; if (!(Z > 1)) { run = 0; continue; }
+    const u = F * X / Z + cx, v = F * Y / Z + cy, X2 = X - 0.1 * (R[0] * q.n[1] - R[1] * q.n[0]), Y2 = Y - 0.1 * (R[3] * q.n[1] - R[4] * q.n[0]), Z2 = Z - 0.1 * (R[6] * q.n[1] - R[7] * q.n[0]);
+    let nx = -(F * Y2 / Z2 + cy - v), ny = F * X2 / Z2 + cx - u; const l = Math.hypot(nx, ny) || 1, dots = F / Z; nx /= l; ny /= l;
+    const m = across(I, u, v, nx, ny, 0.4 * dots, Math.max(2, 0.09 * dots), least);
+    let near = 1e9; for (let i = 0; i < m; i++) if (Math.abs(where[i]) < Math.abs(near)) near = where[i];
+    if (near === 1e9) { run = 0; continue; }
+    near /= dots;
+    run = run && Math.abs(near - last) < 0.07 ? run + 1 : 1; last = near;
+    lately.push(q); if (lately.length > 5) lately.shift();
+    if (run >= 5) { len += gap * (run === 5 ? 5 : 1); if (run === 5) f.seenRest.push(...lately); else f.seenRest.push(q); }
+  }
+  return len;
+}
+/* how good a place is, everything counted */
+const worth = f => f.v + 0.012 * Math.max(0, Math.min(25, (f.more || 0) - 3));
 /* how dark a line must be against the paper beside it to count */
 function threshold(I) {
   const v = []; for (let y = 7; y < I.h - 7; y += 9) for (let x = 7; x < I.w - 7; x += 9) v.push(Math.abs(I.d[y * I.w + x] - I.d[y * I.w + x + 2]));

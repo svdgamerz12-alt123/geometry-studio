@@ -3,5 +3,5 @@ importScripts("find.js");
 onmessage = e => {
   let a = null;
   try { a = self.Find.look(e.data.I, e.data.o); } catch (err) { a = null; } // nothing found; the next picture is tried
-  postMessage(a);
+  postMessage({ id: e.data.id, a }); // the number tells which question this answers
 };

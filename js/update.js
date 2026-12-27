@@ -10,7 +10,8 @@ const NEWS = {
     T`The hologram now finds your own drawing and sits on it by itself, so its lengths match yours.`,
     T`Move the phone or pick it up again, and the hologram looks for your drawing and goes back to it.`,
     T`A cloth or a table is no longer taken for your page.`,
-    T`A new ⟳ button turns the whole hologram screen, letters and words, to face you.`
+    T`A new ⟳ button turns the whole hologram screen, letters and words, to face you.`,
+    T`Small bug fixes.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
