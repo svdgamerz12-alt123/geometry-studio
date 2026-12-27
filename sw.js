@@ -3,7 +3,7 @@
    or by the page itself if "update automatically" is on. Until then the version on the device is served.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "6747a843c091";
+const VERSION = "635cb35f7dda";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -30,11 +30,11 @@ const FILES = {
  "fonts/plus-jakarta-sans-latin-ext-600-normal.woff2": "080a1fea8589c2bd",
  "fonts/plus-jakarta-sans-latin-ext-700-normal.woff2": "b202ec87899e7882",
  "glass.css": "21883148357e55f1",
- "hologram.css": "1af891eaee3b5a2f",
+ "hologram.css": "af009c0ec3a664ff",
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "0961f08cd8dd98dc",
- "js/app.js": "d3c57cd376dccb2c",
+ "js/app.js": "09b1d3de15b7a43b",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "89bde73a2f1140d2",
  "js/diagram.js": "600e59c6124f322c",
@@ -43,7 +43,7 @@ const FILES = {
  "js/find.js": "d2f892d4c57b90dd",
  "js/geometry.js": "05be4c2154d60381",
  "js/hold.js": "ad3fa6a1b3117353",
- "js/hologram.js": "4bc0ba63dc7ed181",
+ "js/hologram.js": "d4809b2e1852bf67",
  "js/hologram3d.js": "65d0a08880820269",
  "js/i18n.js": "23879a7fa363cb49",
  "js/lang/bn.js": "55ed2d6c9c7ee175",

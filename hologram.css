@@ -52,4 +52,7 @@ body.holo-on{overflow:hidden}
 .holo-hud.t270.wide .holo-panel{left:max(8px,env(safe-area-inset-bottom));right:auto}
 .holo-hud.t270.wide #holo-toast{left:67%}
 #holo-view .holo-hud.wide .holo-btns button{white-space:nowrap;padding:8px 6px;font-size:14px;min-width:max-content}
+/* while the screen swings round: no live blur, which would stutter on many phones, and the fading copy takes no taps */
+#holo-view.swinging .holo-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,15,30,.82)}
+.holo-hud.ghost *{pointer-events:none!important}
 @media (prefers-reduced-motion:reduce){#holo-meter i{transition:none}}

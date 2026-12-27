@@ -797,6 +797,10 @@ $("fullStyle").onchange = e => { settings.full = e.target.value; apply(); };
 $("listStyle").onchange = e => { settings.list = e.target.value; apply(); listReady(); };
 $("subs").onchange = e => { settings.subs = e.target.checked; apply(); };
 $("doubleTap").onchange = e => { settings.dtap = e.target.checked; apply(); };
+/* the phone turned its screen: the new layout comes up softly instead of jumping in */
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", () => {
+  if (document.body.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches && !document.querySelector("#holo-view:not([hidden])")) document.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
+});
 for (const id of ["voiceRate", "theme", "size", "speed", "skin"]) $(id).onchange = e => { settings[id] = id === "theme" || id === "skin" ? e.target.value : +e.target.value; apply(); };
 $("pace").onchange = e => { settings.speed = +e.target.value; apply(); };
 function listVoices() {

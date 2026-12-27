@@ -47,7 +47,17 @@ function build() {
   };
   ui.preview.onclick = preview;
   ui.lock.onclick = lock;
-  ui.turn.onclick = () => { app.setTurn((angle() + 90) % 360); turned(); measure(); if (L.phase === "place" && !L.moved && !L.demo && !L.ar && L.source) setT(fit(view())); };
+  ui.turn.onclick = () => {
+    const refit = L.phase === "place" && !L.moved && !L.demo && !L.ar && L.source, was = refit && L.rings.map(p => p.slice());
+    swivel(() => { app.setTurn((angle() + 90) % 360); turned(); measure(); });
+    if (refit) { setT(fit(view())); if (!calm()) glide(was, L.rings.map(p => p.slice())); }
+  };
+  /* the phone turned its own screen: the words take their new places and come up softly */
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", () => {
+    if (!L || root.hidden) return;
+    ui.hud.style.opacity = 0; // until the new shape of the screen is known
+    setTimeout(() => { ui.hud.style.opacity = ""; if (!L) return; measure(); if (!calm() && ui.hud.animate) ui.hud.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" }); }, 160);
+  });
   ui.move.onclick = () => {
     freed(!L.free);
     if (!L.free || L.phase !== "place") return;
@@ -92,6 +102,39 @@ function voiceButton() {
 /* A phone lying over the paper does not turn its screen by itself: this turns every word, letter and button, while the camera
    picture and the hologram stay where they are on the paper */
 const angle = () => app && app.turn() || 0;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SWING = 420; // how long a turn takes, in milliseconds
+let settled = null; // ends the turn that is under way
+/* The words and buttons swing round to their new places. The old layout and the new one turn as one, the first fading out
+   as the second fades in, so nothing jumps. `change` makes the turn itself */
+function swivel(change) {
+  if (settled) settled();
+  if (calm() || !ui.hud.animate) return change();
+  const from = angle(), old = ui.hud.cloneNode(true);
+  old.classList.add("ghost"); old.inert = true; old.setAttribute("aria-hidden", "true");
+  root.classList.add("swinging");
+  change();
+  root.append(old);
+  const to = from + 90, at = (a, size) => `rotate(${a}deg) scale(${size})`, how = { duration: SWING, easing: "cubic-bezier(.45,0,.2,1)" };
+  const going = old.animate([{ transform: at(from, 1), opacity: 1 }, { transform: at(from + 45, 0.8), opacity: 0.25, offset: 0.5 }, { transform: at(to, 1), opacity: 0 }], Object.assign({ fill: "forwards" }, how));
+  const coming = ui.hud.animate([{ transform: at(from, 1), opacity: 0 }, { transform: at(from + 45, 0.8), opacity: 0.45, offset: 0.5 }, { transform: at(to, 1), opacity: 1 }], how);
+  L.swing = performance.now(); // the letters on the paper turn with them
+  const mine = settled = () => { if (settled !== mine) return; settled = null; going.cancel(); coming.cancel(); old.remove(); root.classList.remove("swinging"); if (L) L.swing = 0; };
+  coming.onfinish = mine;
+}
+/* the angle the letters stand at just now */
+const lettering = () => { if (!L.swing) return angle(); const k = (performance.now() - L.swing) / SWING; return k >= 1 ? angle() : angle() - 90 * (1 - soft(k)); };
+/* a hologram not yet placed moves to its new room instead of jumping there, unless something else moves it first */
+function glide(from, to) {
+  const a = L.plan.anchor, lesson = L, began = performance.now(); let mine = null;
+  const move = () => {
+    if (L !== lesson || L.phase !== "place" || L.moved || L.drag || (mine && L.T !== mine)) return;
+    const k = soft((performance.now() - began) / SWING), at = i => [0, 1].map(j => from[i][j] + (to[i][j] - from[i][j]) * k);
+    setT(Trace.transform(a.a.p, a.b.p, at(0), at(1))); mine = L.T;
+    if (k < 1) requestAnimationFrame(move);
+  };
+  move();
+}
 function turned() {
   const a = angle(), side = a % 180 !== 0, W = root.clientWidth, H = root.clientHeight, w = side ? H : W, h = side ? W : H;
   ui.hud.style.cssText = a ? `left:${(W - w) / 2}px;top:${(H - h) / 2}px;width:${w}px;height:${h}px;right:auto;bottom:auto;transform:rotate(${a}deg)` : "";
@@ -266,6 +309,7 @@ function room(V) {
 }
 /* how much room the words take at the longest step, so that the figure is placed clear of all of them */
 function measure() {
+  if (settled) settled(); // boxes are measured standing still
   turned();
   const was = [ui.chip.textContent, ui.text.textContent, ui.meter.hidden], at = root.getBoundingClientRect();
   const box = el => { const q = el.getBoundingClientRect(); return { x0: q.left - at.left, y0: q.top - at.top, x1: q.right - at.left, y1: q.bottom - at.top }; };
@@ -344,7 +388,7 @@ function path(points, colour, width, glow) {
 }
 function write(text, p, colour, size = 14) {
   x.font = `700 ${size}px system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
-  x.save(); x.translate(p[0], p[1]); x.rotate(angle() * Math.PI / 180);
+  x.save(); x.translate(p[0], p[1]); x.rotate(lettering() * Math.PI / 180);
   x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = "rgba(3,12,26,.75)"; x.strokeText(text, 0, 0); x.fillStyle = colour; x.fillText(text, 0, 0);
   x.restore();
 }
@@ -1122,6 +1166,7 @@ function close() {
   if (wake) { wake.release().catch(() => {}); wake = null; }
   if (L.ar) letGo();
   forgetFinder(); seeking = false; clearTimeout(focusing);
+  if (settled) settled();
   L = null;
   app.hush();
   root.hidden = true;
