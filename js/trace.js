@@ -28,11 +28,20 @@ function distTo(p, s) {
   if (turn <= sweep || sweep >= TAU - 1e-9) return Math.abs(dist(p, s.c) - s.r);
   return Math.min(dist(p, at(s, 0).p), dist(p, at(s, 1).p));
 }
+/* would the pencil of stroke e be taken for a line through q running across q.n? Only if it lies close and runs much the same
+   way: a line that crosses cannot run along for long */
+function alongside(q, e) {
+  if (distTo(q.p, e) >= 0.4) return false;
+  let n;
+  if (e.k === "line") { const d = dist(e.p, e.q) || 1; n = [-(e.q[1] - e.p[1]) / d, (e.q[0] - e.p[0]) / d]; }
+  else { const d = dist(q.p, e.c) || 1; n = [(q.p[0] - e.c[0]) / d, (q.p[1] - e.c[1]) / d]; }
+  return Math.abs(n[0] * q.n[0] + n[1] * q.n[1]) > 0.9; // within 25 degrees
+}
 function samplesOf(s, earlier) {
   const n = Math.max(6, Math.round(lengthOf(s) / 0.1)), out = [];
   for (let i = 0; i <= n; i++) {
     const q = at(s, 0.02 + 0.96 * i / n);
-    q.fresh = !earlier.some(e => distTo(q.p, e) < 0.4);   // not already pencil from an earlier step
+    q.fresh = !earlier.some(e => alongside(q, e));   // not already pencil from an earlier step
     out.push(q);
   }
   return out;
@@ -167,6 +176,12 @@ function inked(I, T, stroke, tau, slack = 0.3) {
   }
   return out;
 }
+/* A compass arc that only serves to find where a line goes is not asked for, once that line can be judged: each student opens
+   the compass as they like (any radius over half bisects), and the line is what counts */
+function opening(step, s) {
+  if (s.k !== "arc" || s.role !== "build") return false;
+  return step.strokes.slice(step.strokes.indexOf(s) + 1).some(k => k.k === "line" && k.samples.filter(q => q.fresh).length >= 6);
+}
 /* how much of each new stroke of a step is now on the paper */
 function seen(I, T, step, tau) {
   const strokes = step.strokes.map(s => {
@@ -175,13 +190,32 @@ function seen(I, T, step, tau) {
     s.samples.forEach((q, i) => { if (q.fresh) { need++; if (marks[i]) got++; } });
     return { stroke: s, marks, need, share: need ? got / need : 1, want: s.k === "line" ? 0.55 : 0.5 };
   });
-  let real = strokes.filter(x => x.need >= 6);   // a tiny leftover piece is too little to judge by
-  if (!real.length) real = strokes.filter(x => x.need >= 4);
+  const asked = strokes.filter(x => !opening(step, x.stroke));
+  let real = asked.filter(x => x.need >= 6);   // a tiny leftover piece is too little to judge by
+  if (!real.length) real = asked.filter(x => x.need >= 4);
   return {
     strokes, auto: real.length > 0,
     done: real.length > 0 && real.every(x => x.share >= x.want),
     share: real.length ? real.reduce((t, x) => t + Math.min(1, x.share / x.want), 0) / real.length : 0
   };
+}
+/* Is it paper that lies under the hologram? Paper is plain: cut into little squares, nearly all of them are one shade but for
+   a thin line or two. A bedsheet, a carpet or a table full of things is not, and its patterns can pass for pencil.
+   `lines`: all the strokes of the figure; the squares they cross are left out */
+function papery(I, T, lines) {
+  const pts = lines.flatMap(s => [0, 0.25, 0.5, 0.75, 1].map(f => at(s, f).p)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), v = new Array(64);
+  let squares = 0, plain = 0;
+  for (let y = Math.min(...ys) - 1.5; y <= Math.max(...ys) + 1.5; y += 0.6) for (let x = Math.min(...xs) - 1.5; x <= Math.max(...xs) + 1.5; x += 0.6) {
+    if (lines.some(s => distTo([x, y], s) < 0.45)) continue;
+    let n = 0;
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const c = T.map([x + (i - 3.5) * 0.075, y + (j - 3.5) * 0.075]), d = pick(I, c[0], c[1]); if (d >= 0) v[n++] = d; }
+    if (n < 64) continue; // partly outside the picture
+    const mid = v.slice().sort((a, b) => a - b)[32];
+    let odd = 0;
+    for (const d of v) if (d - mid > 14 || mid - d > 14) odd++;
+    squares++; if (odd < 13) plain++;
+  }
+  return squares < 12 || plain >= 0.5 * squares;
 }
 /* Are the hand and the instruments out of the way? The paper beside the new strokes must look as it
    did when the step began (a ruler or a hand changes it). */
@@ -262,6 +296,6 @@ function endOf(I, T, stroke, end, tau, reach = 0.5) {
   }
   return last === null || last < -reach || last > reach ? null : T.map([p[0] + u[0] * last, p[1] + u[1] * last]);
 }
-const api = { plan, transform, nudge, grey, tone, threshold, inked, seen, besides, paper, disturbed, fitScore, refine, endOf, at, lengthOf, distTo, dist };
+const api = { plan, transform, nudge, grey, tone, threshold, inked, seen, papery, besides, paper, disturbed, fitScore, refine, endOf, at, lengthOf, distTo, dist };
 if (node) module.exports = api; else g.Trace = api;
 })(this);

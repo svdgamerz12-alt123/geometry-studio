@@ -5720,7 +5720,11 @@ const table = {"over half":"आधे से अधिक",
 "Double tap the drawing to scan again.":"दोबारा स्कैन के लिए आकृति पर दो बार टैप करें।",
 "Scanning…":"स्कैन हो रहा है…",
 "Could not see your drawing. Keep all of it in view and double tap again.":"आपकी आकृति नहीं दिखी। पूरी आकृति दृश्य में रखें और फिर दो बार टैप करें।",
-"Small bug fixes.":"कुछ छोटी गड़बड़ियाँ ठीक की गईं।"
+"Small bug fixes.":"कुछ छोटी गड़बड़ियाँ ठीक की गईं।",
+"Hide the controls":"कंट्रोल छिपाएँ",
+"Show the controls":"कंट्रोल दिखाएँ",
+"Turn the diagram with the screen":"स्क्रीन के साथ आकृति भी घुमाएँ",
+"This does not look like your paper. Point the camera at your drawing.":"यह आपका कागज़ नहीं लगता। कैमरा अपनी आकृति पर रखें।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);

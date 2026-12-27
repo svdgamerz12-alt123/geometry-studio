@@ -1161,7 +1161,11 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Double tap the drawing to scan again.":"மீண்டும் ஸ்கேன் செய்ய வரைபடத்தின் மீது இருமுறை தட்டவும்.",
 "Scanning…":"ஸ்கேன் செய்கிறது…",
 "Could not see your drawing. Keep all of it in view and double tap again.":"உங்கள் வரைபடம் தெரியவில்லை. அது முழுவதும் தெரியும்படி வைத்து மீண்டும் இருமுறை தட்டவும்.",
-"Small bug fixes.":"சிறு பிழைகள் சரிசெய்யப்பட்டன."
+"Small bug fixes.":"சிறு பிழைகள் சரிசெய்யப்பட்டன.",
+"Hide the controls":"கட்டுப்பாடுகளை மறை",
+"Show the controls":"கட்டுப்பாடுகளைக் காட்டு",
+"Turn the diagram with the screen":"திரையுடன் படத்தையும் திருப்பு",
+"This does not look like your paper. Point the camera at your drawing.":"இது உங்கள் தாள் போலத் தெரியவில்லை. கேமராவை உங்கள் வரைபடத்தின் மீது காட்டுங்கள்."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);

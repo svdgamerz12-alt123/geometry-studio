@@ -23,7 +23,7 @@ function build() {
   ui.text = make("p", { id: "holo-text" });
   ui.meter = make("div", { id: "holo-meter" }, make("i"));
   const row = (name, ...inside) => ui[name] = make("div", { className: "holo-btns" }, ...inside);
-  ui.panel = make("div", { className: "holo-panel holo-glass" }, make("div", { className: "holo-head" }, ui.chip, button("realign")), ui.text, ui.meter,
+  ui.panel = make("div", { className: "holo-panel holo-glass" }, make("div", { className: "holo-head" }, ui.chip, button("realign"), button("hide")), ui.text, ui.meter,
     row("moves", button("prev"), button("replay"), button("next", "main")),
     row("places", button("move"), button("lock", "main")),
     row("fails", button("preview", "main"), button("leave")));
@@ -31,7 +31,8 @@ function build() {
   video = make("video", { id: "holo-video", playsInline: true, muted: true, autoplay: true });
   video.setAttribute("playsinline", "");
   ui.solid = make("div", { id: "holo-solid" }); // the 3D picture goes in here, between the camera's and the labels
-  ui.hud = make("div", { className: "holo-hud" }, ui.toast, ui.bar, ui.panel); // everything that is read: it can be turned as one
+  ui.hud = make("div", { className: "holo-hud" }, ui.toast, ui.bar, ui.panel, button("show", "holo-glass")); // everything that is read: it can be turned as one
+  ui.hide.innerHTML = eye(true); ui.show.innerHTML = eye(false);
   root = make("div", { id: "holo-view", hidden: true }, video, ui.solid, cv, ui.hud);
   document.body.append(root);
   x = cv.getContext("2d");
@@ -41,6 +42,8 @@ function build() {
 
   ui.close.textContent = "✕";
   ui.close.onclick = ui.leave.onclick = close;
+  ui.hide.onclick = () => bare(true);
+  ui.show.onclick = () => bare(false);
   ui.voice.onclick = () => {
     app.setVoice(!app.voiceOn()); voiceButton();
     if (!app.voiceOn()) app.hush(); else if (L && L.phase === "trace") speakStep();
@@ -48,9 +51,10 @@ function build() {
   ui.preview.onclick = preview;
   ui.lock.onclick = lock;
   ui.turn.onclick = () => {
-    const refit = L.phase === "place" && !L.moved && !L.demo && !L.ar && L.source, was = refit && L.rings.map(p => p.slice());
+    const held = onDrawing();
+    viewTurn(); // what the hologram on a drawing is measured from, before the screen turns
     swivel(() => { app.setTurn((angle() + 90) % 360); turned(); measure(); });
-    if (refit) { setT(fit(view())); if (!calm()) glide(was, L.rings.map(p => p.slice())); }
+    if (!held) turnFigure(); // not on a drawing: it is a picture like the words, and always turns with them
   };
   /* the phone turned its own screen: the words take their new places and come up softly */
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", () => {
@@ -89,6 +93,7 @@ function words() {
   ui.advanced.textContent = T`Advanced 3D`; ui.realign.textContent = T`Realign`; ui.prev.textContent = T`Back`; ui.replay.textContent = T`Replay`;
   ui.lock.textContent = T`Fix it on my drawing`; ui.move.textContent = "✋ " + T`Move`; ui.light.textContent = "🔦"; ui.light.setAttribute("aria-label", T`Light`);
   ui.turn.textContent = "⟳"; ui.turn.setAttribute("aria-label", T`Turn the screen`);
+  ui.hide.setAttribute("aria-label", T`Hide the controls`); ui.show.setAttribute("aria-label", T`Show the controls`);
   ui.preview.textContent = T`Watch without camera`;
 }
 function voiceButton() {
@@ -124,17 +129,45 @@ function swivel(change) {
 }
 /* the angle the letters stand at just now */
 const lettering = () => { if (!L.swing) return angle(); const k = (performance.now() - L.swing) / SWING; return k >= 1 ? angle() : angle() - 90 * (1 - soft(k)); };
-/* a hologram not yet placed moves to its new room instead of jumping there, unless something else moves it first */
+/* a hologram that is turned or given new room swings there instead of jumping, unless something else moves it first */
 function glide(from, to) {
-  const a = L.plan.anchor, lesson = L, began = performance.now(); let mine = null;
+  const b = L.box, mid = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], lesson = L, phase = L.phase, began = performance.now(), way = U => Math.atan2(U.im, U.re);
+  const a = from.map(mid), z = to.map(mid);
+  let by = way(to) - way(from), mine = from;
+  by -= 2 * Math.PI * Math.floor((by + Math.PI / 2) / (2 * Math.PI)); // round the way the screen turns
   const move = () => {
-    if (L !== lesson || L.phase !== "place" || L.moved || L.drag || (mine && L.T !== mine)) return;
-    const k = soft((performance.now() - began) / SWING), at = i => [0, 1].map(j => from[i][j] + (to[i][j] - from[i][j]) * k);
-    setT(Trace.transform(a.a.p, a.b.p, at(0), at(1))); mine = L.T;
+    if (L !== lesson || L.phase !== phase || L.drag || L.T !== mine) return;
+    const k = calm() ? 1 : soft((performance.now() - began) / SWING), turn = way(from) + by * k, size = mix(from.s, to.s, k), c = [mix(a[0], z[0], k), mix(a[1], z[1], k)];
+    setT(Trace.transform(mid, [mid[0] + 1, mid[1]], c, [c[0] + size * Math.cos(turn), c[1] + size * Math.sin(turn)]));
+    mine = L.T0 = L.T;
     if (k < 1) requestAnimationFrame(move);
   };
   move();
 }
+/* is the hologram on the student's own drawing? */
+const onDrawing = () => !!L && !L.demo && L.phase !== "place" && L.found;
+/* a quarter turn of a hologram that is not on a drawing */
+function turnFigure() {
+  if (!L.T || L.phase === "wait" || L.phase === "fail") return;
+  const V = view(), b = L.box, mid = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+  L.clean = null; L.small = null; L.seen = null; L.ok = 0;
+  /* one that the app placed is placed anew, the new way up; one that the fingers placed turns where it is */
+  const to = L.demo || (L.phase === "place" && !L.moved && L.source) ? fit(V) : Trace.nudge(L.T, 0, 0, Math.PI / 2, 1, L.T.map(mid));
+  glide(L.T, to);
+}
+/* With the setting on, a hologram that is on a drawing goes on turning with the words: by as much as they have turned since
+   it was laid there. Only the picture turns; the measuring stays on the drawing */
+function viewTurn() {
+  if (!onDrawing()) { L.base = null; return 0; }
+  if (L.base === null) L.base = angle();
+  return app.spin() ? lettering() - L.base : 0;
+}
+/* every word and button out of the way of the drawing, but for one that brings them back */
+function bare(on) {
+  ui.hud.classList.toggle("bare", on); ui.show.hidden = !on;
+  if (!calm() && ui.hud.animate) ui.hud.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+}
+const eye = struck => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>' + (struck ? '<path d="M4 20 20 4"/>' : "") + "</svg>";
 function turned() {
   const a = angle(), side = a % 180 !== 0, W = root.clientWidth, H = root.clientHeight, w = side ? H : W, h = side ? W : H;
   ui.hud.style.cssText = a ? `left:${(W - w) / 2}px;top:${(H - h) / 2}px;width:${w}px;height:${h}px;right:auto;bottom:auto;transform:rotate(${a}deg)` : "";
@@ -176,11 +209,13 @@ function taken() {
   L.clean = null; L.small = null; L.seen = null; L.ok = 0; L.lost = 0; A.trouble = ""; A.fine = performance.now(); cv.style.opacity = "";
   setArea(L.T);
   if (L.phase === "place") return arrived();
+  L.found = true;
   if (away) toast("✓ " + T`Found your drawing`, true);
 }
 /* the drawing is found while the hologram was still being placed: on to the step that is due */
 function arrived() {
   if (!L.drawn.length) L.drawn = baseStrokes();
+  L.found = true;
   const to = Math.min(Math.max(L.plan.anchor.upTo + 1, L.back || 0), L.plan.steps.length - 1);
   L.back = null; freed(false); known(); go(to);
   if (!L.ar && !inSight(view())) return toast(T`The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.`, false, false, 5000);
@@ -213,11 +248,12 @@ function seekFlat(how = {}) {
     if (!good) { if (how.asked) notFound(); return; }
     const at = p => { const v = [0, 1, 2].map(i => a.R[3 * i] * p[0] - a.R[3 * i + 1] * p[1] + a.t[i]); return [(F * v[0] / v[2] + W / 2) / k - 0.5, (F * v[1] / v[2] + H / 2) / k - 0.5]; };
     const now = Trace.transform(n.a.p, n.b.p, at(n.a.p), at(n.b.p));
+    if (phase === "trace") L.found = true;
     /* found where it already is, to within a millimetre and a half: nothing to do */
-    if (phase === "trace" && [n.a.p, n.b.p].every(p => Math.hypot(now.map(p)[0] - L.T.map(p)[0], now.map(p)[1] - L.T.map(p)[1]) < 0.15 * L.T.s)) { if (L.lost > 5 || how.asked) toast(how.asked ? "✓ " + T`Found your drawing` : "", true); L.lost = 0; return; }
+    if (phase === "trace" && [n.a.p, n.b.p].every(p => Math.hypot(now.map(p)[0] - L.T.map(p)[0], now.map(p)[1] - L.T.map(p)[1]) < 0.15 * L.T.s)) { if (L.lost > 5 || how.asked) toast(how.asked ? "✓ " + T`Found your drawing` : "", true); L.lost = L.blank = 0; return; }
     setT(now);
     if (phase === "place") { L.moved = false; return lock(); }
-    L.T0 = L.T; L.lost = 0; L.clean = null; L.small = null; L.seen = null; toast("✓ " + T`Found your drawing`, true);
+    L.T0 = L.T; L.lost = L.blank = 0; L.clean = null; L.small = null; L.seen = null; toast("✓ " + T`Found your drawing`, true);
   });
   next();
   return true;
@@ -311,6 +347,7 @@ function room(V) {
 function measure() {
   if (settled) settled(); // boxes are measured standing still
   turned();
+  const hidden = ui.hud.classList.contains("bare"); ui.hud.classList.remove("bare");
   const was = [ui.chip.textContent, ui.text.textContent, ui.meter.hidden], at = root.getBoundingClientRect();
   const box = el => { const q = el.getBoundingClientRect(); return { x0: q.left - at.left, y0: q.top - at.top, x1: q.right - at.left, y1: q.bottom - at.top }; };
   let all = null; ui.meter.hidden = false;
@@ -321,12 +358,14 @@ function measure() {
   }
   L.covered = [box(ui.bar), all];
   [ui.chip.textContent, ui.text.textContent, ui.meter.hidden] = was;
+  ui.hud.classList.toggle("bare", hidden);
 }
-/* the whole figure, as large as the free part allows */
-function fit(V) {
-  const b = L.box, r = room(V), k = Math.max(8, Math.min((r.x1 - r.x0) / Math.max(1, b.x1 - b.x0), (r.y1 - r.y0) / Math.max(1, b.y1 - b.y0), 80));
+/* the whole figure, as large as the free part allows, the same way up as the words */
+function fit(V, degrees = angle()) {
+  const b = L.box, r = room(V), t = degrees * Math.PI / 180, c = Math.cos(t), n = Math.sin(t), w = b.x1 - b.x0, h = b.y1 - b.y0;
+  const k = Math.max(8, Math.min((r.x1 - r.x0) / Math.max(1, Math.abs(c) * w + Math.abs(n) * h), (r.y1 - r.y0) / Math.max(1, Math.abs(n) * w + Math.abs(c) * h), 80));
   const mid = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], at = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
-  return Trace.transform(mid, [mid[0] + 1, mid[1]], toFrame(V, at), toFrame(V, [at[0] + k, at[1]]));
+  return Trace.transform(mid, [mid[0] + 1, mid[1]], toFrame(V, at), toFrame(V, [at[0] + k * c, at[1] + k * n]));
 }
 const corners = pad => { const b = L.box; return [[b.x0 - pad, b.y0 - pad], [b.x1 + pad, b.y0 - pad], [b.x1 + pad, b.y1 + pad], [b.x0 - pad, b.y1 + pad]]; };
 /* will every step of the figure be in sight? */
@@ -388,7 +427,7 @@ function path(points, colour, width, glow) {
 }
 function write(text, p, colour, size = 14) {
   x.font = `700 ${size}px system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
-  x.save(); x.translate(p[0], p[1]); x.rotate(lettering() * Math.PI / 180);
+  x.save(); x.translate(p[0], p[1]); x.rotate((lettering() - (L.view || 0)) * Math.PI / 180); // readable, however the picture is turned
   x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = "rgba(3,12,26,.75)"; x.strokeText(text, 0, 0); x.fillStyle = colour; x.fillText(text, 0, 0);
   x.restore();
 }
@@ -493,7 +532,13 @@ function render(now) {
   if (L.ar) keepHold(V, now);
   x.clearRect(0, 0, V.W, V.H);
   if (L.demo && !L.ar) { x.fillStyle = PAPER; x.fillRect(0, 0, V.W, V.H); }
+  const spun = L.view = viewTurn(), b = L.box, about = spun && toCanvas(V, L.T.map([(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]));
+  x.save();
+  if (spun) { x.translate(about[0], about[1]); x.rotate(spun * Math.PI / 180); x.translate(-about[0], -about[1]); }
   ghost(V, L.T, now);
+  x.restore();
+  const css = spun ? `transform:rotate(${spun}deg);transform-origin:${about[0]}px ${about[1]}px` : "";
+  if (css !== ui.solid.dataset.css) ui.solid.style.cssText = ui.solid.dataset.css = css; // the 3D picture turns with it
   if (L.phase === "place") {
     brackets(V, L.T); rings(V, now);
     if (L.drag && L.drag.ring >= 0) loupe(V);
@@ -533,6 +578,8 @@ function panel(phase) {
   ui.realign.hidden = L.demo || (phase !== "trace" && phase !== "done");
   ui.light.hidden = L.demo || !lens.torch || phase === "wait" || phase === "fail";
   ui.advanced.hidden = phase === "wait" || phase === "fail";
+  ui.hide.hidden = phase === "wait" || phase === "fail";
+  if (ui.hide.hidden) bare(false);
 }
 const firstSteps = () => L.plan.steps.slice(0, L.plan.anchor.upTo + 1);
 const ringText = () => T`Tap Move, then drag the gold rings onto ${L.plan.anchor.a.label} and ${L.plan.anchor.b.label} of your drawing.`;
@@ -543,7 +590,7 @@ function setT(t) { const a = L.plan.anchor; L.T = t; L.rings = [t.map(a.a.p), t.
 /* The hologram only follows the fingers while Move is on: an accidental touch must not spoil the alignment */
 function freed(on) { L.free = on; L.drag = null; ui.move.setAttribute("aria-pressed", on); }
 function place() {
-  panel("place"); toast(""); freed(false);
+  panel("place"); toast(""); freed(false); L.found = false;
   L.since = performance.now(); L.drag = null; L.seen = null;
   L.play = script(L.drawn.length ? [] : firstSteps());
   if (L.T) setT(L.T);
@@ -571,13 +618,13 @@ function lock() {
   const drawn = L.drawn.length ? L.drawn : firstSteps().flatMap(s => s.strokes);
   /* sit the picture exactly on the pencil lines already there */
   const best = Trace.refine(P, rough, drawn, tau, [[a.a.p, ra], [a.b.p, rb]], Math.max(8, 0.15 * rough.s));
-  const found = Trace.fitScore(P, best, drawn, tau, Math.round(0.15 * best.s)).on > 0.6;
+  const found = Trace.fitScore(P, best, drawn, tau, Math.round(0.15 * best.s)).on > 0.6 && Trace.papery(P, best, L.plan.steps.flatMap(k => k.strokes));
   setT(out(found ? ends(P, best, drawn, tau) : rough));
   L.T0 = L.T; L.clean = P; L.small = null;
   if (found && !L.drawn.length) L.drawn = drawn.slice();
   if (found && L.ar && L.ar.K) { L.ar.K.put(L.T); L.ar.T = L.T; known(); } // from here on the drawing itself holds the hologram
   const to = Math.min(Math.max(a.upTo + 1, L.back || 0), L.plan.steps.length - 1);
-  L.back = null;
+  L.back = null; L.found = found;
   go(to);
   if (!found) toast(T`No drawn line was found under the hologram. Draw it, then tap Realign.`, false, false, 5000);
   else if (!inSight(view())) toast(T`The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.`, false, false, 5000);
@@ -609,7 +656,7 @@ const stepTitle = i => i === L.plan.steps.length - 1 ? L.plan.steps[i].title : T
 const stepText = i => L.plan.steps[i].text + (L.demo || i === L.plan.steps.length - 1 || checkable(L.plan.steps[i]) ? "" : " " + T`There is no new line to check here: tap Next step.`);
 function go(i) {
   alive();
-  L.i = i; L.since = performance.now(); L.ok = 0; L.seen = null; L.waited = 0; L.lost = 0; L.far = []; L.ready = 0;
+  L.i = i; L.since = performance.now(); L.ok = 0; L.seen = null; L.waited = 0; L.lost = 0; L.blank = 0; L.far = []; L.ready = 0;
   L.play = script([L.plan.steps[i]]);
   const last = i === L.plan.steps.length - 1;
   panel(last ? "done" : "trace");
@@ -676,6 +723,16 @@ function look(frame_) {
   if (!L.ar && changed(small, L.checked) && seekFlat()) L.checked = small;
   let here = into(L.T);
   const tau = Trace.threshold(P), s = step(), before = L.plan.steps.slice(0, L.i).flatMap(k => k.strokes);
+  /* A bedsheet, a carpet, a cluttered table: nothing there is pencil, and nothing there is followed or counted */
+  if (!Trace.papery(P, here, L.plan.steps.flatMap(k => k.strokes))) {
+    L.seen = null; L.ok = 0; L.lost++; // the drawing may be elsewhere in the picture: it is looked for
+    ui.meter.firstElementChild.style.width = "0";
+    if (++L.blank >= 3) L.found = false;
+    if (L.blank === 3) toast(T`This does not look like your paper. Point the camera at your drawing.`, false, true);
+    return;
+  }
+  if (L.blank >= 3) toast("");
+  L.blank = 0;
   /* did the phone or the paper get bumped? A student's lines are not perfect: 2.5 mm is allowed for. Where the drawing itself
      holds the hologram (Advanced 3D) there is nothing to set right here */
   if (L.drawn.length && !(L.ar && L.ar.K && L.ar.K.T)) {
@@ -683,10 +740,10 @@ function look(frame_) {
     if (fit.on < 0.6) {
       const better = L.ar ? regain(P, here, tau) : Trace.refine(P, here, L.drawn, tau, [], 45);
       if (Trace.fitScore(P, better, L.drawn, tau, near_).on > 0.8) { L.T = L.T0 = out(better); if (L.lost > 5) toast(""); L.lost = 0; return; }
-      if (++L.lost > 5) toast(T`Phone or paper moved? Tap Realign.`, false, true);
+      if (++L.lost > 5) { L.found = false; toast(T`Phone or paper moved? Tap Realign.`, false, true); }
     } else {
       if (L.lost > 5) toast("");
-      L.lost = 0;
+      L.lost = 0; L.found = true;
       /* small touch-ups, always from the last good line-up so that they cannot add up */
       const a = L.plan.anchor, good = into(L.T0);
       here = Trace.refine(P, good, L.drawn, tau, [a.a.p, a.b.p].map(p => [p, good.map(p)]));
@@ -708,7 +765,8 @@ function look(frame_) {
     return;
   }
   if (++L.ok >= 2) {
-    got.strokes.forEach(o => { if (o.need >= 4) L.drawn.push(o.stroke); });
+    L.found = true; // the pencil came up under the hologram
+    got.strokes.forEach(o => { if (o.need >= 4 && o.share >= o.want) L.drawn.push(o.stroke); }); // only what is really there
     known();
     L.clean = L.clean ? Trace.paper(L.clean, P) : P; // the empty paper, kept fresh as the light changes
     advance(true);
@@ -1034,7 +1092,7 @@ function keepHold(V, now) {
     A.next = now + [0.3, 0.8, 1.6][A.saver] * (performance.now() - from); // the processor always gets time to rest, and to cool
   }
   /* until the drawing is found the hologram stays in the middle of the screen: it is not stuck to whatever lies below */
-  if (A.K && !A.K.T && L.phase === "place" && !L.moved && !L.drag && me.state === "held") { setT(fit(V)); L.T0 = L.T; }
+  if (A.K && !A.K.T && L.phase === "place" && !L.moved && !L.drag && me.state === "held") { setT(fit(V, lettering())); L.T0 = L.T; } // swinging round with the words
   /* say what is missing, but not at the first stumble */
   const held = A.K && A.K.T;
   const trouble = me.state === "lost" || (held && me.astray >= 8) ? "lost" : me.weak ? "weak" : "";
@@ -1044,6 +1102,9 @@ function keepHold(V, now) {
   let shown = trouble && now - (A.fine || A.since) > (trouble === "lost" ? 700 : 2500) ? trouble : "";
   if (shown === "weak") { if (!A.told) A.told = now; if (now - A.told > 5000) shown = ""; } // said once: the motion sensor carries it meanwhile
   if (shown !== A.trouble) {
+    /* a drawing out of sight is not one the hologram is on; seen again, the hologram is back where the drawing holds it */
+    if (shown === "lost") { A.had = L.found; L.found = false; L.seen = null; ui.meter.firstElementChild.style.width = "0"; }
+    else if (A.trouble === "lost") { if (A.had) L.found = true; if (A.T && L.phase !== "place") L.T = L.T0 = A.T; }
     A.trouble = shown;
     toast(shown === "lost" ? (held ? T`Looking for your drawing…` : T`Point the camera at your paper again.`) : shown ? T`Too little to hold on to. Keep the edges of the paper or some print in view.` : "", false, true);
   }
@@ -1122,10 +1183,11 @@ async function open(hooks) {
   const plan = Trace.plan(app.scene);
   const all = plan.steps.flatMap(s => s.strokes.flatMap(k => Array.from({ length: 13 }, (_, i) => Trace.at(k, i / 12).p)).concat(s.points.map(q => q.p))), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
   const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-  const lesson = L = { plan, box, source: null, demo: false, i: 0, drawn: [], far: [], lost: 0, since: performance.now(), T: null, rings: null, moved: false, back: null, covered: [], seekFrom: 0, free: false, advanced: false, ar: null };
+  const lesson = L = { plan, box, source: null, demo: false, i: 0, drawn: [], far: [], lost: 0, since: performance.now(), T: null, rings: null, moved: false, back: null, covered: [], seekFrom: 0, free: false, advanced: false, ar: null, found: false, base: null, view: 0, blank: 0 };
   tools().catch(() => {}); // for finding the drawing; without it the hologram is placed by hand
   alive();
   root.hidden = false; root.classList.toggle("lite", modest()); turned();
+  bare(false); ui.solid.style.cssText = ui.solid.dataset.css = "";
   document.body.classList.add("holo-on");
   if (touch()) g.FullScreen.enter(root, close); // the back gesture closes it
   toast("");

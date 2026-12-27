@@ -52,6 +52,12 @@ body.holo-on{overflow:hidden}
 .holo-hud.t270.wide .holo-panel{left:max(8px,env(safe-area-inset-bottom));right:auto}
 .holo-hud.t270.wide #holo-toast{left:67%}
 #holo-view .holo-hud.wide .holo-btns button{white-space:nowrap;padding:8px 6px;font-size:14px;min-width:max-content}
+/* the controls put away: only the button that brings them back */
+#holo-view #holo-hide,#holo-view #holo-show{display:inline-flex;align-items:center;justify-content:center;padding:0}
+#holo-view #holo-hide{flex:none;min-width:40px;min-height:36px;margin:-3px -2px 0 auto;border-radius:99px;background:rgba(255,255,255,.12)}
+#holo-view #holo-realign:not([hidden])+#holo-hide{margin-left:0}
+#holo-view #holo-show{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:48px;height:48px;border-radius:99px;pointer-events:auto}
+.holo-hud.bare .holo-top,.holo-hud.bare .holo-panel{display:none}
 /* while the screen swings round: no live blur, which would stutter on many phones, and the fading copy takes no taps */
 #holo-view.swinging .holo-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,15,30,.82)}
 .holo-hud.ghost *{pointer-events:none!important}

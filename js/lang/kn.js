@@ -1161,7 +1161,11 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Double tap the drawing to scan again.":"ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಚಿತ್ರದ ಮೇಲೆ ಎರಡು ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ.",
 "Scanning…":"ಸ್ಕ್ಯಾನ್ ಆಗುತ್ತಿದೆ…",
 "Could not see your drawing. Keep all of it in view and double tap again.":"ನಿಮ್ಮ ಚಿತ್ರ ಕಾಣಿಸಲಿಲ್ಲ. ಇಡೀ ಚಿತ್ರ ಕಾಣುವಂತೆ ಇಟ್ಟು ಮತ್ತೆ ಎರಡು ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ.",
-"Small bug fixes.":"ಸಣ್ಣ ದೋಷಗಳನ್ನು ಸರಿಪಡಿಸಲಾಗಿದೆ."
+"Small bug fixes.":"ಸಣ್ಣ ದೋಷಗಳನ್ನು ಸರಿಪಡಿಸಲಾಗಿದೆ.",
+"Hide the controls":"ನಿಯಂತ್ರಣಗಳನ್ನು ಮರೆಮಾಡಿ",
+"Show the controls":"ನಿಯಂತ್ರಣಗಳನ್ನು ತೋರಿಸಿ",
+"Turn the diagram with the screen":"ಪರದೆಯ ಜೊತೆಗೆ ಚಿತ್ರವನ್ನೂ ತಿರುಗಿಸಿ",
+"This does not look like your paper. Point the camera at your drawing.":"ಇದು ನಿಮ್ಮ ಕಾಗದದಂತೆ ಕಾಣುತ್ತಿಲ್ಲ. ಕ್ಯಾಮೆರಾವನ್ನು ನಿಮ್ಮ ಚಿತ್ರದ ಕಡೆಗೆ ಹಿಡಿಯಿರಿ."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);

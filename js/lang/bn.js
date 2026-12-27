@@ -1161,7 +1161,11 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Double tap the drawing to scan again.":"আবার স্ক্যান করতে আঁকার ওপর দুবার ট্যাপ করুন।",
 "Scanning…":"স্ক্যান হচ্ছে…",
 "Could not see your drawing. Keep all of it in view and double tap again.":"আপনার আঁকা দেখা যায়নি। পুরো আঁকাটি ছবিতে রাখুন এবং আবার দুবার ট্যাপ করুন।",
-"Small bug fixes.":"ছোটখাটো কিছু ত্রুটি ঠিক করা হয়েছে।"
+"Small bug fixes.":"ছোটখাটো কিছু ত্রুটি ঠিক করা হয়েছে।",
+"Hide the controls":"কন্ট্রোল লুকান",
+"Show the controls":"কন্ট্রোল দেখান",
+"Turn the diagram with the screen":"স্ক্রিনের সঙ্গে চিত্রটিও ঘোরান",
+"This does not look like your paper. Point the camera at your drawing.":"এটি আপনার কাগজ বলে মনে হচ্ছে না। ক্যামেরা আপনার আঁকার দিকে ধরুন।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);

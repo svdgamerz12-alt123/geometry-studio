@@ -1161,7 +1161,11 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Double tap the drawing to scan again.":"మళ్ళీ స్కాన్ చేయడానికి పటంపై రెండుసార్లు నొక్కండి.",
 "Scanning…":"స్కాన్ అవుతోంది…",
 "Could not see your drawing. Keep all of it in view and double tap again.":"మీ పటం కనిపించలేదు. పటం మొత్తం కనిపించేలా ఉంచి మళ్ళీ రెండుసార్లు నొక్కండి.",
-"Small bug fixes.":"చిన్న లోపాలు సరిచేశాం."
+"Small bug fixes.":"చిన్న లోపాలు సరిచేశాం.",
+"Hide the controls":"నియంత్రణలను దాచండి",
+"Show the controls":"నియంత్రణలను చూపండి",
+"Turn the diagram with the screen":"స్క్రీన్‌తో పాటు బొమ్మను కూడా తిప్పండి",
+"This does not look like your paper. Point the camera at your drawing.":"ఇది మీ కాగితంలా కనిపించడం లేదు. కెమెరాను మీ బొమ్మ వైపు చూపండి."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
