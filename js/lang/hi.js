@@ -5724,7 +5724,10 @@ const table = {"over half":"आधे से अधिक",
 "Hide the controls":"कंट्रोल छिपाएँ",
 "Show the controls":"कंट्रोल दिखाएँ",
 "Turn the diagram with the screen":"स्क्रीन के साथ आकृति भी घुमाएँ",
-"This does not look like your paper. Point the camera at your drawing.":"यह आपका कागज़ नहीं लगता। कैमरा अपनी आकृति पर रखें।"
+"This does not look like your paper. Point the camera at your drawing.":"यह आपका कागज़ नहीं लगता। कैमरा अपनी आकृति पर रखें।",
+"With {0} as {1}, your {2} looks about {3} and {4} about {5}. The question says {6} and {7}.":"{0} को {1} मानने पर आपकी {2} लगभग {3} और {4} लगभग {5} दिखती है। प्रश्न में {6} और {7} है।",
+"Once your whole triangle is drawn, the hologram sits on it by itself.":"पूरा त्रिभुज बन जाने पर होलोग्राम अपने आप उस पर आ जाता है।",
+"One line alone looks like a ruled line, so place the hologram yourself.":"अकेली एक रेखा कॉपी की छपी रेखा जैसी दिखती है, इसलिए होलोग्राम आप ही रखें।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("hi", table);

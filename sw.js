@@ -3,7 +3,7 @@
    or by the page itself if "update automatically" is on. Until then the version on the device is served.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "6a58f337aea5";
+const VERSION = "dc40ca9a9d20";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -39,20 +39,20 @@ const FILES = {
  "js/constructions.js": "89bde73a2f1140d2",
  "js/diagram.js": "600e59c6124f322c",
  "js/figure.js": "28722371865e678e",
- "js/find-worker.js": "8ace024d1660671f",
- "js/find.js": "d2f892d4c57b90dd",
+ "js/find-worker.js": "93903526321c4926",
+ "js/find.js": "099f3f39e38bf1c2",
  "js/geometry.js": "05be4c2154d60381",
  "js/hold.js": "ad3fa6a1b3117353",
- "js/hologram.js": "553a08ab0ff51475",
+ "js/hologram.js": "86842522d50517a9",
  "js/hologram3d.js": "65d0a08880820269",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "4f6e2d67081d150d",
- "js/lang/gu.js": "015c2bf58f2de20a",
- "js/lang/hi.js": "8467e7e65c942438",
- "js/lang/kn.js": "bd154a385b5a1dad",
- "js/lang/mr.js": "44fa0de1243c8364",
- "js/lang/ta.js": "c4a9dc7bea2ecf32",
- "js/lang/te.js": "c63f34610240cec4",
+ "js/lang/bn.js": "b5b99797ec1bb5dc",
+ "js/lang/gu.js": "f1fd792c960652ab",
+ "js/lang/hi.js": "d72dbf7459935940",
+ "js/lang/kn.js": "afe08a4316d28918",
+ "js/lang/mr.js": "e3cc15b2002a157b",
+ "js/lang/ta.js": "6e4c5ab3ec5a0362",
+ "js/lang/te.js": "8325fd334da723e6",
  "js/menu.js": "a7ce09848d7e0e9f",
  "js/photo.js": "3b1b9f7e282a3d05",
  "js/player.js": "6a442f8bb2de7ddc",

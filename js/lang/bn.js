@@ -1165,7 +1165,10 @@ const table = {"over half":"অর্ধেকের বেশি",
 "Hide the controls":"কন্ট্রোল লুকান",
 "Show the controls":"কন্ট্রোল দেখান",
 "Turn the diagram with the screen":"স্ক্রিনের সঙ্গে চিত্রটিও ঘোরান",
-"This does not look like your paper. Point the camera at your drawing.":"এটি আপনার কাগজ বলে মনে হচ্ছে না। ক্যামেরা আপনার আঁকার দিকে ধরুন।"
+"This does not look like your paper. Point the camera at your drawing.":"এটি আপনার কাগজ বলে মনে হচ্ছে না। ক্যামেরা আপনার আঁকার দিকে ধরুন।",
+"With {0} as {1}, your {2} looks about {3} and {4} about {5}. The question says {6} and {7}.":"{0}-কে {1} ধরলে আপনার {2} প্রায় {3} এবং {4} প্রায় {5} দেখাচ্ছে। প্রশ্নে আছে {6} এবং {7}।",
+"Once your whole triangle is drawn, the hologram sits on it by itself.":"পুরো ত্রিভুজটি আঁকা হলে হলোগ্রাম নিজে থেকেই তার উপর বসে যায়।",
+"One line alone looks like a ruled line, so place the hologram yourself.":"একটি একক রেখা খাতার ছাপা রেখার মতো দেখায়, তাই হলোগ্রামটি আপনিই বসান।"
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);

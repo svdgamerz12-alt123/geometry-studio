@@ -1165,7 +1165,10 @@ const table = {"over half":"பாதிக்கு மேல்",
 "Hide the controls":"கட்டுப்பாடுகளை மறை",
 "Show the controls":"கட்டுப்பாடுகளைக் காட்டு",
 "Turn the diagram with the screen":"திரையுடன் படத்தையும் திருப்பு",
-"This does not look like your paper. Point the camera at your drawing.":"இது உங்கள் தாள் போலத் தெரியவில்லை. கேமராவை உங்கள் வரைபடத்தின் மீது காட்டுங்கள்."
+"This does not look like your paper. Point the camera at your drawing.":"இது உங்கள் தாள் போலத் தெரியவில்லை. கேமராவை உங்கள் வரைபடத்தின் மீது காட்டுங்கள்.",
+"With {0} as {1}, your {2} looks about {3} and {4} about {5}. The question says {6} and {7}.":"{0} ஐ {1} எனக் கொண்டால், உங்கள் {2} சுமார் {3}, {4} சுமார் {5} எனத் தெரிகிறது. கேள்வியில் {6}, {7} உள்ளன.",
+"Once your whole triangle is drawn, the hologram sits on it by itself.":"முழு முக்கோணமும் வரைந்ததும், ஹோலோகிராம் தானாகவே அதன் மேல் அமரும்.",
+"One line alone looks like a ruled line, so place the hologram yourself.":"தனியான ஒரு கோடு நோட்டின் அச்சுக் கோடு போலத் தெரியும், எனவே ஹோலோகிராமை நீங்களே வையுங்கள்."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);

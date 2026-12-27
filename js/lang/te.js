@@ -1165,7 +1165,10 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "Hide the controls":"నియంత్రణలను దాచండి",
 "Show the controls":"నియంత్రణలను చూపండి",
 "Turn the diagram with the screen":"స్క్రీన్‌తో పాటు బొమ్మను కూడా తిప్పండి",
-"This does not look like your paper. Point the camera at your drawing.":"ఇది మీ కాగితంలా కనిపించడం లేదు. కెమెరాను మీ బొమ్మ వైపు చూపండి."
+"This does not look like your paper. Point the camera at your drawing.":"ఇది మీ కాగితంలా కనిపించడం లేదు. కెమెరాను మీ బొమ్మ వైపు చూపండి.",
+"With {0} as {1}, your {2} looks about {3} and {4} about {5}. The question says {6} and {7}.":"{0} ను {1} గా తీసుకుంటే, మీ {2} సుమారు {3}, {4} సుమారు {5} గా కనిపిస్తున్నాయి. ప్రశ్నలో {6}, {7} ఉన్నాయి.",
+"Once your whole triangle is drawn, the hologram sits on it by itself.":"త్రిభుజం మొత్తం గీశాక హోలోగ్రామ్ తానే దానిపై కూర్చుంటుంది.",
+"One line alone looks like a ruled line, so place the hologram yourself.":"ఒక్క గీత నోట్‌బుక్‌లోని అచ్చు గీతలా కనిపిస్తుంది, కాబట్టి హోలోగ్రామ్‌ను మీరే పెట్టండి."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);

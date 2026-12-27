@@ -221,6 +221,86 @@ function arrived() {
   if (!L.ar && !inSight(view())) return toast(T`The whole figure does not fit in view. Raise the phone or move the paper, then tap Realign.`, false, false, 5000);
   toast("✓ " + T`Found your drawing`, true);
 }
+/* ---------- the student's own triangle ---------- */
+/* Where the first thing to draw is one straight line, that line cannot be told from a ruled one. A triangle can: it is
+   looked for by its three corners (Find.triangle). Gives the question's triangle on the first line, { want: [B, C, A] with
+   y down, A: its letter }, or null if the figure has none */
+function triangleOf() {
+  if (L.tri3 !== undefined) return L.tri3;
+  const a = L.plan.anchor, seen = [];
+  const through = (k, p) => { const dx = k.q[0] - k.p[0], dy = k.q[1] - k.p[1], u = Math.max(0, Math.min(1, ((p[0] - k.p[0]) * dx + (p[1] - k.p[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(k.p[0] + u * dx - p[0], k.p[1] + u * dy - p[1]) < 0.06; };
+  const off = p => Math.abs((b.p[0] - a.a.p[0]) * (p[1] - a.a.p[1]) - (b.p[1] - a.a.p[1]) * (p[0] - a.a.p[0])) / Math.hypot(b.p[0] - a.a.p[0], b.p[1] - a.a.p[1]);
+  const b = a.b;
+  for (const s of L.plan.steps) for (const k of s.strokes) {
+    if (k.k !== "line" || k.role === "build") continue;
+    for (const o of seen) {
+      if (!((through(k, a.a.p) && through(o, b.p)) || (through(o, a.a.p) && through(k, b.p)))) continue;
+      const d = [k.q[0] - k.p[0], k.q[1] - k.p[1]], e = [o.q[0] - o.p[0], o.q[1] - o.p[1]], cross = d[0] * e[1] - d[1] * e[0];
+      if (Math.abs(cross) < 1e-6) continue;
+      const u = ((o.p[0] - k.p[0]) * e[1] - (o.p[1] - k.p[1]) * e[0]) / cross, X = [k.p[0] + u * d[0], k.p[1] + u * d[1]];
+      if (!through(k, X) || !through(o, X) || off(X) < 0.8) continue;
+      const named = L.plan.steps.flatMap(x => x.points).find(q => q.label && Math.hypot(q.p[0] - X[0], q.p[1] - X[1]) < 0.08);
+      return (L.tri3 = { want: [[a.a.p[0], -a.a.p[1]], [b.p[0], -b.p[1]], [X[0], -X[1]]], A: named ? named.label : "A" });
+    }
+    seen.push(k);
+  }
+  return (L.tri3 = null);
+}
+/* one straight line alone, or several all running one way: nothing to know it by on a ruled page */
+function aloneLine(strokes, base) {
+  const shape = g.Hold.keeper({}, null); shape.figure(figureStrokes()); shape.drawn(strokes, base);
+  return shape.lone || shape.model.length < 8;
+}
+/* Looks for that triangle and puts the hologram on its BC. `how.asked`: two taps asked for it, and `how.miss` says so when
+   there is none. Unasked, two looks must agree before anything is done. Gives false if this cannot be tried at all */
+function seekTriangle(how = {}) {
+  const tri = g.Find && triangleOf();
+  if (!tri || !sizeOf(L.source)[0]) return false;
+  if (seeking || (!how.asked && performance.now() - (L.triAt || 0) < 900)) return true;
+  L.triAt = performance.now();
+  /* a thin line can be lost in one picture and be there in the next, or at another size: an asked look tries three */
+  const tried = how.tried || 0, side = [432, 540, 360][(how.asked ? tried : (L.triN = (L.triN || 0) + 1)) % 3];
+  const shot = grab(true), k = Math.min(1, side / Math.min(shot.width, shot.height)), W = Math.round(shot.width * k), H = Math.round(shot.height * k);
+  if (small.width !== W || small.height !== H) { small.width = W; small.height = H; }
+  sc.drawImage(proc, 0, 0, W, H);
+  const I = Trace.grey(sc.getImageData(0, 0, W, H).data, W, H, true), lesson = L, phase = L.phase, n = L.plan.anchor;
+  const way = L.T ? [n.a.p, n.b.p].map(p => inPicture(L.T.map(p))) : null, turn = way ? Math.atan2(way[1][1] - way[0][1], way[1][0] - way[0][0]) : undefined;
+  seeking = true;
+  ask(I, { want: tri.want, turn }, f => {
+    seeking = false;
+    if (L !== lesson || L.phase !== phase || (phase === "place" && !how.asked && (L.moved || L.drag))) return;
+    const none = () => {
+      if (!how.asked) { if (++L.triMiss > 2) L.tri = null; return; }
+      if (tried < 2) { seeking = true; setTimeout(() => { if (L !== lesson || L.phase !== phase) return; seeking = false; seekTriangle(Object.assign({}, how, { tried: tried + 1 })); }, 180); return; }
+      if (how.miss) how.miss();
+    };
+    if (!f) return none();
+    let pts = [f.b, f.c, f.a].map(p => [(p[0] + 0.5) / k - 0.5, (p[1] + 0.5) / k - 0.5]), fit = f.fit, least = 0.67; // a leaning phone squeezes a shape too
+    if (L.ar) { // the paper's own plane takes the lean out
+      pts = pts.map(p => L.ar.me.unproject(p)); if (pts.some(p => !p)) return none();
+      if (L.ar.me.state === "held") { fit = g.Find.alike(tri.want, ...pts); least = 0.78; }
+    }
+    const [b, c, a] = pts, far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), cm = far(tri.want[0], tri.want[1]);
+    const drawn = [far(a, b) / far(b, c) * cm, far(a, c) / far(b, c) * cm], asked_ = [far(tri.want[2], tri.want[0]), far(tri.want[2], tri.want[1])];
+    const other = fit < least && drawn.some((v, i) => Math.abs(v - asked_[i]) >= 0.7); // the triangle drawn is not the one asked for
+    if (!how.asked) {
+      const before = L.tri; L.tri = pts; L.triMiss = 0;
+      if (!before || pts.some((p, i) => far(p, before[i]) > 0.03 * far(b, c))) return;
+      if (fit < (L.ar ? 0.85 : 0.78) && !other) return; // not surely enough to act unasked
+    }
+    const say = () => toast(T`With ${n.a.label + n.b.label} as ${inCm(cm)}, your ${tri.A + n.a.label} looks about ${inCm(drawn[0])} and ${tri.A + n.b.label} about ${inCm(drawn[1])}. The question says ${inCm(asked_[0])} and ${inCm(asked_[1])}.`, false, false, 9000);
+    /* unasked, a drawing that is not the question's is only spoken of, once */
+    if (other && !how.asked) { if (!L.toldOff) { L.toldOff = true; say(); } return; }
+    const now = Trace.transform(n.a.p, n.b.p, b, c);
+    if (phase === "trace" && [n.a.p, n.b.p].every(p => Math.hypot(now.map(p)[0] - L.T.map(p)[0], now.map(p)[1] - L.T.map(p)[1]) < 0.15 * L.T.s)) { L.found = true; L.lost = L.blank = 0; return; } // it is there already
+    setT(now);
+    if (phase === "place") { L.moved = false; lock(); }
+    else { L.found = true; L.T0 = L.T; L.lost = L.blank = 0; L.clean = null; L.small = null; L.seen = null; toast("✓ " + T`Found your drawing`, true); }
+    if (other && L) say();
+  });
+  return true;
+}
+const inCm = v => (Math.round(v * 10) / 10) + " cm";
 /* the plain hologram: the phone rests over the paper, and the drawing is looked for in the picture as it stands */
 let seeking = false;
 /* Plain mode: looks for the drawing in the newest picture. `how.asked`: the student asked for it, by two taps at `how.tap` */
@@ -228,7 +308,7 @@ function seekFlat(how = {}) {
   if (seeking || !g.Hold || !sizeOf(L.source)[0]) return;
   const base = baseStrokes(), strokes = L.drawn.length ? L.drawn : base, shape = g.Hold.keeper({}, null);
   shape.figure(figureStrokes()); shape.drawn(strokes, base);
-  if (shape.lone || shape.model.length < 8) return; // one straight line alone could be any ruled line: no guessing
+  if (shape.lone || shape.model.length < 8) return seekTriangle(how); // one straight line alone could be any ruled line
   const shot = grab(true), k = Math.min(1, (how.asked ? 432 : 360) / Math.min(shot.width, shot.height)), W = Math.round(shot.width * k), H = Math.round(shot.height * k);
   if (small.width !== W || small.height !== H) { small.width = W; small.height = H; }
   sc.drawImage(proc, 0, 0, W, H);
@@ -245,7 +325,7 @@ function seekFlat(how = {}) {
     const good = a && (a.sure || (how.asked && wellSeen(a)));
     if (!good && tries.length) return next();
     seeking = false;
-    if (!good) { if (how.asked) notFound(); return; }
+    if (!good) { if (how.asked && !seekTriangle({ asked: true, miss: notFound })) notFound(); return; }
     const at = p => { const v = [0, 1, 2].map(i => a.R[3 * i] * p[0] - a.R[3 * i + 1] * p[1] + a.t[i]); return [(F * v[0] / v[2] + W / 2) / k - 0.5, (F * v[1] / v[2] + H / 2) / k - 0.5]; };
     const now = Trace.transform(n.a.p, n.b.p, at(n.a.p), at(n.b.p));
     if (phase === "trace") L.found = true;
@@ -275,13 +355,15 @@ function rescan(point) {
   forgetFinder(); seeking = false; // a look that is under way is given up
   L.drag = null; L.seekFrom = 0; freed(false);
   toast(T`Scanning…`, false, false, 8000);
-  if (!L.ar) { if (!seekFlat({ asked: true, tap })) notFound(); return; }
+  if (!L.ar) { if (!seekFlat({ asked: true, tap, miss: notFound })) notFound(); return; }
+  const whole = () => { if (!seekTriangle({ asked: true, miss: notFound })) notFound(); };
+  if (aloneLine(L.drawn.length ? L.drawn : baseStrokes(), baseStrokes())) return whole();
   const K = L.ar.K, lesson = L;
   if (!K) return notFound();
   K.forget(); L.ar.T = null;
   /* near the finger first, then anywhere */
-  const look = near_ => K.seek(performance.now(), { fresh: true, any: true, tap: near_, accept: wellSeen, then: () => { if (L === lesson) toast("✓ " + T`Found your drawing`, true); }, miss: () => { if (L !== lesson || !L.ar || L.ar.K !== K) return; if (near_) setTimeout(() => L === lesson && look(null), 0); else notFound(); } });
-  if (!look(tap)) notFound();
+  const look = near_ => K.seek(performance.now(), { fresh: true, any: true, tap: near_, accept: wellSeen, then: () => { if (L === lesson) toast("✓ " + T`Found your drawing`, true); }, miss: () => { if (L !== lesson || !L.ar || L.ar.K !== K) return; if (near_) setTimeout(() => L === lesson && look(null), 0); else whole(); } });
+  if (!look(tap)) whole();
 }
 
 /* ---------- voice and chime ---------- */
@@ -583,7 +665,9 @@ function panel(phase) {
 }
 const firstSteps = () => L.plan.steps.slice(0, L.plan.anchor.upTo + 1);
 const ringText = () => T`Tap Move, then drag the gold rings onto ${L.plan.anchor.a.label} and ${L.plan.anchor.b.label} of your drawing.`;
-const placeText = () => [...(L.drawn.length ? [] : [T`Draw this first:`, ...firstSteps().map(s => s.text)]), T`The hologram sits on your drawing by itself once it is seen.`, ...(app.doubleTap() ? [T`Double tap the drawing to scan again.`] : []), ringText()].join(" ");
+const found_ = () => !aloneLine(L.drawn.length ? L.drawn : baseStrokes(), baseStrokes()) ? T`The hologram sits on your drawing by itself once it is seen.`
+  : triangleOf() ? T`Once your whole triangle is drawn, the hologram sits on it by itself.` : T`One line alone looks like a ruled line, so place the hologram yourself.`;
+const placeText = () => [...(L.drawn.length ? [] : [T`Draw this first:`, ...firstSteps().map(s => s.text)]), found_(), ...(app.doubleTap() ? [T`Double tap the drawing to scan again.`] : []), ringText()].join(" ");
 function setT(t) { const a = L.plan.anchor; L.T = t; L.rings = [t.map(a.a.p), t.map(a.b.p)]; }
 /* the hologram is on the camera picture from the start: the first lines are acted out there, and it can be
    moved about, turned and resized until it lies on the student's own first lines */
@@ -1042,7 +1126,7 @@ function follow() {
   K.now = t;
   if (K.T) K.after(t);
   /* after a dozen looks with no drawing to be seen, the looking slows down, to spare the phone */
-  else if (L.phase === "place" && !L.moved && !L.drag && now > L.seekFrom && me.state === "held" && t - (K.sent || 0) > (K.tries > 12 ? 900 : 0)) K.seek(t, { fresh: true });
+  else if (L.phase === "place" && !L.moved && !L.drag && now > L.seekFrom && me.state === "held" && t - (K.sent || 0) > (K.tries > 12 ? 900 : 0)) { if (K.lone) seekTriangle(); else K.seek(t, { fresh: true }); }
   if (K.T && K.T !== A.T) taken();
 }
 /* ---------- sparing the phone ---------- */

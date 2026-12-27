@@ -311,6 +311,98 @@ function threshold(I) {
   const v = []; for (let y = 7; y < I.h - 7; y += 9) for (let x = 7; x < I.w - 7; x += 9) v.push(Math.abs(I.d[y * I.w + x] - I.d[y * I.w + x + 2]));
   v.sort((a, b) => a - b); return Math.max(3, 1.6 * (v[v.length >> 1] || 1));
 }
-const api = { lines, search, look, fit, across, where, how, threshold, level, spin, mul };
+/* ---------- the student's own triangle ---------- */
+/* One straight line cannot be told from a printed one. But two sides that end where they meet, with a third line joining their
+   far ends, are the student's own triangle, even on a ruled page where the third side lies along a ruling */
+/* the straight pieces of the thin dark lines */
+function segments(E, W, H) {
+  const N = 180, diag = Math.ceil(Math.hypot(W, H)), R = diag + 2, acc = new Int32Array(N * R), used = new Uint8Array(E.n), out = [], least = Math.max(24, 0.07 * Math.min(W, H));
+  const cos = new Float32Array(N), sin = new Float32Array(N); for (let t = 0; t < N; t++) { cos[t] = Math.cos(t * Math.PI / N); sin[t] = Math.sin(t * Math.PI / N); }
+  const vote = (i, by) => { const b = Math.round((((E.way[i] / Math.PI % 1) + 1) % 1) * N) % N; for (let d = -4; d <= 4; d++) { const t = (b + d + N) % N; acc[t * R + Math.round((E.x[i] * cos[t] + E.y[i] * sin[t] + diag) / 2)] += by; } };
+  for (let i = 0; i < E.n; i++) vote(i, 1);
+  for (let round = 0; round < 140; round++) {
+    let best = 0, at = -1; for (let k = 0; k < acc.length; k++) if (acc[k] > best) { best = acc[k]; at = k; }
+    if (best < 0.6 * least) break;
+    const t = (at / R) | 0; let nx = cos[t], ny = sin[t], c = (at % R) * 2 - diag;
+    const near = tol => { const list = [], a = Math.atan2(ny, nx); for (let i = 0; i < E.n; i++) { if (used[i] || Math.abs(E.x[i] * nx + E.y[i] * ny - c) > tol) continue; const d = Math.abs(E.way[i] - a) % Math.PI; if (Math.min(d, Math.PI - d) < 0.22) list.push(i); } return list; };
+    let list = near(3);
+    for (let pass = 0; pass < 2 && list.length > 5; pass++) { // the line that fits these dots best
+      let mx = 0, my = 0, xx = 0, xy = 0, yy = 0; for (const i of list) { mx += E.x[i]; my += E.y[i]; } mx /= list.length; my /= list.length;
+      for (const i of list) { const u = E.x[i] - mx, v = E.y[i] - my; xx += u * u; xy += u * v; yy += v * v; }
+      const a = 0.5 * Math.atan2(2 * xy, xx - yy) + Math.PI / 2; nx = Math.cos(a); ny = Math.sin(a); c = mx * nx + my * ny;
+      list = near(2.2);
+    }
+    if (list.length < 6) { acc[at] = 0; continue; }
+    const p = list.map(i => [E.y[i] * nx - E.x[i] * ny, i]).sort((a, b) => a[0] - b[0]);
+    for (let k = 1, start = 0; k <= p.length; k++) {
+      if (k < p.length && p[k][0] - p[k - 1][0] <= 9) continue;
+      const lo = p[start][0], hi = p[k - 1][0];
+      if (hi - lo >= least && k - start >= 0.6 * (hi - lo)) { const end = u => [c * nx - u * ny, c * ny + u * nx]; out.push({ a: end(lo), b: end(hi), d: [-ny, nx], len: hi - lo }); }
+      start = k;
+    }
+    for (const i of list) { used[i] = 1; vote(i, -1); }
+  }
+  return out;
+}
+/* how much of the line from p to q has a dark line along it */
+function inked(E, W, H) {
+  const at = new Int32Array(W * H); for (let i = 0; i < E.n; i++) at[Math.round(E.y[i]) * W + Math.round(E.x[i])] = i + 1;
+  return (p, q) => {
+    const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, way = Math.atan2(ny, nx), n = Math.max(8, Math.round(len / 4));
+    let on = 0;
+    for (let k = 0; k < n; k++) {
+      const u = 0.05 + 0.9 * k / (n - 1), x = p[0] + dx * u, y = p[1] + dy * u;
+      let got = false;
+      for (let o = -3; o <= 3 && !got; o++) for (let j = -1; j <= 1 && !got; j++) {
+        const X = Math.round(x + nx * o + dx / len * j), Y = Math.round(y + ny * o + dy / len * j); if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+        const i = at[Y * W + X]; if (!i) continue;
+        const d = Math.abs(E.way[i - 1] - way) % Math.PI; got = Math.min(d, Math.PI - d) < 0.3;
+      }
+      if (got) on++;
+    }
+    return on / n;
+  };
+}
+/* how nearly the triangle b c a in the picture has the shape of the one asked for: 1 is the same shape, less the more it is
+   squeezed or askew, and nothing at all if it is the other way round */
+function alike(want, b, c, a) {
+  const [B, C, A] = want, u = [C[0] - B[0], C[1] - B[1]], v = [A[0] - B[0], A[1] - B[1]], p = [c[0] - b[0], c[1] - b[1]], q = [a[0] - b[0], a[1] - b[1]], det = u[0] * v[1] - v[0] * u[1];
+  const m = [(p[0] * v[1] - q[0] * u[1]) / det, (q[0] * u[0] - p[0] * v[0]) / det, (p[1] * v[1] - q[1] * u[1]) / det, (q[1] * u[0] - p[1] * v[0]) / det];
+  if (m[0] * m[3] - m[1] * m[2] <= 0) return 0;
+  const sum = Math.hypot(m[0] + m[3], m[2] - m[1]), dif = Math.hypot(m[0] - m[3], m[2] + m[1]);
+  return (sum - dif) / (sum + dif);
+}
+/* `o.want`: the question's triangle, [B, C, A], x to the right and y down. Gives the student's triangle { b, c, a, fit,
+   sides: [ab, ac] against bc }, or null where there is none or no telling which of several it is */
+function triangle(I, o) {
+  const E = lines(I), W = I.w, H = I.h, S = segments(E, W, H), cover = inked(E, W, H), least = 0.11 * Math.min(W, H), dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const want = o.want, asked = [dist(want[2], want[0]) / dist(want[1], want[0]), dist(want[2], want[1]) / dist(want[1], want[0])], found = [];
+  for (let i = 1; i < S.length; i++) for (let j = 0; j < i; j++) {
+    const s = S[i], t = S[j], cross = s.d[0] * t.d[1] - s.d[1] * t.d[0];
+    if (Math.abs(cross) < 0.42 || s.len < least || t.len < least) continue;
+    const k = ((t.a[0] - s.a[0]) * t.d[1] - (t.a[1] - s.a[1]) * t.d[0]) / cross, X = [s.a[0] + k * s.d[0], s.a[1] + k * s.d[1]];
+    /* the far end of a side that ends at X: a little over is how a pencil goes, a little short is how the finder sees it */
+    const far = g => { const u = (X[0] - g.a[0]) * g.d[0] + (X[1] - g.a[1]) * g.d[1], first = u < g.len / 2, past = first ? u : g.len - u; return past < -0.035 * Math.min(W, H) || past > 0.34 * g.len ? null : first ? g.b : g.a; };
+    const P = far(s), Q = P && far(t); if (!Q || dist(X, P) < least || dist(X, Q) < least || dist(P, Q) < least || cover(P, Q) < 0.7) continue;
+    for (const [b, c] of [[P, Q], [Q, P]]) {
+      const fit = alike(want, b, c, X); if (fit < 0.45) continue;
+      const sides = [dist(X, b) / dist(b, c), dist(X, c) / dist(b, c)];
+      if (sides.some((v, n) => v / asked[n] < 0.62 || v / asked[n] > 1.5)) continue;
+      /* of near-equal readings, the one whose BC lies along the hologram's, either way round: that is how a page is held */
+      const lean = o.turn === undefined ? 0 : Math.abs(Math.asin(Math.sin(Math.atan2(c[1] - b[1], c[0] - b[0]) - o.turn)));
+      found.push({ b, c, a: X, fit, sides, rank: fit - 0.13 * lean });
+    }
+  }
+  /* the same three corners found from different pieces of line are one triangle */
+  const one = []; found.sort((p, q) => q.rank - p.rank);
+  for (const f of found) if (!one.some(h => [f.a, f.b, f.c].every(p => [h.a, h.b, h.c].some(q => dist(p, q) < 0.04 * Math.min(W, H))))) one.push(f);
+  /* what lies wholly inside another, as bisectors make inside a triangle, is a part of it */
+  const inside = (p, h) => { const side = (u, v) => ((v[0] - u[0]) * (p[1] - u[1]) - (v[1] - u[1]) * (p[0] - u[0])) / dist(u, v), d = [side(h.a, h.b), side(h.b, h.c), side(h.c, h.a)], off = 0.03 * Math.min(W, H); return d.every(v => v > -off) || d.every(v => v < off); };
+  for (let i = one.length - 1; i >= 0; i--) if (one.some(h => h !== one[i] && [one[i].a, one[i].b, one[i].c].every(p => inside(p, h)))) one.splice(i, 1);
+  if (o.all) return one;
+  const good = one.filter(f => f.fit >= 0.85);
+  return good.length === 1 ? good[0] : !good.length && one.length === 1 ? one[0] : null;
+}
+const api = { lines, search, look, fit, across, where, how, threshold, level, spin, mul, triangle, alike };
 if (typeof module === "object" && module.exports) module.exports = api; else g.Find = api;
 })(typeof self !== "undefined" ? self : this);

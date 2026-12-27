@@ -1165,7 +1165,10 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "Hide the controls":"ನಿಯಂತ್ರಣಗಳನ್ನು ಮರೆಮಾಡಿ",
 "Show the controls":"ನಿಯಂತ್ರಣಗಳನ್ನು ತೋರಿಸಿ",
 "Turn the diagram with the screen":"ಪರದೆಯ ಜೊತೆಗೆ ಚಿತ್ರವನ್ನೂ ತಿರುಗಿಸಿ",
-"This does not look like your paper. Point the camera at your drawing.":"ಇದು ನಿಮ್ಮ ಕಾಗದದಂತೆ ಕಾಣುತ್ತಿಲ್ಲ. ಕ್ಯಾಮೆರಾವನ್ನು ನಿಮ್ಮ ಚಿತ್ರದ ಕಡೆಗೆ ಹಿಡಿಯಿರಿ."
+"This does not look like your paper. Point the camera at your drawing.":"ಇದು ನಿಮ್ಮ ಕಾಗದದಂತೆ ಕಾಣುತ್ತಿಲ್ಲ. ಕ್ಯಾಮೆರಾವನ್ನು ನಿಮ್ಮ ಚಿತ್ರದ ಕಡೆಗೆ ಹಿಡಿಯಿರಿ.",
+"With {0} as {1}, your {2} looks about {3} and {4} about {5}. The question says {6} and {7}.":"{0} ಅನ್ನು {1} ಎಂದು ಹಿಡಿದರೆ, ನಿಮ್ಮ {2} ಸುಮಾರು {3} ಮತ್ತು {4} ಸುಮಾರು {5} ಕಾಣುತ್ತದೆ. ಪ್ರಶ್ನೆಯಲ್ಲಿ {6} ಮತ್ತು {7} ಇದೆ.",
+"Once your whole triangle is drawn, the hologram sits on it by itself.":"ಪೂರ್ತಿ ತ್ರಿಭುಜ ಬರೆದ ನಂತರ ಹೋಲೋಗ್ರಾಮ್ ತಾನಾಗಿಯೇ ಅದರ ಮೇಲೆ ಕೂರುತ್ತದೆ.",
+"One line alone looks like a ruled line, so place the hologram yourself.":"ಒಂಟಿ ಗೆರೆ ನೋಟ್‌ಬುಕ್‌ನ ಅಚ್ಚಿನ ಗೆರೆಯಂತೆ ಕಾಣುತ್ತದೆ, ಆದ್ದರಿಂದ ಹೋಲೋಗ್ರಾಮ್ ಅನ್ನು ನೀವೇ ಇಡಿ."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
