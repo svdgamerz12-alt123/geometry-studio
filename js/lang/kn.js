@@ -1144,7 +1144,9 @@ const table = {"over half":"ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು",
 "{0} parts":"{0} ಭಾಗಗಳು",
 "A question and its parts (a), (b), (c) now stay together when a photo is read.":"ಫೋಟೋ ಓದುವಾಗ ಪ್ರಶ್ನೆ ಮತ್ತು ಅದರ (a), (b), (c) ಭಾಗಗಳು ಈಗ ಒಟ್ಟಿಗೇ ಇರುತ್ತವೆ.",
 "The parts of a question are solved one after another.":"ಪ್ರಶ್ನೆಯ ಭಾಗಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಿಡಿಸಲಾಗುತ್ತದೆ.",
-"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 ಹೊಸ ಬಗೆಯ ಪ್ರಶ್ನೆಗಳು, ಉದಾ. ಸಿಲಿಂಡರ್‌ನೊಳಗೆ ಶಂಕು, AB ∥ CD ∥ EF."};
+"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 ಹೊಸ ಬಗೆಯ ಪ್ರಶ್ನೆಗಳು, ಉದಾ. ಸಿಲಿಂಡರ್‌ನೊಳಗೆ ಶಂಕು, AB ∥ CD ∥ EF.",
+"Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ಫೋಟೋದ ಪ್ರತಿ ಪ್ರಶ್ನೆಯೂ ಈಗ ತನ್ನ ಚಿತ್ರವನ್ನು ತೋರಿಸುತ್ತದೆ, ಸಿಲಿಂಡರ್‌ನೊಳಗಿನ ಶಂಕುವಿನಂತಹ ಘನಾಕೃತಿಗಳೂ.",
+"On a page with many diagrams, each one goes to the right question.":"ಅನೇಕ ಚಿತ್ರಗಳಿರುವ ಪುಟದಲ್ಲಿ ಪ್ರತಿಯೊಂದೂ ಸರಿಯಾದ ಪ್ರಶ್ನೆಗೆ ಸೇರುತ್ತದೆ."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("kn", table);
 })(this);

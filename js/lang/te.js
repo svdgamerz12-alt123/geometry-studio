@@ -1144,7 +1144,9 @@ const table = {"over half":"సగం కంటే ఎక్కువ",
 "{0} parts":"{0} భాగాలు",
 "A question and its parts (a), (b), (c) now stay together when a photo is read.":"ఫోటో చదివేటప్పుడు ప్రశ్న, దాని (a), (b), (c) భాగాలు ఇప్పుడు కలిసే ఉంటాయి.",
 "The parts of a question are solved one after another.":"ప్రశ్నలోని భాగాలు ఒకదాని తర్వాత ఒకటి సాధించబడతాయి.",
-"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 కొత్త రకాల ప్రశ్నలు, ఉదా. స్థూపంలో శంకువు, AB ∥ CD ∥ EF."};
+"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 కొత్త రకాల ప్రశ్నలు, ఉదా. స్థూపంలో శంకువు, AB ∥ CD ∥ EF.",
+"Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ఫోటోలోని ప్రతి ప్రశ్న ఇప్పుడు తన పటాన్ని చూపిస్తుంది, స్థూపంలో శంకువు వంటి ఘనాకృతులు కూడా.",
+"On a page with many diagrams, each one goes to the right question.":"అనేక పటాలు ఉన్న పేజీలో ప్రతి పటం సరైన ప్రశ్నకు చేరుతుంది."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("te", table);
 })(this);

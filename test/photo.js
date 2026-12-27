@@ -55,5 +55,21 @@ for (let n = 0; n < 4000; n++) {
   if (!Array.isArray(got) || got.some(t => typeof t !== "string" || !t.trim())) fail("odd page", lines);
 }
 console.warn = warned; bad += crashed;
+/* ---------- each drawing goes to its own question ---------- */
+{
+  const row = (text, n, x0 = 100, x1 = 900) => ({ text, x0, x1, y0: 50 * n, y1: 50 * n + 30 }), box = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 }), H = 24;
+  const A = "(i) In the figure, AB || CD || EF. If AB = 6 cm, EF = 10 cm, find DE.\n(a) Show that ΔDFE ~ ΔDAB.", B = "(ii) As shown in the figure, a cone is placed inside a cylinder.\n(a) Find the ratio of the volumes.", C = "3. Find the slope of the line joining (1, 2) and (4, 8).";
+  const rows = [row("Q. 5. Solve the following subquestions : (Any one)", 0), row("(i) In the figure, AB || CD || EF. If AB = 6 cm, EF = 10 cm, find DE.", 1), row("(a) Show that ΔDFE ~ ΔDAB.", 9), row("(ii) As shown in the figure, a cone is placed inside a cylinder.", 10), row("(a) Find the ratio of the volumes.", 11), row("3. Find the slope of the line joining (1, 2) and (4, 8).", 20)], texts = [A, B, C];
+  const who = P.owners(rows, texts), is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log("DRAWING", what, got, want); } };
+  is("lines", who, [-1, 0, 0, 1, 1, 2]);
+  is("between the lines of one question", P.ownerOf(box(300, 120, 700, 430), rows, who, texts, {}, H), 0);
+  is("below its question", P.ownerOf(box(300, 600, 700, 980), rows, who, texts, {}, H), 1);
+  is("after the last question", P.ownerOf(box(300, 1050, 700, 1300), rows, who, texts, {}, H), 2);
+  is("letters say more than the place", P.ownerOf(box(300, 600, 700, 980), rows, who, texts, { names: ["A", "B", "C", "D", "E", "F"] }, H), 0);
+  const books = ["1. In figure 1.55, ∠ABC = 75°. Which triangles are similar?", "2. Are the triangles in figure 1.56 similar?"], lines = [row(books[0], 1), row(books[1], 2)], own = P.owners(lines, books);
+  is("figure number", [P.ownerOf(box(100, 200, 400, 500), lines, own, books, { no: "1.55" }, H), P.ownerOf(box(500, 200, 900, 500), lines, own, books, { no: "1.56" }, H)], [0, 1]);
+  const beside = ["4. Chords AB and CD meet at E. Find ED.", "5. O is the centre of the circle. Find the angle."], text = [row(beside[0], 1, 100, 500), row("Find ED.", 2, 100, 300), row(beside[1], 6, 100, 500), row("Find the angle.", 7, 100, 400)];
+  is("beside its question", P.ownerOf(box(560, 290, 800, 420), text, P.owners(text, beside), beside, {}, H), 1);
+}
 console.log(`${pages} pages and ${laid} questions with parts shared out, ${bad} problems.`);
 process.exit(bad ? 1 : 0);

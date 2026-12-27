@@ -95,8 +95,9 @@ function sketch(f) {
 
 /* ---------- the panel ---------- */
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
-/* host: an empty box; changed() is called after every correction */
-function show(host, figures, changed) {
+/* host: an empty box; changed() is called after every correction. pictures: the drawings of the photo with
+   nothing in them that could be read, shown as they are beside the others */
+function show(host, figures, changed, pictures) {
   host.textContent = "";
   host.hidden = !figures.length;
   if (!figures.length) return;
@@ -152,6 +153,12 @@ function show(host, figures, changed) {
     };
     card.append(picture, warn, letters, ...boxes.map(b => b.label));
     names(); fill(); draw();
+    row.append(card);
+  }
+  for (const picture of pictures || []) {
+    const card = el("div", undefined, "dg-card"), holder = el("div", undefined, "dg-draw");
+    holder.append(picture);
+    card.append(holder, el("p", T`Nothing could be read from this diagram. Its question is solved from the words.`, "dg-tip"));
     row.append(card);
   }
 }

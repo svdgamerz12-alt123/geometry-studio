@@ -5698,7 +5698,14 @@ const table = {"over half":"निम्म्यापेक्षा जास
 "Next: {0}":"पुढे: {0}",
 "The figure is drawn in the animation.":"आकृती अ‍ॅनिमेशनमध्ये काढली आहे.",
 "I cannot solve this part yet.":"हा भाग मी अजून सोडवू शकत नाही.",
-"✓ I can solve {0} of the {1} parts":"✓ मी {1} पैकी {0} भाग सोडवू शकतो"
+"✓ I can solve {0} of the {1} parts":"✓ मी {1} पैकी {0} भाग सोडवू शकतो",
+"Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"फोटोतील प्रत्येक प्रश्न आता स्वतःची आकृती दाखवतो, वृत्तचितीतील शंकूसारखे घनाकारही.",
+"On a page with many diagrams, each one goes to the right question.":"अनेक आकृत्या असलेल्या पानावर प्रत्येक आकृती योग्य प्रश्नासोबत जाते.",
+"Diagram from your photo":"तुमच्या फोटोतील आकृती",
+"✓ The diagram of this question":"✓ या प्रश्नाची आकृती",
+"The values are taken from the words. If the diagram shows a value that the words do not, type it in too.":"मूल्ये शब्दांवरून घेतली आहेत. शब्दांत नसलेले एखादे मूल्य आकृतीत असेल, तर तेही लिहा.",
+"I did not find this question's diagram in the photo. It is solved from the words.":"फोटोत या प्रश्नाची आकृती सापडली नाही. तो शब्दांवरून सोडवला आहे.",
+"Nothing could be read from this diagram. Its question is solved from the words.":"या आकृतीतून काही वाचता आले नाही. तिचा प्रश्न शब्दांवरून सोडवला जातो."
 };
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("mr", table);

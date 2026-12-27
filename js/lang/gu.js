@@ -1144,7 +1144,9 @@ const table = {"over half":"અડધાથી વધુ",
 "{0} parts":"{0} ભાગ",
 "A question and its parts (a), (b), (c) now stay together when a photo is read.":"ફોટો વાંચતી વખતે પ્રશ્ન અને તેના ભાગ (a), (b), (c) હવે સાથે રહે છે.",
 "The parts of a question are solved one after another.":"પ્રશ્નના ભાગ એક પછી એક ઉકેલાય છે.",
-"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 નવા પ્રકારના પ્રશ્નો, જેમ કે નળાકારમાં શંકુ અને AB ∥ CD ∥ EF."};
+"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 નવા પ્રકારના પ્રશ્નો, જેમ કે નળાકારમાં શંકુ અને AB ∥ CD ∥ EF.",
+"Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ફોટોનો દરેક પ્રશ્ન હવે પોતાની આકૃતિ બતાવે છે, નળાકારમાં શંકુ જેવા ઘન પણ.",
+"On a page with many diagrams, each one goes to the right question.":"ઘણી આકૃતિઓવાળા પાના પર દરેક આકૃતિ સાચા પ્રશ્ન સાથે જાય છે."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("gu", table);
 })(this);

@@ -411,32 +411,63 @@ const qtext = $("qtext"), reply = $("reply");
 let answer = null, fromPhoto = null; // the words the last photo gave
 /* the diagrams of the photo, on the screen for the student to check */
 const forSolver = () => window.Diagram.forSolver(diagrams);
+/* every drawing on the photo, cut out and given to its question, also those with nothing to read in them, such as
+   a cone in a cylinder: { texts: the questions, list: [{ src, question, figure }] } */
+let drawn = { texts: [], list: [] };
+const termsOf = t => new Set(String(t).toLowerCase().match(/[\p{L}\p{M}]{2,}|\d+(?:\.\d+)?/gu) || []);
+/* the drawings that stand with the question in the box; it may have been corrected a little since */
+function itsDrawings() {
+  const text = qtext.value.trim();
+  if (!solving() || !text || !drawn.list.length) return [];
+  const now = termsOf(text), like = drawn.texts.map(t => { if (t === qtext.value) return 2; const set = termsOf(t), both = [...now].filter(x => set.has(x)).length; return both / Math.max(1, now.size + set.size - both); });
+  const best = Math.max(...like);
+  return best < 0.55 ? [] : drawn.list.filter(d => d.question === like.indexOf(best));
+}
+function photoOf(d) {
+  const img = document.createElement("img");
+  img.src = d.src; img.width = d.w; img.height = d.h; img.className = "dg-photo"; img.alt = T`Diagram from your photo`;
+  return img;
+}
+/* the question is worked from the diagram that stands with it before any other on the page */
+function askSolver(text) {
+  const all = forSolver(), first = [...new Set(itsDrawings().map(d => d.figure).filter(i => i !== null && all[i]))], order = [...first, ...all.map((f, i) => i).filter(i => !first.includes(i))];
+  const got = SR.read(text, order.map(i => all[i]));
+  if (got.figure !== undefined) got.figure = order[got.figure];
+  return got;
+}
 function showDiagram() {
   window.Diagram.show($("diagram"), solving() ? diagrams : [], () => {
     store.set("gs-figures", diagrams);
     if (qtext.value.trim()) showReply(true);
-  });
+  }, drawn.list.filter(d => d.figure === null && d.question >= 0).map(photoOf));
   markFigure();
 }
 /* the diagram the question on the screen was answered from: drawn with the answer, and marked in the list */
 function markFigure() {
-  const i = solving() && answer && !reply.hidden ? answer.figure : undefined, f = i === undefined ? null : diagrams[i];
+  const open = solving() && answer && !reply.hidden, i = open ? answer.figure : undefined, f = i === undefined ? null : diagrams[i];
+  /* solved from the words alone: the diagram beside the question is shown as it is in the photo */
+  const own = open && !f ? itsDrawings() : [], loose = drawn.list.filter(d => d.figure === null && d.question >= 0);
+  const marked = f ? [i] : own.map(d => d.figure === null ? diagrams.length + loose.indexOf(d) : d.figure);
   [...$("diagram").querySelectorAll(".dg-card")].forEach((card, k) => {
-    card.classList.toggle("used", !!f && k === i);
-    let tag = card.querySelector(".dg-used");
-    if (f && k === i) {
+    const on = marked.includes(k); let tag = card.querySelector(".dg-used");
+    card.classList.toggle("used", on);
+    if (on) {
       if (!tag) { tag = document.createElement("p"); tag.className = "dg-used"; card.prepend(tag); }
-      tag.textContent = T`✓ Used for this question`;
+      tag.textContent = f ? T`✓ Used for this question` : T`✓ The diagram of this question`;
     } else if (tag) tag.remove();
   });
   const box = $("replyFig");
-  box.hidden = !f;
-  box.querySelector("figcaption").textContent = !f ? "" : f.no ? T`This question uses figure ${f.no}` : T`This question uses this diagram`;
-  box.querySelector("div").replaceChildren(...(f ? [window.Diagram.sketch(f)] : []));
-  const used = f && $("diagram").querySelector(".dg-card.used");
+  box.hidden = !f && !own.length;
+  box.querySelector("figcaption").textContent = own.length ? T`Diagram from your photo` : !f ? "" : f.no ? T`This question uses figure ${f.no}` : T`This question uses this diagram`;
+  box.querySelector("div").replaceChildren(...(f ? [window.Diagram.sketch(f)] : own.map(photoOf)));
+  const used = $("diagram").querySelector(".dg-card.used");
   if (used) window.slideTo(used.parentNode, used);
 }
-function keepDiagrams(list) { diagrams = list || []; store.set("gs-figures", diagrams); showDiagram(); }
+function keepDiagrams(list, pieces, texts) {
+  diagrams = list || []; store.set("gs-figures", diagrams);
+  drawn = { texts: texts || [], list: pieces || [] }; store.set("gs-drawings", drawn);
+  showDiagram();
+}
 const HEADS = { ok: () => T`✓ I understood this question`, wrong: () => T`✗ This question is wrong`, ask: () => T`I am not sure about this question`, limit: () => solving() ? T`This cannot be solved here yet` : T`The app cannot draw this clearly`, unsupported: () => T`This kind of question is not supported yet`, switch: () => solving() ? T`This is a construction question` : T`This is a question to solve` };
 /* words that ask for something to be drawn */
 const MAKES = /\b(?:construct|draw)\b|रचना|रचें|काढा|खींचिए|बनाइए|દોરો|রচনা|অঙ্কন|வரை|గీయండి|ರಚಿಸಿ/i;
@@ -458,7 +489,7 @@ function readQuestion(text) {
 function understand() {
   try {
     if (solving()) {
-      const got = SR.read(qtext.value, forSolver());
+      const got = askSolver(qtext.value);
       return got.status === "construction" ? { status: "switch", message: got.message } : got;
     }
     /* a question that asks for a value, and nothing to draw, belongs to the solver */
@@ -494,7 +525,11 @@ function showReply(quiet) {
     : solving() ? T`This was read from a photo. Check the numbers against your book before solving.` : T`This was read from a photo. Check the numbers against your book before drawing.`);
   const odd = diagrams.flatMap(f => window.Figure.odd(f));
   if (solving() && odd.length && /similar/i.test(qtext.value)) notes.unshift(T`Check ${odd.join(", ")}: the number read does not fit the way it is drawn.`);
-  if (solving() && diagrams.length && answer.status === "ok" && answer.figure === undefined) notes.push(T`No diagram is used for this question. It is solved from the words.`);
+  if (solving() && answer.status === "ok" && answer.figure === undefined) {
+    if (itsDrawings().length) notes.push(T`The values are taken from the words. If the diagram shows a value that the words do not, type it in too.`);
+    else if (qtext.value === fromPhoto && /\bfig(?:ure)?\b|आकृती|आकृति/i.test(qtext.value)) notes.push(T`I did not find this question's diagram in the photo. It is solved from the words.`);
+    else if (diagrams.length) notes.push(T`No diagram is used for this question. It is solved from the words.`);
+  }
   $("replyNotes").replaceChildren(...notes.map(item));
   markFigure();
   $("drawIt").hidden = answer.status !== "ok" && answer.status !== "switch";
@@ -506,7 +541,7 @@ function showReply(quiet) {
   if (answer.status === "wrong" && settings.voice) say(aloud(() => HEADS.wrong().replace("✗", "") + ". " + understand().message));
 }
 $("solve").onclick = () => { hush(); showReply(); };
-qtext.addEventListener("input", () => { reply.hidden = true; answer = null; markFigure(); store.set(askKey(), qtext.value); if (!qtext.value.trim() && diagrams.length) keepDiagrams([]); });
+qtext.addEventListener("input", () => { reply.hidden = true; answer = null; markFigure(); store.set(askKey(), qtext.value); if (!qtext.value.trim() && (diagrams.length || drawn.list.length)) keepDiagrams([]); });
 $("drawIt").onclick = () => {
   if (answer && answer.status === "switch") {
     /* the same question, taken to the other part of the app */
@@ -531,11 +566,13 @@ $("drawIt").onclick = () => {
 /* several questions on one picture: the student taps the one wanted */
 function offer(list) {
   const picks = $("picks");
-  picks.replaceChildren(...list.map(text => {
-    const b = document.createElement("button"), words = document.createElement("span"), inside = SR.partsIn(text);
+  picks.replaceChildren(...list.map((text, q) => {
+    const b = document.createElement("button"), words = document.createElement("span"), inside = SR.partsIn(text), foot = document.createElement("div");
     b.type = "button"; b.setAttribute("aria-pressed", "false"); b.append(words); words.textContent = text;
-    /* the sub-questions stay with their question; the card says how many there are */
-    if (inside) { const many = document.createElement("small"); many.textContent = T`${inside.parts.length} parts`; b.append(many); }
+    /* the sub-questions stay with their question; the card says how many there are, and shows its diagram */
+    if (inside) { const many = document.createElement("small"); many.textContent = T`${inside.parts.length} parts`; foot.append(many); }
+    if (solving()) foot.append(...drawn.list.filter(d => d.question === q).slice(0, 2).map(photoOf));
+    if (foot.childElementCount) b.append(foot);
     b.onclick = () => {
       for (const other of picks.children) other.setAttribute("aria-pressed", other === b);
       qtext.value = fromPhoto = text; store.set(askKey(), text);
@@ -569,8 +606,9 @@ $("photo").onchange = async e => {
   note.hidden = false; note.textContent = T`Reading the photo…`; note.classList.add("busy");
   $("photoBtn").disabled = $("solve").disabled = true;
   try {
-    const { text: found, questions, choices, left, figures } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
-    keepDiagrams(figures);
+    const { text: found, questions, choices, left, figures, drawings } = await window.Photo.read(file, [I.lang, voiceLang()], share => { note.textContent = T`Reading the photo…` + " " + Math.round(share * 100) + "%"; }, figureOf);
+    /* two readings of one question have the same diagram */
+    keepDiagrams(figures, choices ? choices.flatMap((t, q) => (drawings || []).map(d => Object.assign({}, d, { question: d.question === 0 ? q : -1 }))) : drawings, choices || (questions.length > 1 ? questions : [found]));
     if (!found) note.textContent = T`No words could be read. Take the photo straight, close and in good light.` + (I.lang === "en" ? " " + T`If the question is not in English, choose its language at the top and add the photo again.` : "");
     else if (questions.length > 1 || choices) {
       qtext.value = ""; fromPhoto = null; store.set(askKey(), "");
@@ -997,7 +1035,7 @@ $("modeSol").onclick = () => setMode("solve");
 function start(data) {
   words(); listLangs(); Voice.setLang(voiceLang()); modeScreen(); listReady(); setTab(settings.tab);
   qtext.value = store.get(askKey()) || "";
-  diagrams = store.get("gs-figures") || []; showDiagram();
+  diagrams = store.get("gs-figures") || []; drawn = store.get("gs-drawings") || drawn; showDiagram();
   openSaved(data);
   apply();
   window.Updates.start();

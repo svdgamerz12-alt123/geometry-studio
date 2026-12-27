@@ -404,7 +404,7 @@ function turn(p, from, to, angle) {
 }
 function prepare(c, grow = 1) {
   let flat = Clean.flatten(grey(c)), found = Clean.analyse(flat);
-  const marks = found.cut; // on the picture as taken
+  const marks = found.cut, whole = flat, angle = Math.abs(found.tilt) > 0.005 ? found.tilt : 0; // on the picture as taken
   let cut = marks;
   if (Math.abs(found.tilt) > 0.005) {
     const turned = level(flat, found.tilt);
@@ -417,8 +417,14 @@ function prepare(c, grow = 1) {
   for (const r of signs) keep.delete(r.blot);
   const k = Math.min(3.5, Math.max(0.4, LETTER * grow / H), 3200 * grow / Math.max(flat.w, flat.h));
   const page = Clean.only(flat, labels, keep, H, 0.9, parts.map(p => p.bar), Clean.gaps(keep, H));
-  if (!page) return { image: painted(flat), parts: [], dots: [], signs: [], cut, marks };
+  /* where a place on the prepared picture is on the photo */
+  const back = (x0, y0, k) => p => {
+    const at = { x: p.x / k + x0, y: p.y / k + y0 };
+    return angle ? turn(at, flat, whole, -angle) : at;
+  };
+  if (!page) return { image: painted(flat), parts: [], dots: [], signs: [], cut, marks, back: back(0, 0, 1) };
   return {
+    back: back(page.x0, page.y0, k),
     image: painted(sharpen(page), k),
     marks,
     signs: signs.map(r => ({ x0: (r.x0 - page.x0) * k, x1: (r.x1 - page.x0) * k, y0: (r.y0 - page.y0) * k, y1: (r.y1 - page.y0) * k, H: H * k })),
@@ -528,7 +534,7 @@ function compose(data, fractions, dots, cut, signs) {
   }
   return lines.map(l => {
     const run = (cut || []).filter(p => p.x >= l.x0 - 4 && p.x <= l.x1 + 4 && p.y >= l.y0 - 4 && p.y <= l.y1 + 4);
-    return { text: l.words.map(w => w.text).join(" "), x0: l.x0, y0: l.y0, y1: l.y1, cutTop: run.filter(p => p.top).length >= 2, cutBottom: run.filter(p => !p.top).length >= 2 };
+    return { text: l.words.map(w => w.text).join(" "), x0: l.x0, x1: l.x1, y0: l.y0, y1: l.y1, cutTop: run.filter(p => p.top).length >= 2, cutBottom: run.filter(p => !p.top).length >= 2 };
   }).filter(l => l.text.trim());
 }
 
@@ -569,8 +575,10 @@ function paintOut(rgba, w, h, mask, labels, tile) {
    are read as parts of the diagram, not as words of the question */
 async function diagrams(reader, photo) {
   const flat = Clean.flatten(grey(photo));
-  const out = await Figure.read(flat, async (pic, mode, only) => words(await reader(), painted(pic), mode, only));
-  if (!out.figures.length) return { figures: [], photo };
+  const seen = Clean.analyse(flat), page = { flat, H: seen.H, list: seen.list.slice(), labels: seen.labels.slice(), boxes: [] };
+  const out = await Figure.read(flat, async (pic, mode, only) => words(await reader(), painted(pic), mode, only), seen);
+  page.boxes = out.boxes;
+  if (!out.figures.length) return { figures: [], photo, page };
   const { labels, H } = out, { w, h } = flat, ids = new Set([...out.used].map(b => b.id)), reach = Math.max(3, Math.round(H * 0.18));
   const mask = new Uint8Array(w * h);
   for (let i = 0; i < labels.length; i++) {
@@ -587,7 +595,83 @@ async function diagrams(reader, photo) {
   const img = x.getImageData(0, 0, w, h);
   paintOut(img.data, w, h, mask, labels, Math.max(24, Math.round(H * 2)));
   x.putImageData(img, 0, 0);
-  return { figures: out.figures, photo: c };
+  return { figures: out.figures, photo: c, page };
+}
+
+/* ---------- which drawing belongs to which question ---------- */
+const terms = t => String(t).toLowerCase().match(/[\p{L}\p{M}]{2,}|\d+(?:\.\d+)?/gu) || [];
+/* the question each line of writing went into, or -1: both are in the order of the page */
+function owners(rows, texts) {
+  const sets = texts.map(t => new Set(terms(t))), n = texts.length;
+  let best = Array(n + 1).fill(-Infinity), ways = Array(n + 1).fill(null);
+  best[0] = 0; ways[0] = null; // state 0: nothing yet, state q + 1: the last line went into question q
+  for (const r of rows) {
+    const t = terms(r.text), next = best.slice(), way = ways.map((w, s) => ({ q: -1, before: w }));
+    for (let q = 0; q < n; q++) {
+      const gain = t.filter(x => sets[q].has(x)).length - 0.6 * t.length;
+      if (t.length && gain > 0) for (let s = 0; s <= q + 1; s++) {
+        const sum = best[s] + gain + (s === q + 1 ? 0.05 : 0);
+        if (sum > next[q + 1]) { next[q + 1] = sum; way[q + 1] = { q, before: ways[s] }; }
+      }
+    }
+    best = next; ways = way;
+  }
+  const out = [];
+  for (let w = ways[best.indexOf(Math.max(...best))]; w; w = w.before) out.unshift(w.q);
+  return out;
+}
+const SPEAKS = /\bfig(?:ure|\.)?(?![a-z])|\bdiagram\b|\bas\s+shown\b|आकृती|आकृति|चित्र/i;
+/* the question a drawing stands with. The lines beside it say it best, then those above and below it */
+function ownerOf(box, rows, who, texts, known, H) {
+  const set = rows.map((r, i) => ({ r, q: who[i] })).filter(l => l.q >= 0);
+  if (!set.length) return texts.length === 1 ? 0 : -1;
+  const over = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
+  const column = set.filter(l => over(l.r.x0, l.r.x1, box.x0, box.x1) > 0);
+  const above = column.filter(l => (l.r.y0 + l.r.y1) / 2 < box.y0 + 0.15 * (box.y1 - box.y0)).sort((a, b) => b.r.y1 - a.r.y1)[0];
+  const below = column.filter(l => (l.r.y0 + l.r.y1) / 2 > box.y1 - 0.15 * (box.y1 - box.y0)).sort((a, b) => a.r.y0 - b.r.y0)[0];
+  const side = set.filter(l => over(l.r.y0, l.r.y1, box.y0, box.y1) > 0.4 * (l.r.y1 - l.r.y0) && Math.max(l.r.x0 - box.x1, box.x0 - l.r.x1) > -H && Math.max(l.r.x0 - box.x1, box.x0 - l.r.x1) < 8 * H);
+  const votes = new Map(); for (const l of side) votes.set(l.q, (votes.get(l.q) || 0) + 1);
+  const beside = [...votes].sort((a, b) => b[1] - a[1])[0];
+  const near = [beside && beside[0], above && above.q, below && below.q], speaks = q => SPEAKS.test(texts[q]);
+  let own = -1;
+  if (above && below && above.q === below.q) own = above.q;
+  else if (beside && beside[1] >= 2) own = beside[0];
+  else if (above && below) own = speaks(above.q) !== speaks(below.q) ? (speaks(above.q) ? above.q : below.q) : below.r.y0 - box.y1 < 0.3 * (box.y0 - above.r.y1) && box.y0 - above.r.y1 > 2 * H ? below.q : above.q;
+  else if (above || below) own = (above || below).q;
+  else if (beside) own = beside[0];
+  /* its number and its letters say more than its place: "In figure 1.55, ∠EDC = 75°" */
+  const { no, names } = known, called = q => no && [...texts[q].matchAll(/fig(?:ure)?s?\.?\s*(\d+(?:\s*[.,]\s*\d+)?)|(?:आकृती|आकृति)\S*\s*(\d+(?:\s*[.,]\s*\d+)?)/gi)].map(m => (m[1] || m[2]).replace(/\s/g, "").replace(",", "."));
+  const score = q => {
+    const nos = called(q), said = new Set((texts[q].match(/(?<![A-Za-z])[A-Z]{1,4}(?![A-Za-z])/g) || []).join(""));
+    const letters = names && names.length > 2 ? names.filter(n => said.has(n)).length / names.length : 0;
+    return (nos && nos.length ? (nos.includes(no) ? 3 : -1) : 0) + (letters > 0.45 ? letters : 0) + (q === own ? 0.3 : near.includes(q) ? 0.15 : 0) - 0.03 * Math.abs(q - own);
+  };
+  return texts.map((t, q) => [score(q), q]).sort((a, b) => b[0] - a[0] || a[1] - b[1])[0][1];
+}
+/* The drawings of the page, each cut out of the photo and given to its question:
+   [{ src, w, h, question, figure }]. figure: which of the diagrams that were read stands in it */
+function drawings(page, figures, rows, texts) {
+  const { flat, H, list, labels, boxes } = page, who = owners(rows, texts), lines = rows.filter((r, i) => who[i] >= 0 || terms(r.text).filter(t => t.length > 2).length > 3);
+  const holds = (box, b) => (b.x0 + b.x1) / 2 > box.x0 && (b.x0 + b.x1) / 2 < box.x1 && (b.y0 + b.y1) / 2 > box.y0 && (b.y0 + b.y1) / 2 < box.y1;
+  /* "Fig. 7.23" under a drawing whose letters were not read */
+  const caption = box => {
+    const all = rows.map(r => [/^\W*fig[a-z]*\W*\s*(\d+(?:\s*[.,]\s*\d+)?)\W*$/i.exec(r.text), Math.hypot(Math.max(r.x0 - box.x1, box.x0 - r.x1, 0), Math.max(r.y0 - box.y1, box.y0 - r.y1, 0))]).filter(([m, d]) => m && d < 4 * H).sort((a, b) => a[1] - b[1])[0];
+    return all ? all[0][1].replace(/\s/g, "").replace(",", ".") : null;
+  };
+  const out = Figure.drawn(flat, { list, labels, H }, lines, boxes.flat()).map(box => {
+    const inside = boxes.findIndex(parts => parts.some(b => holds(box, b))), f = figures[inside];
+    return { box, figure: f ? inside : null, question: ownerOf(box, rows, who, texts, { no: f && f.no || caption(box), names: f ? Object.keys(f.points) : null }, H) };
+  });
+  return out.sort((a, b) => a.box.y0 - b.box.y0 || a.box.x0 - b.box.x0).slice(0, 12).map(({ box, figure, question }) => Object.assign(cutOut(flat, box, H), { figure, question }));
+}
+/* one piece of the photo with the shade of the page taken off it, small enough to be kept on the device */
+function cutOut(flat, box, H) {
+  const m = 0.5 * H, x0 = Math.max(0, Math.round(box.x0 - m)), y0 = Math.max(0, Math.round(box.y0 - m)), w = Math.min(flat.w, Math.round(box.x1 + m)) - x0, h = Math.min(flat.h, Math.round(box.y1 + m)) - y0;
+  const data = new Uint8Array(w * h);
+  /* the paper is made white, so that what shows through from the back of the page is gone */
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data[y * w + x] = Math.max(0, Math.min(255, (flat.data[(y + y0) * flat.w + x + x0] - 40) * 255 / 165));
+  const c = painted({ data, w, h }, Math.min(1, 520 / Math.max(w, h)));
+  return { src: c.toDataURL("image/jpeg", 0.72), w: c.width, h: c.height };
 }
 
 /* one reading of the picture: cleaned first, or exactly as it was taken */
@@ -621,12 +705,19 @@ async function look(worker, photo, cleaned, latin, step, marks, grow, judge) {
     const figure = (t, other) => /^\d+$/.test(other) && /^[SOIl]$/.test(t) ? { S: "5", O: "0", I: "1", l: "1" }[t] : t;
     if (top && under) fractions.push({ x: p.x, y: p.y, text: (p.equals ? "= " : "") + figure(top, under) + "/" + figure(under, top) });
   }
-  const lines = compose(data, fractions, dots, cut, signs), left = trim(lines).map(tidy), strings = lines.map(l => l.text);
+  const lines = compose(data, fractions, dots, cut, signs), back = ready.back || (p => p);
+  /* the lines of writing, where they stand on the photo */
+  const rows = lines.map(l => {
+    const at = [[l.x0, l.y0], [l.x1, l.y0], [l.x0, l.y1], [l.x1, l.y1]].map(([x, y]) => back({ x, y })), xs = at.map(p => p.x), ys = at.map(p => p.y);
+    /* on a sloping line the corners reach over its neighbours: its height is taken at the middle */
+    return { text: tidy(l.text), x0: Math.min(...xs), x1: Math.max(...xs), y0: (ys[0] + ys[1]) / 2, y1: (ys[2] + ys[3]) / 2 };
+  });
+  const left = trim(lines).map(tidy), strings = lines.map(l => l.text);
   const parts_ = questions(lines, judge), list = parts_.length > 1 ? parts_ : [];
   /* one question with its parts keeps them on lines of their own */
   const text = parts_.length === 1 ? unnumber(parts_[0]) : unnumber(tidy(strings.join("\n")));
   const readable = data.confidence >= 35 && text.length >= 8;
-  return { text: readable ? text : "", questions: readable ? list : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks };
+  return { text: readable ? text : "", questions: readable ? list : [], confidence: data.confidence, left: readable ? left : [], marks: ready.marks, rows };
 }
 
 /* In an Indian-language question a stray little English "word" (वृत्त can come out as "ga") is a word
@@ -654,14 +745,19 @@ async function read(file, langs, progress, judge = () => "") {
   const ready = await engine(want);
   const latin = want.length === 1 ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" : "";
   const step = (n, of) => { stage = n; stages = of; };
-  let figures = [], photo = taken;
+  let figures = [], photo = taken, page = null;
   /* a picture whose diagram cannot be read is still read for its words */
-  try { ({ figures, photo } = await diagrams(() => lettersReader(ready, want), taken)); } catch (e) { console.warn("diagram not read", e); }
+  try { ({ figures, photo, page } = await diagrams(() => lettersReader(ready, want), taken)); } catch (e) { console.warn("diagram not read", e); }
   const understands = judge;
   judge = text => understands(text, figures);
   /* a question with parts can also be understood part by part */
   const clear = text => judge(text) || (understands.parts ? understands.parts(text, figures) : "");
-  const done = got => Object.assign(got, { figures, aside });
+  const done = got => {
+    let drawn = [];
+    const texts = got.questions.length ? got.questions : got.choices ? [got.choices[0]] : got.text ? [got.text] : [];
+    if (page && texts.length) try { drawn = drawings(page, figures, got.rows || [], texts); } catch (e) { console.warn("drawings not cut out", e); }
+    return Object.assign(got, { figures, aside, drawings: drawn });
+  };
   const both = [await look(ready, photo, true, latin, step, undefined, undefined, judge)];
   /* An English page read with an Indian language loaded gets its marks wrong ("(b)" as "(७)", "cm" as "टी"):
      it is read again by the English reader alone, and that reading is the one used. */
@@ -702,6 +798,6 @@ function best(both, judge) {
   return understood[0];
 }
 
-const api = { read, tidy, questions, labelOf, aside, unread, unnumber, trim, prepare, picture, look, paintOut };
+const api = { read, tidy, questions, labelOf, aside, unread, unnumber, trim, prepare, picture, look, paintOut, owners, ownerOf };
 if (node) module.exports = api; else g.Photo = api;
 })(this);

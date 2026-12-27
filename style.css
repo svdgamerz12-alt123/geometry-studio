@@ -61,7 +61,10 @@ textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #picks{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 #picks button{text-align:left;font-weight:500;line-height:1.4;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
 #picks button>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden;white-space:pre-line}
-#picks button>small{align-self:flex-start;padding:2px 9px;border:1px solid var(--rule);border-radius:99px;font-size:11.5px;font-weight:700;color:var(--mute)}
+#picks button>div{display:flex;align-items:flex-end;gap:8px;min-width:0}
+#picks .dg-photo{max-height:84px;max-width:55%;margin:0 0 0 auto;border-radius:7px}
+#picks .dg-photo+.dg-photo{margin-left:0}
+#picks small{align-self:flex-end;white-space:nowrap;padding:2px 9px;border:1px solid var(--rule);border-radius:99px;font-size:11.5px;font-weight:700;color:var(--mute)}
 #picks button[aria-pressed="true"]{border-color:var(--gold)}
 #reply{margin-top:10px;border:1px solid var(--rule);border-left:5px solid var(--blue);border-radius:8px;padding:10px 12px;background:var(--stage)}
 #reply p{margin:4px 0;white-space:pre-line}

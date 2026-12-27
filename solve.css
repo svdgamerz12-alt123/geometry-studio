@@ -126,7 +126,7 @@ body.sv-locked{overflow:hidden}
 #diagram[hidden]{display:none}
 .dg-head{margin:0;font-weight:700}
 .dg-tip{margin:0;font-size:13px;color:var(--mute)}
-.dg-card{display:grid;gap:8px;padding:10px;border:1px solid var(--rule);border-radius:12px}
+.dg-card{display:grid;align-content:start;gap:8px;padding:10px;border:1px solid var(--rule);border-radius:12px}
 .dg-card h3{margin:0;font-size:14px}
 .dg-card.used{border:2px solid var(--gold);padding:9px}
 .dg-used{margin:0;font-size:13px;font-weight:700;color:var(--gold)}
@@ -134,6 +134,10 @@ body.sv-locked{overflow:hidden}
 #replyFig[hidden]{display:none}
 #replyFig figcaption{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px}
 #replyFig .dg-draw svg{max-height:200px}
+/* the drawing as it is in the photo, on white like the page it comes from */
+.dg-photo{display:block;width:auto;height:auto;max-width:100%;max-height:260px;margin:0 auto;border-radius:9px;background:#fff}
+#replyFig .dg-photo{max-height:230px}
+#replyFig .dg-photo+.dg-photo{margin-top:8px}
 .dg-draw svg{display:block;width:100%;max-height:260px}
 .dg-draw line{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .dg-draw circle{fill:currentColor}

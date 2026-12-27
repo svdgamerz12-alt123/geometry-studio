@@ -5,11 +5,12 @@
 const I = window.I18N, T = I.T, $ = id => document.getElementById(id);
 /* what changed, told once on each device: change `id`, `date` and `items` with each release worth telling about */
 const NEWS = {
-  id: "2026-12-27-2", date: [2026, 11, 27],
+  id: "2026-12-27-3", date: [2026, 11, 27],
   items: () => [
+    T`Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.`,
+    T`On a page with many diagrams, each one goes to the right question.`,
     T`A question and its parts (a), (b), (c) now stay together when a photo is read.`,
-    T`The parts of a question are solved one after another.`,
-    T`11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.`
+    T`The parts of a question are solved one after another.`
   ]
 };
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };

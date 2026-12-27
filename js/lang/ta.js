@@ -1144,7 +1144,9 @@ const table = {"over half":"பாதிக்கு மேல்",
 "{0} parts":"{0} பகுதிகள்",
 "A question and its parts (a), (b), (c) now stay together when a photo is read.":"படத்தைப் படிக்கும்போது கேள்வியும் அதன் (a), (b), (c) பகுதிகளும் இனி ஒன்றாகவே இருக்கும்.",
 "The parts of a question are solved one after another.":"கேள்வியின் பகுதிகள் ஒன்றன்பின் ஒன்றாகத் தீர்க்கப்படும்.",
-"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 புதிய வகைக் கேள்விகள், எ.கா. உருளைக்குள் கூம்பு, AB ∥ CD ∥ EF."};
+"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11 புதிய வகைக் கேள்விகள், எ.கா. உருளைக்குள் கூம்பு, AB ∥ CD ∥ EF.",
+"Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"படத்தில் உள்ள ஒவ்வொரு கேள்வியும் இப்போது தன் வரைபடத்தைக் காட்டும், உருளைக்குள் கூம்பு போன்ற கன உருவங்களும்.",
+"On a page with many diagrams, each one goes to the right question.":"பல வரைபடங்கள் உள்ள பக்கத்தில் ஒவ்வொன்றும் சரியான கேள்வியுடன் சேரும்."};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("ta", table);
 })(this);

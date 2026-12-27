@@ -240,7 +240,7 @@ async function read(flat, ocr, found) {
     drawings.push({ blot: b, segs, pts, through, tokens: [] });
   }
   const used = new Set(drawings.map(d => d.blot));
-  if (!drawings.length) return { figures: [], used: new Set(), labels, H };
+  if (!drawings.length) return { figures: [], used: new Set(), labels, H, boxes: [] };
 
   /* distance from a place to the nearest line of a drawing */
   const reach = (d, x, y) => {
@@ -338,11 +338,11 @@ async function read(flat, ocr, found) {
   }
 
   /* only what turned out to be a diagram is kept out of the words: a box round a paragraph is not one */
-  const figures = [], taken = new Set();
+  const figures = [], taken = new Set(), boxes = [];
   for (const set of sets) {
     const figure = describe(set, flat, labels, H);
     if (Object.keys(figure.points).length < 3) continue;
-    figures.push(figure);
+    figures.push(figure); boxes.push(set.parts.map(d => d.blot));
     for (const d of set.parts) {
       taken.add(d.blot);
       for (const b of d.freed) taken.add(b);
@@ -350,7 +350,7 @@ async function read(flat, ocr, found) {
       if (d.caption) for (const b of d.caption.items) taken.add(b);
     }
   }
-  return { figures, used: taken, labels, H };
+  return { figures, used: taken, labels, H, boxes };
 }
 
 /* A long line on a bent page comes out as overlapping pieces that are nearly parallel: they are one. */
@@ -494,6 +494,71 @@ function odd(f) {
   const middle = known.map(s => s.k).sort((a, b) => a - b)[known.length >> 1];
   return known.filter(s => Math.abs(Math.log(s.k / middle)) > Math.log(1.3)).map(s => s.name);
 }
-const api = { read, plain, odd, lines, corners };
+/* ---------- every drawing on the page ---------- */
+/* A circle or a cone in a cylinder has no corners to read, but it still belongs to its question.
+   found: Clean.analyse of the picture. rows: the boxes of the lines of writing. Returns the boxes of
+   the drawings with the letters and numbers that stand round them. */
+function drawn({ w, h }, { list, labels, H }, rows, read) {
+  const apart = (a, b) => [Math.max(a.x0 - b.x1, b.x0 - a.x1, 0), Math.max(a.y0 - b.y1, b.y0 - a.y1, 0)];
+  const edge = b => b.x0 <= 1 || b.y0 <= 1 || b.x1 >= w - 2 || b.y1 >= h - 2;
+  const written = b => rows.some(r => cx(b) > r.x0 - 0.3 * H && cx(b) < r.x1 + 0.3 * H && cy(b) > r.y0 - 0.15 * H && cy(b) < r.y1 + 0.15 * H);
+  /* a frame round some lines of writing is no drawing, nor is an empty box to fill in */
+  const frame = b => rows.filter(r => cx(r) > b.x0 && cx(r) < b.x1 && cy(r) > b.y0 && cy(r) < b.y1).length > 1;
+  /* a tick or a line of the student's pen over the writing, or a root sign, stands in a line of the question */
+  const across = b => rows.reduce((sum, r) => sum + Math.max(0, Math.min(b.x1, r.x1) - Math.max(b.x0, r.x0)) * Math.max(0, Math.min(b.y1, r.y1) - Math.max(b.y0, r.y0)), 0) > 0.12 * wide(b) * tall(b);
+  /* the lines of a drawing are thin: the edge of a table or a shadow is not */
+  const thin = b => {
+    let all = 0, rim = 0;
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+      const i = y * w + x; if (labels[i] !== b.id) continue;
+      all++; if (labels[i - 1] !== b.id || labels[i + 1] !== b.id || labels[i - w] !== b.id || labels[i + w] !== b.id) rim++;
+    }
+    return 2 * all / Math.max(1, rim) <= Math.max(6, 0.32 * H);
+  };
+  let boxes = list.filter(b => Math.max(wide(b), tall(b)) >= 4 * H && Math.min(wide(b), tall(b)) >= 1.2 * H && tall(b) >= 2.4 * H && b.area <= 0.22 * wide(b) * tall(b) && !edge(b) && !frame(b) && !across(b) && thin(b))
+    .map(b => ({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 }));
+  const join = near => {
+    for (let again = true; again;) {
+      again = false;
+      for (let i = 0; i < boxes.length && !again; i++) for (let j = i + 1; j < boxes.length && !again; j++) {
+        const [dx, dy] = apart(boxes[i], boxes[j]);
+        if (dx <= near && dy <= near) { boxes[i] = Clean.box([boxes[i], boxes[j]]); boxes.splice(j, 1); again = true; }
+      }
+    }
+  };
+  join(1.2 * H);
+  /* a drawing closes in some paper: a triangle, a circle, the side of a cylinder. A stroke of the pen does not */
+  const closed = b => {
+    const m = 2, bw = Math.round(wide(b)) + 2 * m, bh = Math.round(tall(b)) + 2 * m, wall = new Uint8Array(bw * bh), r = Math.max(1, Math.round(0.05 * H));
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (labels[y * w + x] > 0)
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const X = x - b.x0 + m + dx, Y = y - b.y0 + m + dy; if (X > 0 && Y > 0 && X < bw - 1 && Y < bh - 1) wall[Y * bw + X] = 1; }
+    let most = 0;
+    for (let start = 0; start < wall.length; start++) {
+      if (wall[start]) continue;
+      const todo = [start]; let n = 0; wall[start] = 1;
+      while (todo.length) {
+        const i = todo.pop(), x = i % bw; n++;
+        for (const j of [x && i - 1, x < bw - 1 && i + 1, i - bw, i + bw]) if (j !== false && j >= 0 && j < wall.length && !wall[j]) { wall[j] = 1; todo.push(j); }
+      }
+      /* the first piece is the paper round the drawing */
+      if (start && n > most) most = n;
+    }
+    return most >= Math.max(2.5 * H * H, 0.05 * wide(b) * tall(b));
+  };
+  boxes = boxes.filter(b => (read || []).some(r => cx(r) > b.x0 && cx(r) < b.x1 && cy(r) > b.y0 && cy(r) < b.y1) || closed(b));
+  const small = list.filter(b => b.area >= Math.max(4, 0.008 * H * H) && !edge(b) && tall(b) <= 4 * H && wide(b) <= 4 * H && !written(b));
+  boxes = boxes.map(box => {
+    let now = box;
+    for (let round = 0; round < 3; round++) {
+      const more = small.filter(b => { const [dx, dy] = apart(now, b), [fx, fy] = apart(box, b); return Math.hypot(dx, dy) <= 1.1 * H && Math.hypot(fx, fy) <= 3.2 * H; });
+      now = Clean.box([now, ...more]);
+    }
+    return now;
+  });
+  join(0.2 * H);
+  return boxes;
+}
+
+const api = { read, plain, odd, lines, corners, drawn };
 if (node) module.exports = api; else g.Figure = api;
 })(this);

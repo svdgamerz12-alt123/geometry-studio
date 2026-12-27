@@ -3,7 +3,7 @@
    or by the page itself if "update automatically" is on. Until then the version on the device is served.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "7b85d717dd3a";
+const VERSION = "61697e3011e4";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -34,24 +34,24 @@ const FILES = {
  "icons/icon-192.png": "637ffca6be974aef",
  "icons/icon-512.png": "ea498df221ff31ff",
  "index.html": "b2eb9681ae1da299",
- "js/app.js": "459efa867b74820a",
+ "js/app.js": "f3210a03dacae87c",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "89bde73a2f1140d2",
- "js/diagram.js": "76812246e2edb862",
- "js/figure.js": "e9959c8993cf31a4",
+ "js/diagram.js": "600e59c6124f322c",
+ "js/figure.js": "28722371865e678e",
  "js/geometry.js": "05be4c2154d60381",
  "js/hologram.js": "6840804ad0200380",
  "js/hologram3d.js": "65d0a08880820269",
  "js/i18n.js": "23879a7fa363cb49",
- "js/lang/bn.js": "57787f4f9fca484e",
- "js/lang/gu.js": "087da4a6e711b093",
- "js/lang/hi.js": "e42fe04456b6f9c1",
- "js/lang/kn.js": "6ac4230c62e9d1a4",
- "js/lang/mr.js": "2f851e2802c87a80",
- "js/lang/ta.js": "ca654e5fb7500528",
- "js/lang/te.js": "b0c5c81c2400895a",
+ "js/lang/bn.js": "278c865794249995",
+ "js/lang/gu.js": "1aead775dd802b95",
+ "js/lang/hi.js": "4b6e4b1b226a6863",
+ "js/lang/kn.js": "3c81fabac3c75f5d",
+ "js/lang/mr.js": "19ecc102164d5e9f",
+ "js/lang/ta.js": "5a6ee4def3c7687a",
+ "js/lang/te.js": "1b17e0e03e27a75d",
  "js/menu.js": "a7ce09848d7e0e9f",
- "js/photo.js": "956d37cb8c0ac2ea",
+ "js/photo.js": "3b1b9f7e282a3d05",
  "js/player.js": "6a442f8bb2de7ddc",
  "js/presets-construct.js": "f33f29a64237372a",
  "js/reader.js": "2de40c1ea5066e0f",
@@ -97,13 +97,13 @@ const FILES = {
  "js/steps.js": "cf4ce20386ce48d5",
  "js/trace.js": "2e748ab9d85f6607",
  "js/track.js": "3ac26b5865f467a8",
- "js/update.js": "be10f8fa24388af4",
+ "js/update.js": "2f2c5e6b51e2b0e5",
  "js/voice.js": "3c55ca745decd666",
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
  "premium.css": "1adf5b10c92db534",
- "solve.css": "382f1a72e0390ff9",
- "style.css": "f1f02f2fc265f9e9",
+ "solve.css": "c5ea707a72e0a72f",
+ "style.css": "06cb42170af5e586",
  "update.css": "f262f9312a3422b5"
 };
 /* stamp:end */

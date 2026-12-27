@@ -1144,7 +1144,9 @@ const table = {"over half":"অর্ধেকের বেশি",
 "{0} parts":"{0}টি অংশ",
 "A question and its parts (a), (b), (c) now stay together when a photo is read.":"ছবি পড়ার সময় প্রশ্ন ও তার অংশ (a), (b), (c) এখন একসঙ্গে থাকে।",
 "The parts of a question are solved one after another.":"প্রশ্নের অংশগুলি একে একে সমাধান হয়।",
-"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11টি নতুন ধরনের প্রশ্ন, যেমন চোঙের ভিতরে শঙ্কু এবং AB ∥ CD ∥ EF।"};
+"11 new kinds of questions, such as a cone inside a cylinder and AB ∥ CD ∥ EF.":"11টি নতুন ধরনের প্রশ্ন, যেমন চোঙের ভিতরে শঙ্কু এবং AB ∥ CD ∥ EF।",
+"Each question in a photo now shows its own diagram, also solids such as a cone in a cylinder.":"ছবির প্রতিটি প্রশ্ন এখন নিজের চিত্র দেখায়, চোঙের ভিতরে শঙ্কুর মতো ঘনবস্তুও।",
+"On a page with many diagrams, each one goes to the right question.":"অনেক চিত্রের পৃষ্ঠায় প্রতিটি চিত্র সঠিক প্রশ্নের সঙ্গে যায়।"};
 const I = typeof module === "object" && module.exports ? require("../i18n.js") : g.I18N;
 I.add("bn", table);
 })(this);
