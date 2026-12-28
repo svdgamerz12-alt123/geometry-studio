@@ -4,6 +4,8 @@ const { read } = require("../js/reader.js");
 const ok = (type, values) => ({ status: "ok", type, values });
 const wrong = { status: "wrong" };
 const cases = [
+  ["Draw two circles of radii 3.5 cm and 2 cm with centre O. From a point on the bigger circle draw a tangent to the smaller circle.", ok("tangent-concentric", { "r": 2, "big": 3.5 })],
+  ["Construct a triangle ABC with sides 5 cm, 6 cm and 7 cm. Then construct another triangle similar to it whose sides are 7/5 of the corresponding sides.", ok("similar-common", { "name": "ABC", "c": 5, "a": 6, "b": 7, "m": 7, "n": 5 })],
   /* questions from a Std X board question bank (geometric constructions) */
   ["Construct ∠ABC = 60° and bisect it.", ok("angle-bisector", {"angle": 60, "name": "ABC"})],
   ["Construct ∠PQR = 115° and divide it into two equal parts.", ok("angle-bisector", {"angle": 115, "name": "PQR"})],

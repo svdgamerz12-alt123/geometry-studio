@@ -21,7 +21,7 @@ const given = (L, m, w, hot) => L.beat({ kind: "given", title: T`Read the questi
 const step = (L, title, m, w, hot, key) => L.beat({ title, m, w, hot: hot || [], ...(key ? { key: true } : {}) });
 const done = L => L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.` });
 const fit = (size, ...list) => size / Math.max(...list, 1e-9);
-const piFor = (v, ...lengths) => K.m.pi(v.pi || "auto", ...lengths);
+const piFor = v => K.m.pi(v.pi === "3.14" ? "3.14" : "22/7");
 const ground = (L, x0, x1) => L.seg("g", [x0, 0], [x1, 0], { c: "helper" });
 /* seconds as minutes and seconds */
 const clock = s => {
@@ -599,7 +599,8 @@ def({
     L.question = [T`The shadow of a tower is ${text3(D)} m longer when the sun's altitude is ${a}° than when it is ${b}°.`, T`Find the height of the tower.`];
     L.chips = [T`Angle of elevation`];
     given(L, [`CD = ${text3(D)} m`, `∠ACB = ${b}°`, `∠ADB = ${a}°`, `AB = h`], T`AB is the tower; BC is the shorter shadow and BD the longer one.`, ["ab", "ce"]);
-    step(L, T`The two shadows`, [`tan ${b}° = h/BC ⇒ BC = h/${TAN_TEXT[b]}`, `tan ${a}° = h/BD ⇒ BD = h/${TAN_TEXT[a]}`], T`One right angled triangle for each sun angle.`, ["ac", "ae"]);
+    const over = d => TAN_TEXT[d] === "1/√3" ? "√3 h" : TAN_TEXT[d] === "1" ? "h" : `h/${TAN_TEXT[d]}`;
+    step(L, T`The two shadows`, [`tan ${b}° = h/BC ⇒ BC = ${over(b)}`, `tan ${a}° = h/BD ⇒ BD = ${over(a)}`], T`One right angled triangle for each sun angle.`, ["ac", "ae"]);
     step(L, T`Their difference`, [`BD − BC = ${text3(D)}`, `h × ${gap} = ${text3(D)}`, `h = ${shown3(h3)}`], T`Solve for h.`, ["lh", "ab"], true);
     L.answers.push(`${T`Height of the tower`} = ${shown3(h3)}`);
     L.check("shadows", long - short, val(D), 1e-9);

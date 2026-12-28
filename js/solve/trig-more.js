@@ -128,9 +128,10 @@ const AF = (k, def_, label) => S(k, label, def_, ANGLES);
 /* a flagstaff (or any second thing) standing on top of a tower */
 def({
   id: "ht-flag", chapter, name: T`A flag on a tower`,
-  fields: [AF("a", "30", T`Angle to the top of the tower`), AF("b", "45", T`Angle to the top of the flag`), S("known", T`Known`, "dist", [["dist", T`Distance along the ground`], ["tower", T`Height of the tower`], ["flag", T`Height of the flag`]]), F("x", T`Known length (m)`, 30)],
+  fields: [AF("a", "30", T`Angle to the top of the tower`), AF("b", "45", T`Angle to the top of the flag`), S("known", T`Known`, "dist", [["dist", T`Distance along the ground`], ["tower", T`Height of the tower`], ["flag", T`Height of the flag`]]), F("x", T`Known length (m)`, 30), S("on", T`The flag stands on`, "tower", [["tower", T`Tower`], ["building", T`Building`]])],
   build(L, v) {
-    const a = +v.a, b = +v.b, x = given(v, "x");
+    const a = +v.a, b = +v.b, x = given(v, "x"), house = v.on === "building";
+    const under = house ? T`Height of the building` : T`Height of the tower`, away = house ? T`Distance from the building` : T`Distance from the tower`;
     if (b <= a) L.wrong(T`The angle to the top of the flag must be the larger one.`);
     const D = v.known === "dist" ? x : v.known === "tower" ? div(x, TAN[a]) : div(x, sub(TAN[b], TAN[a]));
     const tower = mul(D, TAN[a]), top = mul(D, TAN[b]), flag = sub(top, tower);
@@ -143,18 +144,18 @@ def({
     L.len("lt", B, A, v.known === "tower" ? `${text(tower)} m` : "?", { c: "gold", side: -1 });
     L.len("lf", A, P, v.known === "flag" ? `${text(flag)} m` : "?", { c: "coral", side: -1 });
     const what = { dist: `BC = ${text(D)} m`, tower: `AB = ${text(tower)} m`, flag: `AP = ${text(flag)} m` }[v.known];
-    L.question = [T`A flag AP stands on a tower AB. From a point C on the ground the angles of elevation of the top of the tower and of the flag are ${a}° and ${b}°.`, `${what}.`];
+    L.question = [house ? T`A flag AP stands on a building AB. From a point C on the ground the angles of elevation of the top of the building and of the flag are ${a}° and ${b}°.` : T`A flag AP stands on a tower AB. From a point C on the ground the angles of elevation of the top of the tower and of the flag are ${a}° and ${b}°.`, `${what}.`];
     L.chips = [T`Trigonometric ratios`];
     read(L, [what, `∠ACB = ${a}°, ∠PCB = ${b}°`], T`Both lines of sight start at C.`, ["CA", "CP"]);
-    if (v.known === "tower") find(L, T`Distance from the tower`, [`tan ${a}° = AB/BC`, `${TAN_TEXT[a]} = ${text(tower)}/BC`, `BC = ${shown(D)}`], T`Use the lower triangle.`, ["CA", "AB"]);
-    if (v.known === "flag") find(L, T`Distance from the tower`, [`AP = PB − AB = BC × (tan ${b}° − tan ${a}°)`, `${text(flag)} = BC × (${TAN_TEXT[b]} − ${TAN_TEXT[a]})`, `BC = ${shown(D)}`], T`The flag is the difference of the two heights.`, ["AP", "CA", "CP"]);
-    if (v.known !== "tower") find(L, T`Height of the tower`, [`tan ${a}° = AB/BC`, `AB = ${wrap(D)} × ${TAN_TEXT[a]} = ${shown(tower)}`], T`Use the lower triangle.`, ["AB", "CA"]);
+    if (v.known === "tower") find(L, away, [`tan ${a}° = AB/BC`, `${TAN_TEXT[a]} = ${text(tower)}/BC`, `BC = ${shown(D)}`], T`Use the lower triangle.`, ["CA", "AB"]);
+    if (v.known === "flag") find(L, away, [`AP = PB − AB = BC × (tan ${b}° − tan ${a}°)`, `${text(flag)} = BC × (${TAN_TEXT[b]} − ${TAN_TEXT[a]})`, `BC = ${shown(D)}`], T`The flag is the difference of the two heights.`, ["AP", "CA", "CP"]);
+    if (v.known !== "tower") find(L, under, [`tan ${a}° = AB/BC`, `AB = ${wrap(D)} × ${TAN_TEXT[a]} = ${shown(tower)}`], T`Use the lower triangle.`, ["AB", "CA"]);
     if (v.known !== "flag") {
       find(L, T`Height up to the top of the flag`, [`tan ${b}° = PB/BC`, `PB = ${wrap(D)} × ${TAN_TEXT[b]} = ${shown(top)}`], T`Use the upper line of sight.`, ["CP"]);
-      find(L, T`Height of the flag`, [`AP = PB − AB`, `= ${text(top)} − ${wrap(tower)}`, `AP = ${shown(flag)}`], T`Take away the height of the tower.`, ["AP"]);
+      find(L, T`Height of the flag`, [`AP = PB − AB`, `= ${text(top)} − ${wrap(tower)}`, `AP = ${shown(flag)}`], house ? T`Take away the height of the building.` : T`Take away the height of the tower.`, ["AP"]);
     }
-    if (v.known !== "dist") answer(L, T`Distance from the tower`, D);
-    if (v.known !== "tower") answer(L, T`Height of the tower`, tower);
+    if (v.known !== "dist") answer(L, away, D);
+    if (v.known !== "tower") answer(L, under, tower);
     if (v.known !== "flag") answer(L, T`Height of the flag`, flag);
     done(L, ["AP"]);
     L.check("lower", Math.atan(value(tower) / value(D)) * 180 / Math.PI, a); L.check("upper", Math.atan(value(top) / value(D)) * 180 / Math.PI, b);
@@ -191,21 +192,23 @@ def({
 /* each top is seen from the foot of the other */
 def({
   id: "ht-mutual", chapter, name: T`Two towers seen from each other's feet`,
-  fields: [F("h", T`Height of the first tower (m)`, 50), AF("a", "60", T`Angle to the first top, from the other foot`), AF("b", "30", T`Angle to the second top, from the first foot`)],
+  fields: [F("h", T`Height of the first tower (m)`, 50), AF("a", "60", T`Angle to the first top, from the other foot`), AF("b", "30", T`Angle to the second top, from the first foot`), S("pair", T`The two things`, "towers", [["towers", T`Two towers`], ["tb", T`Tower, then building`], ["bt", T`Building, then tower`], ["buildings", T`Two buildings`]])],
   build(L, v) {
     const h = given(v, "h"), a = +v.a, b = +v.b, D = div(h, TAN[a]), other = mul(D, TAN[b]);
+    const pair = v.pair || "towers", second = pair === "tb" ? T`Height of the building` : pair === "bt" ? T`Height of the tower` : pair === "buildings" ? T`Height of the second building` : T`Height of the second tower`;
     const s = scaleTo(value(D), Math.max(value(h), value(other))), B = [0, 0], A = [0, value(h) * s], Dp = [value(D) * s, 0], C = [value(D) * s, value(other) * s];
     ground(L, -0.5, Dp[0] + 0.5);
     L.seg("AB", B, A, { c: "gold" }); L.seg("CD", Dp, C, { c: "blue" }); L.seg("BD", B, Dp, { c: "mint" }); L.seg("DA", Dp, A, { c: "coral", dash: true }); L.seg("BC", B, C, { c: "violet", dash: true });
     L.right("rB", B, A, Dp); L.right("rD", Dp, B, C); L.ang("aD", Dp, B, A, `${a}°`, { c: "coral", radius: 0.6 }); L.ang("aB", B, Dp, C, `${b}°`, { c: "violet", radius: 0.7 });
     L.pt("A", A); L.pt("B", B); L.pt("C", C); L.pt("D", Dp);
     L.len("lh", B, A, `${text(h)} m`, { c: "gold", side: -1 }); L.len("ld", B, Dp, "?", { c: "mint", side: 1 }); L.len("lo", Dp, C, "?", { c: "blue", side: 1 });
-    L.question = [T`AB and CD are two towers on level ground. The angle of elevation of A from D is ${a}°, and that of C from B is ${b}°. AB = ${text(h)} m.`, T`Find the height of CD.`];
+    const stand = pair === "tb" ? T`AB is a tower and CD is a building on level ground.` : pair === "bt" ? T`AB is a building and CD is a tower on level ground.` : pair === "buildings" ? T`AB and CD are two buildings on level ground.` : T`AB and CD are two towers on level ground.`;
+    L.question = [`${stand} ${T`The angle of elevation of A from D is ${a}°, and that of C from B is ${b}°. AB = ${text(h)} m.`}`, T`Find the height of CD.`];
     L.chips = [T`Trigonometric ratios`];
     read(L, [`AB = ${text(h)} m`, `∠ADB = ${a}°, ∠CBD = ${b}°`], T`Both triangles stand on the same ground line BD.`, ["AB", "DA", "BC"]);
     find(L, T`Distance between them`, [`tan ${a}° = AB/BD`, `${TAN_TEXT[a]} = ${text(h)}/BD`, `BD = ${shown(D)}`], T`Use the triangle with the known height.`, ["AB", "BD", "DA"]);
-    find(L, T`Height of the second tower`, [`tan ${b}° = CD/BD`, `CD = ${wrap(D)} × ${TAN_TEXT[b]}`, `CD = ${shown(other)}`], T`Use the other triangle.`, ["CD", "BC"]);
-    answer(L, T`Height of the second tower`, other); answer(L, T`Distance between them`, D);
+    find(L, second, [`tan ${b}° = CD/BD`, `CD = ${wrap(D)} × ${TAN_TEXT[b]}`, `CD = ${shown(other)}`], T`Use the other triangle.`, ["CD", "BC"]);
+    answer(L, second, other); answer(L, T`Distance between them`, D);
     done(L, ["CD"]);
     L.check("a", Math.atan(value(h) / value(D)) * 180 / Math.PI, a); L.check("b", Math.atan(value(other) / value(D)) * 180 / Math.PI, b);
   }

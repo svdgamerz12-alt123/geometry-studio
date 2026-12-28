@@ -13,7 +13,7 @@ const eq = x => `${sg(x)} ${num(x)}`;
 const given = (L, m, w, hot) => L.beat({ kind: "given", title: T`Read the question`, m, w, hot: hot || [] });
 const step = (L, title, m, w, hot, key) => L.beat({ title, m, w, hot: hot || [], ...(key ? { key: true } : {}) });
 const done = L => L.beat({ kind: "answer", head: T`Answer`, title: T`Answers`, m: [...L.answers], key: true, w: T`These are the final answers.` });
-const piOf = (L, v, ...lengths) => K.m.pi(v.pi, ...lengths);
+const piOf = (L, v) => K.m.pi(v.pi === "3.14" ? "3.14" : "22/7");
 /* every drawing is brought to about the same size on the screen */
 const fit = (size, ...list) => size / Math.max(...list, 1e-9);
 /* the third corner of a triangle standing on (0,0)-(c,0) with sides b from the left and a from the right */
@@ -64,9 +64,10 @@ def({
     const sideRatio = `${T`ratio of corresponding sides`}`;
     if (from === "area") step(L, T`The ratio of the sides`, [`A(Δ${one}) / A(Δ${two}) = (${sideRatio})²`, `(${sideRatio})² = ${num(p1)}/${num(p2)}`, `${sideRatio} = √(${num(p1)}/${num(p2)}) ${eq(k)}`], T`The ratio of the areas is the square of the ratio of the sides.`, ["a1", "b1"]);
     else step(L, T`The ratio of the sides`, [`${sideRatio} = ${d(from, one)} / ${d(from, two)}`, `= ${num(p1)}/${num(p2)}`, `${eq(k)}`], from === "side" ? T`Δ${one} ~ Δ${two}, so corresponding sides are in proportion.` : T`In similar triangles, perimeters, altitudes and medians are in the same ratio as the sides.`, ["a2", "b2"]);
+    const squares = from === "area" ? [p1, p2] : [p1 * p1, p2 * p2], k2 = squares.every(Number.isInteger) ? K.m.frac(...squares) : num(k * k);
     const [n1, n2] = ratio(p1, p2), base_ = from === "area" ? `√(${num(p1)}/${num(p2)})` : n1 !== undefined ? `${num(n1)}/${num(n2)}` : `${num(p1)}/${num(p2)}`;
     step(L, T`Use the ratio`, ask === "area"
-      ? [`A(Δ${one}) / A(Δ${two}) = (${base_})²`, first ? `${num(known)} / A(Δ${two}) = ${num(k * k)}` : `A(Δ${one}) / ${num(known)} = ${num(k * k)}`, `A(Δ${want}) ${eq(answer)} cm²`]
+      ? [`A(Δ${one}) / A(Δ${two}) = (${base_})²`, first ? `${num(known)} / A(Δ${two}) = ${k2}` : `A(Δ${one}) / ${num(known)} = ${k2}`, `A(Δ${want}) ${eq(answer)} cm²`]
       : [`${d(ask, one)} / ${d(ask, two)} = ${base_}`, first ? `${num(known)} / ${d(ask, two)} = ${base_}` : `${d(ask, one)} / ${num(known)} = ${base_}`, `${d(ask, want)} ${eq(answer)} cm`],
       ask === "area" ? T`Square the ratio of the sides to compare the areas.` : T`The same ratio holds for this pair too.`, first ? ["b1", "b2", "b3"] : ["a1", "a2", "a3"], true);
     L.answers.push(`${d(ask, want)} ${eq(answer)} ${unitOf(ask)}`);

@@ -531,12 +531,15 @@ def({
     needs(L, ...Object.values(known));
     const P = piFor(v, known.r || 0, known.l || 0), pi = P.v, p = P.text;
     let { r, t, l, A } = known;
+    /* "the area is 15π" is kept as 15π in the working, so that π cancels */
+    const inArea = v.withPi && have.includes("A") && exact2(A / pi);
+    const areaText = x => inArea ? `${num(A / pi)}π` : num(x), pa = inArea ? "π" : p;
     const lines = [];
     if (t > 360) L.wrong(T`The angle of an arc cannot be more than 360°.`);
     const key = v.have;
     if (key === "t,l") { r = l * 360 / (t * 2 * pi); lines.push([T`Find the radius`, [`l = θ/360 × 2πr`, `${num(l)} = ${num(t)}/360 × 2 × ${p} × r`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
-    if (key === "t,A") { const sq = A * 360 / (t * pi); r = Math.sqrt(sq); lines.push([T`Find the radius`, [`A = θ/360 × πr²`, `${num(A)} = ${num(t)}/360 × ${p} × r²`, `r² ${eq(sq)}`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
-    if (key === "l,A") { r = 2 * A / l; lines.push([T`Find the radius`, [`A = l × r/2`, `${num(A)} = ${num(l)} × r/2`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
+    if (key === "t,A") { const sq = A * 360 / (t * pi); r = Math.sqrt(sq); lines.push([T`Find the radius`, [`A = θ/360 × πr²`, `${areaText(A)} = ${num(t)}/360 × ${pa} × r²`, `r² ${eq(sq)}`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
+    if (key === "l,A") { r = 2 * A / l; lines.push([T`Find the radius`, [`A = l × r/2`, `${areaText(A)} = ${num(l)} × r/2`, `r ${K.m.exact4(r) ? "=" : "≈"} ${K.m.fine(r)} cm`]]); }
     if (key === "r,l") { t = l * 360 / (2 * pi * r); A = l * r / 2; }
     if (key === "r,A") { l = 2 * A / r; t = A * 360 / (pi * r * r); }
     needs(L, r);
@@ -556,7 +559,7 @@ def({
     else L.txt("aO", [0, -0.7], have.includes("t") ? `θ = ${num(t)}°` : "θ = ?", { c: "violet" });
     L.len("lr", O, a, have.includes("r") ? u(r) : "r = ?", { c: "mint", side: 1 });
     L.txt("larc", [top[0], top[1] + 0.42], have.includes("l") ? `${num(l)} cm` : "l = ?", { c: "coral" });
-    const facts = [have.includes("r") && `r = ${u(r)}`, have.includes("t") && `θ = ${num(t)}°`, have.includes("l") && `${T`length of arc`} = ${u(l)}`, have.includes("A") && `${T`area of sector`} = ${num(A)} cm²`].filter(Boolean);
+    const facts = [have.includes("r") && `r = ${u(r)}`, have.includes("t") && `θ = ${num(t)}°`, have.includes("l") && `${T`length of arc`} = ${u(l)}`, have.includes("A") && `${T`area of sector`} = ${areaText(A)} cm²`].filter(Boolean);
     const names = { radius: T`radius`, angle: T`angle of the arc`, arc: T`length of the arc`, area: T`area of the sector`, perimeter: T`perimeter of the sector`, major: T`area of the major sector`, circle: T`area of the circle` };
     L.question = [`${T`Sector of a circle`}: ${facts.join(", ")}.`, `${T`Find`}: ${want.map(k => names[k]).join(", ")}.`, `π = ${p}`];
     L.chips = [T`Sector of a circle`];
@@ -564,11 +567,11 @@ def({
     for (const [title, m] of lines) step(L, title, m, T`Use the formula which has the radius in it.`, ["OA", "lr"], { key: true });
     const needT = want.some(k => k === "angle") || (!have.includes("t") && want.some(k => k === "major"));
     if (!have.includes("t") && needT) {
-      const m = have.includes("A") && !have.includes("l") ? [`A = θ/360 × πr²`, `${num(A0)} = θ/360 × ${p} × ${K.m.fine(r)}²`, `θ ${eq(t)}°`] : [`l = θ/360 × 2πr`, `${num(l0)} = θ/360 × 2 × ${p} × ${K.m.fine(r)}`, `θ ${eq(t)}°`];
+      const m = have.includes("A") && !have.includes("l") ? [`A = θ/360 × πr²`, `${areaText(A0)} = θ/360 × ${pa} × ${K.m.fine(r)}²`, `θ ${eq(t)}°`] : [`l = θ/360 × 2πr`, `${num(l0)} = θ/360 × 2 × ${p} × ${K.m.fine(r)}`, `θ ${eq(t)}°`];
       step(L, T`Find the angle`, m, T`The arc is the same part of the circle as θ is of 360°.`, ["aO", "arc"], { key: true });
     }
     if (!have.includes("l") && want.some(k => k === "arc" || k === "perimeter")) {
-      const m = have.includes("A") && have.includes("r") ? [`A = l × r/2`, `${num(A0)} = l × ${K.m.fine(r)}/2`, `l ${eq(l0)} cm`] : [`l = θ/360 × 2πr`, `l = ${num(t)}/360 × 2 × ${p} × ${K.m.fine(r)}`, `l ${eq(l0)} cm`];
+      const m = have.includes("A") && have.includes("r") ? [`A = l × r/2`, `${areaText(A0)} = l × ${K.m.fine(r)}/2`, inArea && exact2(l0 / pi) ? `l = ${num(l0 / pi)}π ${eq(l0)} cm` : `l ${eq(l0)} cm`] : [`l = θ/360 × 2πr`, `l = ${num(t)}/360 × 2 × ${p} × ${K.m.fine(r)}`, `l ${eq(l0)} cm`];
       step(L, T`Length of the arc`, m, T`The arc is θ/360 of the circumference.`, ["arc"], { key: true });
     }
     if (!have.includes("A") && want.some(k => k === "area" || k === "major")) {

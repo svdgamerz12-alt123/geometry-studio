@@ -178,9 +178,12 @@ function honest(lines) {
       }
       if (seen && !exact && close) parts[i] = parts[i].replace("=", "≈");
     }
+    for (let i = 3; i < parts.length; i += 2)
+      if (parts[i].trim() === "=" && parts[i - 1].trim() === parts[i + 1].trim()) { parts.splice(i, 2); i -= 2; }
+    const again = parts.length === 3 && !parts[0].trim() && parts[1].trim() === "=" && carry !== null && parts[2].trim() === String(carry).trim();
     carry = parts.length > 1 ? parts[parts.length - 1] : marked;
-    return parts.join("");
-  });
+    return again ? null : parts.join("");
+  }).filter(x => x !== null);
 }
 /* the mark on a value that was rounded where it was written, taken out of every other text */
 function unmark(x) {

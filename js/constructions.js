@@ -38,7 +38,7 @@ function radiusWork(S, kind, v, t, [a, b, c], label) {
   if (rightAngled) {
     const R = h / 2, r = (l1 + l2 - h) / 2;
     const proof = v.mode === "rhs" ? [] : [`${n1}² + ${n2}² = ${full(l1 * l1)} + ${full(l2 * l2)} = ${full(h * h)} = ${hn}²`];
-    if (v.mode === "sss" || v.mode === "rhs") {
+    if (v.mode === "sss" || v.mode === "rhs" || (v.mode === "sas" && round2(l1) && round2(l2))) {
       if (kind === "circum") S.calc(T`In a right-angled triangle the centre of the circumcircle is the midpoint of the hypotenuse, so the radius is half of it:`, ...proof, `${label} = ${hn} ÷ 2 ${is(R)} cm`);
       else S.calc(T`In a right-angled triangle the radius of the incircle is half of the sum of the two shorter sides minus the hypotenuse:`, ...proof, `${label} = (${n1} + ${n2} − ${hn}) ÷ 2 ${is(r)} cm`);
       return;
@@ -49,8 +49,8 @@ function radiusWork(S, kind, v, t, [a, b, c], label) {
   S.calc(T`The radius can be checked by calculation, using Heron's formula for the area:`,
     `s = (${fmt(x)} + ${fmt(y)} + ${fmt(z)}) ÷ 2 ${is(half)}`,
     `A(Δ${a}${b}${c}) = √(${full(half)} × ${full(half - x)} × ${full(half - y)} × ${full(half - z)}) ${is(area)} cm²`,
-    kind === "circum" ? `${label} = (${fmt(x)} × ${fmt(y)} × ${fmt(z)}) ÷ (4 × ${fmt(area)}) ≈ ${fmt(x * y * z / (4 * area))} cm`
-      : `${label} = ${fmt(area)} ÷ ${full(half)} ≈ ${fmt(area / half)} cm`);
+    kind === "circum" ? `${label} = (${fmt(x)} × ${fmt(y)} × ${fmt(z)}) ÷ (4 × ${fmt(area)}) ${is(x * y * z / (4 * area))} cm`
+      : `${label} = ${fmt(area)} ÷ ${full(half)} ${is(area / half)} cm`);
 }
 /* sides of the new triangle, each the same part of the given one */
 function scaled(S, top, bottom, pairs) {

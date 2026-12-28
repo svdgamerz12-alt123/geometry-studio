@@ -333,7 +333,7 @@ function plain(n, d, angle) {
   return `${n.size > 1 ? `(${top})` : top}/${d.size > 1 || / · /.test(bottom) ? `(${bottom})` : bottom}`;
 }
 
-const api = { plain, parse, write, toSinCos, usesOthers, ratio, cancel, tidy, fraction, reduce, same, mulP, addP, evaluate, strip, ONE, value };
+const api = { plainSame: isPlainSame, plain, parse, write, toSinCos, usesOthers, ratio, cancel, tidy, fraction, reduce, same, mulP, addP, evaluate, strip, ONE, value };
 if (typeof module === "object" && module.exports) module.exports = api;
 else g.TrigMath = api;
 })(typeof window !== "undefined" ? window : globalThis);

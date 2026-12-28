@@ -710,7 +710,20 @@ const ok = [
   ["A boy 1.5 m tall stands at some distance from a 31.5 m tall building. The angle of elevation from his eyes to the top of the building increases from 30° to 60° as he walks towards the building. Find the distance he walked.", "20√3"],
   ["The shadow of a tower standing on level ground is found to be 20 m longer when the sun's altitude is 30° than when it is 60°. Find the height of the tower.", "10√3"],
   ["A flag post stands on top of a building. From a point 20 m away from the foot of the building, the angles of elevation of the bottom and top of the flag post are 45° and 60°. Find the height of the flag post.", "20√3 − 20"],
-  ["From the top of a building 12 m high, the angle of elevation of the top of a tower is 60° and the angle of depression of its foot is 45°. Find the height of the tower.", "12 + 12√3|32.76"]
+  ["From the top of a building 12 m high, the angle of elevation of the top of a tower is 60° and the angle of depression of its foot is 45°. Find the height of the tower.", "12 + 12√3|32.76"],
+  /* wordings added before the exams */
+  ["A ladder leaning against a wall makes an angle of 60° with the ground. The foot of the ladder is 2 m away from the wall. Find the height at which the ladder touches the wall.", "2√3"],
+  ["The foot of a ladder is 3 m from a wall and the ladder makes an angle of 60° with the ground. Find the length of the ladder.", "6 m"],
+  ["The top of a ladder is 6 m above the ground and it makes an angle of 30° with the ground. Find the length of the ladder.", "12 m"],
+  ["One end of a rope of length 20 m is tied to the top of a pole and the other end to the ground. The rope makes an angle of 30° with the ground. Find the height of the pole.", "10 m"],
+  ["From the top of a tower of height 40 m, the angle of depression of a car is 45°. How far is the car from the foot of the tower?", "40 m"],
+  ["A tree breaks due to storm and the broken part bends so that the top of the tree touches the ground making an angle of 60° with the ground. The distance between the foot of the tree and the point where the top touches the ground is 5 m. Find the height of the tree.", "5√3"],
+  ["The angle between a tangent and a chord through the point of contact is 65°. Find the measure of the arc intercepted by the chord.", "130°"],
+  ["m(arc AB) = 80°. Find the measure of the inscribed angle ACB.", "∠ACB = 40°"],
+  ["The radius of a circle is 10 cm. Find the area of the sector whose arc measures 72°. (π = 3.14)", "62.8"],
+  ["Find the length of an arc of a circle of radius 14 cm if the arc subtends an angle of 45° at the centre.", "11 cm"],
+  ["The curved surface area of a frustum of a cone is 180 sq.cm and the perimeters of its circular bases are 18 cm and 6 cm. Find the slant height of the frustum.", "15 cm"],
+  ["The dimensions of a cuboid are 16 cm, 11 cm and 10 cm. It is melted to make coins of diameter 2 cm and thickness 2 mm. Find the number of coins.", "2800"],
 ];
 /* these must NOT be solved */
 const no = [
@@ -1083,7 +1096,7 @@ ok.push(
   ["How many silver coins of diameter 1.75 cm and thickness 2 mm must be melted to form a cuboid of dimensions 5.5 cm × 10 cm × 3.5 cm?", "400"],
   ["A copper rod of diameter 1 cm and length 8 cm is drawn into a wire of length 18 m of uniform thickness. Find the thickness of the wire.", "0.67|0.067"],
   ["A container shaped like a right circular cylinder having diameter 12 cm and height 15 cm is full of ice cream. The ice cream is to be filled into cones of height 12 cm and diameter 6 cm, having a hemispherical shape on the top. Find the number of such cones which can be filled with ice cream.", "10"],
-  ["A conical tent is 10 m high and the radius of its base is 24 m. Find the cost of the canvas required to make the tent at Rs. 70 per sq.m.", "137155.2"],
+  ["A conical tent is 10 m high and the radius of its base is 24 m. Find the cost of the canvas required to make the tent at Rs. 70 per sq.m.", "137280"],
   ["The radius of a conical tent is 7 m and its height is 24 m. Find the length of the canvas of width 2 m required to make it.", "275"],
   ["A hemispherical tank of radius 1.75 m is full of water. It is connected with a pipe which empties it at the rate of 7 litres per second. How much time will it take to empty the tank completely?", "1604|26"],
   ["A cylindrical pipe has inner diameter of 4 cm and water flows through it at the rate of 20 m per minute. How long would it take to fill a conical vessel of diameter 40 cm and depth 72 cm?", "1 minute 12"],

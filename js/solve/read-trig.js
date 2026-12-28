@@ -356,7 +356,8 @@ function heights(q) {
     if (!known) return missing();
     const other = known === x ? y : x;
     if (!new RegExp(`height\\s+of\\s+(?:the\\s+)?${other.top}|how\\s+(?:high|tall)\\s+is\\s+(?:the\\s+)?${other.top}`, "i").test(asks)) return beyond();
-    return finish("ht-mutual", Object.assign(pack({ h }), { a: known.angle, b: other.angle }));
+    const house = t => /building|house/.test(t), pair = house(known.top) && house(other.top) ? "buildings" : house(other.top) ? "tb" : house(known.top) ? "bt" : "towers";
+    return finish("ht-mutual", Object.assign(pack({ h }), { a: known.angle, b: other.angle, pair }));
   }
   /* something standing on top of a tower */
   if (/(?:flag\s*-?\s*(?:staff|pole|post)?|mast|antenna|statue)\b[^.]{0,60}?(?:on\s+(?:the\s+)?(?:top\s+of\s+)?(?:a|the)|surmount|mounted|fixed|placed|stands?\s+on)/i.test(s) && angles.length === 2 && elevation && !depression) {
@@ -366,11 +367,12 @@ function heights(q) {
     const have = [["dist", dist], ["tower", tower], ["flag", flag]].filter(([, x]) => x);
     if (have.length !== 1 || have[0][1].clash) return missing();
     if (!askHeight && !/distance|how\s+far/i.test(asks)) return beyond();
-    return finish("ht-flag", Object.assign(pack({ x: have[0][1] }), { known: have[0][0], a: String(Math.min(...angles)), b: String(Math.max(...angles)) }));
+    return finish("ht-flag", Object.assign(pack({ x: have[0][1] }), { known: have[0][0], a: String(Math.min(...angles)), b: String(Math.max(...angles)), on: /building|house/i.test(s) && !/tower/i.test(s) ? "building" : "tower" }));
   }
   /* a tree broken in a storm */
   if (/\bbr(?:oke|oken|eaks?)\b/i.test(s) && /tree/i.test(s)) {
-    const d = take(`${LEN}\\s+(?:away\\s+)?from\\s+(?:the\\s+)?(?:base|foot|bottom|root)`) || take(`(?:at\\s+a\\s+)?distance\\s+of\\s+${LEN}`);
+    const d = take(`${LEN}\\s+(?:away\\s+)?from\\s+(?:the\\s+)?(?:base|foot|bottom|root)`) || take(`(?:at\\s+a\\s+)?distance\\s+of\\s+${LEN}`)
+      || take(`distance\\s+(?:between\\s+the\\s+(?:foot|base|bottom)|from\\s+the\\s+(?:foot|base|bottom))[^.]{0,90}?\\bis\\s+${LEN}`);
     if (!d && angles.length === 1) {
       const h = take(`tree\\s+(?:of\\s+height\\s+|which\\s+is\\s+|is\\s+)?${LEN}\\s*(?:high|tall|in\\s+height)?`) || take(`${LEN}\\s+(?:high|tall)\\s+tree`) || take(`height\\s+of\\s+(?:the\\s+|a\\s+)?tree\\s+is\\s+${LEN}`);
       if (!h || h.clash || angles[0] === 45) return missing();
@@ -395,7 +397,7 @@ function heights(q) {
     return finish("ht-one", { find: "angle", known: "height", known2: "line", x: rise, y: l.x, text: {}, note: `AB = ${Math.max(a.x, b.x)} − ${Math.min(a.x, b.x)} = ${rise} m` });
   }
   /* anything with two upright things or two places is not one right angled triangle */
-  const plural = /\btwo\b|\banother\b|\bother\b|\bsecond\b|\bboth\b|\bships\b|\bcars\b|\bboats\b|\bpoints\b|opposite\s+sides|\btowards\b|walk|mov(?:es|ed|ing)/i.test(s);
+  const plural = /\btwo\b|\banother\b|\bother\b(?!\s+end)|\bsecond\b|\bboth\b|\bships\b|\bcars\b|\bboats\b|\bpoints\b|opposite\s+sides|\btowards\b|walk|mov(?:es|ed|ing)/i.test(s);
   if (angles.length === 2) {
     if (depression) return beyond();
     const walk = take(`(?:walk(?:s|ed|ing)?|mov(?:es|ed|ing)|go(?:es|ing)?|comes?)\\s+${LEN}\\s+(?:towards|nearer|closer|near)`) || take(`(?:walk(?:s|ed|ing)?|mov(?:es|ed|ing))\\s+(?:towards\\s+[a-z ]{0,30}?(?:by\\s+)?|a\\s+distance\\s+of\\s+)${LEN}`);
@@ -408,11 +410,14 @@ function heights(q) {
   if (angles.length > 2) return beyond();
   if (plural) return beyond();
   if (elevation && /from\s+the\s+(?:top|roof|terrace)/i.test(s)) return beyond();
-  if (depression && /(?:bottom|foot|base|top)\s+of\s+(?:a|another)\s+(?:building|tower|pole)/i.test(s)) return beyond();
+  /* the foot or top of another upright thing is looked at (the top one stands on does not count) */
+  if (depression && /(?<!\b(?:from|on|at)\s+(?:the\s+)?)\b(?:bottom|foot|base|top)\s+of\s+(?:a|another)\s+(?:building|tower|pole)/i.test(s)) return beyond();
   const eye = take(`(?:boy|girl|man|woman|person|observer)\\s+(?:who\\s+is\\s+|of\\s+height\\s+|is\\s+)?${LEN}\\s*(?:tall|high)?`) || take(`${LEN}\\s+tall\\s+(?:boy|girl|man|woman|person|observer)`);
-  const line = take(`length\\s+of\\s+(?:the\\s+|a\\s+)?(?:string|wire|ladder|rope|slide|ramp)\\s+(?:is\\s+|=\\s*)${LEN}`) || take(`(?:string|wire|ladder|rope|slide|ramp)\\s+(?:of\\s+length\\s+|which\\s+is\\s+|is\\s+)?${LEN}(?:\\s+long)?`) || take(`${LEN}\\s+long\\s+(?:string|wire|ladder|rope|slide|ramp)`) || take(`(?:string|wire|rope)\\s+of\\s+(?:a\\s+|the\\s+)?kite\\s+is\\s+${LEN}(?:\\s+long)?`);
-  const dist = take(`(?:at\\s+a\\s+|the\\s+)?distance\\s+of\\s+${LEN}`) || take(`${LEN}\\s+(?:away\\s+)?from\\s+(?:the\\s+|its\\s+|a\\s+|an\\s+)?(?:(?:foot|base|bottom)(?:\\s+of\\s+(?:the\\s+|a\\s+)?${THING})?|${THING}|wall)`) || take(`(?:shadow[^.]{0,30}?)(?:is\\s+|of\\s+length\\s+)${LEN}(?:\\s+long)?`) || take(`${LEN}\\s+long\\s+shadow`) || take(`shadow\\s+${LEN}\\s+long`);
-  const height = take(`height\\s+of\\s+(?:the\\s+|a\\s+)?[a-z ]{0,20}?(?:is\\s+|=\\s*)${LEN}`) || take(`${LEN}\\s*(?:high|tall|height)`) || take(`(?:(?:at|reach(?:es|ing)?)\\s+(?:a\\s+|the\\s+)?height\\s+of|${THING}\\s+of\\s+height)\\s+${LEN}`) || take(`height\\s+${LEN}`);
+  const line = take(`length\\s+of\\s+(?:the\\s+|a\\s+)?(?:string|wire|ladder|rope|slide|ramp)\\s+(?:is\\s+|=\\s*)${LEN}`) || take(`(?:string|wire|ladder|rope|slide|ramp)\\s+of\\s+length\\s+${LEN}(?:\\s+long)?`) || take(`(?<!\\b(?:foot|top|end|bottom|base)\\s+of\\s+(?:(?:the|a|this|that)\\s+)?)(?:string|wire|ladder|rope|slide|ramp)\\s+(?:which\\s+is\\s+|is\\s+)?${LEN}(?:\\s+long)?(?!\\s*(?:away|from|above|below|off)\\b)`) || take(`${LEN}\\s+long\\s+(?:string|wire|ladder|rope|slide|ramp)`) || take(`(?:string|wire|rope)\\s+of\\s+(?:a\\s+|the\\s+)?kite\\s+is\\s+${LEN}(?:\\s+long)?`);
+  const dist = take(`distance\\s+of\\s+the\\s+foot\\s+of\\s+(?:the\\s+|a\\s+)?(?:ladder|wire|rope)\\s+from\\s+(?:the\\s+|a\\s+)?(?:wall|pole|tower|building)\\s+is\\s+${LEN}`) || take(`(?:at\\s+a\\s+|the\\s+)?distance\\s+of\\s+${LEN}`) || take(`${LEN}\\s+(?:away\\s+)?from\\s+(?:the\\s+|its\\s+|a\\s+|an\\s+)?(?:(?:foot|base|bottom)(?:\\s+of\\s+(?:the\\s+|a\\s+)?${THING})?|${THING}|wall)`) || take(`(?:shadow[^.]{0,30}?)(?:is\\s+|of\\s+length\\s+)${LEN}(?:\\s+long)?`) || take(`${LEN}\\s+long\\s+shadow`) || take(`shadow\\s+${LEN}\\s+long`);
+  const height = take(`height\\s+of\\s+the\\s+top\\s+of\\s+(?:the\\s+|a\\s+)?(?:ladder|wire|rope|slide|ramp)\\s+(?:above|from)\\s+the\\s+ground\\s+is\\s+${LEN}`) || take(`height\\s+of\\s+(?:the\\s+|a\\s+)?[a-z ]{0,20}?(?:is\\s+|=\\s*)${LEN}`) || take(`${LEN}\\s*(?:high|tall|height)`) || take(`(?:(?:at|reach(?:es|ing)?)\\s+(?:a\\s+|the\\s+)?height\\s+of|${THING}\\s+of\\s+height)\\s+${LEN}`) || take(`height\\s+${LEN}`)
+    /* "the top of the ladder is 6 m above the ground" */
+    || (!elevation && !depression && /ladder|rope|wire|string|slide|kite|ramp/i.test(s) ? take(`${LEN}\\s+(?:above|from)\\s+the\\s+ground`) : null);
   if ([line, dist, height, eye].some(x => x && x.clash)) return unsure(T`The question gives two different values for the same thing.`);
   const have = Object.entries({ line, dist, height }).filter(([, x]) => x);
   let find = null;

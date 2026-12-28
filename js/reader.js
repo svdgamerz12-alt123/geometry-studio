@@ -415,6 +415,11 @@ function similar(f, s, names, notes) {
     const [x, y, z] = first;
     for (const seg of [x + y, y + z, z + x]) mine.seg.set(key(seg), { name: seg, value: sides[0] });
     delete f.kw.sideList;
+  } else if (!mine.seg.size && !mine.ang.size && (f.kw.sideList || []).length === 3) {
+    /* "with sides 5 cm, 6 cm and 7 cm": taken in the order AB, BC, CA, as for one triangle */
+    const [x, y, z] = first;
+    [x + y, y + z, z + x].forEach((seg, i) => mine.seg.set(key(seg), { name: seg, value: f.kw.sideList[i] }));
+    delete f.kw.sideList;
   }
   /* "construct any ΔABC": the sizes are the student's to choose */
   if (!mine.seg.size && !mine.ang.size && !f.kw.sideList && f.kw.perimeter === undefined && /\bany\s+(?:Δ|triangle)/i.test(s)) {
@@ -1290,7 +1295,7 @@ function tangentSegment(f, s, centre, r) {
   return done("tangent-length", Object.assign({ r, two: two ? "yes" : "no", centre: c, point, ends }, root ? { by: "root", n: root.inside } : { by: "number", l: length }), f.notes);
 }
 
-const CONCENTRIC = nfc(["concentric", "(?:same|common)\\s+cent(?:re|er)", "संकें?न?्?द्री\\S*", "समकेंद्री\\S*", "एककेंद्री\\S*", "સમકેન્દ્રી\\S*", "એકકેન્દ્રી\\S*", "সমকেন্দ্রিক\\S*", "এককেন্দ্রীয়\\S*", "பொதுமைய\\S*", "ஒரே\\s+மைய\\S*", "ఏకకేంద్ర\\S*", "ಏಕಕೇಂದ್ರ\\S*"]);
+const CONCENTRIC = nfc(["concentric", "(?:same|common)\\s+cent(?:re|er)", "circles\\s+(?:of|with|having)\\s+radii(?:[^.?]|\\.(?=\\d)){0,30}?(?:with|having)\\s+(?:the\\s+)?cent(?:re|er)\\s+[A-Z](?![A-Za-z])", "संकें?न?्?द्री\\S*", "समकेंद्री\\S*", "एककेंद्री\\S*", "સમકેન્દ્રી\\S*", "એકકેન્દ્રી\\S*", "সমকেন্দ্রিক\\S*", "এককেন্দ্রীয়\\S*", "பொதுமைய\\S*", "ஒரே\\s+மைய\\S*", "ఏకకేంద్ర\\S*", "ಏಕಕೇಂದ್ರ\\S*"]);
 const BIGGER = "(?:larger|bigger|outer|greater|big|large)", SMALLER = "(?:smaller|inner|small)";
 const BIGGER_INDIC = nfc(["बड़े\\s+वृत्त", "बाह(?:री|्य)\\s+वृत्त", "मोठ्या\\s+वर्तुळ", "बाहेरील\\s+वर्तुळ", "મોટા\\s+વર્તુળ", "બહારના\\s+વર્તુળ", "বড়\\s+বৃত্ত", "বাইরের\\s+বৃত্ত", "பெரிய\\s+வட்ட", "வெளி\\s?வட்ட", "పెద్ద\\s+వృత్త", "బయటి\\s+వృత్త", "ದೊಡ್ಡ\\s+ವೃತ್ತ", "ಹೊರ\\s+ವೃತ್ತ"]);
 function concentric(f, s, notes) {

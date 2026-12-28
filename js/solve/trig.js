@@ -25,22 +25,52 @@ function unitTriangle(L, th) {
 }
 
 /* ---------- prove an identity ---------- */
-/* the lines that take one side down to its simplest form */
+/* do two lines differ by algebra alone, or was sin² + cos² = 1 needed? */
+const algebraOnly = (a, b) => {
+  try {
+    const x = M.ratio(M.toSinCos(M.parse(a).e)), y = M.ratio(M.toSinCos(M.parse(b).e));
+    return M.plainSame(M.mulP(x.n, y.d), M.mulP(y.n, x.d));
+  } catch (e) { return false; }
+};
+const hasDiv = e => !!e && e.k !== "fn" && e.k !== "num" && (e.k === "div" || (e.k === "add" ? e.terms.some(t => hasDiv(t.e)) : hasDiv(e.a) || hasDiv(e.b) || hasDiv(e.e)));
+const addsFractions = e => !!e && e.k !== "fn" && e.k !== "num" && (e.k === "add" ? e.terms.some(t => hasDiv(t.e) || addsFractions(t.e)) : addsFractions(e.a) || addsFractions(e.b) || addsFractions(e.e));
+
+/* the lines that take one side down to its simplest form, each with the reason that really applies */
 function working(side, angle) {
   const e = M.strip(side.e), lines = [], written = M.write(e), sinCos = M.usesOthers(e) ? M.write(M.toSinCos(e)) : null;
   const raw = M.ratio(M.toSinCos(e)), end = M.cancel(raw.n, raw.d, angle), result = M.fraction(end.n, end.d, angle);
   if (sinCos) lines.push({ text: sinCos, title: T`Write every ratio with sin and cos`, w: T`tan is sin over cos, cot is cos over sin, sec is 1 over cos, cosec is 1 over sin.` });
-  const one = M.fraction(raw.n, raw.d, angle);
-  const hasRoot = /√/.test(written);
-  if (hasRoot) lines.push({ text: `√((${result})²)`, title: T`Make a perfect square inside the root`, w: T`Multiply the top and the bottom inside the root by the same factor, then use sin²θ + cos²θ = 1.` });
-  else {
-    const open = M.plain(raw.n, raw.d, angle);
-    if (open !== result && open !== written && open !== sinCos) lines.push({ text: open, title: T`Make one fraction`, w: T`Take a common denominator and multiply out.` });
-    if (one !== result && one !== open) lines.push({ text: one, title: T`Simplify with sin²θ + cos²θ = 1`, w: T`sin²θ is the same as 1 − cos²θ, and cos²θ is the same as 1 − sin²θ.` });
+  const gone = [...new Set(end.gone.filter(x => x !== "1"))], squeeze = s => s.replace(/\s+/g, "");
+  const identity = { title: T`Simplify with sin²θ + cos²θ = 1`, w: T`sin²θ is the same as 1 − cos²θ, and cos²θ is the same as 1 − sin²θ.` };
+  let from = sinCos || written, first = true;
+  /* one more line, with its reason: the first change of the form given, or a later one */
+  const push = text => {
+    if (squeeze(text) === squeeze(from)) return;
+    let why = identity;
+    if (algebraOnly(from, text)) {
+      if (first) why = addsFractions(M.parse(from).e) ? { title: T`Make one fraction`, w: T`Take a common denominator and simplify.` } : { title: T`Make one fraction`, w: T`Multiply the tops together and the bottoms together.` };
+      else if (gone.length && text === result) why = { title: T`Cancel the common factor`, w: T`The same factor is above and below: ${gone.join(", ")}.` };
+      else why = { title: T`Factorise`, w: T`Take out the common factor.` };
+    }
+    lines.push(Object.assign({ text }, why));
+    from = text; first = false;
+  };
+  const fourth = /^(sin|cos)⁴(\S+) − (sin|cos)⁴(\S+)$/.exec(written);
+  if (/√/.test(written)) {
+    lines.push({ text: `√((${result})²)`, title: T`Make a perfect square inside the root`, w: T`Multiply the top and the bottom inside the root by the same factor, then use sin²θ + cos²θ = 1.` });
+    lines.push({ text: result, title: T`Take the square root`, w: T`The angle is acute, so the root is the positive one.` });
+  } else if (fourth && fourth[1] !== fourth[3] && fourth[2] === fourth[4]) {
+    /* a⁴ − b⁴ is opened as a difference of two squares, as the textbook does */
+    const x = `${fourth[1]}²${fourth[2]}`, y = `${fourth[3]}²${fourth[4]}`;
+    lines.push({ text: `(${x} − ${y})(${x} + ${y})`, title: T`Factorise`, w: T`Use a² − b² = (a − b)(a + b).` });
+    lines.push({ text: `${x} − ${y}`, title: identity.title, w: T`The second bracket is equal to 1.` });
+    from = `${x} − ${y}`; first = false; push(result);
+  } else {
+    const open = M.plain(raw.n, raw.d, angle), one = M.fraction(raw.n, raw.d, angle);
+    if (open !== result && open !== written && open !== sinCos) push(open);
+    if (one !== result && one !== open) push(one);
+    if (written !== result) push(result);
   }
-  const gone = end.gone.filter(x => x !== "1");
-  const last = lines.length ? lines[lines.length - 1].text : sinCos || written;
-  if (last !== result && written !== result) lines.push({ text: result, title: gone.length ? T`Cancel the common factor` : T`Simplify with sin²θ + cos²θ = 1`, w: gone.length ? T`The same factor is above and below: ${[...new Set(gone)].join(", ")}.` : T`sin²θ + cos²θ = 1 gives this shorter form.` });
   return { written, lines, result, n: end.n, d: end.d };
 }
 def({

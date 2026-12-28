@@ -813,7 +813,19 @@ R.PHRASES.push(
   [/\bradius\s+of\s+the\s+base\s+of\s+(a|the)\s+(cone|cylinder)\b/gi, "radius of $1 $2"],
   [/\bspherical\s+balls\b/gi, "balls"],
   [/\ban\s+arc\s+(?:of\s+a\s+circle\s+)?subtends\s+an\s+angle\s+of\s+(\d{1,2}|1[0-7]\d)\s*°\s+at\s+the\s+cent(?:re|er)(?:\s+of\s+(?:a|the)\s+circle)?\s*\.\s*(?:what\s+(?:is\s+the\s+)?(?:measure\s+of\s+the\s+)?angle|find\s+the\s+angle)\s+(?:does\s+it\s+subtend|will\s+it\s+subtend|subtended\s+by\s+it|it\s+subtends)\s+at\s+(?:a|any)\s+point\s+on\s+the\s+remaining\s+part\s+of\s+the\s+circle\s*[?.]?/gi, "In a circle, m(arc PQ) = $1°. Point R is on the major arc. Find ∠PRQ."],
-  [/\b(?:work\s+out|compute|obtain)\b/gi, "find"]
+  [/\b(?:work\s+out|compute|obtain)\b/gi, "find"],
+  /* a tangent and a chord that are given no letters */
+  [/^\s*(?:(?:in\s+a\s+circle\s*,?\s*)?(?:if\s+)?)the\s+angle\s+between\s+(?:a|the)\s+tangent\s+and\s+(?:a|the)\s+chord\s+(?:drawn\s+)?(?:through|at|from)\s+the\s+point\s+of\s+contact\s+is\s+(\d+(?:\.\d+)?)\s*(?:°|degrees?)\s*[.,]\s*(?:then\s+)?(?:what\s+is|find)\s+the\s+(?:degree\s+)?measure\s+of\s+the\s+(?:arc\s+intercepted\s+by\s+(?:the\s+|that\s+)?(?:chord|angle)|intercepted\s+arc)\s*[?.]?\s*$/i, "Line AT is a tangent at A and AB is a chord of the circle. ∠BAT = $1°. Find m(arc AB)."],
+  /* "find the measure of the inscribed angle ACB" is ∠ACB */
+  [/\b(?:the\s+)?(?:measure\s+of\s+)?(?:the\s+)?(?:inscribed\s+|central\s+)angle\s+([A-Z]{3})(?![A-Za-z])/gi, "∠$1"],
+  /* the angle of a sector told through its arc */
+  [/\bwhose\s+arc\s+(?:measures?|is\s+of\s+measure)\s+(\d+(?:\.\d+)?)\s*°/gi, "with central angle $1°"],
+  [/\s*,?\s*\b(?:if|when)\s+(?:the|this)\s+arc\s+subtends\s+an\s+angle\s+of\s+(\d+(?:\.\d+)?)\s*°\s+at\s+the\s+cent(?:re|er)(?:\s+of\s+the\s+circle)?/gi, " with central angle $1°"],
+  [/\b(?:which|that)\s+subtends\s+an\s+angle\s+of\s+(\d+(?:\.\d+)?)\s*°\s+at\s+the\s+cent(?:re|er)(?:\s+of\s+the\s+circle)?/gi, "with central angle $1°"],
+  /* the two ends of a frustum told by their perimeters */
+  [/\bperimeters\s+of\s+(?:its|the)\s+(?:two\s+)?(?:circular\s+)?(?:bases|ends|faces)\b/gi, "circumferences of its circular ends"],
+  /* "coins of thickness 2 mm" cut from something measured in cm: a count does not depend on the unit */
+  [/(\d+(?:\.\d+)?)\s*mm\b(?!\s*(?:\^|²|³))/g, (m, x, at, all) => /\d\s*cm\b/.test(all) && /\bhow\s+many\b|\bnumber\s+of\b/i.test(all) && !/(?:sq|square|cu|cubic)\.?\s*mm\b/i.test(all) && !/\bcoins?\b[^.?]*\bmelted\b/i.test(all.replace(/(\d)\.(\d)/g, "$1$2")) ? `${+(x / 10).toFixed(6)} cm` : m]
 );
 
 R.RULES.unshift(crossing, coneInside, rightRatio, rightSize, oneSide, sidePairs, partRatio, tangentRight, baseHeight, roundBase, lineSimilar, scale, third, lineLength, midsegment, areaCut, lamp, shade, otherSides, rect, isosceles, poles, equiSide, consecutive, longLeg, insideRect, twoTangents, semicircle, concentric, incircle, tangential, diameterChord, triangleArea, whichAngle, sunAngle, wireCircle, clock, cubes);
