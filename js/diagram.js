@@ -65,11 +65,23 @@ const make = (tag, attrs, text) => {
 };
 function sketch(f) {
   const all = Object.assign({}, f.points, f.unnamed), ns = Object.keys(all);
-  const xs = ns.map(n => all[n][0]), ys = ns.map(n => all[n][1]);
+  const rings = f.circles || [];
+  /* how far a circle or an arc reaches: its ends, and wherever it turns back. Directions are the photo's, y downwards */
+  const reach = rings.flatMap(c => {
+    const within = a => c.span === undefined || (a - c.from + 4 * Math.PI) % (2 * Math.PI) <= c.span;
+    return [0, 1, 2, 3].map(q => q * Math.PI / 2).filter(within).concat(c.span === undefined ? [] : [c.from, c.from + c.span]).map(a => [c.x + c.r * Math.cos(a), c.y - c.r * Math.sin(a)]);
+  });
+  const xs = ns.map(n => all[n][0]).concat(reach.map(p => p[0])), ys = ns.map(n => all[n][1]).concat(reach.map(p => p[1]));
   const x0 = Math.min(...xs), y1 = Math.max(...ys), k = 260 / Math.max(Math.max(...xs) - x0, y1 - Math.min(...ys), 1);
   const at = n => [30 + (all[n][0] - x0) * k, 30 + (y1 - all[n][1]) * k];
   const w = 60 + (Math.max(...xs) - x0) * k, h = 60 + (y1 - Math.min(...ys)) * k;
   const s = make("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": T`The diagram as it was read` });
+  for (const c of rings) {
+    const x = 30 + (c.x - x0) * k, y = 30 + (y1 - c.y) * k, r = c.r * k;
+    /* the directions of an arc are those on the screen, as in the photo */
+    const end = a => `${x + r * Math.cos(a)} ${y + r * Math.sin(a)}`;
+    s.append(c.span === undefined ? make("circle", { cx: x, cy: y, r, class: "ring" }) : make("path", { d: `M ${end(c.from)} A ${r} ${r} 0 ${c.span > Math.PI ? 1 : 0} 1 ${end(c.from + c.span)}`, class: "ring" }));
+  }
   for (const l of f.lines) if (l.length > 1) { const a = at(l[0]), b = at(l[l.length - 1]); s.append(make("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1] })); }
   const centre = ns.reduce((c, n) => [c[0] + at(n)[0] / ns.length, c[1] + at(n)[1] / ns.length], [0, 0]);
   const away = (p, from, d) => { const u = [p[0] - from[0], p[1] - from[1]], len = Math.hypot(...u) || 1; return [p[0] + u[0] / len * d, p[1] + u[1] / len * d]; };

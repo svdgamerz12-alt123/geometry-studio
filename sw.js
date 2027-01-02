@@ -3,7 +3,7 @@
    or by the page itself if "update automatically" is on. Until then the version on the device is served.
    node tools/stamp.js rewrites the list below whenever a file of the app changes. */
 /* stamp:start */
-const VERSION = "a5af6b9db9cf";
+const VERSION = "5cc8c8cf473a";
 const FILES = {
  "fit.css": "181d622a8a41af4b",
  "fonts.css": "c09c42f1e8510f85",
@@ -37,8 +37,8 @@ const FILES = {
  "js/app.js": "252e624be4d6a8c4",
  "js/clean.js": "05b30a2275b32876",
  "js/constructions.js": "65b8ee57ef95bb7e",
- "js/diagram.js": "600e59c6124f322c",
- "js/figure.js": "28722371865e678e",
+ "js/diagram.js": "345cb0fb244284a7",
+ "js/figure.js": "1a4adac641187170",
  "js/find-worker.js": "93903526321c4926",
  "js/find.js": "099f3f39e38bf1c2",
  "js/geometry.js": "05be4c2154d60381",
@@ -54,7 +54,7 @@ const FILES = {
  "js/lang/ta.js": "6e4c5ab3ec5a0362",
  "js/lang/te.js": "8325fd334da723e6",
  "js/menu.js": "a7ce09848d7e0e9f",
- "js/photo.js": "3b1b9f7e282a3d05",
+ "js/photo.js": "5ddd175d3700cd14",
  "js/player.js": "6a442f8bb2de7ddc",
  "js/presets-construct.js": "f33f29a64237372a",
  "js/reader.js": "27629c91a863cf28",
@@ -105,7 +105,7 @@ const FILES = {
  "manifest.webmanifest": "31478bf1c0643fbd",
  "menu.css": "538eb88759e018db",
  "premium.css": "1adf5b10c92db534",
- "solve.css": "c5ea707a72e0a72f",
+ "solve.css": "2a7953812a8bb963",
  "style.css": "06cb42170af5e586",
  "update.css": "f262f9312a3422b5"
 };

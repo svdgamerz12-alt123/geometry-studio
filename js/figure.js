@@ -11,10 +11,126 @@ const wide = b => b.x1 - b.x0 + 1, tall = b => b.y1 - b.y0 + 1;
 const cx = b => (b.x0 + b.x1) / 2, cy = b => (b.y0 + b.y1) / 2;
 const hyp = Math.hypot;
 
+/* ---------- circles in one joined drawing ---------- */
+/* A circle on a photographed page is a little oval, so a ring is kept as an oval: its middle, its two
+   half widths a and b, the way the first of them points, and the radius of the circle it stands for. */
+function through3(ax, ay, bx, by, cx_, cy_) {
+  const d = 2 * (ax * (by - cy_) + bx * (cy_ - ay) + cx_ * (ay - by));
+  if (Math.abs(d) < 1e-6) return null;
+  const a = ax * ax + ay * ay, b = bx * bx + by * by, c = cx_ * cx_ + cy_ * cy_;
+  const x = (a * (by - cy_) + b * (cy_ - ay) + c * (ay - by)) / d, y = (a * (cx_ - bx) + b * (ax - cx_) + c * (bx - ax)) / d, r = hyp(ax - x, ay - y);
+  return { x, y, a: r, b: r, cos: 1, sin: 0, r };
+}
+/* the oval that fits many places best */
+function fitRing(list) {
+  const n = list.length;
+  if (n < 12) return null;
+  let mx = 0, my = 0, size = 0;
+  for (const [x, y] of list) { mx += x; my += y; }
+  mx /= n; my /= n;
+  for (const [x, y] of list) size += hyp(x - mx, y - my);
+  size = size / n || 1;
+  /* x² + c(y² − x²) + b·xy + d·x + e·y + f = 0, least squares */
+  const M = Array.from({ length: 5 }, () => new Float64Array(6));
+  for (const [px, py] of list) {
+    const x = (px - mx) / size, y = (py - my) / size, row = [y * y - x * x, x * y, x, y, 1], want = -x * x;
+    for (let i = 0; i < 5; i++) { for (let j = 0; j < 5; j++) M[i][j] += row[i] * row[j]; M[i][5] += row[i] * want; }
+  }
+  for (let i = 0; i < 5; i++) {
+    let top = i;
+    for (let k = i + 1; k < 5; k++) if (Math.abs(M[k][i]) > Math.abs(M[top][i])) top = k;
+    [M[i], M[top]] = [M[top], M[i]];
+    if (Math.abs(M[i][i]) < 1e-9) return null;
+    for (let k = 0; k < 5; k++) if (k !== i) { const q = M[k][i] / M[i][i]; for (let j = i; j < 6; j++) M[k][j] -= q * M[i][j]; }
+  }
+  const [C, B, D, E, F] = M.map((row, i) => row[5] / row[i]), A = 1 - C, det = B * B - 4 * A * C;
+  if (det > -1e-6) return null; // not a closed curve
+  const x0 = (2 * C * D - B * E) / det, y0 = (2 * A * E - B * D) / det, level = -(F + (D * x0 + E * y0) / 2);
+  const half = Math.sqrt((A - C) * (A - C) / 4 + B * B / 4), big = (A + C) / 2 + half, small = (A + C) / 2 - half;
+  if (level <= 0 || small <= 0) return null;
+  const a = Math.sqrt(level / big) * size, b = Math.sqrt(level / small) * size, t = 0.5 * Math.atan2(B, A - C);
+  return { x: x0 * size + mx, y: y0 * size + my, a, b, cos: Math.cos(t), sin: Math.sin(t), r: Math.sqrt(a * b) };
+}
+/* how far a place is from the ring, measured from its middle, and the place on the ring in that direction */
+function ringPlace(c, x, y) {
+  const dx = x - c.x, dy = y - c.y, k = hyp((dx * c.cos + dy * c.sin) / c.a, (dy * c.cos - dx * c.sin) / c.b);
+  return k < 1e-6 ? { far: c.r, x: c.x + c.r, y: c.y } : { far: hyp(dx, dy) * Math.abs(1 - 1 / k), x: c.x + dx / k, y: c.y + dy / k };
+}
+const ringFar = (c, x, y) => ringPlace(c, x, y).far;
+const ringTol = (ring, H) => Math.max(1.5 * Math.max(2.8, 0.13 * H), 0.02 * ring.r);
+const TURN = 2 * Math.PI;
+/* a part of a circle, such as a semicircle, is there only from one direction to another */
+const inArc = (c, x, y, slack = 0.15) => c.span === undefined || (Math.atan2(y - c.y, x - c.x) - c.from + slack + 2 * TURN) % TURN <= c.span + 2 * slack;
+const onRing = (rings, x, y, H) => rings.some(c => ringFar(c, x, y) <= ringTol(c, H) && inArc(c, x, y));
+/* a whole circle has ink almost all the way round it; the sides of a polygon touch a circle in a few places only */
+function circles(blot, labels, w, H) {
+  let alive = [];
+  for (let y = blot.y0; y <= blot.y1; y++) for (let x = blot.x0; x <= blot.x1; x++) if (labels[y * w + x] === blot.id) alive.push([x, y]);
+  const tol = Math.max(2.8, 0.13 * H), least = Math.max(2.3 * H, 36), most = 0.56 * Math.max(wide(blot), tall(blot)) + tol, out = [];
+  let seed = 20260;
+  const pick = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+  /* how much of the way round has ink, how much ink, and the longest stretch without a break */
+  const round = (c, list, near) => {
+    const bins = new Uint8Array(72);
+    let n = 0;
+    for (const [x, y] of list) {
+      if (ringFar(c, x, y) > near) continue;
+      n++; bins[Math.min(71, Math.floor((Math.atan2(y - c.y, x - c.x) + Math.PI) * 36 / Math.PI))] = 1;
+    }
+    let run = 0, from = 0, long = 0, start = 0;
+    for (let k = 0; k < 144; k++) {
+      if (bins[k % 72]) { if (!run) start = k; run = k - start + 1; if (run > long && run <= 72) { long = run; from = start; } }
+      else if (!bins[(k + 1) % 72]) run = 0; // one empty step, where a letter or a line crosses, is no break
+    }
+    return { n, cover: bins.reduce((a, b) => a + b, 0), long, from: from * Math.PI / 36 - Math.PI };
+  };
+  const fits = c => c && c.r >= least && c.r <= 1.15 * most && Math.max(c.a, c.b) <= 1.25 * Math.min(c.a, c.b) && c.x >= blot.x0 - 0.1 * c.r && c.x <= blot.x1 + 0.1 * c.r && c.y >= blot.y0 - 0.1 * c.r && c.y <= blot.y1 + 0.1 * c.r;
+  const inside = c => c.r <= most && c.x - c.r >= blot.x0 - 0.1 * c.r && c.x + c.r <= blot.x1 + 0.1 * c.r && c.y - c.r >= blot.y0 - 0.1 * c.r && c.y + c.r <= blot.y1 + 0.1 * c.r;
+  while (out.length < 3 && alive.length > 6.3 * least) {
+    const step = Math.max(1, Math.floor(alive.length / 600)), some = alive.filter((p, i) => i % step === 0), tries = [];
+    for (let trial = 0; trial < 2500; trial++) {
+      const a = alive[pick(alive.length)], b = alive[pick(alive.length)], c = alive[pick(alive.length)];
+      if (hyp(a[0] - b[0], a[1] - b[1]) < least || hyp(a[0] - c[0], a[1] - c[1]) < least || hyp(b[0] - c[0], b[1] - c[1]) < least) continue;
+      const ring = through3(a[0], a[1], b[0], b[1], c[0], c[1]);
+      if (!fits(ring)) continue;
+      /* roughly first: an oval lies a little inside and a little outside any circle */
+      const got = round(ring, some, Math.max(tol, 0.05 * ring.r));
+      if (got.cover >= 50 && inside(ring)) tries.push({ ring, score: got.cover * 1000 + got.n });
+      else if (got.long >= 30) tries.push({ ring, score: got.long * 500 + got.n });
+    }
+    tries.sort((a, b) => b.score - a.score);
+    let found = null;
+    for (const t of tries.slice(0, 12)) {
+      let ring = t.ring;
+      for (const near of [0.05, 0.035, 0.02, 0, 0, 0]) {
+        const limit = Math.max(tol, near * ring.r), next = fitRing(alive.filter(([x, y]) => ringFar(ring, x, y) <= limit));
+        if (fits(next)) ring = next;
+      }
+      const got = round(ring, alive, tol);
+      if (got.cover >= 62 && inside(ring) && got.n >= 1.1 * TURN * ring.r) { found = ring; break; }
+      /* a semicircle or more: one unbroken sweep of at least 165 degrees, and nearly round */
+      if (got.long >= 33 && Math.max(ring.a, ring.b) <= 1.12 * Math.min(ring.a, ring.b) && got.n >= 1.1 * TURN * ring.r * got.long / 72) { found = Object.assign(ring, { from: got.from, span: got.long * Math.PI / 36 }); break; }
+    }
+    if (!found) break;
+    out.push(found);
+    alive = alive.filter(([x, y]) => !onRing([found], x, y, H));
+  }
+  return out;
+}
+/* where a straight line crosses or touches a ring, as distances along the line */
+function ringCuts(c, s, slack) {
+  const to = (x, y) => [(x * c.cos + y * c.sin) / c.a, (y * c.cos - x * c.sin) / c.b];
+  const p = to(s.x - c.x, s.y - c.y), u = to(s.ux, s.uy), A = u[0] * u[0] + u[1] * u[1], t = -(p[0] * u[0] + p[1] * u[1]) / A, d = hyp(p[0] + t * u[0], p[1] + t * u[1]);
+  if (Math.abs(d - 1) <= slack / c.r) return [t];
+  if (d > 1) return [];
+  const half = Math.sqrt((1 - d * d) / A);
+  return [t - half, t + half];
+}
+
 /* ---------- straight lines in one joined drawing ---------- */
-function lines(blot, labels, w, H) {
+function lines(blot, labels, w, H, rings = []) {
   const xs = [], ys = [];
-  for (let y = blot.y0; y <= blot.y1; y++) for (let x = blot.x0; x <= blot.x1; x++) if (labels[y * w + x] === blot.id) { xs.push(x - blot.x0); ys.push(y - blot.y0); }
+  for (let y = blot.y0; y <= blot.y1; y++) for (let x = blot.x0; x <= blot.x1; x++) if (labels[y * w + x] === blot.id && !onRing(rings, x, y, H)) { xs.push(x - blot.x0); ys.push(y - blot.y0); }
   const n = xs.length, alive = new Uint8Array(n).fill(1);
   const D = Math.ceil(hyp(wide(blot), tall(blot))) + 2, BIN = 2, R = Math.ceil(2 * D / BIN) + 1, K = 360;
   const cos = new Float64Array(K), sin = new Float64Array(K);
@@ -65,7 +181,21 @@ function lines(blot, labels, w, H) {
     }
     if (!took) acc[cell] = 0;
   }
-  return merge(found, H);
+  const out = merge(found, H);
+  /* with the circle taken away a line can stop short of it, most of all where it only touches it: walk on along the ink */
+  if (rings.length) for (const s of out) for (const side of [1, -1]) {
+    const end = side > 0 ? s.t1 : s.t0;
+    let last = 0;
+    for (let d = 1; d <= 2.2 * H && d - last <= 3; d++) {
+      const t = end + side * d, x = s.x + s.ux * t, y = s.y + s.uy * t;
+      for (let off = -Math.round(tol); off <= tol; off++) {
+        const px = Math.round(x - s.uy * off), py = Math.round(y + s.ux * off);
+        if (px >= 0 && px < w && labels[py * w + px] === blot.id) { last = d; break; }
+      }
+    }
+    if (side > 0) s.t1 = end + last; else s.t0 = end - last;
+  }
+  return out;
 }
 const offLine = (s, x, y) => Math.abs((x - s.x) * s.uy - (y - s.y) * s.ux);
 const alongLine = (s, x, y) => (x - s.x) * s.ux + (y - s.y) * s.uy;
@@ -109,6 +239,25 @@ function corners(segs, H) {
   }
   return merged;
 }
+/* where the lines meet a circle, and its centre */
+function ringPoints(segs, rings, pts, H) {
+  const add = (x, y, as) => {
+    let near = null;
+    for (const p of pts) { const d = hyp(p.x - x, p.y - y); if (d < 1.15 * H && (!near || d < near.d)) near = { p, d }; }
+    if (!near) { pts.push(Object.assign({ x, y, n: 0 }, as)); return; }
+    /* a line that merely ended there is moved onto the circle */
+    if (!near.p.n && as.ring) { near.p.x = x; near.p.y = y; }
+    Object.assign(near.p, as, near.p.n ? {} : { n: as.n || 0 });
+  };
+  rings.forEach((c, k) => {
+    for (const s of segs) {
+      const cuts = ringCuts(c, s, Math.max(0.3 * H, 0.035 * c.r));
+      for (const t of cuts) if (t > s.t0 - 0.9 * H && t < s.t1 + 0.9 * H && inArc(c, ...point(s, t))) add(...point(s, t), { ring: k + 1, n: 1, touch: cuts.length === 1 });
+    }
+    add(c.x, c.y, { centre: k + 1 });
+  });
+  return pts;
+}
 /* the points of each line, in order */
 function onLines(segs, pts, H) {
   return segs.map(s => pts.map((p, i) => ({ i, t: alongLine(s, p.x, p.y), d: offLine(s, p.x, p.y) }))
@@ -129,6 +278,7 @@ function loose(d, labels, list, w, H) {
   const rest = new Set();
   for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
     if (labels[y * w + x] !== b.id) continue;
+    if ((d.rings || []).some(c => ringFar(c, x, y) <= tol && inArc(c, x, y))) continue;
     if (!spans.some(([s, lo, hi]) => { const t = alongLine(s, x, y); return t >= lo && t <= hi && offLine(s, x, y) <= tol; })) rest.add(y * w + x);
   }
   const out = [], arcs = [];
@@ -233,11 +383,12 @@ async function read(flat, ocr, found) {
     const bw = wide(b), bh = tall(b);
     if (Math.max(bw, bh) < 3.2 * H || Math.min(bw, bh) < 1.2 * H || b.area > 0.22 * bw * bh) continue;
     if (b.x0 <= 1 || b.y0 <= 1 || b.x1 >= w - 2 || b.y1 >= h - 2) continue;
-    const segs = lines(b, labels, w, H);
-    if (segs.length < 2 || segs.length > 24) continue;
-    const pts = corners(segs, H), through = onLines(segs, pts, H);
+    const rings = circles(b, labels, w, H);
+    const segs = lines(b, labels, w, H, rings);
+    if (segs.length < (rings.length ? 1 : 2) || segs.length > 24) continue;
+    const pts = ringPoints(segs, rings, corners(segs, H), H), through = onLines(segs, pts, H);
     if (!pts.some(p => p.n > 0)) continue;
-    drawings.push({ blot: b, segs, pts, through, tokens: [] });
+    drawings.push({ blot: b, segs, pts, through, rings, tokens: [] });
   }
   const used = new Set(drawings.map(d => d.blot));
   if (!drawings.length) return { figures: [], used: new Set(), labels, H, boxes: [] };
@@ -245,6 +396,7 @@ async function read(flat, ocr, found) {
   /* distance from a place to the nearest line of a drawing */
   const reach = (d, x, y) => {
     let best = Infinity;
+    for (const c of d.rings) best = Math.min(best, ringFar(c, x, y));
     for (const s of d.segs) { const t = Math.max(s.t0, Math.min(s.t1, alongLine(s, x, y))), p = point(s, t); best = Math.min(best, hyp(x - p[0], y - p[1])); }
     for (const p of d.pts) best = Math.min(best, hyp(x - p.x, y - p.y));
     return best;
@@ -341,7 +493,8 @@ async function read(flat, ocr, found) {
   const figures = [], taken = new Set(), boxes = [];
   for (const set of sets) {
     const figure = describe(set, flat, labels, H);
-    if (Object.keys(figure.points).length < 3) continue;
+    /* two named points are enough beside a circle */
+    if (Object.keys(figure.points).length < (figure.circles.length ? 2 : 3)) continue;
     figures.push(figure); boxes.push(set.parts.map(d => d.blot));
     for (const d of set.parts) {
       taken.add(d.blot);
@@ -380,7 +533,7 @@ function straight(pts, through) {
 
 /* the figure in words: points, the lines through them, lengths and angles */
 function describe(set, flat, labels, H) {
-  const points = {}, unnamed = {}, through = [], lengths = [], angles = [], right = [], doubts = [];
+  const points = {}, unnamed = {}, through = [], lengths = [], angles = [], right = [], doubts = [], rings = [];
   const box = Clean.box(set.parts.flatMap(d => [d.blot, ...d.labels.flatMap(l => l.items)]));
   for (const d of set.parts) {
     const name = new Array(d.pts.length).fill(null);
@@ -389,17 +542,34 @@ function describe(set, flat, labels, H) {
     for (const l of d.labels) if (l.kind === "point") d.pts.forEach((p, i) => { const far = hyp(p.x - l.x, p.y - l.y); if (far <= 2.6 * H) pairs.push([far, l, i]); });
     const done = new Set();
     const full = [];
-    for (const [, l, i] of pairs.sort((a, b) => a[0] - b[0])) {
-      if (done.has(l) || name[i] || points[l.text]) continue;
+    const take = (l, i) => {
       name[i] = l.text; done.add(l);
       points[l.text] = [d.pts[i].x - box.x0, box.y1 - d.pts[i].y];
       if (l.sure < 60) doubts.push({ kind: "point", name: l.text });
+    };
+    for (const [, l, i] of pairs.sort((a, b) => a[0] - b[0])) {
+      if (done.has(l) || name[i] || points[l.text]) continue;
+      take(l, i);
+    }
+    /* a letter beside a circle names a place on it, even where no line ends */
+    for (const l of d.labels) {
+      if (l.kind !== "point" || done.has(l) || points[l.text]) continue;
+      const c = (d.rings || []).find(c => ringFar(c, l.x, l.y) <= 1.6 * H && inArc(c, l.x, l.y) && d.pts.every(p => hyp(p.x - l.x, p.y - l.y) > 2.6 * H));
+      if (!c) continue;
+      const at = ringPlace(c, l.x, l.y);
+      d.pts.push({ x: at.x, y: at.y, n: 0, ring: d.rings.indexOf(c) + 1 });
+      name.push(null); take(l, d.pts.length - 1);
     }
     for (const l of d.labels) if (l.kind === "point" && !done.has(l)) doubts.push({ kind: "stray", text: l.text });
     for (const l of d.labels) if (l.kind === "unknown") doubts.push({ kind: "stray", text: l.text });
     /* where a piece of a line merely stops part of the way along it, there is no point */
     const times = i => joined.filter(l => l.includes(i)).length;
     joined = joined.map(line => line.filter((i, k) => name[i] || k === 0 || k === line.length - 1 || d.pts[i].n > 0 || times(i) > 1));
+    /* a centre, or a place on a circle, part of the way along one line and with no letter printed near it
+       is not a corner to be named */
+    const spare = d.tokens.filter(t => ![...done].some(l => l.items === t.items));
+    const lettered = p => spare.some(t => hyp(cx(t) - p.x, cy(t) - p.y) <= 2.6 * H);
+    joined = joined.map(line => line.filter((i, k) => { const p = d.pts[i]; return name[i] || k === 0 || k === line.length - 1 || times(i) > 1 || !(p.ring || p.centre) || lettered(p); }));
     /* a corner without a letter is kept as ?1, ?2 … so the student can give it its letter */
     for (const line of joined) full.push(line.map(i => {
       if (name[i]) return name[i];
@@ -408,6 +578,16 @@ function describe(set, flat, labels, H) {
       return as;
     }));
     through.push(...full);
+    (d.rings || []).forEach((c, k) => {
+      const middle = d.pts.findIndex((p, i) => p.centre === k + 1 && name[i]);
+      const ring = { x: c.x - box.x0, y: box.y1 - c.y, r: c.r, centre: middle < 0 ? "" : name[middle], on: d.pts.map((p, i) => p.ring === k + 1 ? name[i] || p.as : "").filter(Boolean) };
+      if (c.span !== undefined) {
+        /* an arc ends at the point drawn nearest its end */
+        const ends = [c.from, c.from + c.span].map(a => d.pts.filter(p => p.ring === k + 1).map(p => Math.atan2(p.y - c.y, p.x - c.x)).map(b => [Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))), b]).sort((p, q) => p[0] - q[0]).filter(([far]) => far < 0.22).map(([, b]) => b)[0] ?? a);
+        Object.assign(ring, { from: ends[0], span: (ends[1] - ends[0] + 4 * Math.PI) % (2 * Math.PI) });
+      }
+      rings.push(ring);
+    });
     /* a length belongs to the stretch of line it is written beside */
     for (const l of d.labels) {
       if (l.kind !== "length") continue;
@@ -475,7 +655,7 @@ function describe(set, flat, labels, H) {
       }
     });
   }
-  return { no: set.no, box, points, unnamed, lines: through, lengths, angles, right, doubts };
+  return { no: set.no, box, points, unnamed, lines: through, lengths, angles, right, doubts, circles: rings };
 }
 
 /* the part the solver needs: whatever hangs on a corner that still has no letter is left out */
@@ -559,6 +739,6 @@ function drawn({ w, h }, { list, labels, H }, rows, read) {
   return boxes;
 }
 
-const api = { read, plain, odd, lines, corners, drawn };
+const api = { read, plain, odd, lines, corners, circles, drawn };
 if (node) module.exports = api; else g.Figure = api;
 })(this);

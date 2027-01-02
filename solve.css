@@ -142,6 +142,7 @@ body.sv-locked{overflow:hidden}
 .dg-draw line{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .dg-draw circle{fill:currentColor}
 .dg-draw circle.lost{fill:var(--warn)}
+.dg-draw .ring{fill:none;stroke:currentColor;stroke-width:1.6}
 .dg-draw text{fill:currentColor;font-size:13px;text-anchor:middle;dominant-baseline:central}
 .dg-draw text.name{font-weight:700;font-size:15px}
 .dg-draw text.lost{fill:var(--warn)}

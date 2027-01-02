@@ -72,12 +72,18 @@ function tidy(text) {
     /* "~" between two triangles read as "=" or a dash */
     .replace(/((?:Δ|∆|△|(?<![A-Za-z])A)\s?[A-Z]{3})\s*[=\-–—]\s*(?=(?:Δ|∆|△|A)\s?[A-Z]{3}(?![A-Za-z]))/g, "$1 ~ ")
     .replace(/(\d)\s*em\b/g, "$1 cm")
+    /* a slanting r read as 7, or lost, where the same question goes on to use r² */
+    .replace(/(\bradius\b[^.]{0,50}?\bis)(?: 7)?\s*(?=\.(?!\d)[\s\S]*?r²)/i, "$1 r")
+    /* the sign of multiplication between two sides is read as the letter x */
+    .replace(/(?<![A-Za-z])([A-Z]{2})\s+[xX]\s+(?=[A-Z]{2}(?![A-Za-z]))/g, "$1 × ")
     /* Δ read as the letter A: "In A ABC", "7. A PQR is" */
     .replace(/\b(In|in|of) A ?(?=[A-Z]{3}(?![A-Za-z]))/g, "$1 Δ").replace(/(^|[\d*★]\.\s*)A (?=[A-Z]{3}(?![A-Za-z]))/g, "$1Δ ")
     /* "=" in front of a fraction of a side read as a dash, or passed over */
     .replace(/(such that\s+[A-Z])\s?([A-Z])\s*[=—–\-~_]{0,2}\s*(?=\d{1,2}\/\d{1,2}\s*[A-Z]{2}(?![A-Za-z]))/g, "$1$2 = ")
     /* small words and marks that a phone photo of a textbook spoils */
-    .replace(/\bsu ch\b/g, "such").replace(/\b1s\b/g, "is").replace(/\bis(?=\d)/g, "is ").replace(/(√\d+)\s*[xX×]\s*[qa]\b/g, "$1 × a")
+    /* the colon of "Prove :" comes out as a full stop standing alone */
+    .replace(/\b(Prove|Solve)\s+\.\s+(?=[A-Z])/g, "$1: ")
+    .replace(/\bsu ch\b/g, "such").replace(/\b1s\b/g, "is").replace(/(?<![A-Za-z])IS(?=\s+(?:a|an|the)\b)/g, "is").replace(/\bis(?=\d)/g, "is ").replace(/(√\d+)\s*[xX×]\s*[qa]\b/g, "$1 × a")
     .replace(/(?<=\s)(?:[«»|]|[—–\-_]+\s?[a-z]?\s?[—–\-_]+[!|]?)(?=\s|$)/g, "")
     /* "perpendicular to" between two segments read as a letter L */
     .replace(/(\b(?:seg|ray|line|side)\s*[A-Z]{1,2})\s+(?:_\s?L|L|\|_|1_)\s+(?=(?:seg|ray|line|side)\b)/g, "$1 ⊥ ")
@@ -167,8 +173,18 @@ function letters(lines) {
     last = due; return Object.assign({}, l, { text: m[1] + due + m[3] + l.text.slice(m[0].length) });
   });
 }
+/* How a book prints a part, and how the reader sees it: "3 (ii) In the figure" has the number of the
+   question standing in front of the part, and "(ii)" comes out as "(il)", "(i1)" or "(u)". */
+function opened(l) {
+  const text = l.text
+    .replace(/^(\s*(?:\d{1,2}\s*[.)]?\s*)?)\(\s*(u|ui|iu|[il1|!t]{2,3})\s*\)/, (all, before, r) => /[iu]/.test(r) ? before + "(" + (r === "u" ? "ii" : r === "ui" || r === "iu" ? "iii" : "i".repeat(r.length)) + ")" : all)
+    .replace(/^\s*(?:(?:Q|Que?s?|प्र)\.?\s*)?\d{1,2}(?:\s*[.)]\s*|\s+)(?=\(\s*(?:[ivx]{1,4}|[a-h]|1)\s*\)\s*[\p{Lu}\p{Lo}∠Δ∆△□])/u, "");
+  return text === l.text ? l : Object.assign({}, l, { text });
+}
+/* words that lean on the part before: it is not a question by itself */
+const CARRIES = /^(?:hence|then|also|so|now|therefore|thus|and)\b|\b(?:above|previous|same)\s+(?:figure|triangle|circle|question|example|information)\b/i;
 function questions(input, judge) {
-  const lines = letters(input.map(l => typeof l === "string" ? { text: l } : l));
+  const lines = letters(input.map(l => opened(typeof l === "string" ? { text: l } : l)));
   const placed = lines.length > 1 && lines.every(l => l.y0 !== undefined && l.x0 !== undefined);
   const high = placed ? middle(lines.map(l => l.y1 - l.y0)) : 0;
   const steps = placed ? lines.slice(1).map((l, i) => l.y0 - lines[i].y0).filter(d => d > 0.5 * high && d < 3 * high) : [];
@@ -269,6 +285,8 @@ function gather(list, judge) {
   const visit = (node, lead) => {
     const say = bare(node.item.text), kids = node.kids;
     if (!kids.length) { if (say.replace(/[^\p{L}\p{M}]/gu, "").length >= (lead ? 1 : 12)) out.push(lead ? lead + "\n" + node.item.text : node.item.text); return; }
+    /* a bare number over one part: the part is the question */
+    if (kids.length === 1 && !say.replace(/[^\p{L}\p{M}]/gu, "")) return visit(kids[0], lead);
     const options = kids.every(k => k.kind === "A"), ask = kids.filter(k => ASKS.test(whole(k))).length, empty = !TELLS.test(say.replace(/\bany\s+\S+|\(.*?\)|\[.*?\]/gi, ""));
     const all = whole(node);
     if (options || (kids.length === 1 && !empty)) { out.push(all); return; }
@@ -276,12 +294,20 @@ function gather(list, judge) {
     const heading = (HEADING.test(say) && say.length < 140 && !/\b(?:figure|if|given\s+that)\b/i.test(say)) || (HEADING_.test(say) && !TELLS.test(say.replace(/\(.*?\)/g, ""))) || empty;
     /* questions that can each be answered without the words above them are questions of their own */
     const alone = kids.length > 1 && !judge(all) && kids.every(k => judge(unnumber(whole(k))));
+    /* Parts that each tell their own facts and ask their own thing are different questions, even when
+       the words of all of them together happen to look like one the app knows */
+    const separate = heading && kids.length > 1 && !/\bactivity\b|\bblanks?\b|\bproof\b/i.test(say) && kids.every(k => { const t = unnumber(whole(k)); return TELLS.test(t) && ASKS.test(t) && !CARRIES.test(t); });
     if (heading || alone || node.kind === "Q" && kids.some(k => k.kids.length)) {
-      if (!judge(all)) { const order = !ask && ASKS.test(say) ? bare(node.item.text) : ""; for (const k of kids) visit(k, order); return; }
+      if (separate || !judge(all)) { const order = !ask && ASKS.test(say) ? bare(node.item.text) : ""; for (const k of kids) visit(k, order); return; }
     }
     out.push(all);
   };
-  for (const n of root.kids) visit(n, "");
+  for (const n of root.kids) {
+    const from = out.length;
+    visit(n, "");
+    /* "(ii) Hence find …" stays with the part it follows on from */
+    if (from && out.length > from && CARRIES.test(bare(out[from]))) out[from - 1] += "\n" + out.splice(from, 1)[0];
+  }
   /* "(a) 30° (b) 45° (c) 60° (d) 90°" under a question that asks for one thing are its four options */
   const four = /(\(\s*)a(\s*\)\s*)([^()]{1,30}?)(\s*\(\s*)b(\s*\)\s*)([^()]{1,30}?)(\s*\(\s*)c(\s*\)\s*)([^()]{1,30}?)(\s*\(\s*)d(\s*\)\s*)([^()]{1,30})$/;
   const texts = out.map(t => four.test(t) && !ASKS.test(four.exec(t).slice(3).filter((x, i) => i % 3 === 0).join(" ")) && !/\b(?:following|each|these)\b/i.test(t) ? t.replace(four, "$1A$2$3$4B$5$6$7C$8$9$10D$11$12") : t);
@@ -490,9 +516,14 @@ function compose(data, fractions, dots, cut, signs) {
     beside.words.unshift(...n.words); beside.x0 = n.x0;
     lines.splice(lines.indexOf(n), 1);
   }
+  /* The engine can also see a few letters of a line a second time, as a line of their own ("(i) Prove"
+     came out as "(i) P Prove"): single marks lying within another line, over its own words. */
+  const tall = l => l.y1 - l.y0;
+  const ghost = l => l.words.length > 1 && l.words.every(w => w.bbox && w.text.length === 1) && lines.some(o => o !== l && o.words.length > 3 && o.x0 <= l.x0 + 4 && o.x1 >= l.x1 - 4 &&
+    Math.min(l.y1, o.y1) - Math.max(l.y0, o.y0) > 0.6 * tall(l) && l.words.some(w => o.words.some(q => q.bbox && Math.min(w.bbox.x1, q.bbox.x1) - Math.max(w.bbox.x0, q.bbox.x0) > 0.6 * (w.bbox.x1 - w.bbox.x0))));
+  for (const l of lines.filter(ghost)) lines.splice(lines.indexOf(l), 1);
   /* The engine can break one printed line in two (a bent page lifts its far end). The parts are put
      back together: their words never stand over one another, as the words of two lines do. */
-  const tall = l => l.y1 - l.y0;
   const near = (a, b) => {
     const high = Math.max(tall(a), tall(b)), full = l => l.words.filter(w => w.bbox && w.bbox.y1 - w.bbox.y0 >= 0.4 * high);
     let best = null;
@@ -674,6 +705,51 @@ function cutOut(flat, box, H) {
   return { src: c.toDataURL("image/jpeg", 0.72), w: c.width, h: c.height };
 }
 
+/* A little 2 or 3 written high is a power. The engine reads it as an ordinary figure, or, with the
+   slanting letter under it, as "/2" ("4r²" came out as "4/2"). Whether the figure stands on the line
+   or above it can be seen in the picture. */
+function powers(image, data) {
+  let ink = null;
+  const dark = () => {
+    if (!ink) {
+      const rgba = pen(image).getImageData(0, 0, image.width, image.height).data;
+      ink = new Uint8Array(image.width * image.height);
+      for (let i = 0, j = 0; i < ink.length; i++, j += 4) ink[i] = (rgba[j] * 299 + rgba[j + 1] * 587 + rgba[j + 2] * 114) / 1000 < 150 ? 1 : 0;
+    }
+    return ink;
+  };
+  for (const line of (data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines)) {
+    const base = line.baseline;
+    if (!base) continue;
+    const under = x => base.x1 === base.x0 ? base.y0 : base.y0 + (base.y1 - base.y0) * (x - base.x0) / (base.x1 - base.x0);
+    for (const word of line.words) {
+      const signs = word.symbols || [];
+      if (signs.map(q => q.text).join("") !== word.text || !/[A-Za-z)\/\],][23?]/.test(word.text)) continue;
+      const text = signs.map(q => q.text);
+      let changed = false;
+      for (let i = 1; i < signs.length; i++) {
+        if (!/^[23?]$/.test(signs[i].text) || !/^[A-Za-z)\/\],]$/.test(signs[i - 1].text)) continue;
+        /* a slanting r can also be taken for a comma, but only after a number, as in 4r² */
+        const afterNumber = i >= 2 && /^[\dπ]$/.test(signs[i - 2].text);
+        if (signs[i - 1].text === "," && !afterNumber) continue;
+        const b = signs[i].bbox, floor = under((b.x0 + b.x1) / 2), high = floor - word.bbox.y0;
+        if (!(high > 8)) continue;
+        /* the right half of the figure, clear of the letter it leans on */
+        let low = -1, count = 0;
+        const px = dark(), from = Math.max(0, Math.round(b.x0 + 0.45 * (b.x1 - b.x0))), to = Math.min(image.width - 1, Math.round(b.x1 - 0.1 * (b.x1 - b.x0)));
+        for (let y = Math.max(0, Math.round(word.bbox.y0)); y <= Math.min(image.height - 1, Math.round(floor + 0.15 * high)); y++)
+          for (let x = from; x <= to; x++) if (px[y * image.width + x]) { low = y; count++; }
+        if (count < 0.06 * high * high || floor - low < 0.27 * high) continue;
+        text[i] = signs[i].text === "3" ? "³" : "²";
+        /* the slanting r, taken for a stroke of division */
+        if (signs[i - 1].text === "," || (signs[i - 1].text === "/" && (i < 2 || afterNumber))) text[i - 1] = "r";
+        changed = true;
+      }
+      if (changed) word.text = text.join("");
+    }
+  }
+}
+
 /* one reading of the picture: cleaned first, or exactly as it was taken */
 async function look(worker, photo, cleaned, latin, step, marks, grow, judge) {
   const ready = cleaned ? prepare(photo, grow) : { image: photo, parts: [], dots: [], cut: marks || [], marks };
@@ -682,6 +758,7 @@ async function look(worker, photo, cleaned, latin, step, marks, grow, judge) {
   const { image, parts, dots, cut } = ready;
   step(0, 1 + parts.length * 2);
   const data = await words(worker, image, cleaned ? "3" : "6");
+  try { powers(image, data); } catch (e) { console.warn("powers not looked for", e); }
   const fractions = [];
   /* one half of a fraction is looked at twice, the second time larger and with more room around it.
      A figure is taken only if both looks agree (or one is very sure): otherwise the fraction is left
